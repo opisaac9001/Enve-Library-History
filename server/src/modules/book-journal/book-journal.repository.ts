@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { type SQL, and, asc, eq, isNotNull, isNull } from 'drizzle-orm';
+import { type SQL, and, asc, eq, inArray, isNotNull, isNull } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 import type { BookJournalStatus } from '@bookorbit/types';
@@ -44,6 +44,23 @@ export class BookJournalRepository {
       .where(and(eq(bookJournalEntries.userId, userId), eq(bookJournalEntries.clientId, clientId)))
       .limit(1);
     return row ?? null;
+  }
+
+  async importEntries(userId: number, entries: BookJournalEntryInsert[], apply: boolean) {
+    const added = apply
+      ? await this.db
+          .insert(bookJournalEntries)
+          .values(entries)
+          .onConflictDoNothing({ target: [bookJournalEntries.userId, bookJournalEntries.clientId] })
+          .returning({ clientId: bookJournalEntries.clientId })
+      : [];
+    const inserted = new Set(added.map((row) => row.clientId));
+    const remaining = entries.map((entry) => entry.clientId).filter((id) => !inserted.has(id));
+    if (!remaining.length) return [];
+    return this.db
+      .select({ bookId: bookJournalEntries.bookId, deletedAt: bookJournalEntries.deletedAt })
+      .from(bookJournalEntries)
+      .where(and(eq(bookJournalEntries.userId, userId), inArray(bookJournalEntries.clientId, remaining)));
   }
 
   /** Returns null when the user already has an entry with this client id. */

@@ -860,6 +860,19 @@
   {
     "file": "server/src/modules/book-journal/book-journal.controller.ts",
     "className": "BookJournalController",
+    "methodName": "importEntries",
+    "httpMethod": "POST",
+    "path": "/books/:bookId/journal/import",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/book-journal/book-journal.controller.ts",
+    "className": "BookJournalController",
     "methodName": "create",
     "httpMethod": "POST",
     "path": "/books/:bookId/journal",

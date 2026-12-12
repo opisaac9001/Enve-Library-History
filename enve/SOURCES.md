@@ -1,6 +1,6 @@
 # Source and notices
 
-Enve Library was modified on December 11, 2026. The default installation runs one application with PostgreSQL. It includes native club membership, nominations, votes and checkpoint discussions, a Magic Shelf rule importer, Enve themes and third-party reader access. The source trees of the earlier separate services remain in this repository for reference and standalone use. The Git history contains the original import trees and subsequent modifications. AI assistance included Codex implementation and testing and Claude Fable design discussions and interface work.
+Enve Library was modified on December 12, 2026. The default installation runs one application with PostgreSQL. It includes native club membership, nominations, votes and checkpoint discussions, private journals, Magic Shelves, Enve themes and third-party reader access. The source trees of the earlier separate services remain in this repository for reference and standalone use. The Git history contains the original import trees and subsequent modifications. AI assistance included Codex implementation and testing and Claude Fable design discussions and interface work.
 
 ## Grimmory
 
@@ -25,6 +25,10 @@ Copyright 2026 Isaac Lamb. Based on revision `3e5a99c18788bce3f5a85ae732e6082f65
 ## Readium
 
 The web reader uses the Readium TypeScript Toolkit with Navigator 2.19.1 and Shared 2.11.0. The [navigator patch](../patches/@readium__navigator@2.19.1.patch) removes frame script injection and disables scripting in the reflowable EPUB sandbox. The existing Foliate components provide EPUB parsing, asset streaming, CFI support, annotations and the classic renderer. [Readium and related notices](../client/public/readium-notices.txt) are also available from the app’s legal notices.
+
+## Notebook imports
+
+Enve Library reads the [Markdown notebook export](../grimmory/frontend/src/app/features/notebook/components/notebook/notebook.component.ts) and [Book Club journal export](../book-club/src/journal.mjs). The [importer](../client/src/features/notebook/transfer/) converts selected entries into the signed-in reader’s private journal. The [server](../server/src/modules/book-journal/) checks book access and recognizes repeat imports within that account.
 
 ## Corresponding source
 

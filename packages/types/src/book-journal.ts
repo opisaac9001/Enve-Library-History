@@ -48,3 +48,31 @@ export interface BookJournalEntryUpdate {
   cfi?: string | null;
   positionSeconds?: number | null;
 }
+
+export const JOURNAL_IMPORT_BATCH = 10;
+export const JOURNAL_IMPORT_SOURCES = ["club", "markdown"] as const;
+export type JournalImportSource = (typeof JOURNAL_IMPORT_SOURCES)[number];
+
+export interface JournalImportEntry {
+  sourceId?: string;
+  occurrence?: number;
+  body: string;
+  quote?: string;
+  chapterTitle?: string;
+  createdAt?: string;
+}
+
+export interface JournalImportRequest {
+  accountId: number;
+  source: JournalImportSource;
+  title: string;
+  apply: boolean;
+  entries: JournalImportEntry[];
+}
+
+export interface JournalImportResult {
+  fresh: number;
+  existing: number;
+  elsewhere: number;
+  trashed: number;
+}

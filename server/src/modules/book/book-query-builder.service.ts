@@ -326,6 +326,14 @@ export class BookQueryBuilder {
         return this.audioCoverRuleToSql(operator);
       case 'lockStatus':
         return this.lockStatusRuleToSql(operator);
+      case 'journal': {
+        if (userId === undefined) throw new BadRequestException('Journal filter requires an authenticated user');
+        if (operator !== 'isEmpty' && operator !== 'isNotEmpty') throw new BadRequestException('Invalid journal filter');
+        const journal = schema.bookJournalEntries;
+        const hasEntry = sql`exists (select 1 from ${journal} where ${journal.userId} = ${userId}
+          and ${journal.bookId} = ${books.id} and ${journal.deletedAt} is null)`;
+        return operator === 'isEmpty' ? sql`not ${hasEntry}` : hasEntry;
+      }
       case 'clubPick': {
         if (ctx.userId === undefined) throw new BadRequestException('Club filter requires an authenticated user');
         if (operator !== 'isClubRead' && operator !== 'isPastClubRead') throw new BadRequestException('Invalid club filter');

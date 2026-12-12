@@ -532,4 +532,80 @@ describe('Book notebook (e2e)', { timeout: 120_000 }, () => {
       expect((await call(owner, 'GET', '/user-preferences/annotation-colors')).json()).toEqual({ settings: { names: { '#FACC15': 'Ideas' } } });
     });
   });
+
+  describe('private journal transfer', () => {
+    it('checks before writing, keeps local edits, and respects trash, editions and the viewer’s shelf', async () => {
+      const reader = await createUserAndLogin(ctx);
+      await grantLibraryAccess(ctx, reader.userId, library.libraryId, 'viewer');
+      const shelf = async (user: TestUserSession, operator = 'isNotEmpty') => {
+        const response = await call(user, 'POST', '/books/query', {
+          filter: { type: 'group', join: 'AND', rules: [{ type: 'rule', field: 'journal', operator }] },
+          sort: [],
+          pagination: { page: 0, size: 10 },
+        });
+        expect(response.statusCode, response.body).toBe(201);
+        return response.json().total;
+      };
+      const base = '/books/' + bookA.bookId + '/journal';
+      const source = {
+        accountId: reader.userId,
+        source: 'club',
+        title: 'Winter Atlas',
+        entries: [
+          { sourceId: randomUUID(), body: 'Remember the map', quote: 'A long winter', chapterTitle: 'p. 12', createdAt: '2025-12-11T12:00:00Z' },
+        ],
+      };
+      const submit = async (apply: boolean, bookId = bookA.bookId) => {
+        const res = await call(reader, 'POST', '/books/' + bookId + '/journal/import', { ...source, apply });
+        expect(res.statusCode, res.body).toBe(200);
+        return res.json();
+      };
+      expect(await submit(false)).toEqual({ fresh: 1, existing: 0, elsewhere: 0, trashed: 0 });
+      expect(await shelf(reader)).toBe(0);
+      expect(await shelf(reader, 'isEmpty')).toBe(2);
+      expect(await submit(true)).toMatchObject({ fresh: 1 });
+      expect(await shelf(reader)).toBe(1);
+      const entries = (await call(reader, 'GET', base)).json();
+      expect(entries).toHaveLength(1);
+      expect(entries[0]).toMatchObject({ quote: 'A long winter', chapterTitle: 'p. 12', createdAt: '2025-12-11T12:00:00.000Z' });
+      const url = base + '/' + entries[0].clientId;
+      expect((await call(reader, 'PATCH', url, { body: 'Corrected' })).statusCode).toBe(200);
+      expect(await submit(true)).toMatchObject({ fresh: 0, existing: 1 });
+      expect(await submit(true, bookB.bookId)).toMatchObject({ fresh: 0, elsewhere: 1 });
+      expect((await call(reader, 'GET', base)).json()[0].body).toBe('Corrected');
+      expect((await call(reader, 'DELETE', url)).statusCode).toBe(204);
+      expect(await submit(true)).toMatchObject({ fresh: 0, trashed: 1 });
+      expect(await shelf(reader)).toBe(0);
+      expect((await call(reader, 'POST', url + '/restore', {})).statusCode).toBe(200);
+      expect(await shelf(reader)).toBe(1);
+      const peerCheck = await call(peer, 'POST', base + '/import', { ...source, accountId: peer.userId, apply: false });
+      expect(peerCheck.json()).toMatchObject({ fresh: 1, existing: 0 });
+      expect((await call(peer, 'POST', base + '/import', { ...source, apply: true })).statusCode).toBe(409);
+      expect((await call(outsider, 'POST', base + '/import', { ...source, accountId: outsider.userId, apply: true })).statusCode).toBe(404);
+    });
+
+    it('deduplicates concurrent Markdown imports without dropping repeated passages', async () => {
+      const reader = await createUserAndLogin(ctx);
+      await grantLibraryAccess(ctx, reader.userId, library.libraryId, 'viewer');
+      const path = '/books/' + bookB.bookId + '/journal';
+      const entry = { occurrence: 1, body: 'A question', quote: 'Repeated passage' };
+      const source = { accountId: reader.userId, source: 'markdown', title: 'Snow', apply: true, entries: [entry, { ...entry, occurrence: 2 }] };
+      for (const entries of [
+        [],
+        [entry, entry],
+        [[entry]],
+        [{ ...entry, body: 'invalid\u0000text' }],
+        Array(11).fill(entry),
+        [{ ...entry, occurrence: 0 }],
+        [{ ...entry, sourceId: randomUUID() }],
+        [{ ...entry, body: '  ' }],
+        [{ ...entry, userId: owner.userId }],
+      ]) {
+        expect((await call(reader, 'POST', path + '/import', { ...source, entries })).statusCode).toBe(400);
+      }
+      const results = await Promise.all([call(reader, 'POST', path + '/import', source), call(reader, 'POST', path + '/import', source)]);
+      expect(results.map((result) => result.json().fresh).sort()).toEqual([0, 2]);
+      expect((await call(reader, 'GET', path)).json()).toHaveLength(2);
+    });
+  });
 });

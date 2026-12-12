@@ -43,6 +43,12 @@ Save a passage and a thought from the EPUB reader, a book page or a club discuss
 
 [Notebook on a phone](enve/screenshots/NotebookPhone.png) · [Writing a private entry](enve/screenshots/Composing.png) · [Editing and restoring entries](enve/GUIDE.md#my-notebook)
 
+### Bring your notes with you
+
+[Import a Book Club journal or Markdown notebook](enve/GUIDE.md#import-notes). Pick the right edition, review your notes and see which entries are already there before saving. On Hearth, choose **Books I’ve written about** to keep a private shelf of books with journal entries.
+
+[Preview an import](enve/screenshots/JournalImport.png) · [Import on a phone](enve/screenshots/MarkdownPhone.png) · [See the journal shelf](enve/screenshots/JournalShelf.png)
+
 ## Quick start
 
 You need Git, a POSIX shell, OpenSSL, Docker Engine and Docker Compose v2.24 or newer. The first launch builds the web app and server from source and starts PostgreSQL alongside them.

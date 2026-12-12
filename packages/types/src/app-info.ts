@@ -201,6 +201,8 @@ export const SERVER_FEATURES = [
   "pdf-page-bookmarks",
   /** The web and iOS Series pages can send `sort=publishedDate` to `GET /series/:id/books`. */
   "series-publication-date-sort",
+  "journal-import",
+  "journal-filter",
 ] as const;
 
 export type ServerFeature = (typeof SERVER_FEATURES)[number];

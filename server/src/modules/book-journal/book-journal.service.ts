@@ -1,6 +1,14 @@
+import { createHash } from 'node:crypto';
 import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 
-import { BOOK_JOURNAL_LIST_LIMIT, type BookJournalEntry, type BookJournalStatus } from '@bookorbit/types';
+import {
+  BOOK_JOURNAL_LIST_LIMIT,
+  type BookJournalEntry,
+  type BookJournalStatus,
+  type JournalImportEntry,
+  type JournalImportRequest,
+  type JournalImportResult,
+} from '@bookorbit/types';
 
 import type { RequestUser } from '../../common/types/request-user';
 import type { BookJournalEntryRow } from '../../db/schema';
@@ -24,6 +32,30 @@ export class BookJournalService {
     await this.bookService.verifyBookAccess(bookId, user);
     const rows = await this.repo.findByBook(user.id, bookId, status, BOOK_JOURNAL_LIST_LIMIT);
     return rows.map(toBookJournalEntry);
+  }
+
+  async importEntries(bookId: number, user: RequestUser, dto: JournalImportRequest): Promise<JournalImportResult> {
+    if (dto.accountId !== user.id) throw new ConflictException('The signed-in account changed.');
+    await this.bookService.verifyBookAccess(bookId, user);
+    const now = new Date();
+    const entries = dto.entries.map((entry) => ({
+      bookId,
+      userId: user.id,
+      clientId: importId(dto, entry),
+      body: requireBody(entry.body),
+      quote: optionalText(entry.quote),
+      chapterTitle: optionalText(entry.chapterTitle),
+      createdAt: resolveCreatedAt(entry.createdAt, now),
+    }));
+    if (new Set(entries.map((entry) => entry.clientId)).size !== entries.length) throw new BadRequestException('Repeated journal ID.');
+    const matches = await this.repo.importEntries(user.id, entries, dto.apply);
+    const result = { fresh: entries.length - matches.length, existing: 0, elsewhere: 0, trashed: 0 };
+    for (const row of matches) {
+      if (row.deletedAt) result.trashed++;
+      else if (row.bookId !== bookId) result.elsewhere++;
+      else result.existing++;
+    }
+    return result;
   }
 
   /**
@@ -138,4 +170,22 @@ function buildPatch(dto: UpdateBookJournalEntryDto): BookJournalEntryPatch {
 
 function notFoundMessage(bookId: number, clientId: string): string {
   return `Journal entry ${clientId} not found for book ${bookId}`;
+}
+
+function importId(request: JournalImportRequest, entry: JournalImportEntry) {
+  const club = request.source === 'club';
+  if (club ? !entry.sourceId || entry.occurrence != null : !entry.occurrence || entry.sourceId != null) {
+    throw new BadRequestException('Invalid journal source identity.');
+  }
+  const key = club
+    ? entry.sourceId?.toLowerCase()
+    : [request.title.trim(), optionalText(entry.chapterTitle), optionalText(entry.quote), entry.body.trim(), entry.occurrence];
+  // UUIDv8 from source facts only, so edits and remapping never duplicate the original entry.
+  const bytes = createHash('sha256')
+    .update(JSON.stringify(['enve-journal-v1', request.source, key]).normalize('NFC'))
+    .digest();
+  bytes[6] = (bytes[6] & 15) | 128;
+  bytes[8] = (bytes[8] & 63) | 128;
+  const hex = bytes.subarray(0, 16).toString('hex');
+  return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join('-');
 }

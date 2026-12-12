@@ -27,6 +27,14 @@ export const MAGIC_SHELF_PRESETS: readonly MagicShelfPreset[] = [
     defaultSort: [{ field: 'title', dir: 'asc' }],
   },
   {
+    key: 'my-journal',
+    name: 'Books I’ve written about',
+    description: 'Books with a private journal entry, including imported notes and passages.',
+    icon: 'NotebookPen',
+    filter: { type: 'group', join: 'AND', rules: [{ type: 'rule', field: 'journal', operator: 'isNotEmpty' }] },
+    defaultSort: [{ field: 'title', dir: 'asc' }],
+  },
+  {
     key: 'up-next',
     name: 'Up next in series',
     description: 'The next unread book of every series you are working through.',

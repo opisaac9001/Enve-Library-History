@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { LockKeyhole, NotebookPen, Search, ArrowLeft, ArrowRight } from '@lucide/vue'
+import { FileUp, LockKeyhole, NotebookPen, Search, ArrowLeft, ArrowRight } from '@lucide/vue'
 import { BOOK_JOURNAL_BODY_MAX_LENGTH, BOOK_JOURNAL_QUOTE_MAX_LENGTH, NOTEBOOK_SEARCH_MAX_LENGTH } from '@bookorbit/types'
 import { useCoverVersions } from '@/features/book/composables/useCoverVersions'
 import BookCoverArtwork from '@/features/book/components/BookCoverArtwork.vue'
 import { useNotebook } from './useNotebook'
+const emit = defineEmits<{ transfer: [] }>()
+function transfer() {
+  emit('transfer')
+}
 const props = defineProps<{ bookId?: number }>()
 const {
   query,
@@ -57,6 +61,7 @@ async function newer() {
         ><LockKeyhole :size="14" />Only you</span
       >
       <button v-if="bookId && !editor" :class="primary" type="button" :disabled="saving" @click="start"><NotebookPen :size="16" />New entry</button>
+      <button v-if="!bookId && !editor" :disabled="saving" :class="pill" type="button" @click="transfer"><FileUp :size="16" />Import notes</button>
       <RouterLink v-if="!bookId" to="/annotations" class="text-sm font-medium text-primary hover:underline">Manage highlights</RouterLink>
     </div>
     <form v-if="editor" class="space-y-3 rounded-2xl border border-primary/40 bg-primary/5 p-4" @submit.prevent="save">

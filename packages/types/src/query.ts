@@ -80,6 +80,7 @@ export type StaticRuleField =
   | "cover"
   | "audioCover"
   | "lockStatus"
+  | "journal"
   | "clubPick"
   | "seriesStatus";
 
@@ -176,6 +177,7 @@ export const FIELD_OPERATORS: Record<StaticRuleField, RuleOperator[]> = {
   cover: ["isMissing", "isPresent"],
   audioCover: ["isMissing", "isPresent"],
   lockStatus: ["isLocked", "isUnlocked"],
+  journal: ["isNotEmpty", "isEmpty"],
   clubPick: ["isClubRead", "isPastClubRead"],
   seriesStatus: ["isUpNext", "hasGaps"],
 };

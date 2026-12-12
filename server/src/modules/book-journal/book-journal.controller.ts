@@ -1,11 +1,12 @@
 import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 
-import type { BookJournalEntry } from '@bookorbit/types';
+import type { BookJournalEntry, JournalImportResult } from '@bookorbit/types';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ResolvesMergedBook } from '../../common/decorators/resolves-merged-book.decorator';
 import type { RequestUser } from '../../common/types/request-user';
 import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorator';
+import { ImportJournalDto } from './dto/import-journal.dto';
 import { BookJournalService } from './book-journal.service';
 import { BookJournalQueryDto } from './dto/book-journal-query.dto';
 import { CreateBookJournalEntryDto } from './dto/create-book-journal-entry.dto';
@@ -24,6 +25,17 @@ export class BookJournalController {
     @Query() query: BookJournalQueryDto,
   ): Promise<BookJournalEntry[]> {
     return this.journalService.list(bookId, user, query.status ?? 'active');
+  }
+
+  @ResolvesMergedBook({ params: ['bookId'] })
+  @Post('import')
+  @HttpCode(HttpStatus.OK)
+  importEntries(
+    @Param('bookId', ParseIntPipe) bookId: number,
+    @Body() dto: ImportJournalDto,
+    @CurrentUser() user: RequestUser,
+  ): Promise<JournalImportResult> {
+    return this.journalService.importEntries(bookId, user, dto);
   }
 
   /** Always 201, including an idempotent replay of a client id this book already holds. */
