@@ -1,0 +1,118 @@
+<script setup lang="ts">
+import { BookOpen, Check, Compass, Headphones, Layers, ListOrdered, ListPlus, Search, Speech, X } from '@lucide/vue'
+import { ENVE_DISCOVERY_MODES } from '@bookorbit/types'
+import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
+import { useRefreshOnBookChanges } from '@/features/book/composables/useRefreshOnBookChanges'
+import { durations, useDiscover } from '@/features/discovery/useDiscover'
+import { useQueue } from '@/features/discovery/useQueue'
+import EditionCard from '@/features/discovery/EditionCard.vue'
+
+const filters = {
+  all: { label: 'All books', icon: Layers },
+  read: { label: 'Read', icon: BookOpen },
+  listen: { label: 'Listen', icon: Headphones },
+  paired: { label: 'Text + audio', icon: BookOpen },
+  'read-along': { label: 'Read along', icon: Speech },
+}
+const { data, query, mode, minutes, timed, page, busy, failed, refresh, changeDuration, clearSearch, submit, location } = useDiscover()
+const { queued, message, busy: saving, failed: queueFailed, change, refresh: reloadQueue } = useQueue()
+useRefreshOnBookChanges(refresh, false, true)
+</script>
+
+<template>
+  <div class="mx-auto w-full max-w-6xl space-y-5 px-2 pb-16 sm:px-6 sm:pt-3">
+    <PageTitleRow title="Discover" :icon="Compass" eyebrow="Enve Library">
+      <template #actions>
+        <RouterLink
+          to="/up-next"
+          class="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground hover:opacity-90"
+        >
+          <ListOrdered :size="16" aria-hidden="true" />Up next <span v-if="queued.size" class="tabular-nums">{{ queued.size }}</span>
+        </RouterLink>
+      </template>
+    </PageTitleRow>
+    <form class="space-y-3" role="search" @submit.prevent="submit">
+      <div class="flex flex-wrap items-center gap-3">
+        <label
+          class="flex min-h-12 min-w-52 flex-1 items-center gap-3 rounded-full border border-input bg-card px-4 focus-within:ring-2 focus-within:ring-ring"
+        >
+          <Search :size="18" aria-hidden="true" />
+          <input
+            v-model="query"
+            maxlength="200"
+            type="text"
+            class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
+            aria-label="Search your library"
+            placeholder="Title, author, series or narrator"
+            @keydown.esc="clearSearch"
+          />
+          <button v-if="query" type="button" aria-label="Clear search" @click="clearSearch"><X :size="18" /></button>
+        </label>
+        <select
+          v-if="timed"
+          :value="minutes ?? 0"
+          aria-label="Maximum audiobook length"
+          class="min-h-12 rounded-full border border-input bg-card px-4 text-sm"
+          @change="changeDuration"
+        >
+          <option :value="0">Any length</option>
+          <option v-for="time in durations" :key="time" :value="time">Up to {{ time < 60 ? time + ' min' : time / 60 + ' hr' }}</option>
+        </select>
+      </div>
+      <nav aria-label="Book formats" class="flex flex-wrap gap-2">
+        <RouterLink
+          v-for="key in ENVE_DISCOVERY_MODES"
+          :key="key"
+          :to="location(key)"
+          :aria-current="mode === key ? 'true' : undefined"
+          class="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold"
+          :class="mode === key ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border bg-card hover:bg-accent'"
+        >
+          <component :is="filters[key].icon" :size="16" aria-hidden="true" />{{ filters[key].label }}
+        </RouterLink>
+      </nav>
+      <p v-if="mode === 'paired'" class="text-sm text-muted-foreground">A readable edition and a separate audiobook. Each saves its own place.</p>
+      <p v-if="mode === 'read-along'" class="text-sm text-muted-foreground">Follow highlighted text in time with the narrator.</p>
+    </form>
+    <p v-if="queueFailed" role="alert">Up next is unavailable. <button class="text-primary underline" @click="reloadQueue">Retry</button></p>
+    <p v-else-if="message" role="alert">{{ message }}</p>
+    <p v-if="failed" role="alert">Your library could not load. <button class="text-primary underline" @click="refresh">Try again</button></p>
+    <p v-else-if="busy && !data" role="status">Looking through your library…</p>
+    <template v-if="data">
+      <div v-if="data.books.length" class="grid grid-cols-1 gap-4 lg:grid-cols-2" :aria-busy="busy">
+        <EditionCard v-for="book in data.books" :key="book.id" :book="book" :mode="mode">
+          <template #save>
+            <button
+              type="button"
+              :aria-label="'Up next · ' + book.title"
+              :aria-pressed="queued.has(book.id)"
+              :disabled="queueFailed || saving"
+              :title="queued.has(book.id) ? 'Remove from Up next' : 'Add to Up next'"
+              class="ml-auto grid size-11 place-items-center rounded-full hover:bg-accent disabled:opacity-60"
+              :class="queued.has(book.id) ? 'bg-primary/10 text-primary' : 'text-muted-foreground'"
+              @click="change(book.id)"
+            >
+              <component :is="queued.has(book.id) ? Check : ListPlus" :size="20" aria-hidden="true" />
+            </button>
+          </template>
+        </EditionCard>
+      </div>
+      <div v-else class="rounded-2xl border border-border bg-card p-6" role="status">
+        <h2 class="font-serif text-2xl font-semibold">No matching books</h2>
+        <p v-if="mode === 'read-along'" class="mt-2 text-sm text-muted-foreground">
+          Read along needs an EPUB with synchronized narration. Look in Text + audio for books you can read or listen to separately.
+        </p>
+        <RouterLink to="/discover" class="mt-2 inline-flex min-h-11 items-center font-semibold text-primary">Show all books</RouterLink>
+      </div>
+      <nav v-if="page > 1 || data.hasMore" aria-label="Discover pages" class="flex items-center justify-center gap-6 text-sm">
+        <RouterLink v-if="page > 1" :to="location(mode, page - 1)" class="inline-flex min-h-11 items-center font-semibold text-primary"
+          >Previous</RouterLink
+        >
+        <span>Page {{ page }}</span>
+        <RouterLink v-if="data.hasMore" :to="location(mode, page + 1)" class="inline-flex min-h-11 items-center font-semibold text-primary"
+          >Next</RouterLink
+        >
+      </nav>
+    </template>
+  </div>
+</template>

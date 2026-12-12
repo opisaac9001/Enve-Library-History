@@ -29,6 +29,7 @@ const mergedCallbacks = new Set<BookMergedCallback>()
 const mergeProgressCallbacks = new Set<BookMergeJobCallback>()
 const mergeFinishedCallbacks = new Set<BookMergeJobCallback>()
 const linksChangedCallbacks = new Set<BookLinksChangedCallback>()
+const queueCallbacks = new Set<BooksChangedCallback>()
 const listeningCallbacks = new Set<BooksChangedCallback>()
 const booksChangedCallbacks = new Set<BooksChangedCallback>()
 
@@ -121,6 +122,9 @@ function ensureInitialized() {
     for (const cb of linksChangedCallbacks) cb(event)
   })
 
+  socket.on('queue:changed', () => {
+    for (const cb of queueCallbacks) cb()
+  })
   socket.on('listening:changed', () => {
     for (const cb of listeningCallbacks) cb()
   })
@@ -134,6 +138,7 @@ function ensureInitialized() {
   socket.on('connect', () => {
     if (!missedChanges) return
     missedChanges = false
+    for (const cb of queueCallbacks) cb()
     announceBooksChanged()
   })
 }
@@ -198,7 +203,12 @@ export function useBookEvents() {
     return registerCallback(listeningCallbacks, cb)
   }
 
+  function onQueueChanged(cb: BooksChangedCallback): () => void {
+    return registerCallback(queueCallbacks, cb)
+  }
+
   return {
+    onQueueChanged,
     onListeningChanged,
     onBookMissing,
     onBookRestored,

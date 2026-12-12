@@ -2,7 +2,8 @@ import type { SQL } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
 
 import { readingAttempts, readingSessions, userReadingDailyStats } from '../../db/schema';
-import { computeLongestStreak, computeStreakData, resolveResumeModes } from './dashboard-widget.calculations';
+import { resolveResumeModes } from '../../common/utils/resume-modes';
+import { computeLongestStreak, computeStreakData } from './dashboard-widget.calculations';
 import { DashboardWidgetRepository } from './dashboard-widget.repository';
 
 const dialect = new PgDialect();
@@ -182,6 +183,13 @@ describe('resolveResumeModes', () => {
     const files = [file(1, 'm4b'), file(2, 'epub', true), file(3, 'epub')];
 
     expect(resolveResumeModes(files, 1)).toMatchObject({ readFileId: 3, readAlongFileId: 2, hasAudio: true });
+  });
+
+  it('keeps a plain EPUB beside a primary read-along unless resuming an exact file', () => {
+    const files = [file(1, 'epub', true), file(2, 'epub')];
+
+    expect(resolveResumeModes(files, 1)).toMatchObject({ readFileId: 2, readAlongFileId: 1 });
+    expect(resolveResumeModes(files, 1, null, 1)).toMatchObject({ readFileId: 1, readAlongFileId: 1 });
   });
 
   it('offers no read file for an audio-only book', () => {

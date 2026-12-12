@@ -44,6 +44,7 @@ import { DjvuModule } from './modules/reader/djvu/djvu.module';
 import { BookmarkModule } from './modules/bookmark/bookmark.module';
 import { BookJournalModule } from './modules/book-journal/book-journal.module';
 import { EnveModule } from './modules/enve/enve.module';
+import { QueueModule } from './modules/queue/queue.module';
 import { ClubModule } from './modules/club/club.module';
 import { NotebookModule } from './modules/notebook/notebook.module';
 import { BookModule } from './modules/book/book.module';
@@ -200,6 +201,7 @@ import { BulkRunsModule } from './modules/bulk-runs/bulk-runs.module';
     BookJournalModule,
     ClubModule,
     EnveModule,
+    QueueModule,
     AnnotationModule,
     NotebookModule,
     DashboardModule,

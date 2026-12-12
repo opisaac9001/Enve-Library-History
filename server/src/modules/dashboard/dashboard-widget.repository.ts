@@ -62,8 +62,8 @@ import {
 } from '../../db/schema';
 import { buildContentFilterClauses } from '../../common/utils/content-filter-sql.utils';
 import { toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
-import { computeLongestStreak, computeStreakData, resolveResumeModes } from './dashboard-widget.calculations';
-import type { ResumeModeFile } from './dashboard-widget.calculations';
+import { resolveResumeModes, type ResumeModeFile } from '../../common/utils/resume-modes';
+import { computeLongestStreak, computeStreakData } from './dashboard-widget.calculations';
 
 type Db = NodePgDatabase<typeof schema>;
 
@@ -336,7 +336,7 @@ export class DashboardWidgetRepository {
       hasCover: row.coverSource != null,
       fileId: row.fileId ?? null,
       fileFormat: row.fileFormat ?? null,
-      ...resolveResumeModes(filesByBookId.get(row.bookId) ?? [], row.latestFileId ?? row.primaryFileId, row.formatPriority as string[] | null),
+      ...resolveResumeModes(filesByBookId.get(row.bookId) ?? [], row.primaryFileId, row.formatPriority as string[] | null, row.latestFileId),
     }));
 
     return { books: result };

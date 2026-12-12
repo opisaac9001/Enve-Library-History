@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { Flame, Headphones, Users, Search, BookOpen, NotebookPen, ChartColumn, X } from '@lucide/vue'
+import { Compass, Flame, Headphones, Users, Search, BookOpen, NotebookPen, ChartColumn, X } from '@lucide/vue'
 import { useRefreshOnBookChanges } from '@/features/book/composables/useRefreshOnBookChanges'
 import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
 import { useAuth } from '@/features/auth/composables/useAuth'
@@ -80,6 +80,11 @@ function clearSearch() {
         />
         <button v-if="query" type="button" aria-label="Clear search" @click="clearSearch"><X :size="18" /></button>
       </label>
+      <RouterLink
+        to="/discover"
+        class="inline-flex min-h-12 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-primary hover:bg-accent"
+        ><Compass :size="17" aria-hidden="true" />Discover</RouterLink
+      >
       <RouterLink
         to="/listen"
         class="inline-flex min-h-12 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-primary hover:bg-accent"

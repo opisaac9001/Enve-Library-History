@@ -13,6 +13,19 @@
     "apiKey": "public"
   },
   {
+    "file": "server/src/modules/enve/discovery.controller.ts",
+    "className": "DiscoveryController",
+    "methodName": "discover",
+    "httpMethod": "GET",
+    "path": "/enve/discover",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  },
+  {
     "file": "server/src/modules/enve/enve.controller.ts",
     "className": "EnveController",
     "methodName": "hearth",

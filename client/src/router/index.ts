@@ -159,6 +159,18 @@ export const routes: RouteRecordRaw[] = [
         meta: { titleRow: true, title: 'My notebook' },
       },
       {
+        path: '/discover',
+        name: 'discover',
+        component: () => import('@/views/DiscoverView.vue'),
+        meta: { titleRow: true, title: 'Discover' },
+      },
+      {
+        path: '/up-next',
+        name: 'up-next',
+        component: () => import('@/views/QueueView.vue'),
+        meta: { titleRow: true, title: 'Up next' },
+      },
+      {
         path: '/listen',
         name: 'listening',
         component: () => import('@/views/ListeningView.vue'),

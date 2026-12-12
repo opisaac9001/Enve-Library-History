@@ -200,8 +200,9 @@ describe('Kobo reading time reconciliation (e2e)', { timeout: 180_000 }, () => {
     await triggerAndWaitForLibraryScan(ctx, library.libraryId);
     const located = await Promise.all(paths.map((path) => locateBookByAbsolutePath(ctx, path)));
 
-    const [user] = await ctx.db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.username, 'reader-state-e2e-admin'));
-    userId = user!.id;
+    const session = await ctx.app.inject({ method: 'GET', url: '/api/v1/auth/me', headers: authHeader(ctx.adminToken) });
+    expect(session.statusCode).toBe(200);
+    userId = session.json<{ id: number }>().id;
 
     const collectionResponse = await ctx.app.inject({
       method: 'POST',

@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import type { Library } from '@bookorbit/types'
 import { formatCompactNumber } from '@/i18n/formatters'
-import { Flame, Headphones, NotebookPen, Users } from '@lucide/vue'
+import { Compass, Flame, Headphones, ListOrdered, NotebookPen, Users } from '@lucide/vue'
 import EnveMark from '@/components/EnveMark.vue'
 import { Sidebar, SidebarContent, SidebarHeader, SidebarRail, SidebarSeparator, SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 import SidebarZone from '@/components/sidebar/SidebarZone.vue'
@@ -219,6 +219,22 @@ async function onLibrarySaved(library: Library) {
             to="/hearth"
             :icon="Flame"
             label="Hearth"
+            @navigate="handleNavigate"
+          />
+          <SidebarNavItem
+            :is-active="route.name === 'discover'"
+            tooltip="Discover"
+            to="/discover"
+            :icon="Compass"
+            label="Discover"
+            @navigate="handleNavigate"
+          />
+          <SidebarNavItem
+            :is-active="route.name === 'up-next'"
+            tooltip="Up next"
+            to="/up-next"
+            :icon="ListOrdered"
+            label="Up next"
             @navigate="handleNavigate"
           />
           <SidebarNavItem

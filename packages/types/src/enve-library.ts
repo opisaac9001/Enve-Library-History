@@ -2,7 +2,17 @@ import type { ClubAgenda } from "./club";
 import type { CurrentlyReadingBook, ReadingGoalWidgetData } from "./dashboard";
 
 export const ENVE_LIBRARY = { product: "Enve Library", apiVersion: 1 } as const;
-export const ENVE_FEATURES = ["native-sessions", "hearth-v1", "clubs", "book-journal", "yearly-reading-goals", "listening-v1", "m4b-export"] as const;
+export const ENVE_FEATURES = [
+  "native-sessions",
+  "hearth-v1",
+  "clubs",
+  "book-journal",
+  "yearly-reading-goals",
+  "listening-v1",
+  "m4b-export",
+  "discover-v1",
+  "queue-v1",
+] as const;
 
 export interface EnveFilePosition {
   fileId: number;

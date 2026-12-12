@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Headphones, RefreshCw } from '@lucide/vue'
+import { Compass, Headphones, RefreshCw } from '@lucide/vue'
 import { useRefreshOnBookChanges } from '@/features/book/composables/useRefreshOnBookChanges'
 import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
 import ListeningCard from '@/features/listening/ListeningCard.vue'
@@ -12,6 +12,12 @@ useRefreshOnBookChanges(refresh, false, true)
   <div class="mx-auto w-full max-w-6xl space-y-6 px-2 pb-16 sm:px-6 sm:pt-3">
     <PageTitleRow title="Listen" :icon="Headphones" eyebrow="Enve Library">
       <template #inline>
+        <RouterLink
+          to="/discover?mode=listen"
+          class="mr-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-card border border-border px-4 text-sm font-semibold text-primary hover:bg-accent"
+        >
+          <Compass :size="16" aria-hidden="true" />Find audiobooks
+        </RouterLink>
         <button
           type="button"
           aria-label="Refresh listening"
@@ -34,7 +40,7 @@ useRefreshOnBookChanges(refresh, false, true)
           <h2 class="font-serif text-2xl font-semibold">{{ data.recent.length ? 'Find your next listen' : 'Your audiobook shelf' }}</h2>
           <p class="text-sm text-muted-foreground">Start an audiobook in Enve Book Player or here. Your place will appear here when you pause.</p>
           <RouterLink
-            to="/libraries"
+            to="/discover?mode=listen"
             class="inline-flex min-h-11 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
             >Browse library</RouterLink
           >

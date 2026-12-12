@@ -1,7 +1,7 @@
 {
-  "totalRoutes": 816,
+  "totalRoutes": 821,
   "byPermission": {
-    "(none)": 314,
+    "(none)": 319,
     "Permission.ManageMetadataConfig": 50,
     "Permission.EmailSend": 34,
     "Permission.LibraryEditMetadata": 69,
@@ -49,6 +49,7 @@
     "routes-09.json",
     "routes-10.json",
     "clubs.json",
-    "enve.json"
+    "enve.json",
+    "queue.json"
   ]
 }

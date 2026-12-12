@@ -235,6 +235,15 @@ describe('handleConnection', () => {
 });
 
 describe('book progress events', () => {
+  it('announces a private queue change to its owner without sending book data', () => {
+    const { gateway } = makeGateway();
+    const { server, to, emit } = mockServer();
+    gateway.server = server as never;
+    gateway.emitQueueChanged(42);
+    expect(to.mock.calls).toEqual([['user:42']]);
+    expect(emit.mock.calls).toEqual([['queue:changed']]);
+  });
+
   it('notifies only the listener and sends no book or position data', () => {
     const { gateway, achievementEvents } = makeGateway();
     const { server, to, emit } = mockServer();

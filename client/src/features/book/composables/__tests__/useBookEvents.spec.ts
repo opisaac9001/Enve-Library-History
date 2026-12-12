@@ -270,6 +270,20 @@ describe('onBooksChanged', () => {
   })
 })
 
+it('refreshes only the private queue on queue updates and releases its subscription', () => {
+  const events = useBookEvents()
+  const refresh = vi.fn<() => void>()
+  const counts = vi.fn<() => void>()
+  const stop = events.onQueueChanged(refresh)
+  const stopCounts = events.onBooksChanged(counts)
+  mockSocket.emit('queue:changed')
+  stop()
+  mockSocket.emit('queue:changed')
+  expect(refresh).toHaveBeenCalledOnce()
+  expect(counts).not.toHaveBeenCalled()
+  stopCounts()
+})
+
 describe('onListeningChanged', () => {
   it('refreshes listening views without reloading all library counts and stops on cleanup', () => {
     const events = useBookEvents()

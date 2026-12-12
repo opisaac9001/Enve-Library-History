@@ -498,6 +498,20 @@ export class BookConsolidationRepository {
       where c.book_id = ${s} and not exists (select 1 from collection_books t where t.book_id = ${k} and t.collection_id = c.collection_id)
     `);
 
+    // Keep the earliest spot when a reader has queued both editions.
+    await tx.execute(sql`
+      select pg_advisory_xact_lock(hashtext('reading_queue'), user_id)
+      from reading_queue where book_id = ${s} order by user_id
+    `);
+    await tx.execute(sql`
+      with queued as (
+        delete from reading_queue where book_id = ${s} returning user_id, position
+      )
+      insert into reading_queue (user_id, book_id, position)
+      select user_id, ${k}, position from queued
+      on conflict (user_id, book_id) do update set position = least(reading_queue.position, excluded.position)
+    `);
+
     // Match the club's start-read lock order so voting or closing a read cannot race the merge.
     const [picks] = rowsOf<{ has_source: boolean | null }>(
       await tx.execute(sql`
@@ -683,6 +697,7 @@ export class BookConsolidationRepository {
           or exists (select 1 from user_book_notes where book_id = ${bookId})
           or exists (select 1 from user_book_ratings where book_id = ${bookId})
           or exists (select 1 from collection_books where book_id = ${bookId})
+          or exists (select 1 from reading_queue where book_id = ${bookId})
           or exists (select 1 from club_picks where book_id = ${bookId})
           or exists (select 1 from audiobook_progress where book_id = ${bookId})
           or exists (select 1 from kobo_book_entitlements where book_id = ${bookId})

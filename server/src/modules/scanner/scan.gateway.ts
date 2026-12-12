@@ -209,6 +209,10 @@ export class ScanGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
     this.server?.to(`user:${payload.userId}`).emit('book:progress-changed', event);
   }
 
+  emitQueueChanged(userId: number): void {
+    this.server?.to(`user:${userId}`).emit('queue:changed');
+  }
+
   emitBooksAdded(event: ScanBooksAddedEvent): void {
     this.server?.to(`library:${event.libraryId}`).emit('scan:books:added', event);
   }

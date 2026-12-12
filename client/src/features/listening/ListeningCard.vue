@@ -4,6 +4,7 @@ import { Headphones, RotateCcw } from '@lucide/vue'
 import type { ListeningBook } from '@bookorbit/types'
 import { useCoverVersions } from '@/features/book/composables/useCoverVersions'
 import BookCoverArtwork from '@/features/book/components/BookCoverArtwork.vue'
+import AddToQueue from '@/features/discovery/AddToQueue.vue'
 import { listeningTime } from './useListening'
 
 const props = defineProps<{ book: ListeningBook; featured?: boolean }>()
@@ -83,6 +84,7 @@ const remaining = computed(() => {
           :aria-label="action + ' · ' + book.title"
           ><Headphones :size="16" aria-hidden="true" />{{ action }}</RouterLink
         >
+        <AddToQueue :book-id="book.bookId" compact />
         <RouterLink
           v-if="recap && recap > 0"
           class="inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-primary hover:bg-primary/10"
