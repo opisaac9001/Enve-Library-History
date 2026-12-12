@@ -83,6 +83,34 @@ describe('Audiobook progress during duplicate repair', { timeout: 90_000 }, () =
     return { input, incoming, replaced, playback };
   }
 
+  it.each(['source', 'duplicate'])('refuses a single-file repair when the %s also has an ebook', async (side) => {
+    const { input, incoming, replaced, playback } = await copies();
+    const { targetBookId, duplicateBookId } = input;
+    const bookId = side === 'source' ? targetBookId : duplicateBookId;
+    await ctx.db.insert(bookFiles).values({
+      bookId,
+      libraryFolderId: library.libraryFolderId,
+      absolutePath: library.folderPath + '/' + randomUUID() + '.epub',
+      format: 'epub',
+      ino: 3n,
+    });
+    const result = await ctx.app.get(ScannerRepository).replaceDuplicateBookWithMovedBook({
+      sourceBookId: targetBookId,
+      sourceFileId: incoming.id,
+      duplicateBookId,
+      duplicateFileId: replaced.id,
+      absorbDuplicate: (tx) => service.absorbDuplicate(tx, input),
+    });
+    expect(result).toBeNull();
+    expect(
+      await ctx.db
+        .select()
+        .from(bookFiles)
+        .where(inArray(bookFiles.bookId, [targetBookId, duplicateBookId])),
+    ).toHaveLength(3);
+    expect(await ctx.db.select().from(audiobookProgress).where(eq(audiobookProgress.bookId, duplicateBookId))).toMatchObject([playback]);
+  });
+
   it('keeps a new listener’s position on the surviving asset, serves its bytes, and rejects stale revisions', async () => {
     const { input, incoming, replaced, playback } = await copies();
     const { targetBookId, duplicateBookId } = input;

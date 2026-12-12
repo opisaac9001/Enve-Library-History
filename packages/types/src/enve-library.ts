@@ -12,6 +12,10 @@ export const ENVE_FEATURES = [
   "m4b-export",
   "discover-v1",
   "queue-v1",
+  "player-api-v1",
+  "position-batch-v1",
+  "player-statistics-v1",
+  "bookmark-notes-v1",
 ] as const;
 
 export interface EnveFilePosition {
@@ -28,7 +32,7 @@ export interface EnveFilePosition {
   textUpdatedAt: string | null;
 }
 
-export interface EnveResumeBook extends CurrentlyReadingBook {
+export interface EnveBookPositions {
   positions: EnveFilePosition[];
   audioFile: { id: number; format: string } | null;
   audioPosition: {
@@ -40,7 +44,26 @@ export interface EnveResumeBook extends CurrentlyReadingBook {
     percentage: number;
     updatedAt: string;
     revision: number;
+    operationId: string | null;
+    manifestRevision: string | null;
   } | null;
+}
+
+export type EnveResumeBook = CurrentlyReadingBook & EnveBookPositions;
+
+export const ENVE_POSITION_BATCH_LIMIT = 50;
+
+export type EnvePositionResult =
+  | { bookId: number; status: "unavailable" }
+  | (EnveBookPositions & {
+      bookId: number;
+      canonicalBookId: number;
+      status: "available";
+      resets: EnveResumeReset[];
+    });
+
+export interface EnvePositionBatch {
+  books: EnvePositionResult[];
 }
 
 export interface EnveResumeReset {

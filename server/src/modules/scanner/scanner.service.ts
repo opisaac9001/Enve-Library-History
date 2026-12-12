@@ -2988,9 +2988,9 @@ export class ScannerService implements OnApplicationBootstrap {
     return !(await pathsReferToSameEntry(existingPath, candidatePath));
   }
 
-  private async isBookMissingOnDisk(bookId: number): Promise<boolean> {
+  private async canTransferBook(bookId: number, incoming: FileStat[], hashFile: FileHasher): Promise<boolean> {
     const files = (await this.scannerRepo.findBookFilesByBookId(bookId)).filter((file) => file.role === 'content');
-    if (files.length === 0) return false;
+    if (!files.length || files.length > incoming.length) return false;
 
     for (let i = 0; i < files.length; i += MISSING_FILE_STAT_BATCH_SIZE) {
       const batch = files.slice(i, i + MISSING_FILE_STAT_BATCH_SIZE);
@@ -3008,7 +3008,30 @@ export class ScannerService implements OnApplicationBootstrap {
       if (missing.some((value) => !value)) return false;
     }
 
-    return true;
+    // One matching track cannot establish that the rest of a mixed book moved with it.
+    if (files.length === 1) return true;
+    const needed = new Map<string, number>();
+    for (const file of files) {
+      if (!file.fileHash) return false;
+      const key = file.sizeBytes + ':' + file.fileHash;
+      needed.set(key, (needed.get(key) ?? 0) + 1);
+    }
+    for (const file of incoming) {
+      let hash: string;
+      try {
+        hash = await hashFile(file.absolutePath);
+      } catch (error) {
+        const code = (error as NodeJS.ErrnoException).code;
+        if (code === 'ENOENT' || code === 'EACCES') return false;
+        throw error;
+      }
+      const key = file.sizeBytes + ':' + hash;
+      const remaining = needed.get(key);
+      if (remaining === 1) needed.delete(key);
+      else if (remaining) needed.set(key, remaining - 1);
+      if (needed.size === 0) return true;
+    }
+    return false;
   }
 
   private async filterBookIdsMissingOnDisk(bookIds: number[]): Promise<number[]> {
@@ -3116,7 +3139,7 @@ export class ScannerService implements OnApplicationBootstrap {
       }
     }
 
-    if (sourceBookId == null || !(await this.isBookMissingOnDisk(sourceBookId))) return null;
+    if (sourceBookId == null || !(await this.canTransferBook(sourceBookId, contentFiles, hashFile))) return null;
 
     const moved = await this.scannerRepo.moveBookToLibrary(sourceBookId, libraryId, libraryFolderId, candidate.folderPath);
     if (!moved) return null;

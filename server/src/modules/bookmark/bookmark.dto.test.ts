@@ -79,11 +79,21 @@ describe('Bookmark DTO validation', () => {
       expect((await errorsFor({ title: 'x', cfi: null, page: null })).length).toBeGreaterThan(0);
     });
 
-    it('still requires a title and rejects fields it does not know, a note among them', async () => {
+    it('still requires a title and rejects unknown fields', async () => {
       expect((await errorsFor({ page: 1, bookFileId: 12 })).map((error) => error.property)).toEqual(['title']);
       expect((await errorsFor({ title: '', page: 1, bookFileId: 12 })).map((error) => error.property)).toEqual(['title']);
-      expect((await errorsFor({ title: 'x', page: 1, bookFileId: 12, note: 'later' })).map((error) => error.property)).toEqual(['note']);
       expect((await errorsFor({ title: 'x', page: 1, bookFileId: 12, pageIndex: 1 })).map((error) => error.property)).toEqual(['pageIndex']);
+    });
+
+    it('normalizes the optional note and enforces its length after trimming', async () => {
+      const location = { title: 'Page 1', page: 0, bookFileId: 12 };
+      expect(plainToInstance(CreateBookmarkDto, { ...location, note: '  kept  ' }).note).toBe('kept');
+      expect(plainToInstance(CreateBookmarkDto, { ...location, note: '   ' }).note).toBeNull();
+      expect(await errorsFor({ ...location, note: null })).toHaveLength(0);
+      expect(await errorsFor({ ...location, note: ` ${'a'.repeat(4000)} ` })).toHaveLength(0);
+      for (const note of [true, 5, {}, ['note'], 'a'.repeat(4001)]) {
+        expect((await errorsFor({ ...location, note })).map((error) => error.property)).toEqual(['note']);
+      }
     });
 
     it('keeps every request that was valid before valid', async () => {

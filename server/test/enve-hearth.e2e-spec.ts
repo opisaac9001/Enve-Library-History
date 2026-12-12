@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import { BookRepository } from '../src/modules/book/book.repository';
-import type { EnveHearth, EnveListening } from '@bookorbit/types';
+import type { EnveHearth, EnveListening, EnvePositionBatch } from '@bookorbit/types';
 import {
   audiobookProgress,
   bookFiles,
@@ -41,6 +41,18 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
     return res.json<EnveHearth>().currentlyReading;
   }
 
+  async function positions(reader: TestUserSession, bookIds: number[]) {
+    const response = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/enve/positions',
+      headers: authHeader(reader.accessToken),
+      payload: { bookIds },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(response.headers['cache-control']).toBe('private, no-store');
+    return response.json<EnvePositionBatch>().books;
+  }
+
   async function home(reader: TestUserSession) {
     return (await currentlyReading(reader))?.books;
   }
@@ -63,11 +75,19 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
     }
     await ctx.db.update(bookFiles).set({ durationSeconds: 123 }).where(eq(bookFiles.id, firstTrack.bookFileId));
     await ctx.db.update(bookFiles).set({ durationSeconds: 60 }).where(eq(bookFiles.id, secondTrack.bookFileId));
+    const operationId = randomUUID();
+    const manifestRevision = '7'.repeat(64);
     const cfi = 'epubcfi(/6/4!/4/2:1)';
     await ctx.db.insert(readingProgress).values({ userId: owner.userId, bookFileId, percentage: 24, cfi });
-    await ctx.db
-      .insert(audiobookProgress)
-      .values({ userId: owner.userId, bookId, currentFileId: secondTrack.bookFileId, percentage: 72, positionSeconds: 8.25 });
+    await ctx.db.insert(audiobookProgress).values({
+      userId: owner.userId,
+      bookId,
+      currentFileId: secondTrack.bookFileId,
+      percentage: 72,
+      positionSeconds: 8.25,
+      operationId,
+      manifestRevision,
+    });
     const rows = await home(owner);
     expect(rows).toHaveLength(1);
     expect(rows?.[0]).toMatchObject({
@@ -84,6 +104,19 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
       },
     });
     expect(JSON.stringify(rows)).not.toContain(library.folderPath);
+    const batch = await positions(owner, [bookId]);
+    expect(batch).toMatchObject([
+      {
+        bookId,
+        canonicalBookId: bookId,
+        status: 'available',
+        positions: rows?.[0]?.positions,
+        resets: [],
+        audioPosition: { ...rows?.[0]?.audioPosition, operationId, manifestRevision },
+      },
+    ]);
+    expect(JSON.stringify(batch)).not.toContain(library.folderPath);
+    expect(await positions(peer, [bookId])).toMatchObject([{ bookId, positions: [], audioPosition: null, resets: [] }]);
     expect(await home(peer)).toMatchObject([{ bookId, positions: [], audioPosition: null, audioFile: { id: firstTrack.bookFileId, format: 'm4b' } }]);
     expect(await home(await createUserAndLogin(ctx))).toEqual([]);
     await ctx.db.update(bookFiles).set({ durationSeconds: null }).where(eq(bookFiles.id, firstTrack.bookFileId));
@@ -237,7 +270,9 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
     const resetAt = await readReset(reader);
     expect(resetAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
     const fileIds = [track.bookFileId, other.bookFileId].sort((a, b) => a - b);
-    expect((await currentlyReading(reader))?.resets).toEqual([{ bookId: track.bookId, fileIds, kind: 'audio', resetAt }, textReset]);
+    const resets = [{ bookId: track.bookId, fileIds, kind: 'audio', resetAt }, textReset];
+    expect((await currentlyReading(reader))?.resets).toEqual(resets);
+    expect(await positions(reader, [track.bookId])).toMatchObject([{ audioPosition: null, resets }]);
     expect(await readReset(peer)).toBeUndefined();
     expect((await currentlyReading(peer))?.resets).toEqual([]);
 
@@ -286,6 +321,15 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
       .reverse()
       .map(({ bookFileId, resetAt }) => ({ bookId: book!.id, fileIds: [bookFileId], kind: 'text', resetAt: resetAt.toISOString() }));
     expect(await currentlyReading(reader)).toEqual({ books: [], resets: expected });
+    const batch = await positions(reader, [missing!.id, book!.id, privateBook!.id]);
+    expect(batch[0]).toEqual({ bookId: missing!.id, status: 'unavailable' });
+    expect(batch[2]).toEqual({ bookId: privateBook!.id, status: 'unavailable' });
+    expect(batch[1]).toMatchObject({
+      bookId: book!.id,
+      status: 'available',
+      positions: [{ fileId: files[101]!.id, percentage: 12 }],
+      resets: [...expected, { bookId: book!.id, fileIds: [files[0]!.id], kind: 'text', resetAt: resets[0]!.resetAt.toISOString() }],
+    });
   });
 
   it('orders edits by device time across devices, including rewinds and equal percentages', async () => {

@@ -218,6 +218,47 @@ describe('Up next', { timeout: 90000 }, () => {
     expect(await theirs.ids()).toEqual([other, targetBookId]);
   });
 
+  it('replays queue edits by merged book and anchor IDs only for readers who can see the surviving book', async () => {
+    const {
+      reader,
+      library,
+      ids: [targetBookId, sourceBookId, other],
+    } = await shelf(3);
+    const peer = await createUserAndLogin(ctx);
+    await grantLibraryAccess(ctx, peer.userId, library.libraryId);
+    const mine = client(reader);
+    const theirs = client(peer);
+    for (const api of [mine, theirs]) {
+      expect(await api.add(sourceBookId)).toBe(204);
+      expect(await api.add(other)).toBe(204);
+    }
+    const service = ctx.app.get(BookConsolidationService);
+    await ctx.db.transaction((tx) => service.consolidate(tx, { targetBookId, sourceBookId, destination: null, mergedByUserId: null }));
+
+    expect(await mine.move(sourceBookId, null)).toBe(204);
+    expect(await mine.ids()).toEqual([other, targetBookId]);
+    expect(await mine.move(sourceBookId, other)).toBe(204);
+    expect(await mine.ids()).toEqual([targetBookId, other]);
+    expect(await mine.move(other, sourceBookId)).toBe(204);
+    expect(await mine.ids()).toEqual([other, targetBookId]);
+    expect(await mine.remove(sourceBookId)).toBe(204);
+    expect(await mine.ids()).toEqual([other]);
+    expect(await theirs.ids()).toEqual([targetBookId, other]);
+    expect(await mine.add(sourceBookId)).toBe(204);
+    expect(await mine.add(targetBookId)).toBe(204);
+    expect(await mine.ids()).toEqual([other, targetBookId]);
+
+    const [tag] = await ctx.db.insert(tags).values({ name: randomUUID() }).returning();
+    await ctx.db.insert(userContentFilterTags).values({ userId: peer.userId, tagId: tag.id, filterType: 'exclude' });
+    await ctx.db.insert(bookTags).values({ bookId: targetBookId, tagId: tag.id });
+    expect(await theirs.ids()).toEqual([other]);
+    expect(await theirs.add(sourceBookId)).toBe(404);
+    expect(await theirs.move(other, sourceBookId)).toBe(404);
+    expect(await theirs.remove(sourceBookId)).toBe(204);
+    await ctx.db.delete(bookTags).where(eq(bookTags.tagId, tag.id));
+    expect(await theirs.ids()).toEqual([targetBookId, other]);
+  });
+
   it('requires a signed-in reader and rejects malformed IDs and unrecognized fields', async () => {
     expect((await ctx.app.inject({ method: 'GET', url: base })).statusCode).toBe(401);
     const {

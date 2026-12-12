@@ -17,6 +17,7 @@ export * from "./identifier-input";
 export * from "./book-isbn-candidates";
 export * from "./dashboard";
 export * from "./enve-library";
+export * from "./player-api";
 export * from "./discovery";
 export * from "./queue";
 export * from "./book";

@@ -28,6 +28,7 @@ import type {
   ContentFilterRules,
   CurrentlyReadingBook,
   CurrentlyReadingWidgetData,
+  EnveBookPositions,
   EnveResumeBook,
   EnveResumeReset,
   HighlightOfTheDayWidgetData,
@@ -342,6 +343,36 @@ export class DashboardWidgetRepository {
     return { books: result };
   }
 
+  async getPositions(userId: number, bookIds: number[], libraryIds: number[], filters?: ContentFilterRules) {
+    const result = new Map<number, EnveBookPositions & { resets: EnveResumeReset[] }>();
+    if (!libraryIds.length || !bookIds.length) return result;
+    // Keep a concurrent reset or playback write from splitting one response across revisions.
+    return this.db.transaction(
+      async (tx) => {
+        const visible = await tx
+          .select({ bookId: books.id })
+          .from(books)
+          .innerJoin(bookMetadata, eq(bookMetadata.bookId, books.id))
+          .where(
+            and(
+              inArray(books.id, bookIds),
+              eq(books.status, 'present'),
+              inArray(books.libraryId, libraryIds),
+              ...this.getContentFilterClauses(filters),
+            ),
+          );
+        if (!visible.length) return result;
+        const ids = visible.map((book) => book.bookId);
+        const scope = inArray(bookFiles.bookId, ids);
+        const records = await this.readPositions(tx, userId, visible, scope, ids);
+        for (const { bookId, ...record } of records) result.set(bookId, { ...record, resets: [] });
+        for (const reset of await this.readResets(tx, userId, scope)) result.get(reset.bookId)?.resets.push(reset);
+        return result;
+      },
+      { isolationLevel: 'repeatable read', accessMode: 'read only' },
+    );
+  }
+
   async getResumeResets(userId: number, accessibleLibraryIds: number[], contentFilters?: ContentFilterRules): Promise<EnveResumeReset[]> {
     if (!accessibleLibraryIds.length) return [];
 
@@ -361,9 +392,14 @@ export class DashboardWidgetRepository {
         ),
       );
 
+    return this.readResets(this.db, userId, inArray(bookFiles.bookId, resetBooks), RESUME_RESET_LIMIT);
+  }
+
+  private async readResets(db: Pick<Db, 'select'>, userId: number, scope: SQL, limit?: number): Promise<EnveResumeReset[]> {
+    const resets = koreaderProgressResets;
     // Keep all current tracks together so a partial or independently reset merge cannot clear playback.
     const audio = inArray(sql<string>`lower(${bookFiles.format})`, AUDIO_FORMAT_LIST);
-    const files = this.db
+    const files = db
       .select({
         bookId: bookFiles.bookId,
         fileId: bookFiles.id,
@@ -376,7 +412,7 @@ export class DashboardWidgetRepository {
       .leftJoin(audiobookProgress, and(eq(audiobookProgress.userId, userId), eq(audiobookProgress.bookId, bookFiles.bookId)))
       .where(
         and(
-          inArray(bookFiles.bookId, resetBooks),
+          scope,
           or(
             and(audio, isNull(audiobookProgress.bookId)),
             and(not(audio), eq(bookFiles.role, 'content'), isNull(readingProgress.bookFileId), isNotNull(resets.resetAt)),
@@ -384,7 +420,7 @@ export class DashboardWidgetRepository {
         ),
       )
       .as('reset_files');
-    const rows = await this.db
+    const query = db
       .select({
         bookId: files.bookId,
         textFileId: files.textFileId,
@@ -394,8 +430,8 @@ export class DashboardWidgetRepository {
       .from(files)
       .groupBy(files.bookId, files.textFileId)
       .having(and(eq(count(files.resetAt), count()), eq(min(files.resetAt), max(files.resetAt))))
-      .orderBy(desc(min(files.resetAt)), asc(files.bookId), asc(files.textFileId))
-      .limit(RESUME_RESET_LIMIT);
+      .orderBy(desc(min(files.resetAt)), asc(files.bookId), asc(files.textFileId));
+    const rows = await (limit ? query.limit(limit) : query);
 
     return rows.map(({ bookId, fileIds, textFileId, resetAt }) => ({
       bookId,
@@ -408,55 +444,61 @@ export class DashboardWidgetRepository {
   async withResumePositions(userId: number, current: CurrentlyReadingBook[]): Promise<EnveResumeBook[]> {
     if (!current.length) return [];
     const fileIds = new Set(current.flatMap((book) => [book.readFileId, book.readAlongFileId, book.fileId]).filter((id): id is number => id != null));
+    const audioIds = current.filter((book) => book.hasAudio).map((book) => book.bookId);
+    return this.readPositions(this.db, userId, current, inArray(bookFiles.id, [...fileIds]), audioIds);
+  }
+
+  private async readPositions<T extends { bookId: number }>(
+    db: Pick<Db, 'select'>,
+    userId: number,
+    current: T[],
+    textScope: SQL,
+    audioIds: number[],
+  ): Promise<Array<T & EnveBookPositions>> {
     const audio = audiobookProgress;
     const text = readingProgress;
-    const [pages, tracks] = await Promise.all([
-      this.db
-        .select({
-          bookId: bookFiles.bookId,
-          fileId: text.bookFileId,
-          percentage: text.percentage,
-          cfi: text.cfi,
-          pageNumber: text.pageNumber,
-          updatedAt: text.updatedAt,
-          textUpdatedAt: text.textUpdatedAt,
-          positionSeconds: text.positionSeconds,
-          mediaOverlaySectionIndex: text.mediaOverlaySectionIndex,
-          mediaOverlayFragment: text.mediaOverlayFragment,
-          narrationUpdatedAt: text.narrationUpdatedAt,
-          narrationPercentage: text.narrationPercentage,
-        })
-        .from(text)
-        .innerJoin(bookFiles, eq(bookFiles.id, text.bookFileId))
-        .where(and(eq(text.userId, userId), inArray(text.bookFileId, [...fileIds]), eq(bookFiles.role, 'content')))
-        .orderBy(asc(text.bookFileId)),
-      this.db
-        .select({
-          bookId: bookFiles.bookId,
-          currentFileId: audio.currentFileId,
-          positionSeconds: audio.positionSeconds,
-          percentage: audio.percentage,
-          updatedAt: audio.capturedAt,
-          revision: audio.revision,
-          trackId: bookFiles.id,
-          publicId: bookFiles.publicId,
-          durationSeconds: bookFiles.durationSeconds,
-          sortOrder: bookFiles.sortOrder,
-          format: bookFiles.format,
-          absolutePath: bookFiles.absolutePath,
-        })
-        .from(bookFiles)
-        .leftJoin(audio, and(eq(bookFiles.bookId, audio.bookId), eq(audio.userId, userId)))
-        .where(
-          and(
-            eq(bookFiles.role, 'content'),
-            inArray(
-              bookFiles.bookId,
-              current.filter((book) => book.hasAudio).map((book) => book.bookId),
-            ),
-          ),
-        ),
-    ]);
+    const pageQuery = db
+      .select({
+        bookId: bookFiles.bookId,
+        fileId: text.bookFileId,
+        percentage: text.percentage,
+        cfi: text.cfi,
+        pageNumber: text.pageNumber,
+        updatedAt: text.updatedAt,
+        textUpdatedAt: text.textUpdatedAt,
+        positionSeconds: text.positionSeconds,
+        mediaOverlaySectionIndex: text.mediaOverlaySectionIndex,
+        mediaOverlayFragment: text.mediaOverlayFragment,
+        narrationUpdatedAt: text.narrationUpdatedAt,
+        narrationPercentage: text.narrationPercentage,
+      })
+      .from(text)
+      .innerJoin(bookFiles, eq(bookFiles.id, text.bookFileId))
+      .where(and(eq(text.userId, userId), textScope, eq(bookFiles.role, 'content')))
+      .orderBy(asc(text.bookFileId));
+    const trackQuery = db
+      .select({
+        bookId: bookFiles.bookId,
+        currentFileId: audio.currentFileId,
+        positionSeconds: audio.positionSeconds,
+        percentage: audio.percentage,
+        updatedAt: audio.capturedAt,
+        revision: audio.revision,
+        operationId: audio.operationId,
+        manifestRevision: audio.manifestRevision,
+        trackId: bookFiles.id,
+        publicId: bookFiles.publicId,
+        durationSeconds: bookFiles.durationSeconds,
+        sortOrder: bookFiles.sortOrder,
+        format: bookFiles.format,
+        absolutePath: bookFiles.absolutePath,
+      })
+      .from(bookFiles)
+      .leftJoin(audio, and(eq(bookFiles.bookId, audio.bookId), eq(audio.userId, userId)))
+      .where(
+        and(eq(bookFiles.role, 'content'), inArray(bookFiles.bookId, audioIds), inArray(sql<string>`lower(${bookFiles.format})`, AUDIO_FORMAT_LIST)),
+      );
+    const [pages, tracks] = db === this.db ? await Promise.all([pageQuery, trackQuery]) : ([await pageQuery, await trackQuery] as const);
     const positions = new Map<number, EnveResumeBook['positions']>();
     for (const { bookId, updatedAt, textUpdatedAt, narrationUpdatedAt, ...entry } of pages) {
       const list = positions.get(bookId) ?? [];
@@ -502,6 +544,8 @@ export class DashboardWidgetRepository {
             percentage: track.percentage,
             updatedAt: track.updatedAt.toISOString(),
             revision: track.revision,
+            operationId: track.operationId,
+            manifestRevision: track.manifestRevision,
             totalDurationMs,
             globalPositionMs: elapsed === null ? null : elapsed + Math.round(track.positionSeconds * 1000),
           });

@@ -2,6 +2,7 @@ import { ClubMeetingService } from './club-meeting.service';
 import { ClubHistoryService } from './club-history.service';
 import { Body, Query, Controller, Get, Post, Param, ParseIntPipe, Header, HttpCode } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { ResolvesMergedBook } from '../../common/decorators/resolves-merged-book.decorator';
 import type { RequestUser } from '../../common/types/request-user';
 import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorator';
 import { ClubService } from './club.service';
@@ -39,6 +40,7 @@ export class ClubController {
   }
 
   @Get('reading/:bookId')
+  @ResolvesMergedBook({ params: ['bookId'] })
   @Header('Cache-Control', 'private, no-store')
   readingClubs(@CurrentUser() user: RequestUser, @Param('bookId', ParseIntPipe) bookId: number) {
     return this.clubs.readingClubs(user, bookId);
@@ -150,6 +152,7 @@ export class ClubController {
   }
 
   @Post(':id/nominate')
+  @ResolvesMergedBook({ body: ['bookId'] })
   nominate(@CurrentUser() user: RequestUser, @Param('id', ParseIntPipe) id: number, @Body() input: NominateDto) {
     return this.clubs.nominate(user, id, input.bookId);
   }

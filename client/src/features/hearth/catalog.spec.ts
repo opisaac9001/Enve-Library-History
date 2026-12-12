@@ -62,6 +62,8 @@ it('links each mode of a mixed book to its own file and position', () => {
       percentage: 55,
       updatedAt: '2026-12-12T09:00:00Z',
       revision: 1,
+      operationId: null,
+      manifestRevision: null,
     },
   })
   expect(book.actions).toEqual([

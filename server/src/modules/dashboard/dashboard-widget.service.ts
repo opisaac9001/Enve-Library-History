@@ -199,6 +199,11 @@ export class DashboardWidgetService implements OnModuleInit, OnModuleDestroy {
     return { ...data, books: await this.withCoverVersions(data.books) };
   }
 
+  async getPositions(user: RequestUser, bookIds: number[]) {
+    const libraries = await this.libraryService.findAccessibleLibraryIds(user);
+    return this.widgetRepo.getPositions(user.id, bookIds, libraries, this.getContentFilters(user));
+  }
+
   async getResumeBooks(user: RequestUser): Promise<NonNullable<EnveHearth['currentlyReading']>> {
     const libraries = await this.getLibraryIds(user, 'shelves');
     this.readingAttemptEvents.flushPendingChanges(user.id);

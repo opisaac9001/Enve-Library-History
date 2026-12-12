@@ -66,8 +66,9 @@ describe('Book merge (e2e)', () => {
   }
 
   async function adminUserId(): Promise<number> {
-    const [row] = await ctx.db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.isSuperuser, true)).limit(1);
-    return row.id;
+    const response = await ctx.app.inject({ method: 'GET', url: '/api/v1/auth/me', headers: authHeader(ctx.adminToken) });
+    expect(response.statusCode).toBe(200);
+    return response.json<{ id: number }>().id;
   }
 
   /** A library with one folder book per entry, scanned. Returns each book's id in order. */

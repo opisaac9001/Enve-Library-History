@@ -59,8 +59,7 @@ export class BookmarkService {
     if (dto.page != null) return this.createPageBookmark(bookId, user, dto.page, dto, file);
     if (dto.cfi == null) throw new BadRequestException('Provide exactly one of cfi or page');
     const createData = this.buildCreateData(dto);
-    // Released iOS builds send a CFI without its file, and device sync cannot place a bookmark it
-    // cannot tie to a file.
+    // Older iOS versions omit the source file needed for device sync.
     if (createData.bookFileId == null && createData.cfi) {
       createData.bookFileId = await this.bookmarkRepo.findLikelySourceFileId(user.id, bookId);
     }
@@ -77,10 +76,10 @@ export class BookmarkService {
     const row = await this.bookmarkRepo.create(user.id, bookId, createData);
     if (row) return BookmarkResponseDto.from(row);
 
-    // The insert conflicted: either a tombstone still owns this location and has to
-    // come back to life, or another request created the same bookmark first.
+    // A deleted CFI still owns its location.
     const restored = await this.bookmarkRepo.restoreAtLocation(user.id, bookId, location, {
       title: createData.title,
+      note: createData.note,
       origin: 'web',
       devicePos: null,
       pageno: null,
@@ -131,7 +130,7 @@ export class BookmarkService {
     const existing = await this.bookmarkRepo.findLivePage(user.id, bookId, location);
     if (existing) return BookmarkResponseDto.from(existing);
 
-    const row = await this.bookmarkRepo.createPage(user.id, bookId, { ...location, title: dto.title });
+    const row = await this.bookmarkRepo.createPage(user.id, bookId, { ...location, title: dto.title, note: dto.note });
     if (row) return BookmarkResponseDto.from(row);
 
     // Another request took the page between the lookup and the insert.
@@ -140,10 +139,11 @@ export class BookmarkService {
     throw new ConflictException(BOOKMARK_CONFLICT_MESSAGE);
   }
 
-  private buildCreateData(dto: CreateBookmarkDto): Pick<NewBookmark, 'cfi' | 'title' | 'positionSeconds' | 'bookFileId'> {
+  private buildCreateData(dto: CreateBookmarkDto): Pick<NewBookmark, 'cfi' | 'title' | 'note' | 'positionSeconds' | 'bookFileId'> {
     return {
       cfi: dto.cfi,
       title: dto.title,
+      note: dto.note,
       positionSeconds: null,
       bookFileId: dto.bookFileId ?? null,
     };

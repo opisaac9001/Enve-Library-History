@@ -129,6 +129,8 @@ The starter requires a clean Git checkout so the source link identifies the vers
 
 The direct connection requires a player build that lists **Enve Library**. Store releases can lag behind the source. See the [player API and troubleshooting guide](enve/PLAYER_API.md) for discovery, sign-in, resume and playback.
 
+Building a client? The [player route directory](enve/PLAYER_API.md#player-route-directory) lists the calls available on your server, including private ratings, club meetings and reading statistics. [Check up to 50 books at once](enve/PLAYER_API.md#refresh-downloaded-books) to reconcile offline progress, even for books that have left Hearth.
+
 You can finish listening and keep reading from the same page. Hearth keeps the unfinished format in view. If one device has been offline, let it sync before clearing a position elsewhere. [Check a round trip between two devices](enve/GUIDE.md#check-sync-between-devices).
 
 In Enve Book Player builds with integrated Book Clubs, your library login also opens your clubs. Use **Settings → Book Clubs** on iOS or **Library → More → Book Clubs** on Android. [Start a club, invite another reader or share a passage](enve/GUIDE.md#book-club-connections).

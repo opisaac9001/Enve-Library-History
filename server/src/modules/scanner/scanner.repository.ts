@@ -928,6 +928,16 @@ export class ScannerRepository {
     absorbDuplicate?: (tx: DbTransaction) => Promise<boolean>;
   }): Promise<{ bookId: number; libraryId: number; duplicateBookId: number } | null> {
     return this.db.transaction(async (tx) => {
+      const ids = [input.sourceBookId, input.duplicateBookId];
+      await tx.select({ id: books.id }).from(books).where(inArray(books.id, ids)).orderBy(asc(books.id)).for('update');
+      // A file event maps only one pair of paths. Let the full scanner reconcile multi-file books.
+      const [companion] = await tx
+        .select({ id: bookFiles.id })
+        .from(bookFiles)
+        .where(and(inArray(bookFiles.bookId, ids), ne(bookFiles.id, input.sourceFileId), ne(bookFiles.id, input.duplicateFileId)))
+        .limit(1);
+      if (companion) return null;
+
       const [source] = await tx
         .select({
           bookId: books.id,

@@ -16,6 +16,17 @@ All paths below start at the library address plus `/api/v1`. The server handles 
 
 Use the final server URL. If the probe redirects or returns an HTML login page, check the proxy address and access rules. A 401 after token renewal requires a new login. A 403 can indicate insufficient permission. Never put passwords or refresh tokens in URLs, screenshots or logs.
 
+### Player route directory
+
+When the probe lists `player-api-v1`, request `GET /enve/endpoints` without credentials. The response contains `apiVersion`, `basePath`, `limits` and a `routes` object keyed by HTTP method. Check for a method and its literal path template before offering an optional action. For example, `routes.PATCH` includes `books/{bookId}/personal-rating`.
+
+Keep the library URL’s trailing slash, append `basePath` once and substitute encoded path segments. A library at `https://example.org/books/` serves the route directory at `https://example.org/books/api/v1/enve/endpoints`. Use the configured library origin for all requests. The directory contains no account data. Each method still checks the session, permissions and library access.
+
+- Browse with `POST /libraries/{libraryId}/books` and `{"pagination":{"page":0,"size":200}}`. Pages are zero-based. Stop at the returned total or a short page. The largest permitted starting offset is `limits.catalogOffset` (1,000,000). At 200 books per page the last legal page is 5,000. Other APIs can have smaller limits.
+- Use `POST /books/query` with the same pagination body to browse across the signed-in reader’s libraries. The total is scoped to that account.
+- Search with `GET /books/search?q=voyage&limit=20`. For a reader’s own rating, send `{"rating":4.5}` or `{"rating":null}` to `PATCH /books/{bookId}/personal-rating`. The service accepts half-star increments from 0.5 through 5. A locked rating returns 409. Shared metadata editing has separate permissions.
+- The [player route source](../packages/types/src/player-api.ts) is checked against registered server routes. Administrators who enable `SWAGGER_ENABLED=true` can also inspect the server’s OpenAPI document at `/api/docs-json` or browse `/api/docs`, relative to the library root.
+
 ### Single sign-on
 
 For sign-in through the system browser, register `com.enve.library://oauth2-callback` with the identity provider alongside the web callback. Use the exact spelling without a trailing slash. The server setting `NATIVE_REDIRECT_URI` overrides this value for custom app builds. Leave it unset for Enve Book Player.
@@ -56,6 +67,62 @@ For example, a text position for file 7 looks like this.
 
 Use `readFileId` for the selected readable edition and `audioFile.id` to open the audiobook. A book may have an audio file and no saved listening position. The server supplies `audioPosition.totalDurationMs` when it knows the duration of every track. Hearth reports `audioPosition.globalPositionMs` only when the durations preceding the current track are known. Keep the track-relative position if this is null. Never use a different edition’s CFI or write the initial page while restoring progress.
 
+### Refresh downloaded books
+
+With `position-batch-v1`, send `POST /enve/positions` using the signed-in reader’s Bearer token and JSON such as `{"bookIds":[42,91]}`. This is a read. Supply 1 to `limits.positionBatch` (50) distinct positive integer IDs. The response contains one entry per requested ID in the same order, including completed books and titles outside Hearth.
+
+```json
+{
+  "books": [
+    {
+      "bookId": 42,
+      "canonicalBookId": 51,
+      "status": "available",
+      "positions": [],
+      "audioFile": null,
+      "audioPosition": null,
+      "resets": [
+        {
+          "bookId": 51,
+          "fileIds": [76],
+          "kind": "text",
+          "resetAt": "2026-07-04T18:30:00.000Z"
+        }
+      ]
+    },
+    { "bookId": 91, "status": "unavailable" }
+  ]
+}
+```
+
+In this example book 42 was merged into 51. Match the reply by the requested ID, then use the canonical ID on the same server. A missing or inaccessible book reveals no merge target. Keep unsent edits separate until access is restored. Empty positions and null audio alone never mean “clear this book”.
+
+Each saved text or narrated-file position carries its file ID and independent edit times. Audio includes the stable asset, track seconds, revision and capture time in `updatedAt`. Global milliseconds may be null if a track duration is unknown. The last write’s `operationId` and `manifestRevision` may be null on older saves. Fetch the current manifest before replaying an audio edit. Apply an explicit reset only to the indicated format and files, respecting later local edits. Write text progress with `PUT /reading-progress` in groups of up to `limits.readingProgressWrites` (25). Audio writes use the revision protocol above.
+
+### Bookmarks, private notes and goals
+
+- With `bookmark-notes-v1`, one `POST /books/{bookId}/bookmarks` can save a title, position and optional `note`. Include `bookFileId` and either an EPUB `cfi` or a zero-based PDF `page`. Notes are trimmed and limited to 4,000 characters. Retrying a live bookmark preserves its current title and note. Send edits to `PATCH /books/{bookId}/bookmarks/{bookmarkId}`. A blank note or null clears it. Restoring a deleted CFI preserves its old note when the field is omitted.
+- For one private note on the entire book, use GET or PATCH on `/books/{bookId}/personal-note`. Send `{"note":"Check the map on page 17"}` or `{"note":null}` to clear it.
+- With `book-journal`, list private entries using `GET /books/{bookId}/journal`. POST a UUID `clientId` and a nonblank `body` to the same path. Optional fields include `quote`, `chapterTitle`, `positionPercent`, `cfi` and `positionSeconds`. PATCH or DELETE the entry at `/journal/{clientId}` under the same book. List discarded entries with `?status=trashed`. POST to the entry’s `/restore` path to recover it.
+- Preview up to ten journal entries at a time with `POST /books/{bookId}/journal/import`. Include `accountId`, `source` (`club` or `markdown`), `title`, `entries` and `apply:false`. Send the reviewed selection with `apply:true` to save it privately.
+- With `yearly-reading-goals`, read the account and current goals from `GET /auth/me`. Send the full revised goals map with `PATCH /users/me/settings`, for example `{"accountId":7,"expectedYearlyGoals":{"2025":20},"settings":{"yearlyReadingGoals":{"2025":20,"2026":24}}}`. Use an empty expected map for a first goal. Targets are 1 to 1,000 books. On 409, reload and confirm the change. Read progress at `GET /dashboard/widgets/reading-goal`.
+
+### Reading and listening statistics
+
+With `player-statistics-v1`, the following GET paths under `/user-statistics/` accept `days` from 1 to 3,650 (default 30) and optional repeated library IDs, for example `daily-reading?days=90&libraryIds=2&libraryIds=4`. All data belongs to the current reader. Dates use that reader’s time zone.
+
+| Path                               | Result                                                                                                        |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `daily-reading`, `reading-heatmap` | One row per day including quiet days, with elapsed seconds, progress delta, event count and source totals     |
+| `reading-source-distribution`      | Total seconds and nonempty source slices                                                                      |
+| `peak-hours`, `favorite-days`      | 24 hourly or seven weekday rows with seconds by source and format. Sunday is 0                                |
+| `completion-timeline`              | Monthly completion counts, including rereads                                                                  |
+| `progress-funnel`                  | Books started, reaching 25%, 50%, 75% and completed. Add `comparePrevious=true` for the previous equal period |
+| `completion-latency`               | Day buckets, median and 75th and 90th percentiles for completions with known start dates                      |
+| `genre-reading-time`               | Up to 30 genres by seconds, with source totals                                                                |
+
+Daily and weekday charts split sessions at local midnight. Peak hours and genres use the start of each session. A book can contribute to multiple genres.
+
 ### Discover and Up next
 
 Check for `discover-v1` and `queue-v1` in `GET /enve`. Use a signed-in user session for these requests. Both reads are private and return `Cache-Control: private, no-store`.
@@ -73,6 +140,8 @@ The [edition contract](../packages/types/src/discovery.ts) gives each book an `i
 
 Writes return 204. On 404, refresh the list before offering another move. A 409 means all 100 slots hold accessible books. After a change, the authenticated `/scan` socket emits `queue:changed` to the owner without book data. Refresh on this event or reconnect. See [queue types](../packages/types/src/queue.ts).
 
+Queue additions, moves and removals accept merged book IDs, including the `beforeBookId` anchor. Refresh the queue after a merge. Inaccessible targets stay hidden.
+
 ### Book Clubs
 
 For servers advertising `clubs`, use the signed-in reader’s library session for all club requests. Keep each request and any cached results bound to the same profile, source and user. Drop them on account change. See the [club guide](GUIDE.md#book-club-connections) for mobile navigation and standalone data.
@@ -83,6 +152,19 @@ For servers advertising `clubs`, use the signed-in reader’s library session fo
 - On `POST /clubs/{id}/start`, include `expectedCurrentPickId` with the current pick ID or explicit null when there is no read. On 409, reload the ballot and confirm any replacement again. Omission preserves the original behavior for older clients.
 - Hosts can page through `GET /clubs/{id}/members`. Each response has up to 25 eligible `members` with `id` and `name`. Use `?after={next}` until `next` is null. After confirmation send `POST /clubs/{id}/transfer` with `{"userId":42}`. On 204 clear cached invitations and reload host controls. On 409 fetch the candidates again.
 - Request past reads from `GET /clubs/{id}/archive` and individual discussions from `GET /clubs/{id}/archive/{pickId}`. Paginate posts using `GET /clubs/{id}/reads/{pickId}/posts?checkpoint=50&before={messageId}`. Discard stale pages on rewind or loss of access.
+
+The remaining room actions use POST under `/clubs/{id}/`. Refresh the room after each mutation. A nomination or a lookup of reading clubs accepts the former ID of a merged book when the reader can access its replacement.
+
+| Action           | Request body                                          |
+| ---------------- | ----------------------------------------------------- |
+| `nominate`       | `bookId`                                              |
+| `vote`, `finish` | `pickId`                                              |
+| `checkpoint`     | `pickId`, `checkpoint`                                |
+| `meeting`        | `pickId`, `checkpoint`, `startsAt` in UTC ending in Z |
+| `attend`         | `pickId`, `meetingId`, boolean `attending`            |
+| `cancel`         | `pickId`, `meetingId`                                 |
+| `remove-post`    | `pickId`, `messageId`                                 |
+| `leave`          | Empty                                                 |
 
 ### Listening and export
 

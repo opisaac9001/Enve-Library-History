@@ -954,7 +954,7 @@ describe('Book API contract (e2e)', { timeout: SCENARIO_TIMEOUT_MS }, () => {
           const listing = await ctx.app.inject({
             method: 'POST',
             url: '/api/v1/books/query',
-            headers: authHeader(ctx.adminToken),
+            headers: authHeader(crossLibraryUser.accessToken),
             payload: { pagination: { page: 0, size: 200 } },
           });
 

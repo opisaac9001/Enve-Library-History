@@ -75,7 +75,7 @@ export class BookmarkRepository {
   }
 
   /** Null when a live bookmark already holds the page; a deleted one never blocks it. */
-  async createPage(userId: number, bookId: number, data: PageBookmarkLocation & Pick<NewBookmark, 'title'>): Promise<BookmarkRow | null> {
+  async createPage(userId: number, bookId: number, data: PageBookmarkLocation & Pick<NewBookmark, 'title' | 'note'>): Promise<BookmarkRow | null> {
     const [row] = await this.db
       .insert(bookmarks)
       .values({
@@ -86,6 +86,7 @@ export class BookmarkRepository {
         cfi: null,
         positionSeconds: null,
         title: data.title,
+        note: data.note,
       })
       .onConflictDoNothing()
       .returning();
@@ -124,7 +125,7 @@ export class BookmarkRepository {
     return null;
   }
 
-  async create(userId: number, bookId: number, data: Pick<NewBookmark, 'cfi' | 'title' | 'positionSeconds' | 'bookFileId'>) {
+  async create(userId: number, bookId: number, data: Pick<NewBookmark, 'cfi' | 'title' | 'note' | 'positionSeconds' | 'bookFileId'>) {
     const [row] = await this.db
       .insert(bookmarks)
       .values({
@@ -133,6 +134,7 @@ export class BookmarkRepository {
         bookFileId: data.bookFileId ?? null,
         cfi: data.cfi ?? null,
         title: data.title,
+        note: data.note,
         positionSeconds: data.positionSeconds ?? null,
       })
       .onConflictDoNothing()

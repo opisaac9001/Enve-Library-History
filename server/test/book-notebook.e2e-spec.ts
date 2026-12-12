@@ -465,7 +465,8 @@ describe('Book notebook (e2e)', { timeout: 120_000 }, () => {
       expect(await post({ title: 'Huge', page: 2_147_483_648, bookFileId: pdfId })).toBe(400);
       expect(await post({ title: '', page: 1, bookFileId: pdfId })).toBe(400);
       expect(await post({ page: 1, bookFileId: pdfId })).toBe(400);
-      expect(await post({ title: 'With a note', page: 1, bookFileId: pdfId, note: 'later' })).toBe(400);
+      expect(await post({ title: 'Invalid note', page: 1, bookFileId: pdfId, note: 12 })).toBe(400);
+      expect(await post({ title: 'With a note', page: 1, bookFileId: pdfId, note: 'later' })).toBe(201);
       expect(await post({ title: 'Wrong field', pageIndex: 1, bookFileId: pdfId })).toBe(400);
       expect(await post({ title: 'Other book', page: 1, bookFileId: otherBookPdf })).toBe(400);
       expect(await post({ title: 'An EPUB', page: 1, bookFileId: bookA.bookFileId })).toBe(400);

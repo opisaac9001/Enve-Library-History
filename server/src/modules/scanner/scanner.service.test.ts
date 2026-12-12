@@ -3174,6 +3174,36 @@ describe('missing book restoration', () => {
 });
 
 describe('cross-library transfer', () => {
+  it.each(['absent', 'different', 'same'])('only moves a missing mixed book when its companion file matches (%s)', async (companion) => {
+    const audio = makeBookFile({ id: 500, bookId: 42, absolutePath: '/source/Mixed/book.m4b', format: 'm4b', fileHash: 'audio', ino: 4242n });
+    const epub = makeBookFile({ id: 501, bookId: 42, absolutePath: '/source/Mixed/book.epub', fileHash: 'epub', ino: 4545n });
+    const repo = makeRepo({
+      findLibraryFolders: vi.fn().mockResolvedValue([{ id: 22, path: '/dest', libraryId: 2 }]),
+      findBookFilesByBookId: vi.fn().mockResolvedValue([audio, epub]),
+      findBookFileWithContextByIno: vi
+        .fn()
+        .mockResolvedValue({ file: audio, libraryId: 1, bookStatus: 'present', folderPath: '/source/Mixed', libraryFolderPath: '/source' }),
+      moveBookToLibrary: vi.fn().mockResolvedValue({ id: 42, libraryId: 2, libraryFolderId: 22, folderPath: '/dest/Mixed', status: 'present' }),
+    });
+    const incoming = [makeFileStat({ absolutePath: '/dest/Mixed/book.m4b', relPath: 'Mixed/book.m4b', ino: 4242n, format: 'm4b' })];
+    if (companion !== 'absent')
+      incoming.push(makeFileStat({ absolutePath: '/dest/Mixed/book.epub', relPath: 'Mixed/book.epub', ino: 4545n, format: 'epub' }));
+    mockFindCandidates.mockResolvedValue({
+      candidates: [makeCandidate('/dest/Mixed', incoming)],
+      skippedDirs: new Set(),
+      unchangedDirs: new Set(),
+      dirMtimes: new Map(),
+    });
+    mockStat.mockRejectedValue(Object.assign(new Error('not found'), { code: 'ENOENT' }));
+    mockFingerprint.mockImplementation((path) => Promise.resolve(path.endsWith('m4b') || companion === 'different' ? 'audio' : 'epub'));
+
+    const done = awaitScan(repo);
+    await makeService(repo).service.startScan(2, 'manual');
+    await done;
+    expect(repo.moveBookToLibrary).toHaveBeenCalledTimes(companion === 'same' ? 1 : 0);
+    expect(repo.createBook).toHaveBeenCalledTimes(companion === 'same' ? 0 : 1);
+  });
+
   it('creates a destination book when only some tracks moved out of an existing source book', async () => {
     const movedTrack = makeFileStat({
       absolutePath: '/library/Topic/moved.mp3',

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { ClubHostCandidates, ClubRoom } from '@bookorbit/types';
 import { clubMembers, clubMessages, clubs, audiobookProgress, readingProgress, userBookStatus, users } from '../src/db/schema';
+import { BookConsolidationService } from '../src/modules/book-consolidation/book-consolidation.service';
 import { createEpubFixture } from './e2e/authorization-matrix/authorization-matrix-fixture-builder';
 import {
   authHeader,
@@ -129,6 +130,33 @@ describe('Native library clubs', { timeout: 90000 }, () => {
     expect((await call(host, room + '/finish', { pickId })).statusCode).toBe(403);
     expect((await view(reader)).current).toMatchObject({ id: pickId, progress: 100 });
     expect((await call(reader, room + '/finish', { pickId })).statusCode).toBe(204);
+  });
+
+  it('resolves merged books for nominations and reading clubs without bypassing library or membership checks', async () => {
+    const library = await createLibraryWithFolder(ctx, { name: randomUUID() });
+    const target = await createEpubFixture(library.folderPath, 'target.epub', { title: 'The Long Road' });
+    const source = await createEpubFixture(library.folderPath, 'source.epub', { title: 'The Old Road' });
+    await triggerAndWaitForLibraryScan(ctx, library.libraryId);
+    const { bookId: targetBookId } = await locateBookByAbsolutePath(ctx, target);
+    const { bookId: sourceBookId } = await locateBookByAbsolutePath(ctx, source);
+    const service = ctx.app.get(BookConsolidationService);
+    await ctx.db.transaction((tx) => service.consolidate(tx, { targetBookId, sourceBookId, destination: null, mergedByUserId: null }));
+
+    const [host, guest, outsider] = await Promise.all(Array.from({ length: 3 }, () => createUserAndLogin(ctx, { permissions: [] })));
+    for (const account of [host, outsider]) await grantLibraryAccess(ctx, account.userId, library.libraryId);
+    const room = 'clubs/' + (await send(host, 'clubs', { name: 'Road readers' }, 201)).id;
+    await send(guest, 'clubs/join', await send(host, room + '/invite', {}, 201), 201);
+    const nomination = { bookId: sourceBookId };
+    await send(guest, room + '/nominate', nomination, 404);
+    await send(outsider, room + '/nominate', nomination, 404);
+    const { id: pickId } = await send(host, room + '/nominate', nomination, 201);
+    expect((await send(host, room)).ballot).toMatchObject([{ id: pickId, bookId: targetBookId }]);
+    await send(host, room + '/start', { pickId });
+
+    const reading = 'clubs/reading/' + sourceBookId;
+    expect(await send(host, reading)).toMatchObject([{ name: 'Road readers', host: true }]);
+    expect(await send(outsider, reading)).toEqual([]);
+    await send(guest, reading, undefined, 404);
   });
 
   it('keeps club shelves, meetings, print checkpoints and the archive scoped to members and book access', async () => {

@@ -12,6 +12,8 @@ import {
   type ValidatorConstraintInterface,
 } from 'class-validator';
 
+import { BookmarkNoteDto } from './bookmark-note.dto';
+
 /** Largest value the `page_index` integer column holds. */
 export const BOOKMARK_PAGE_INDEX_MAX = 2_147_483_647;
 
@@ -39,7 +41,7 @@ class PageRequiresBookFileConstraint implements ValidatorConstraintInterface {
   }
 }
 
-export class CreateBookmarkDto {
+export class CreateBookmarkDto extends BookmarkNoteDto {
   @IsOptional()
   @IsInt()
   @Min(1)
@@ -58,8 +60,7 @@ export class CreateBookmarkDto {
   @Max(BOOKMARK_PAGE_INDEX_MAX)
   page?: number;
 
-  // Anchored to an always-present property so the class-level checks run even when cfi/page are
-  // absent (an @IsOptional property short-circuits its own validators).
+  // Optional locations skip validation when absent, so check the pair on the required title.
   @Validate(ExactlyOneLocationConstraint)
   @Validate(PageRequiresBookFileConstraint)
   @IsString()
