@@ -70,6 +70,12 @@ export class AudiobookService {
     };
   }
 
+  async getPlaybackSnapshot(bookId: number, user: RequestUser) {
+    const state = await this.getPlaybackState(bookId, user);
+    const resetAt = state ? null : await this.repo.findPlaybackReset(user.id, bookId);
+    return { state, resetAt };
+  }
+
   async getPlaybackState(bookId: number, user: RequestUser): Promise<AudiobookPlaybackState | null> {
     const context = await this.loadManifestContext(bookId, user);
     const row = await this.repo.findPlaybackState(user.id, bookId);

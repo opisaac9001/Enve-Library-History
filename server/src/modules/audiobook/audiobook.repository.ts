@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { isAudioFormat } from '@bookorbit/types';
-import { and, asc, eq, gte, isNotNull, isNull, lte, sql } from 'drizzle-orm';
+import { AUDIO_FORMAT_LIST, isAudioFormat } from '@bookorbit/types';
+import { and, asc, count, eq, gte, inArray, isNotNull, isNull, lte, max, min, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 import { DB } from '../../db';
@@ -55,6 +55,19 @@ export class AudiobookRepository {
       .where(and(eq(audiobookProgress.userId, userId), eq(audiobookProgress.bookId, bookId)))
       .limit(1);
     return row ?? null;
+  }
+
+  async findPlaybackReset(userId: number, bookId: number) {
+    // A single reset stamps every track together. Merged books may have unrelated reset times.
+    const { resetAt } = koreaderProgressResets;
+    const [reset] = await this.db
+      .select({ resetAt: min(resetAt) })
+      .from(bookFiles)
+      .leftJoin(koreaderProgressResets, and(eq(koreaderProgressResets.userId, userId), eq(koreaderProgressResets.bookFileId, bookFiles.id)))
+      .leftJoin(audiobookProgress, and(eq(audiobookProgress.userId, userId), eq(audiobookProgress.bookId, bookFiles.bookId)))
+      .where(and(eq(bookFiles.bookId, bookId), inArray(sql<string>`lower(${bookFiles.format})`, AUDIO_FORMAT_LIST), isNull(audiobookProgress.bookId)))
+      .having(and(eq(count(resetAt), count()), eq(min(resetAt), max(resetAt))));
+    return reset?.resetAt ?? null;
   }
 
   async findBlockingReset(userId: number, bookId: number, fileId: number, capturedAt: Date) {

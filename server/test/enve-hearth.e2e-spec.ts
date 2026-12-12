@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { BookRepository } from '../src/modules/book/book.repository';
 import type { EnveHearth } from '@bookorbit/types';
-import { audiobookProgress, bookFiles, readingProgress, userBookStatus } from '../src/db/schema';
+import { audiobookProgress, bookFiles, koreaderProgressResets, readingProgress, userBookStatus } from '../src/db/schema';
 import { createEpubFixture, writeFixtureFile } from './e2e/reader-state-isolation/reader-state-isolation-fixture-builder';
 import {
   authHeader,
@@ -77,6 +77,42 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
     expect((await home(owner))?.[0]?.audioPosition).toMatchObject({ globalPositionMs: null, totalDurationMs: null });
   });
 
+  it('only reports a playback reset covering all current tracks for the requesting listener', async () => {
+    const library = await createLibraryWithFolder(ctx, { mode: 'book_per_folder' });
+    const first = await writeFixtureFile(library.folderPath, 'South/Track 1.m4b', Buffer.alloc(512));
+    const second = await writeFixtureFile(library.folderPath, 'South/Track 2.m4b', Buffer.alloc(513));
+    const moved = await writeFixtureFile(library.folderPath, 'West/Track 3.m4b', Buffer.alloc(514));
+    await triggerAndWaitForLibraryScan(ctx, library.libraryId);
+    const track = await locateBookByAbsolutePath(ctx, first);
+    const other = await locateBookByAbsolutePath(ctx, second);
+    expect(other.bookId).toBe(track.bookId);
+    const reader = await createUserAndLogin(ctx);
+    const peer = await createUserAndLogin(ctx);
+    for (const listener of [reader, peer]) await grantLibraryAccess(ctx, listener.userId, library.libraryId, 'viewer');
+    const url = '/api/v1/audiobooks/' + track.bookId + '/playback-state';
+    const readReset = async (listener: TestUserSession) => {
+      const res = await ctx.app.inject({ method: 'GET', url, headers: authHeader(listener.accessToken) });
+      expect(res.statusCode).toBe(204);
+      expect(res.body).toBe('');
+      expect(res.headers['cache-control']).toBe('private, no-store');
+      return res.headers['x-enve-playback-reset-at'];
+    };
+
+    await ctx.db.insert(koreaderProgressResets).values({ userId: reader.userId, bookFileId: track.bookFileId, resetAt: new Date('2026-01-01') });
+    expect(await readReset(reader)).toBeUndefined();
+    await ctx.db.insert(koreaderProgressResets).values({ userId: reader.userId, bookFileId: other.bookFileId, resetAt: new Date('2026-01-02') });
+    expect(await readReset(reader)).toBeUndefined();
+    const reset = await ctx.app.inject({ method: 'DELETE', url, headers: authHeader(reader.accessToken) });
+    expect(reset.statusCode).toBe(204);
+    expect(await readReset(reader)).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/);
+    expect(await readReset(peer)).toBeUndefined();
+
+    const movedTrack = await locateBookByAbsolutePath(ctx, moved);
+    expect(movedTrack.bookId).not.toBe(track.bookId);
+    await ctx.db.insert(audiobookProgress).values({ userId: reader.userId, bookId: track.bookId, currentFileId: movedTrack.bookFileId });
+    expect(await readReset(reader)).toBeUndefined();
+  });
+
   it('orders edits by device time across devices, including rewinds and equal percentages', async () => {
     const library = await createLibraryWithFolder(ctx, { mode: 'book_per_folder' });
     const path = await createEpubFixture(library.folderPath, 'North/North.epub', { title: 'North' });
@@ -105,6 +141,7 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
     const url = base + '/playback-state';
     const empty = await ctx.app.inject({ method: 'GET', url, headers });
     expect(empty.statusCode).toBe(204);
+    expect(empty.headers['x-enve-playback-reset-at']).toBeUndefined();
     const manifest = (await ctx.app.inject({ method: 'GET', url: base + '/manifest', headers })).json();
     const play = (minute: number, positionMs: number, baseRevision: number, operationId = randomUUID(), capturedAt = time(minute)) =>
       ctx.app.inject({
@@ -131,10 +168,14 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
     expect(resume?.positions[0]).toMatchObject({ fileId, percentage: 12, cfi: 'epubcfi(/6/4!/4/2:2)' });
 
     expect((await ctx.app.inject({ method: 'DELETE', url, headers })).statusCode).toBe(204);
+    const cleared = await ctx.app.inject({ method: 'GET', url, headers });
+    expect(cleared.statusCode).toBe(204);
+    expect(cleared.body).toBe('');
     for (const revision of [0, 2]) {
       const stale = await play(8, 35000, revision, operationId);
       expect(stale.statusCode).toBe(409);
       expect(stale.json()).toMatchObject({ errorCode: 'PLAYBACK_RESET', errorMeta: { resetAt: expect.any(String) } });
+      expect(cleared.headers['x-enve-playback-reset-at']).toBe(stale.json().errorMeta.resetAt);
       expect(Date.parse(stale.json().errorMeta.resetAt)).toBeGreaterThan(Date.parse(time(9)));
     }
     const repo = ctx.app.get(BookRepository);
@@ -145,6 +186,9 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
     const future = new Date(Date.now() + 86_400_000).toISOString();
     const fresh = await play(10, 3100, 0, randomUUID(), future);
     expect(fresh.json()).toMatchObject({ revision: 1, positionMs: 3100 });
+    const resumed = await ctx.app.inject({ method: 'GET', url, headers });
+    expect(resumed.statusCode).toBe(200);
+    expect(resumed.headers['x-enve-playback-reset-at']).toBeUndefined();
     expect(Date.parse(fresh.json().capturedAt)).toBeLessThanOrEqual(Date.now());
     const obsolete = await play(8, 35000, 0, operationId);
     expect(obsolete.statusCode).toBe(409);

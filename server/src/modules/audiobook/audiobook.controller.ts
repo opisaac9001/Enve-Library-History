@@ -92,9 +92,12 @@ export class AudiobookController {
     @CurrentUser() user: RequestUser,
     @Res({ passthrough: true }) reply: FastifyReply,
   ) {
-    const state = await this.service.getPlaybackState(bookId, user);
+    const { state, resetAt } = await this.service.getPlaybackSnapshot(bookId, user);
     reply.header('Cache-Control', 'private, no-store');
-    if (!state) reply.status(HttpStatus.NO_CONTENT);
+    if (!state) {
+      reply.status(HttpStatus.NO_CONTENT);
+      if (resetAt) reply.header('X-Enve-Playback-Reset-At', resetAt.toISOString());
+    }
     return state;
   }
 

@@ -1,7 +1,7 @@
 import { FileLockService } from '../../common/services/file-lock.service';
 import { createHash } from 'node:crypto';
 
-import { BadRequestException, ConflictException, PreconditionFailedException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, PreconditionFailedException } from '@nestjs/common';
 import { AUDIOBOOK_MANIFEST_SCHEMA, AUDIOBOOK_MANIFEST_VERSION, type AudiobookChapter } from '@bookorbit/types';
 
 import type { RequestUser } from '../../common/types/request-user';
@@ -75,6 +75,7 @@ function makeFixture() {
     findAudioFiles: vi.fn().mockResolvedValue(files),
     findAsset: vi.fn(),
     findPlaybackState: vi.fn().mockResolvedValue(null),
+    findPlaybackReset: vi.fn().mockResolvedValue(null),
     findBlockingReset: vi.fn().mockResolvedValue(null),
     createPlaybackState: vi.fn(),
     updatePlaybackState: vi.fn(),
@@ -186,6 +187,28 @@ describe('AudiobookService', () => {
 
     expect(manifest.revision).toMatch(/^[0-9a-f]{64}$/);
     expect(chaptersRepo.recordManifestRevision).toHaveBeenCalledWith(30, released, expect.any(String));
+  });
+
+  it('distinguishes a listener reset from missing playback and gives a resumed position priority', async () => {
+    const { service, repo } = makeFixture();
+    const resetAt = new Date('2026-01-30T12:00:00.123Z');
+    const user = makeUser();
+    expect(await service.getPlaybackSnapshot(30, user)).toEqual({ state: null, resetAt: null });
+    repo.findPlaybackReset.mockResolvedValue(resetAt);
+    expect(await service.getPlaybackSnapshot(30, user)).toEqual({ state: null, resetAt });
+    expect(repo.findPlaybackReset).toHaveBeenCalledWith(user.id, 30);
+
+    repo.findPlaybackState.mockResolvedValue(playbackRow({ percentage: 42, manifestRevision: null }));
+    expect(await service.getPlaybackSnapshot(30, user)).toMatchObject({ state: { percentage: 42, revision: 4 }, resetAt: null });
+    expect(repo.findPlaybackReset).toHaveBeenCalledTimes(2);
+  });
+
+  it('checks book access before looking up playback or resets', async () => {
+    const { service, repo, bookService } = makeFixture();
+    bookService.verifyBookAccess.mockRejectedValue(new ForbiddenException());
+    await expect(service.getPlaybackSnapshot(30, makeUser())).rejects.toBeInstanceOf(ForbiddenException);
+    expect(repo.findPlaybackState).not.toHaveBeenCalled();
+    expect(repo.findPlaybackReset).not.toHaveBeenCalled();
   });
 
   it('accepts a playback write from before a chapter edit and hands back the current revision', async () => {
