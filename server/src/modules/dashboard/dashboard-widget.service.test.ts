@@ -31,6 +31,8 @@ function makeService() {
   const widgetRepo = {
     countCompletedBooks: vi.fn(),
     getCurrentlyReadingBooks: vi.fn(),
+    getResumeResets: vi.fn(),
+    withResumePositions: vi.fn(),
     getReadingStreak: vi.fn(),
     getLibraryOverview: vi.fn(),
     getAnnotationCount: vi.fn(),
@@ -104,6 +106,24 @@ describe('DashboardWidgetService', () => {
 
       expect(result.goalBooks).toBeNull();
     });
+  });
+
+  it('uses the same visible shelves and content filters for resume positions and resets even with no active books', async () => {
+    const { service, widgetRepo, libraryService } = makeService();
+    const filters = { ...EMPTY_CONTENT_FILTER_RULES, excludeTagIds: [18] };
+    const user = {
+      ...makeUser({ id: 7, settings: { dashboardConfig: { libraryIds: [3, 5, 99] }, libraryVisibility: { hidden: { shelves: [3] } } } }),
+      contentFilters: filters,
+    };
+    const resets = [{ bookId: 12, fileIds: [23], kind: 'text', resetAt: '2026-01-01T00:00:00.123Z' }];
+    libraryService.findAccessibleLibraryIds.mockResolvedValue([3, 5, 6]);
+    widgetRepo.getCurrentlyReadingBooks.mockResolvedValue({ books: [] });
+    widgetRepo.withResumePositions.mockResolvedValue([]);
+    widgetRepo.getResumeResets.mockResolvedValue(resets);
+
+    expect(await service.getResumeBooks(user)).toEqual({ books: [], resets });
+    expect(widgetRepo.getCurrentlyReadingBooks).toHaveBeenCalledWith(7, [5], filters);
+    expect(widgetRepo.getResumeResets).toHaveBeenCalledWith(7, [5], filters);
   });
 
   describe('getCurrentlyReading', () => {

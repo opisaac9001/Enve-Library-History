@@ -1,13 +1,35 @@
 import { finishedReadScope } from '../user-book-status/finished-read-scope';
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, desc, eq, gt, gte, inArray, isNotNull, isNull, lt, notInArray, sql, type SQL } from 'drizzle-orm';
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  gt,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lt,
+  max,
+  min,
+  not,
+  notExists,
+  notInArray,
+  or,
+  sql,
+  type SQL,
+} from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
+import { AUDIO_FORMAT_LIST } from '@bookorbit/types';
 import type {
   ContentFilterRules,
   CurrentlyReadingBook,
   CurrentlyReadingWidgetData,
   EnveResumeBook,
+  EnveResumeReset,
   HighlightOfTheDayWidgetData,
   LibraryOverviewWidgetData,
   LongWaitWidgetData,
@@ -29,6 +51,7 @@ import {
   bookMetadata,
   books,
   genres,
+  koreaderProgressResets,
   libraries,
   readingProgress,
   readingAttempts,
@@ -65,6 +88,7 @@ export interface YearProjectionWindow {
 }
 
 const CURRENTLY_READING_LIMIT = 10;
+const RESUME_RESET_LIMIT = 100;
 const DEFAULT_VIRTUAL_PAGE_COUNT = 300;
 
 // Highlights in PDFs that deny text extraction are stored without text; there is nothing to quote.
@@ -218,6 +242,24 @@ export class DashboardWidgetRepository {
           eq(userBookStatus.userId, userId),
           inArray(userBookStatus.status, ['reading', 'rereading']),
           inArray(books.libraryId, accessibleLibraryIds),
+          eq(books.status, 'present'),
+          or(
+            isNotNull(latestText.fileId),
+            isNotNull(audiobookProgress.bookId),
+            notExists(
+              this.db
+                .select({ fileId: koreaderProgressResets.bookFileId })
+                .from(koreaderProgressResets)
+                .innerJoin(bookFiles, eq(bookFiles.id, koreaderProgressResets.bookFileId))
+                .where(
+                  and(
+                    eq(bookFiles.bookId, books.id),
+                    eq(koreaderProgressResets.userId, userId),
+                    gte(koreaderProgressResets.resetAt, userBookStatus.updatedAt),
+                  ),
+                ),
+            ),
+          ),
           ...cfClauses,
         ),
       )
@@ -278,6 +320,69 @@ export class DashboardWidgetRepository {
     }));
 
     return { books: result };
+  }
+
+  async getResumeResets(userId: number, accessibleLibraryIds: number[], contentFilters?: ContentFilterRules): Promise<EnveResumeReset[]> {
+    if (!accessibleLibraryIds.length) return [];
+
+    const resets = koreaderProgressResets;
+    const resetBooks = this.db
+      .select({ bookId: bookFiles.bookId })
+      .from(resets)
+      .innerJoin(bookFiles, eq(bookFiles.id, resets.bookFileId))
+      .innerJoin(books, eq(books.id, bookFiles.bookId))
+      .innerJoin(bookMetadata, eq(bookMetadata.bookId, books.id))
+      .where(
+        and(
+          eq(resets.userId, userId),
+          eq(books.status, 'present'),
+          inArray(books.libraryId, accessibleLibraryIds),
+          ...this.getContentFilterClauses(contentFilters),
+        ),
+      );
+
+    // Keep all current tracks together so a partial or independently reset merge cannot clear playback.
+    const audio = inArray(sql<string>`lower(${bookFiles.format})`, AUDIO_FORMAT_LIST);
+    const files = this.db
+      .select({
+        bookId: bookFiles.bookId,
+        fileId: bookFiles.id,
+        textFileId: sql<number | null>`case when ${audio} then null else ${bookFiles.id} end`.as('text_file_id'),
+        resetAt: resets.resetAt,
+      })
+      .from(bookFiles)
+      .leftJoin(resets, and(eq(resets.userId, userId), eq(resets.bookFileId, bookFiles.id)))
+      .leftJoin(readingProgress, and(eq(readingProgress.userId, userId), eq(readingProgress.bookFileId, bookFiles.id)))
+      .leftJoin(audiobookProgress, and(eq(audiobookProgress.userId, userId), eq(audiobookProgress.bookId, bookFiles.bookId)))
+      .where(
+        and(
+          inArray(bookFiles.bookId, resetBooks),
+          or(
+            and(audio, isNull(audiobookProgress.bookId)),
+            and(not(audio), eq(bookFiles.role, 'content'), isNull(readingProgress.bookFileId), isNotNull(resets.resetAt)),
+          ),
+        ),
+      )
+      .as('reset_files');
+    const rows = await this.db
+      .select({
+        bookId: files.bookId,
+        textFileId: files.textFileId,
+        fileIds: sql<number[]>`array_agg(${files.fileId} order by ${files.fileId})`,
+        resetAt: min(files.resetAt),
+      })
+      .from(files)
+      .groupBy(files.bookId, files.textFileId)
+      .having(and(eq(count(files.resetAt), count()), eq(min(files.resetAt), max(files.resetAt))))
+      .orderBy(desc(min(files.resetAt)), asc(files.bookId), asc(files.textFileId))
+      .limit(RESUME_RESET_LIMIT);
+
+    return rows.map(({ bookId, fileIds, textFileId, resetAt }) => ({
+      bookId,
+      fileIds,
+      kind: textFileId === null ? 'audio' : 'text',
+      resetAt: resetAt!.toISOString(),
+    }));
   }
 
   async withResumePositions(userId: number, current: CurrentlyReadingBook[]): Promise<EnveResumeBook[]> {

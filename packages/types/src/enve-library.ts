@@ -33,8 +33,15 @@ export interface EnveResumeBook extends CurrentlyReadingBook {
   } | null;
 }
 
+export interface EnveResumeReset {
+  bookId: number;
+  fileIds: number[];
+  kind: "text" | "audio";
+  resetAt: string;
+}
+
 export interface EnveHearth {
-  currentlyReading: { books: EnveResumeBook[] } | null;
+  currentlyReading: { books: EnveResumeBook[]; resets?: EnveResumeReset[] } | null;
   readingGoal: ReadingGoalWidgetData | null;
   agenda: ClubAgenda[] | null;
 }

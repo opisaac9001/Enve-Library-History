@@ -3,7 +3,7 @@ import { annualReadingTarget, DEFAULT_LOCALE, type Locale } from '@bookorbit/typ
 
 import type {
   CurrentlyReadingWidgetData,
-  EnveResumeBook,
+  EnveHearth,
   DashboardWidgetBatchResponse,
   DashboardWidgetBatchResult,
   DiversityScoreWidgetData,
@@ -199,11 +199,15 @@ export class DashboardWidgetService implements OnModuleInit, OnModuleDestroy {
     return { ...data, books: await this.withCoverVersions(data.books) };
   }
 
-  async getResumeBooks(user: RequestUser): Promise<{ books: EnveResumeBook[] }> {
+  async getResumeBooks(user: RequestUser): Promise<NonNullable<EnveHearth['currentlyReading']>> {
     const libraries = await this.getLibraryIds(user, 'shelves');
     this.readingAttemptEvents.flushPendingChanges(user.id);
-    const { books } = await this.widgetRepo.getCurrentlyReadingBooks(user.id, libraries, this.getContentFilters(user));
-    return { books: await this.widgetRepo.withResumePositions(user.id, await this.withCoverVersions(books)) };
+    const filters = this.getContentFilters(user);
+    const [{ books }, resets] = await Promise.all([
+      this.widgetRepo.getCurrentlyReadingBooks(user.id, libraries, filters),
+      this.widgetRepo.getResumeResets(user.id, libraries, filters),
+    ]);
+    return { books: await this.widgetRepo.withResumePositions(user.id, await this.withCoverVersions(books)), resets };
   }
 
   async getReadingStreak(user: RequestUser): Promise<ReadingStreakWidgetData> {

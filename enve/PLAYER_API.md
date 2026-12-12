@@ -60,6 +60,8 @@ Manage integrated clubs in the library web app. The standalone Enve Book Club mo
 
 ### Resets and offline changes
 
+On refresh, read `currentlyReading.resets` from the Hearth response even when `books` is empty. The server lists up to 100 recent resets for visible books, newest first. Match the signed-in account, `bookId`, `kind` and `fileIds`. A text event identifies one file. An audio event covers the whole track list. Apply `resetAt` only if the device has no newer or pending edit. An unlisted book may simply be older, filtered or in another library. Fetch the individual position on open.
+
 Keep an offline edit’s original time and file ID. Retrying with the current time can undo a rewind made on a different device. Only remove the pending change after the server accepts it or confirms that it was superseded. A newer local edit takes priority over an older request still in flight.
 
 - To clear one reading position, use `DELETE /reading-progress/{fileId}`. A cleared file returns zero percent and an ISO `resetAt` until the reader makes a new edit. A never-opened file has no reset time. Compare a reset against the time of the last local edit before returning to the beginning.
