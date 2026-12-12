@@ -2,7 +2,7 @@ import type { ClubAgenda } from "./club";
 import type { CurrentlyReadingBook, ReadingGoalWidgetData } from "./dashboard";
 
 export const ENVE_LIBRARY = { product: "Enve Library", apiVersion: 1 } as const;
-export const ENVE_FEATURES = ["native-sessions", "hearth-v1", "clubs", "book-journal", "yearly-reading-goals"] as const;
+export const ENVE_FEATURES = ["native-sessions", "hearth-v1", "clubs", "book-journal", "yearly-reading-goals", "listening-v1", "m4b-export"] as const;
 
 export interface EnveFilePosition {
   fileId: number;
@@ -44,4 +44,31 @@ export interface EnveHearth {
   currentlyReading: { books: EnveResumeBook[]; resets?: EnveResumeReset[] } | null;
   readingGoal: ReadingGoalWidgetData | null;
   agenda: ClubAgenda[] | null;
+}
+
+export interface ListeningBook {
+  bookId: number;
+  title: string;
+  authors: string[];
+  narrators: string[];
+  hasCover: boolean;
+  fileId: number;
+  format: string;
+  tracks: number;
+  durationMs: number | null;
+  progress: {
+    percentage: number;
+    positionMs: number | null;
+    capturedAt: string;
+    chapter: string | null;
+    chapterStartMs: number | null;
+    chapterEndMs: number | null;
+  } | null;
+}
+
+export interface EnveListening {
+  listening: ListeningBook[];
+  saved: ListeningBook[];
+  recent: ListeningBook[];
+  days: { day: string; seconds: number }[];
 }

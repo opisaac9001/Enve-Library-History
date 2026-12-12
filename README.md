@@ -33,6 +33,12 @@ Start a novel on the train, pick up the audiobook on the way home and meet your 
 
 One book can hold two places. Choose **Read** to return to your page or **Listen** to resume the audio track. The cover opens the full book page. [See the phone layout](enve/screenshots/ResumePhone.png) or [connect Enve Book Player](#connect-enve-book-player).
 
+### Find your place in an audiobook
+
+[![Listen with Winter Atlas paused in chapter two, time remaining and a week of listening](enve/screenshots/Listen.png)](enve/screenshots/Listen.png)
+
+Open **Listen** to see your current chapter, who’s narrating and how much time is left. **Resume** goes straight to your saved spot. **Replay** takes you back up to 30 seconds in the chapter, even across track boundaries. For an offline copy, [export the recording as a single chaptered M4B](enve/GUIDE.md#audiobooks).
+
 ### Read in the browser
 
 ![An EPUB open in Readium with the Enve reading controls](enve/screenshots/EnveReaderSettings.png)
@@ -115,7 +121,7 @@ The direct connection requires a player build that lists **Enve Library**. Store
 
 You can finish listening and keep reading from the same page. Hearth keeps the unfinished format in view. If one device has been offline, let it sync before clearing a position elsewhere. [Check a round trip between two devices](enve/GUIDE.md#check-sync-between-devices).
 
-Use the web app for the integrated clubs. The standalone mobile club connection uses a separate API.
+In Enve Book Player builds with integrated Book Clubs, your library login also opens your clubs. Use **Settings → Book Clubs** on iOS or **Library → More → Book Clubs** on Android. [Start a club, invite another reader or share a passage](enve/GUIDE.md#book-club-connections).
 
 ### Other readers and devices
 

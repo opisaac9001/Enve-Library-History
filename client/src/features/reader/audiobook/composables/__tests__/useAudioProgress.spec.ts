@@ -184,6 +184,52 @@ describe('useAudioProgress', () => {
     expect(puts()).toHaveLength(1)
   })
 
+  it('sends only the newest terminal position with the acknowledged revision after unmount', async () => {
+    let finish!: (value: unknown) => void
+    apiMock
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          finish = resolve
+        }),
+      )
+      .mockRejectedValueOnce(new TypeError('offline'))
+    const { progress, unmount } = setup()
+    progress.update(ASSET_ID, 5)
+    await vi.advanceTimersByTimeAsync(5000)
+    progress.update(ASSET_ID, 7)
+    progress.update(ASSET_ID, 20)
+    progress.flush()
+    unmount()
+    expect(puts()).toHaveLength(1)
+    finish(response(200, serverState({ revision: 3 })))
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(puts()).toEqual([
+      expect.objectContaining({ positionMs: 5000, baseRevision: 0 }),
+      expect.objectContaining({ positionMs: 20000, baseRevision: 3, capturedAt: '2026-09-01T10:00:05.000Z' }),
+    ])
+  })
+
+  it('drops a queued final position if the session changes while decoding the previous acknowledgement', async () => {
+    let finish!: (value: unknown) => void
+    const json = vi.fn<() => Promise<unknown>>(
+      () =>
+        new Promise((resolve) => {
+          finish = resolve
+        }),
+    )
+    apiMock.mockResolvedValueOnce({ ok: true, status: 200, json })
+    const { progress, unmount } = setup()
+    progress.update(ASSET_ID, 5)
+    await vi.advanceTimersByTimeAsync(5000)
+    expect(json).toHaveBeenCalledOnce()
+    progress.update(ASSET_ID, 15)
+    unmount()
+    generation.mockReturnValue(2)
+    finish(serverState({ revision: 1 }))
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(puts()).toHaveLength(1)
+  })
+
   it('does not resolve an in-flight conflict from an unmounted reader', async () => {
     let finish!: (result: Response) => void
     apiMock.mockReturnValueOnce(

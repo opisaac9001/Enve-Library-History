@@ -37,3 +37,7 @@ Enve Library reads the [Markdown notebook export](../grimmory/frontend/src/app/f
 ## Corresponding source
 
 Use the source link in the running service to find its build revision. Operators distributing modified builds must offer their users the matching source, including build files and modifications. Publish your changes and adjust source URLs to your repository if you maintain a downstream fork. Retain the licenses and notices when redistributing the code.
+
+## Audiobook design references
+
+The listening shelves, session reporting and single-file export draw on [Audiobookshelf 2.38.0](https://github.com/advplyr/audiobookshelf/releases/tag/v2.38.0) and its [server source at 282746f](https://github.com/advplyr/audiobookshelf/tree/282746f049991127e174c496463ad9bcd7a36674). These features run in Enve Library using its own media manifest, account permissions and PostgreSQL data. No Audiobookshelf service is required.

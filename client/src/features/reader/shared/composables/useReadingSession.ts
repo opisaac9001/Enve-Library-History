@@ -172,6 +172,7 @@ export function useReadingSession(bookFileId: number, getProgress: () => Progres
   }
 
   function onVisibilityChange() {
+    if (options.sessionType === 'listen') return
     if (document.visibilityState === 'hidden') {
       pauseTimer()
     } else if (startedAt && !ended) {

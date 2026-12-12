@@ -1,5 +1,12 @@
 import type { BookFileWriteDisabledReason } from "./book";
 
+export interface M4bExport {
+  id: string;
+  status: "preparing" | "ready" | "failed";
+  progress: number;
+  filename: string;
+}
+
 export interface AudiobookChapter {
   title: string;
   startMs: number;

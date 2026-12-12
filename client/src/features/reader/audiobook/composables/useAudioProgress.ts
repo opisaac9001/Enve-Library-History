@@ -34,8 +34,12 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
   let saving = false
   let staleManifestRevision: string | null = null
 
+  function canSave() {
+    return generation === getSessionGeneration() && unref(trackingEnabled)
+  }
+
   function canTrack() {
-    return !disposed && generation === getSessionGeneration() && unref(trackingEnabled)
+    return !disposed && canSave()
   }
 
   function applyState(state: AudiobookPlaybackState | null) {
@@ -84,6 +88,22 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
     return typeof durationMs === 'number' ? Math.min(write.positionMs, durationMs) : write.positionMs
   }
 
+  function send(write: PendingWrite, manifestRevision: string, baseRevision: number) {
+    const body = JSON.stringify({
+      assetId: write.assetId,
+      positionMs: clampToAsset(write),
+      capturedAt: write.capturedAt,
+      operationId: write.operationId,
+      baseRevision,
+      manifestRevision,
+    })
+    return api(url, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+    })
+  }
+
   async function flushIfDirty() {
     if (!canTrack()) return
     const write = pending
@@ -91,27 +111,22 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
     const manifestRevision = unref(options.manifestRevision)
     // A 412 means this manifest is gone; hold the write until the view loads the new one.
     if (manifestRevision === staleManifestRevision) return
-    const body = JSON.stringify({
-      assetId: write.assetId,
-      positionMs: clampToAsset(write),
-      capturedAt: write.capturedAt,
-      operationId: write.operationId,
-      baseRevision: revision.value,
-      manifestRevision,
-    })
     saving = true
     try {
-      const res = await api(url, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body,
-      })
-      if (!canTrack()) return
+      const res = await send(write, manifestRevision, revision.value)
+      if (!canSave()) return
       if (res.ok) {
-        const state = await res.json()
-        if (!canTrack()) return
+        const state: AudiobookPlaybackState = await res.json()
+        if (!canSave()) return
+        if (disposed) {
+          // A pause or track end can arrive behind the last throttled PUT.
+          if (pending && pending !== write) await send(pending, manifestRevision, state.revision)
+          return
+        }
         applyState(state)
         settle(write)
+      } else if (disposed) {
+        return
       } else if (res.status === 409) {
         const current = await api(url)
         if (!current.ok || !canTrack()) return

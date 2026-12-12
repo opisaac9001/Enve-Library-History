@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { Flame, Users, Search, BookOpen, NotebookPen, ChartColumn, X } from '@lucide/vue'
+import { Flame, Headphones, Users, Search, BookOpen, NotebookPen, ChartColumn, X } from '@lucide/vue'
 import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
 import { useAuth } from '@/features/auth/composables/useAuth'
 import AnnualGoal from '@/features/reading-goals/AnnualGoal.vue'
@@ -78,6 +78,11 @@ function clearSearch() {
         />
         <button v-if="query" type="button" aria-label="Clear search" @click="clearSearch"><X :size="18" /></button>
       </label>
+      <RouterLink
+        to="/listen"
+        class="inline-flex min-h-12 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold text-primary hover:bg-accent"
+        ><Headphones :size="17" aria-hidden="true" />Listen</RouterLink
+      >
     </div>
     <p v-if="error && term" role="alert">Search failed. Check your connection and try again.</p>
     <p v-else-if="!term && (error || agendaFailed)" role="alert">

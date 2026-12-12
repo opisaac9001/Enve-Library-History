@@ -11,10 +11,13 @@ import { DashboardService } from './dashboard.service';
 import { DashboardWidgetRepository } from './dashboard-widget.repository';
 import { DashboardWidgetService } from './dashboard-widget.service';
 
+import { ListeningRepository } from './listening.repository';
+import { ListeningService } from './listening.service';
+
 @Module({
   imports: [BookModule, BookCoverStoreModule, LibraryModule, SmartScopeModule, ReadingAttemptEventsModule],
   controllers: [DashboardController],
-  providers: [DashboardService, DashboardRepository, DashboardWidgetService, DashboardWidgetRepository],
-  exports: [DashboardService, DashboardWidgetService],
+  providers: [ListeningRepository, ListeningService, DashboardService, DashboardRepository, DashboardWidgetService, DashboardWidgetRepository],
+  exports: [ListeningService, DashboardService, DashboardWidgetService],
 })
 export class DashboardModule {}

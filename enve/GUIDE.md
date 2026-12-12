@@ -26,6 +26,16 @@ Use two devices with the same account. Choose a book with both an EPUB and an au
 
 If a position does not move, check that server sync is enabled for the current profile. Confirm the account and edition match, allow any pending offline updates to finish and reopen the book. A refresh leaves an active reader alone. For custom clients, see [position and conflict handling](PLAYER_API.md#resets-and-offline-changes).
 
+## Audiobooks
+
+In the browser, **Listen** collects books in progress, titles marked **Want to read** and recent additions. The week chart uses recorded listening time split at midnight in your account’s time zone. A seek changes your position without adding the skipped minutes to the chart. For older libraries, the chart fills in as players upload listening sessions.
+
+Choose **Replay** to hear the last few seconds again. It stops at the start of the current chapter. Use **Resume** for your exact saved position or **Listen again** to start a finished recording from the beginning. When track lengths are unknown, the player keeps the saved position within its track and omits estimates that depend on missing times.
+
+On a book’s **Details** tab, select **Export as one M4B**, then **Download M4B**. The library uses your track order and chapter edits, embeds available artwork and encodes a new AAC copy at 96 kbps. Original audio stays in place. Exports require download permission and are unavailable to demo accounts. Reopen the same book and request the export again to resume checking an existing job. Cancel to discard it.
+
+The server needs FFmpeg and writable temporary storage under its application data directory. Allow about 100 MB per hour of audio plus 128 MiB of free space. One recording encodes at a time, with a maximum of 2,000 tracks, 96 hours of audio and four hours of processing. Jobs expire after 15 minutes without a progress check. A finished file is available for one download within 15 minutes. Restarting the server clears unfinished and unclaimed exports.
+
 ## EPUB reader
 
 Reflowable EPUBs open in Readium by default. Choose **Reader settings** to switch between pages and scrolling, change text size or pick a page color. Press Escape to show the controls, T for contents or B to toggle a bookmark. Select text to highlight it. Your reading position, bookmarks and annotations still use EPUB CFIs, so the change requires no conversion of saved marks.
@@ -90,7 +100,16 @@ Choose **Translate and check**. Review the result count and any conversion notes
 
 ## Book Club connections
 
-Use **Book Clubs** in the sidebar or **Clubs** on Hearth. Codes expire after 48 hours, work once and are replaced when a host generates a new one. A ballot holds up to 50 choices. The host chooses the next read and an optional finish date. Starting a new book closes the previous discussion and resets votes.
+Sign in once to **Enve Library**. Open **Book Clubs** in the web sidebar or **Clubs** on Hearth. In a mobile build with integrated clubs, use an adult profile and the same Enve Library source you use to read.
+
+- On iOS, open **Settings → Book Clubs** or **All clubs** on Hearth.
+- On Android, open **Library**, tap the three dots and choose **Book Clubs**.
+- If you have multiple libraries, select the one where the host created the club. Join with the 32-character code from the host. You each need your own account on that server and access to the book.
+- To share a highlight from the current book, open **Contents → Notes** in the reader. On iOS, hold the highlight. Choose **Share with a Club**, pick an unlocked discussion, check the excerpt and send. Only the passage and the comment you enter for the club appear in the post. Your personal note stays private.
+
+An existing standalone club account remains separate. Its history and members do not move automatically. To switch a group, create a club in Enve Library and invite each reader. No standalone server is required for new clubs.
+
+Codes expire after 48 hours, work once and are replaced when a host generates a new one. A ballot holds up to 50 choices. The host chooses the next read and an optional finish date. Starting a new book closes the previous discussion and resets votes.
 
 Only club members with access to a book can see its title and discussion. The server checks the signed-in reader’s latest saved file position and audiobook percentage, using the further of the two. A finished book unlocks all checkpoints. Each unlocked checkpoint shows the 12 newest posts. **Older posts** moves back one page at a time. **Latest posts** returns to the newest page. The server checks access again for each page, even in archived discussions. If you use a print copy or another reader, open **Reading a print copy or another edition?** in the discussion. Set the last checkpoint you reached. The server uses the higher of this checkpoint and your saved progress for this discussion only. Choose **Use saved progress** to clear it. Refresh to pick up a newly saved position. Rewinding can close later checkpoints. Do not include spoilers beyond the checkpoint you select.
 

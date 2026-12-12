@@ -58,6 +58,16 @@ export class AudiobookService {
     return (await this.loadManifestContext(bookId, user)).manifest;
   }
 
+  async getExportSource(bookId: number, user: RequestUser) {
+    const { manifest, files } = await this.loadManifestContext(bookId, user);
+    const [root, cover] = await Promise.all([
+      this.repo.findRoot(bookId),
+      this.bookService.getCoverPath(bookId, user, { medium: 'audio', size: 'display' }),
+    ]);
+    if (!root) throw new NotFoundException('Book folder not found');
+    return { manifest, tracks: files, root, cover };
+  }
+
   async getAsset(bookId: number, assetId: string, user: RequestUser) {
     await this.bookService.verifyBookAccess(bookId, user);
     const row = await this.repo.findAsset(bookId, this.publicIdFromAssetId(assetId));

@@ -364,6 +364,58 @@
     "apiKey": "write"
   },
   {
+    "file": "server/src/modules/audiobook/m4b-export.controller.ts",
+    "className": "M4bExportController",
+    "methodName": "start",
+    "httpMethod": "POST",
+    "path": "/audiobooks/:bookId/export-m4b",
+    "permissions": ["Permission.LibraryDownload"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "write"
+  },
+  {
+    "file": "server/src/modules/audiobook/m4b-export.controller.ts",
+    "className": "M4bExportController",
+    "methodName": "status",
+    "httpMethod": "GET",
+    "path": "/audiobooks/:bookId/export-m4b/:id",
+    "permissions": ["Permission.LibraryDownload"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "read"
+  },
+  {
+    "file": "server/src/modules/audiobook/m4b-export.controller.ts",
+    "className": "M4bExportController",
+    "methodName": "cancel",
+    "httpMethod": "DELETE",
+    "path": "/audiobooks/:bookId/export-m4b/:id",
+    "permissions": ["Permission.LibraryDownload"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "write"
+  },
+  {
+    "file": "server/src/modules/audiobook/m4b-export.controller.ts",
+    "className": "M4bExportController",
+    "methodName": "download",
+    "httpMethod": "GET",
+    "path": "/audiobooks/:bookId/export-m4b/:id/download",
+    "permissions": ["Permission.LibraryDownload"],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "read"
+  },
+  {
     "file": "server/src/modules/audiobook/audiobook.controller.ts",
     "className": "AudiobookController",
     "methodName": "getManifest",

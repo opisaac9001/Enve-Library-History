@@ -5,11 +5,22 @@ import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorato
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { Public } from '../../common/decorators/public.decorator';
 import type { RequestUser } from '../../common/types/request-user';
+import { ListeningService } from '../dashboard/listening.service';
 import { EnveService } from './enve.service';
 
 @Controller('enve')
 export class EnveController {
-  constructor(private readonly service: EnveService) {}
+  constructor(
+    private readonly service: EnveService,
+    private readonly listening: ListeningService,
+  ) {}
+
+  @Get('listening')
+  @InteractiveOnly()
+  @Header('Cache-Control', 'private, no-store')
+  listen(@CurrentUser() user: RequestUser) {
+    return this.listening.home(user);
+  }
 
   @Get()
   @Public()

@@ -56,7 +56,20 @@ For example, a text position for file 7 looks like this.
 
 Use `readFileId` for the selected readable edition and `audioFile.id` to open the audiobook. A book may have an audio file and no saved listening position. The server supplies `audioPosition.totalDurationMs` when it knows the duration of every track. Hearth reports `audioPosition.globalPositionMs` only when the durations preceding the current track are known. Keep the track-relative position if this is null. Never use a different edition’s CFI or write the initial page while restoring progress.
 
-Manage integrated clubs in the library web app. The standalone Enve Book Club mobile connection uses its own API. See the [library guide](GUIDE.md) for setup and imports.
+### Book Clubs
+
+For servers advertising `clubs`, use the signed-in reader’s library session for all club requests. Keep each request and any cached results bound to the same profile, source and user. Drop them on account change. See the [club guide](GUIDE.md#book-club-connections) for mobile navigation and standalone data.
+
+- `GET /clubs`, `GET /clubs/agenda` and `GET /clubs/reading/{bookId}` supply membership, active reads and destinations for sharing a passage. Use `GET /clubs/{id}` for the current discussion, ballot and meeting.
+- Create with `POST /clubs` and a `name`. Generate a single-use invitation with `POST /clubs/{id}/invite`. Submit it as `{"code":"…"}` to `POST /clubs/join`. Keep codes out of URLs, logs and analytics.
+- Use `POST /clubs/{id}/discuss` with `pickId`, `checkpoint` and the reviewed `body`. Checkpoints are 0, 25, 50, 75 and 100. Reload the room after changes. The server enforces progress, membership and book permissions. Never send a private annotation object.
+- Request past reads from `GET /clubs/{id}/archive` and individual discussions from `GET /clubs/{id}/archive/{pickId}`. Paginate posts using `GET /clubs/{id}/reads/{pickId}/posts?checkpoint=50&before={messageId}`. Discard stale pages on rewind or loss of access.
+
+### Listening and export
+
+With `listening-v1`, `GET /enve/listening` returns private `listening`, `saved` and `recent` shelves and seven local `days` of listening time in seconds. Audio positions and chapter boundaries use milliseconds on the book timeline and may be null. Use the playback state and manifest for the exact asset and position.
+
+With `m4b-export`, send `POST /audiobooks/{bookId}/export-m4b` to start or rejoin a job. A 202 response includes `id`, `status`, `progress` and `filename`. Poll that path with `/{id}` appended every few seconds while status is `preparing`. On `ready`, stream `/{id}/download` once. Use `DELETE` on the job to cancel. Stop polling on `failed`, on loss of access or when the user signs out. A 429 means the encoder or queue is busy. See [export limits](GUIDE.md#audiobooks).
 
 ### Resets and offline changes
 

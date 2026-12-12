@@ -5,7 +5,7 @@ import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 import { DB } from '../../db';
 import * as schema from '../../db/schema';
-import { audiobookProgress, bookmarks, bookFiles, books, koreaderProgressResets } from '../../db/schema';
+import { audiobookProgress, bookmarks, bookFiles, books, libraryFolders, koreaderProgressResets } from '../../db/schema';
 
 type Db = NodePgDatabase<typeof schema>;
 
@@ -26,6 +26,7 @@ export class AudiobookRepository {
     return this.db
       .select({
         id: bookFiles.id,
+        ino: bookFiles.ino,
         publicId: bookFiles.publicId,
         absolutePath: bookFiles.absolutePath,
         format: bookFiles.format,
@@ -37,6 +38,16 @@ export class AudiobookRepository {
       })
       .from(bookFiles)
       .where(eq(bookFiles.bookId, bookId));
+  }
+
+  async findRoot(bookId: number) {
+    const [row] = await this.db
+      .select({ path: libraryFolders.path })
+      .from(books)
+      .innerJoin(libraryFolders, eq(libraryFolders.id, books.libraryFolderId))
+      .where(eq(books.id, bookId))
+      .limit(1);
+    return row?.path;
   }
 
   async findAsset(bookId: number, publicId: string) {

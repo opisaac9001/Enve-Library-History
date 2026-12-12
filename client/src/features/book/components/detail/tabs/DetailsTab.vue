@@ -64,6 +64,7 @@ import type {
   UserBookStatus,
 } from '@bookorbit/types'
 import { STATUS_ICONS, STATUS_COLORS, useBookStatus } from '@/features/book/composables/useBookStatus'
+import M4bExportButton from '@/features/listening/M4bExportButton.vue'
 import BookDownloadButton from '@/features/book/components/BookDownloadButton.vue'
 import DiscoverRow from '@/features/book/components/detail/DiscoverRow.vue'
 import BookCoverArtwork from '@/features/book/components/BookCoverArtwork.vue'
@@ -1622,6 +1623,7 @@ watch(
             </Tooltip>
           </div>
 
+          <M4bExportButton v-if="hasAudioFile && hasPermission('library_download') && !isDemoRestrictedAccount" :key="book.id" :book-id="book.id" />
           <div class="flex gap-2">
             <div v-if="hasPermission('library_download')" class="flex-1">
               <BookDownloadButton :files="book.files" :book-id="book.id" :format-priority="book.formatPriority" />

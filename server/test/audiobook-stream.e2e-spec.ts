@@ -1,5 +1,9 @@
-import type { AudiobookManifest } from '@bookorbit/types';
+import { execFile } from 'node:child_process';
+import { readFile } from 'node:fs/promises';
+import { promisify } from 'node:util';
+import { Permission, type AudiobookManifest, type M4bExport } from '@bookorbit/types';
 
+import { bundledFfmpegPaths, createM4bFixture } from './e2e/metadata-write/metadata-write-fixture-builder';
 import { writeFixtureFile } from './e2e/reader-state-isolation/reader-state-isolation-fixture-builder';
 import {
   authHeader,
@@ -17,13 +21,23 @@ describe('Audiobook streaming (e2e)', { timeout: 60_000 }, () => {
   const bytes = Buffer.from(Array.from({ length: 256 }, (_, index) => index));
   let ctx: ReaderStateIsolationE2EContext;
   let url: string;
+  let exportUrl: string;
+  let libraryId: number;
+  let parts: string[];
   let headers: Record<string, string>;
 
   beforeAll(async () => {
+    vi.stubEnv('FFMPEG_PATH', bundledFfmpegPaths().ffmpeg);
     ctx = await createReaderStateIsolationE2EContext();
     const library = await createLibraryWithFolder(ctx, { mode: 'book_per_folder' });
     const path = await writeFixtureFile(library.folderPath, 'Atlas/Atlas.m4b', bytes);
+    libraryId = library.libraryId;
+    parts = await Promise.all(['01', '02'].map((n) => createM4bFixture(library.folderPath, 'Sand/Part ' + n + '.m4b', { title: 'Sand' })));
     await triggerAndWaitForLibraryScan(ctx, library.libraryId);
+    const first = await locateBookByAbsolutePath(ctx, parts[0]!);
+    const second = await locateBookByAbsolutePath(ctx, parts[1]!);
+    expect(first.bookId).toBe(second.bookId);
+    exportUrl = `/api/v1/audiobooks/${first.bookId}/export-m4b`;
     const { bookId } = await locateBookByAbsolutePath(ctx, path);
     const listener = await createUserAndLogin(ctx);
     await grantLibraryAccess(ctx, listener.userId, library.libraryId, 'viewer');
@@ -36,6 +50,7 @@ describe('Audiobook streaming (e2e)', { timeout: 60_000 }, () => {
 
   afterAll(async () => {
     await closeReaderStateIsolationE2EContext(ctx);
+    vi.unstubAllEnvs();
   });
 
   it.each([
@@ -79,5 +94,65 @@ describe('Audiobook streaming (e2e)', { timeout: 60_000 }, () => {
     expect(anonymous.statusCode).toBe(401);
     expect(denied.statusCode).toBe(404);
     expect(denied.headers['content-range']).toBeUndefined();
+  });
+
+  it('requires both download permission and library access for M4B jobs', async () => {
+    expect((await ctx.app.inject({ method: 'POST', url: exportUrl })).statusCode).toBe(401);
+    expect((await ctx.app.inject({ method: 'POST', url: exportUrl, headers })).statusCode).toBe(403);
+    const outsider = await createUserAndLogin(ctx, { permissions: [Permission.LibraryDownload] });
+    expect((await ctx.app.inject({ method: 'POST', url: exportUrl, headers: authHeader(outsider.accessToken) })).statusCode).toBe(404);
+    const demo = await createUserAndLogin(ctx, { permissions: [Permission.LibraryDownload, Permission.DemoRestricted] });
+    await grantLibraryAccess(ctx, demo.userId, libraryId, 'viewer');
+    expect((await ctx.app.inject({ method: 'POST', url: exportUrl, headers: authHeader(demo.accessToken) })).statusCode).toBe(403);
+  });
+
+  it('exports a private chaptered M4B once without changing either source', async () => {
+    const originals = await Promise.all(parts.map((path) => readFile(path)));
+    const owner = await createUserAndLogin(ctx, { permissions: [Permission.LibraryDownload] });
+    await grantLibraryAccess(ctx, owner.userId, libraryId, 'viewer');
+    const auth = authHeader(owner.accessToken);
+    const started = await ctx.app.inject({ method: 'POST', url: exportUrl, headers: auth });
+    expect(started.statusCode).toBe(202);
+    const job = started.json<M4bExport>();
+    const poll = exportUrl + '/' + job.id;
+    expect(job.status).toBe('preparing');
+    expect((await ctx.app.inject({ method: 'POST', url: exportUrl, headers: auth })).json<M4bExport>().id).toBe(job.id);
+    for (const [method, target] of [
+      ['GET', poll],
+      ['DELETE', poll],
+      ['GET', poll + '/download'],
+    ] as const) {
+      expect((await ctx.app.inject({ method, url: target, headers: authHeader(ctx.adminToken) })).statusCode).toBe(404);
+    }
+    await vi.waitFor(
+      async () => {
+        const state = await ctx.app.inject({ method: 'GET', url: poll, headers: auth });
+        expect(state.json()).toMatchObject({ status: 'ready', progress: 100 });
+      },
+      { timeout: 15000 },
+    );
+    const download = await ctx.app.inject({ method: 'GET', url: poll + '/download', headers: auth });
+    expect(download.statusCode).toBe(200);
+    expect(download.headers['content-disposition']).toMatch(/^attachment;.*\.m4b/);
+    expect(download.headers['content-type']).toBe('audio/mp4');
+    expect(download.headers['cache-control']).toBe('private, no-store');
+    expect(Number(download.headers['content-length'])).toBe(download.rawPayload.length);
+    const saved = await writeFixtureFile(ctx.fixture.rootPath, 'result.m4b', download.rawPayload);
+    const { stdout } = await promisify(execFile)(bundledFfmpegPaths().ffprobe, [
+      '-v',
+      'error',
+      '-print_format',
+      'json',
+      '-show_format',
+      '-show_chapters',
+      '-show_streams',
+      saved,
+    ]);
+    const probe = JSON.parse(stdout);
+    expect(probe.chapters.map((chapter) => chapter.tags.title)).toEqual(['Part 01', 'Part 02']);
+    expect(Number(probe.format.duration)).toBeGreaterThan(1.9);
+    expect(probe.streams[0].codec_name).toBe('aac');
+    expect((await ctx.app.inject({ method: 'GET', url: poll, headers: auth })).statusCode).toBe(404);
+    expect(await Promise.all(parts.map((path) => readFile(path)))).toEqual(originals);
   });
 });

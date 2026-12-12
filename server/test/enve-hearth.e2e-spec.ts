@@ -1,8 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
 import { BookRepository } from '../src/modules/book/book.repository';
-import type { EnveHearth } from '@bookorbit/types';
-import { audiobookProgress, bookFiles, bookMetadata, books, koreaderProgressResets, readingProgress, userBookStatus } from '../src/db/schema';
+import type { EnveHearth, EnveListening } from '@bookorbit/types';
+import {
+  audiobookProgress,
+  bookFiles,
+  bookMetadata,
+  books,
+  koreaderProgressResets,
+  readingProgress,
+  readingSessions,
+  userBookStatus,
+} from '../src/db/schema';
 import { createEpubFixture, writeFixtureFile } from './e2e/reader-state-isolation/reader-state-isolation-fixture-builder';
 import {
   authHeader,
@@ -79,6 +88,78 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
     expect(await home(await createUserAndLogin(ctx))).toEqual([]);
     await ctx.db.update(bookFiles).set({ durationSeconds: null }).where(eq(bookFiles.id, firstTrack.bookFileId));
     expect((await home(owner))?.[0]?.audioPosition).toMatchObject({ globalPositionMs: null, totalDurationMs: null });
+  });
+
+  it('resumes the exact track and counts only authorized listening time across local midnight', async () => {
+    const library = await createLibraryWithFolder(ctx, { mode: 'book_per_folder' });
+    const first = await writeFixtureFile(library.folderPath, 'Letters/Part 2.mp3', Buffer.alloc(512));
+    const last = await writeFixtureFile(library.folderPath, 'Letters/Part 10.mp3', Buffer.alloc(513));
+    await triggerAndWaitForLibraryScan(ctx, library.libraryId);
+    const { bookId, bookFileId } = await locateBookByAbsolutePath(ctx, first);
+    const track = await locateBookByAbsolutePath(ctx, last);
+    expect(track.bookId).toBe(bookId);
+    const owner = await createUserAndLogin(ctx);
+    const peer = await createUserAndLogin(ctx);
+    const userId = owner.userId;
+    for (const reader of [owner, peer]) await grantLibraryAccess(ctx, reader.userId, library.libraryId, 'viewer');
+    await ctx.db.update(bookFiles).set({ durationSeconds: 120 }).where(eq(bookFiles.bookId, bookId));
+    await ctx.db
+      .update(bookMetadata)
+      .set({
+        chapters: [
+          { title: 'Opening', startMs: 0 },
+          { title: 'Second letter', startMs: 98000 },
+        ],
+      })
+      .where(eq(bookMetadata.bookId, bookId));
+    await ctx.db.insert(audiobookProgress).values({ userId, bookId, currentFileId: track.bookFileId, percentage: 55, positionSeconds: 12 });
+    const midnight = new Date();
+    midnight.setUTCHours(0, 0, 0, 0);
+    midnight.setUTCDate(midnight.getUTCDate() - 1);
+    const session = {
+      userId,
+      bookId,
+      bookFileId,
+      startedAt: new Date(+midnight - 120000),
+      endedAt: new Date(+midnight + 60000),
+      durationSeconds: 90,
+    };
+    await ctx.db.insert(readingSessions).values([
+      { ...session, sessionId: randomUUID(), sessionType: 'listen' },
+      { ...session, sessionId: randomUUID(), sessionType: 'tts' },
+      { ...session, sessionId: randomUUID(), sessionType: 'read', durationSeconds: 30 },
+      { ...session, sessionId: randomUUID(), sessionType: 'read', bookFileId: null },
+    ]);
+    const listen = async (reader: TestUserSession) => {
+      const res = await ctx.app.inject({ method: 'GET', url: '/api/v1/enve/listening', headers: authHeader(reader.accessToken) });
+      expect(res.statusCode).toBe(200);
+      expect(res.headers['cache-control']).toContain('no-store');
+      expect(res.body).not.toContain(library.folderPath);
+      return res.json<EnveListening>();
+    };
+    const page = await listen(owner);
+    expect(page.listening).toMatchObject([
+      {
+        bookId,
+        fileId: bookFileId,
+        tracks: 2,
+        durationMs: 240000,
+        progress: { positionMs: 132000, chapter: 'Second letter', chapterStartMs: 98000, chapterEndMs: 240000 },
+      },
+    ]);
+    expect(page.days.map((day) => day.seconds)).toEqual([0, 0, 0, 0, 80, 40, 0]);
+    const other = await listen(peer);
+    expect(other.listening).toEqual([]);
+    expect(other.recent).toMatchObject([{ bookId, progress: null }]);
+    expect(other.days.every((day) => day.seconds === 0)).toBe(true);
+    const hidden = await listen(await createUserAndLogin(ctx));
+    expect(hidden.recent).toEqual([]);
+    await ctx.db.update(bookFiles).set({ durationSeconds: null }).where(eq(bookFiles.id, bookFileId));
+    expect((await listen(owner)).listening[0]).toMatchObject({ durationMs: null, progress: { positionMs: null, chapter: null } });
+    await ctx.db.insert(userBookStatus).values({ userId, bookId, status: 'want_to_read', source: 'manual' });
+    const saved = await listen(owner);
+    expect(saved.listening).toEqual([]);
+    expect(saved.saved).toMatchObject([{ bookId }]);
   });
 
   it('keeps the companion available after an automatic finish or rewind but respects manual status', async () => {

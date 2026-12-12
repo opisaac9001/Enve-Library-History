@@ -34,6 +34,7 @@ import { useCoverVersions } from '@/features/book/composables/useCoverVersions'
 import { bookCoverPalette } from '@/features/book/lib/book-cover'
 import { createCoverFillArtworkUrl } from '@/features/book/lib/cover-fill-artwork'
 import { useAudioProgress } from './composables/useAudioProgress'
+import { trackOffset, replayOffset } from './audioTimeline'
 import { useAudioQueue } from './composables/useAudioQueue'
 import { useAudioSettings } from './composables/useAudioSettings'
 import { useAudioBookmarks, type AudioBookmark } from './composables/useAudioBookmarks'
@@ -101,6 +102,7 @@ let queue: ReturnType<typeof useAudioQueue> | null = null
 let stopQueuePlayingWatch: WatchStopHandle | null = null
 let stopQueueErrorWatch: WatchStopHandle | null = null
 const isPlaying = ref(false)
+const showPause = computed(() => isPlaying.value || queue?.playRequested.value)
 const currentPosition = ref(0)
 const currentFileIndex = ref(0)
 
@@ -111,9 +113,14 @@ function onFileEnd(assetId: string) {
   if (nextIdx < audioFiles.value.length) {
     queue.activateIndex(nextIdx, 0)
     queue.play()
-    isPlaying.value = true
-    session.onActivity()
   } else {
+    const end = audioFiles.value[endedIdx]?.durationMs
+    const position = end ? end / 1000 : queue.duration.value
+    if (position > 0) {
+      currentPosition.value = position
+      currentFileIndex.value = endedIdx
+      progress.update(assetId, position)
+    }
     isPlaying.value = false
   }
 }
@@ -232,9 +239,12 @@ function stopTicker() {
 }
 
 watch(isPlaying, (val) => {
-  if (val) startTicker()
-  else {
+  if (val) {
+    startTicker()
+    session.onActivity()
+  } else {
     stopTicker()
+    session.endSession()
     progress.flush()
   }
   updateMediaPlaybackState()
@@ -328,27 +338,38 @@ function updateMediaSessionMetadata(book: BookDetail) {
 
 function togglePlay() {
   if (!queue) return
-  if (queue.isPlaying.value) {
+  if (queue.playRequested.value) {
+    const asset = audioFiles.value[queue.currentIndex.value]
+    if (asset && isPlaying.value) progress.update(asset.assetId, queue.position())
     queue.pause()
     isPlaying.value = false
   } else {
     queue.play()
-    isPlaying.value = true
-    session.onActivity()
   }
+}
+
+function skip(seconds: number) {
+  if (!queue) return
+  const position = queue.position()
+  if (audioFiles.value.some((file) => !file.durationMs)) {
+    queue.seek(position + seconds)
+    currentPosition.value = queue.currentPosition.value
+    return
+  }
+  currentPosition.value = position
+  currentFileIndex.value = queue.currentIndex.value
+  seekToAbsoluteSeconds(absolutePositionSeconds.value + seconds)
 }
 
 function skipBack() {
   if (!queue) return
-  queue.seek(queue.position() - settings.skipBackSeconds.value)
-  session.onActivity()
+  skip(-settings.skipBackSeconds.value)
   spawnSkipBubble(skipBackBtnRef.value, `-${settings.skipBackSeconds.value}s`)
 }
 
 function skipForward() {
   if (!queue) return
-  queue.seek(queue.position() + settings.skipForwardSeconds.value)
-  session.onActivity()
+  skip(settings.skipForwardSeconds.value)
   spawnSkipBubble(skipForwardBtnRef.value, `+${settings.skipForwardSeconds.value}s`)
 }
 
@@ -378,28 +399,22 @@ function spawnSkipBubble(btnEl: HTMLButtonElement | null, label: string) {
 
 function prevTrack() {
   if (!queue) return
-  const wasPlaying = isPlaying.value
+  const wasPlaying = queue.playRequested.value
   progress.flush()
   queue.prevFile()
-  if (wasPlaying) {
-    queue.play()
-    isPlaying.value = true
-  }
+  if (wasPlaying) queue.play()
   syncRefs()
-  session.onActivity()
+  if (isPlaying.value) session.onActivity()
 }
 
 function nextTrack() {
   if (!queue) return
-  const wasPlaying = isPlaying.value
+  const wasPlaying = queue.playRequested.value
   progress.flush()
   queue.nextFile()
-  if (wasPlaying) {
-    queue.play()
-    isPlaying.value = true
-  }
+  if (wasPlaying) queue.play()
   syncRefs()
-  session.onActivity()
+  if (isPlaying.value) session.onActivity()
 }
 
 /**
@@ -407,6 +422,13 @@ function nextTrack() {
  * page. It is consumed once, so a reload resumes from wherever listening got to instead.
  */
 function requestedStart(): { fileIndex: number; posInFile: number } | null {
+  if (route.query.recap === '1') {
+    const query = { ...route.query }
+    delete query.recap
+    void router.replace({ name: 'reader', params: route.params, query })
+    const index = audioFiles.value.findIndex((file) => file.assetId === progress.resumeAssetId.value)
+    return replayOffset(audioFiles.value, index, progress.resumePosition.value, manifest.value?.chapters ?? [])
+  }
   const raw = route.query.at
   const ms = typeof raw === 'string' && /^\d{1,10}$/.test(raw) ? Number(raw) : null
   if (ms === null) return null
@@ -417,15 +439,7 @@ function requestedStart(): { fileIndex: number; posInFile: number } | null {
 }
 
 function fileAndOffsetForSeconds(targetSecs: number): { fileIndex: number; posInFile: number } | null {
-  let offset = 0
-  for (let i = 0; i < audioFiles.value.length; i++) {
-    const fileDur = (audioFiles.value[i]!.durationMs ?? 0) / 1000
-    if (i === audioFiles.value.length - 1 || offset + fileDur > targetSecs) {
-      return { fileIndex: i, posInFile: Math.max(0, targetSecs - offset) }
-    }
-    offset += fileDur
-  }
-  return null
+  return trackOffset(audioFiles.value, targetSecs)
 }
 
 // Shared seek: jumps to an absolute book position in seconds.
@@ -435,20 +449,17 @@ function seekToAbsoluteSeconds(absoluteSecs: number, closeSheet = false) {
   const result = fileAndOffsetForSeconds(absoluteSecs)
   if (!result) return
   const { fileIndex, posInFile } = result
-  const wasPlaying = isPlaying.value
+  const wasPlaying = queue.playRequested.value
   if (fileIndex !== queue.currentIndex.value) {
     queue.activateIndex(fileIndex, posInFile)
-    if (wasPlaying) {
-      queue.play()
-      isPlaying.value = true
-    }
+    if (wasPlaying) queue.play()
   } else {
     queue.seek(posInFile)
   }
   currentPosition.value = posInFile
   currentFileIndex.value = fileIndex
   if (closeSheet) showChapters.value = false
-  session.onActivity()
+  if (isPlaying.value) session.onActivity()
 }
 
 function handleVolumeChange(event: Event) {
@@ -660,7 +671,7 @@ async function startTrackedReading() {
     progress.update(assetId, currentPosition.value)
     progress.flush()
   }
-  session.onActivity()
+  if (isPlaying.value) session.onActivity()
 }
 
 // ── Computed helpers ──────────────────────────────────────────────────────────
@@ -794,8 +805,12 @@ onMounted(async () => {
 
     if ('mediaSession' in navigator) {
       updateMediaSessionMetadata(detailRes)
-      navigator.mediaSession.setActionHandler('play', togglePlay)
-      navigator.mediaSession.setActionHandler('pause', togglePlay)
+      navigator.mediaSession.setActionHandler('play', () => {
+        if (!queue?.playRequested.value) togglePlay()
+      })
+      navigator.mediaSession.setActionHandler('pause', () => {
+        if (queue?.playRequested.value) togglePlay()
+      })
       navigator.mediaSession.setActionHandler('seekbackward', skipBack)
       navigator.mediaSession.setActionHandler('seekforward', skipForward)
       navigator.mediaSession.setActionHandler('previoustrack', prevTrack)
@@ -827,10 +842,7 @@ onMounted(async () => {
     startAssetId = progress.resumeAssetId.value
     startPosition = progress.resumePosition.value
   } else {
-    const detailAudioFiles =
-      detail.value?.files.filter((file) => file.format && ['m4b', 'm4a', 'mp3', 'opus', 'ogg', 'flac'].includes(file.format.toLowerCase())) ?? []
-    const detailIndex = detailAudioFiles.findIndex((file) => file.id === props.fileId)
-    startAssetId = audioFiles.value[Math.max(0, detailIndex)]?.assetId ?? startAssetId
+    startAssetId = audioFiles.value.find((asset) => asset.fileId === props.fileId)?.assetId ?? startAssetId
   }
 
   initQueue(startAssetId, startPosition)
@@ -1035,7 +1047,7 @@ onMounted(async () => {
                 class="relative w-16 h-16 rounded-full bg-white text-black flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-transform duration-150 z-10"
                 @click="togglePlay"
               >
-                <Pause v-if="isPlaying" class="w-6 h-6" />
+                <Pause v-if="showPause" class="w-6 h-6" />
                 <Play v-else class="w-6 h-6 ml-0.5" />
               </button>
             </div>

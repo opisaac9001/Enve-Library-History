@@ -24,5 +24,18 @@
     "allowDefault": false,
     "useGuards": [],
     "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/enve/enve.controller.ts",
+    "className": "EnveController",
+    "methodName": "listen",
+    "httpMethod": "GET",
+    "path": "/enve/listening",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
   }
 ]

@@ -27,7 +27,7 @@ export function useAudioQueue(bookId: number, files: AudioFile[], onFileEnd: (as
   // Pending seek to apply when the current Howl finishes loading.
   // Using a single variable prevents stacking multiple once('load') seek handlers.
   let pendingSeek: number | null = null
-  let playRequested = false
+  const playRequested = ref(false)
   let recoveryPending = false
   let destroyed = false
   let activationEpoch = 0
@@ -47,24 +47,28 @@ export function useAudioQueue(bookId: number, files: AudioFile[], onFileEnd: (as
       rate: playbackRate,
       volume: playbackVolume,
       onend() {
-        if (recoveryPending || destroyed || howls.get(file.assetId) !== howl) return
-        playRequested = false
+        if (recoveryPending || destroyed || index !== currentIndex.value || howls.get(file.assetId) !== howl) return
+        playRequested.value = false
+        if (index === files.length - 1) isPlaying.value = false
         onFileEnd(file.assetId)
       },
       onplay() {
-        if (recoveryPending || destroyed || howls.get(file.assetId) !== howl) return
-        playRequested = true
+        if (recoveryPending || destroyed || index !== currentIndex.value || howls.get(file.assetId) !== howl) return
+        if (!playRequested.value) {
+          howl.pause()
+          return
+        }
         isPlaying.value = true
       },
       onpause() {
-        isPlaying.value = false
+        if (index === currentIndex.value && howls.get(file.assetId) === howl) isPlaying.value = false
       },
       onstop() {
-        isPlaying.value = false
+        if (index === currentIndex.value && howls.get(file.assetId) === howl) isPlaying.value = false
       },
       onload() {
         allowRecovery = true
-        if (index === currentIndex.value) {
+        if (!destroyed && index === currentIndex.value && howls.get(file.assetId) === howl) {
           duration.value = howl.duration()
         }
       },
@@ -74,7 +78,7 @@ export function useAudioQueue(bookId: number, files: AudioFile[], onFileEnd: (as
         const message = typeof err === 'string' ? err : 'Failed to load audio file'
         if (!allowRecovery || (lastRecoveryAt !== null && Date.now() - lastRecoveryAt < RECOVERY_COOLDOWN_MS)) {
           recoveryPending = false
-          playRequested = false
+          playRequested.value = false
           loadError.value = message
           return
         }
@@ -91,18 +95,19 @@ export function useAudioQueue(bookId: number, files: AudioFile[], onFileEnd: (as
             const retry = buildHowl(index, false)
             howls.set(file.assetId, retry)
             retry.once('load', () => {
-              if (destroyed || index !== currentIndex.value || howls.get(file.assetId) !== retry) return
+              if (destroyed || epoch !== activationEpoch || index !== currentIndex.value || howls.get(file.assetId) !== retry) return
               const position = currentPosition.value
+              pendingSeek = null
               retry.seek(position)
               recoveryPending = false
-              if (playRequested) retry.play()
+              if (playRequested.value) retry.play()
             })
             retry.load()
           })
           .catch(() => {
             if (destroyed || epoch !== activationEpoch || index !== currentIndex.value || howls.get(file.assetId) !== howl) return
             recoveryPending = false
-            playRequested = false
+            playRequested.value = false
             loadError.value = message
           })
           .finally(() => {
@@ -158,7 +163,9 @@ export function useAudioQueue(bookId: number, files: AudioFile[], onFileEnd: (as
       currentPosition.value = positionSeconds
     } else {
       pendingSeek = positionSeconds
+      const epoch = activationEpoch
       howl.once('load', () => {
+        if (destroyed || epoch !== activationEpoch || howls.get(files[clamped]!.assetId) !== howl) return
         duration.value = howl.duration()
         const seekTo = pendingSeek ?? positionSeconds
         pendingSeek = null
@@ -177,10 +184,13 @@ export function useAudioQueue(bookId: number, files: AudioFile[], onFileEnd: (as
   function play() {
     const h = currentHowl()
     if (!h) return
-    playRequested = true
+    playRequested.value = true
     if (recoveryPending) return
     if (h.state() === 'unloaded') {
-      h.once('load', () => h.play())
+      const epoch = activationEpoch
+      h.once('load', () => {
+        if (playRequested.value && !destroyed && epoch === activationEpoch && h === currentHowl()) h.play()
+      })
       h.load()
     } else {
       h.play()
@@ -188,7 +198,8 @@ export function useAudioQueue(bookId: number, files: AudioFile[], onFileEnd: (as
   }
 
   function pause() {
-    playRequested = false
+    playRequested.value = false
+    isPlaying.value = false
     currentHowl()?.pause()
   }
 
@@ -209,7 +220,7 @@ export function useAudioQueue(bookId: number, files: AudioFile[], onFileEnd: (as
   }
 
   function position(): number {
-    if (loadError.value || recoveryPending) return currentPosition.value
+    if (loadError.value || recoveryPending || pendingSeek !== null) return currentPosition.value
     const h = currentHowl()
     if (!h) return currentPosition.value
     const p = h.seek()
@@ -243,7 +254,7 @@ export function useAudioQueue(bookId: number, files: AudioFile[], onFileEnd: (as
 
   function destroy() {
     destroyed = true
-    playRequested = false
+    playRequested.value = false
     recoveryPending = false
     for (const h of howls.values()) {
       h.stop()
@@ -255,6 +266,7 @@ export function useAudioQueue(bookId: number, files: AudioFile[], onFileEnd: (as
   return {
     currentIndex,
     isPlaying,
+    playRequested,
     currentPosition,
     duration,
     loadError,

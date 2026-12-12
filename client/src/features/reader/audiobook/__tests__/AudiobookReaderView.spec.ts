@@ -17,6 +17,7 @@ const ARTWORK_URL = 'blob:audio-artwork'
 
 const mocks = vi.hoisted(() => ({
   api: vi.fn<(input: string) => Promise<{ ok: boolean; json: () => Promise<unknown> }>>(),
+  goToAsset: vi.fn<(assetId: string, positionSeconds: number) => void>(),
   coverUrl: vi.fn<CoverUrl>(),
   createCoverFillArtworkUrl: vi.fn<(src: string, size?: number) => Promise<string | null>>(),
   revokeObjectURL: vi.fn<(url: string) => void>(),
@@ -61,6 +62,7 @@ vi.mock('../composables/useAudioQueue', () => ({
   useAudioQueue: () => ({
     currentIndex: ref(0),
     isPlaying: ref(false),
+    playRequested: ref(false),
     loadError: (activeQueueLoadError = ref<string | null>(null)),
     activateIndex: vi.fn<(index: number, positionSeconds: number) => void>(),
     play: vi.fn<() => void>(),
@@ -69,7 +71,7 @@ vi.mock('../composables/useAudioQueue', () => ({
     position: vi.fn<() => number>().mockReturnValue(0),
     setSpeed: vi.fn<(rate: number) => void>(),
     setVolume: vi.fn<(volume: number) => void>(),
-    goToAsset: vi.fn<(assetId: string, positionSeconds: number) => void>(),
+    goToAsset: mocks.goToAsset,
     nextFile: vi.fn<() => void>(),
     prevFile: vi.fn<() => void>(),
     destroy: vi.fn<() => void>(),
@@ -100,7 +102,7 @@ vi.mock('../composables/useAudioBookmarks', () => ({
 }))
 
 vi.mock('../../shared/composables/useReadingSession', () => ({
-  useReadingSession: () => ({ onActivity: vi.fn<() => void>() }),
+  useReadingSession: () => ({ endSession: vi.fn<() => void>(), onActivity: vi.fn<() => void>() }),
 }))
 
 vi.mock('../../shared/composables/useFullscreen', () => ({
@@ -202,10 +204,10 @@ function audiobookManifest(): AudiobookManifest {
   }
 }
 
-function serve(detail: BookDetail) {
+function serve(detail: BookDetail, manifest = audiobookManifest()) {
   mocks.api.mockImplementation(async (input) => {
     if (input === `/api/v1/books/${BOOK_ID}`) return { ok: true, json: async () => detail }
-    if (input === `/api/v1/audiobooks/${BOOK_ID}/manifest`) return { ok: true, json: async () => audiobookManifest() }
+    if (input === `/api/v1/audiobooks/${BOOK_ID}/manifest`) return { ok: true, json: async () => manifest }
     throw new Error(`Unexpected request: ${input}`)
   })
 }
@@ -270,6 +272,14 @@ describe('AudiobookReaderView', () => {
     wrapper = null
     vi.unstubAllGlobals()
     Reflect.deleteProperty(navigator, 'mediaSession')
+  })
+
+  it('resolves the requested file against the manifest even after a manual reorder', async () => {
+    const manifest = audiobookManifest()
+    manifest.assets.unshift({ ...manifest.assets[0]!, assetId: 'intro', fileId: 90 })
+    serve(bookDetail(), manifest)
+    await mountView()
+    expect(mocks.goToAsset).toHaveBeenCalledWith('asset-1', 0)
   })
 
   it('draws the cover and backdrop from the audio slot, versioned by coverVersion', async () => {

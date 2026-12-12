@@ -159,6 +159,12 @@ export const routes: RouteRecordRaw[] = [
         meta: { titleRow: true, title: 'My notebook' },
       },
       {
+        path: '/listen',
+        name: 'listening',
+        component: () => import('@/views/ListeningView.vue'),
+        meta: { titleRow: true, title: 'Listen' },
+      },
+      {
         path: '/clubs',
         name: 'clubs',
         component: () => import('@/views/ClubView.vue'),
