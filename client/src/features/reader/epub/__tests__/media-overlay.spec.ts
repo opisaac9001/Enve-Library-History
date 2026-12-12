@@ -56,9 +56,9 @@ const smil = `<?xml version="1.0"?>
   </seq></body>
 </smil>`
 
-function makeOverlay(loadBlob: (src: string) => Promise<Blob>) {
+function makeOverlay(loadBlob: (src: string) => Promise<Blob>, chapter = smil) {
   const book = new EPUB({
-    loadText: async (src: string) => (src === 'OPS/chapter.smil' ? smil : null),
+    loadText: async (src: string) => (src === 'OPS/chapter.smil' ? chapter : smil.replaceAll('chapter.xhtml', 'next.xhtml')),
     loadBlob,
     getSize: () => 0,
   })
@@ -67,6 +67,8 @@ function makeOverlay(loadBlob: (src: string) => Promise<Blob>) {
       id: 'OPS/chapter.xhtml',
       mediaOverlay: { href: 'OPS/chapter.smil' },
     },
+    { id: 'OPS/interlude.xhtml' },
+    { id: 'OPS/next.xhtml', mediaOverlay: { href: 'OPS/next.smil' } },
   ]
   return book.getMediaOverlay()
 }
@@ -98,6 +100,84 @@ describe('Foliate MediaOverlay concurrency', () => {
     await expect(overlay.start(0, (item: { text: string }) => item.text.endsWith('#missing'))).resolves.toBe(false)
 
     expect(loadBlob).toHaveBeenCalledOnce()
+    overlay.stop()
+  })
+
+  it('restarts and moves between sentences without reloading audio or unpausing', async () => {
+    const loadBlob = vi.fn<(src: string) => Promise<Blob>>().mockResolvedValue(new Blob(['audio']))
+    const overlay = makeOverlay(loadBlob)
+    const highlights: string[] = []
+    overlay.addEventListener('highlight', (event: Event) => highlights.push((event as CustomEvent).detail.text))
+    await overlay.start(0)
+    const audio = FakeAudio.instances[0]!
+    audio.emitCanPlayThrough()
+    audio.currentTime = 0.6
+    overlay.restartSentence()
+    expect(audio.currentTime).toBe(0)
+    expect(audio.paused).toBe(false)
+    overlay.pause()
+    overlay.next()
+    expect(audio.currentTime).toBe(1)
+    expect(highlights.at(-1)).toBe('OPS/chapter.xhtml#selected')
+    audio.currentTime = 1.5
+    overlay.restartSentence()
+    expect(audio.currentTime).toBe(1)
+    overlay.prev()
+    expect(audio.currentTime).toBe(0)
+    expect(highlights.at(-1)).toBe('OPS/chapter.xhtml#top')
+    expect(audio.paused).toBe(true)
+    expect(audio.playCalls).toBe(1)
+    expect(loadBlob).toHaveBeenCalledOnce()
+    overlay.stop()
+  })
+
+  it('honors a pause between blob loading and the first playable event', async () => {
+    const overlay = makeOverlay(async () => new Blob(['audio']))
+    await overlay.start(0, (item: { text: string }) => item.text.endsWith('#selected'))
+    const audio = FakeAudio.instances[0]!
+    overlay.pause()
+    audio.emitCanPlayThrough()
+    expect(audio.playCalls).toBe(0)
+    expect(audio.currentTime).toBe(1)
+    overlay.resume()
+    expect(audio.playCalls).toBe(1)
+    overlay.stop()
+  })
+
+  it('steps across clips before advancing chapters and skips unvoiced pages in either direction', async () => {
+    const chapter = smil.replace('audio.mp3" clipBegin="1"', 'other.mp3" clipBegin="1"')
+    const loadBlob = vi.fn<(src: string) => Promise<Blob>>().mockResolvedValue(new Blob(['audio']))
+    const overlay = makeOverlay(loadBlob, chapter)
+    const highlights: string[] = []
+    overlay.addEventListener('highlight', (event: Event) => highlights.push((event as CustomEvent).detail.text))
+    await overlay.start(0)
+    FakeAudio.instances[0]!.emitCanPlayThrough()
+    overlay.pause()
+    await overlay.next()
+    expect(loadBlob).toHaveBeenLastCalledWith('OPS/other.mp3')
+    await overlay.next()
+    await overlay.prev()
+    await overlay.prev()
+    expect(highlights).toEqual([
+      'OPS/chapter.xhtml#top',
+      'OPS/chapter.xhtml#selected',
+      'OPS/next.xhtml#top',
+      'OPS/chapter.xhtml#selected',
+      'OPS/chapter.xhtml#top',
+    ])
+    expect(FakeAudio.instances.every((audio) => audio.paused)).toBe(true)
+    overlay.stop()
+  })
+
+  it('reports completion at the end of the final narrated section', async () => {
+    const overlay = makeOverlay(async () => new Blob(['audio']))
+    const onEnded = vi.fn<() => void>()
+    overlay.addEventListener('ended', onEnded)
+    await overlay.start(2)
+    const audio = FakeAudio.instances[0]!
+    audio.emitCanPlayThrough()
+    audio.dispatchEvent(new Event('ended'))
+    await vi.waitFor(() => expect(onEnded).toHaveBeenCalledOnce())
     overlay.stop()
   })
 

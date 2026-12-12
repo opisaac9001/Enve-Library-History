@@ -87,6 +87,7 @@ export interface FoliateMediaOverlay extends EventTarget {
   stop: () => void
   next: () => void
   prev: () => void
+  restartSentence: () => void
   setRate: (rate: number) => void
   setVolume: (volume: number) => void
 }
@@ -96,6 +97,7 @@ export interface FoliateOpenOptions extends EpubOpenOptions {
   fallbackFraction?: number
   mediaOverlayFragment?: string | null
   mediaOverlaySectionIndex?: number | null
+  preferNarration?: boolean
 }
 
 export function useFoliate(
@@ -311,6 +313,10 @@ export function useFoliate(
       }
 
       let didNavigate = false
+      const narrationFirst = options.preferNarration && hasMediaOverlay.value
+      if (narrationFirst && options.mediaOverlayFragment) {
+        didNavigate = await navigateTo(options.mediaOverlayFragment)
+      }
       if (!didNavigate && options.cfi && !shouldRestoreByFraction) {
         didNavigate = await navigateTo(options.cfi)
       }
@@ -327,7 +333,7 @@ export function useFoliate(
       if (!didNavigate && options.fallbackFraction === 0) {
         didNavigate = await navigateTo(0)
       }
-      if (!didNavigate && options.mediaOverlayFragment) {
+      if (!didNavigate && !narrationFirst && options.mediaOverlayFragment) {
         didNavigate = await navigateTo(options.mediaOverlayFragment)
       }
       if (!didNavigate && options.mediaOverlaySectionIndex !== null && options.mediaOverlaySectionIndex !== undefined) {

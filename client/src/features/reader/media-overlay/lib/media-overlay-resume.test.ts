@@ -112,6 +112,15 @@ describe('mediaOverlayFragmentSeconds', () => {
     expect(mediaOverlayFragmentSeconds(makePlaylist(), 'OPS/ch1.xhtml#s1', 1)).toBeNull()
   })
 
+  it('does not invent offsets after a missing duration or reuse them across books', () => {
+    const partial = makePlaylist()
+    partial.items[1]!.durationSeconds = null
+    expect(mediaOverlayFragmentSeconds(partial, 'OPS/ch1.xhtml#s2', 0)).toBe(4)
+    expect(mediaOverlayFragmentSeconds(partial, 'OPS/ch2.xhtml#s1', 1)).toBeNull()
+    expect(mediaOverlayFragmentSeconds(makePlaylist(), 'OPS/ch2.xhtml#s1', 1)).toBe(12)
+    expect(mediaOverlayFragmentSeconds(makePlaylist(), '#s1', 1)).toBe(12)
+  })
+
   it('places nothing it cannot find', () => {
     expect(mediaOverlayFragmentSeconds(makePlaylist(), 'OPS/ch9.xhtml#s1', null)).toBeNull()
   })

@@ -8,7 +8,8 @@ export async function startMediaOverlayWithFallback(
   sectionIndex: number,
   filter: MediaOverlayFilter | null,
   shouldFallback: () => boolean,
-): Promise<void> {
+): Promise<boolean> {
   const found = await mediaOverlay.start(sectionIndex, filter ?? undefined)
-  if (filter && !found && shouldFallback()) await mediaOverlay.start(sectionIndex)
+  if (filter && !found && shouldFallback()) return mediaOverlay.start(sectionIndex)
+  return found
 }

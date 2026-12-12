@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useLocalStorage } from '@vueuse/core'
 import { useRoute, useRouter } from 'vue-router'
 import { toast } from 'vue-sonner'
+import { Play, X } from '@lucide/vue'
 import { useFoliate, type RelocateDetail } from './epub/composables/useFoliate'
 import { getSelectionAnchor, type SelectionDetail } from './epub/composables/useFoliateSelection'
 import { useReaderProgress, type NewerPosition } from './shared/composables/useReaderProgress'
@@ -148,7 +149,7 @@ const { onActivity, elapsedMinutes } = useReadingSession(
 
 const progress = useReaderProgress(bookId, fileId, elapsedMinutes, 0, {
   trackingEnabled,
-  narrationSeconds: narrationSecondsAt,
+  narrationTime: narrationTimeAt,
   onNarrationMovedBack: handleNarrationMovedBack,
 })
 const { cfi, chapterTitle, sectionIndex, totalSections, fraction, locationTotal, footerMode, cycleFooterMode, updateHeadsFeet } = progress
@@ -316,6 +317,12 @@ const mediaOverlay = useMediaOverlay()
 let mediaOverlayStartId = 0
 
 const isMediaOverlayAvailable = computed(() => isTtsAvailable && hasMediaOverlay.value)
+const readAlongRequested = route.query.readAlong === '1' && !route.query.cfi && !route.query.checkpoint && !isPeekMode.value
+const showReadAlongPrompt = ref(readAlongRequested)
+
+function dismissReadAlongPrompt() {
+  showReadAlongPrompt.value = false
+}
 const isTtsActive = computed(() => isActive.value && currentBook.value?.bookFileId === fileId)
 const isNavigationLocked = computed(
   () =>
@@ -633,37 +640,45 @@ watch([mediaOverlay.currentFragment, mediaOverlay.currentSectionIndex], ([fragme
   progress.setMediaOverlayProgress(fragment, narratedSection)
 })
 
-// When narration is stopped (mini player closed), foliate clears its highlight.
-// Re-mark the last sentence so the resume point stays visible.
 watch(
   () => mediaOverlay.isActive.value,
   (active, wasActive) => {
+    if (active) dismissReadAlongPrompt()
     if (wasActive && !active && currentChapterDoc) showResumeNarrationHighlight(currentChapterDoc)
   },
 )
 
-// Starts media-overlay narration in `sectionIdx` at the first <par> that
-// `matches` accepts; if none plays, it falls back to the start of the section
-// instead of staying silent.
 async function beginNarration(sectionIdx: number, matches: ((item: { text: string }) => boolean) | null) {
   const startId = ++mediaOverlayStartId
   const mo = getMediaOverlay()
   if (!mo) {
-    toast.error('This book has no embedded narration')
+    toast.error(t('reader.narration.unavailable'))
     return
   }
   const book = await buildTtsBook()
-  if (!book) return
+  if (!book || startId !== mediaOverlayStartId) return
 
   clearResumeNarrationHighlight()
 
   relocationSource = 'narration'
 
-  await mediaOverlay.start(
-    mo,
-    () => startMediaOverlayWithFallback(mo, sectionIdx, matches, () => startId === mediaOverlayStartId && mediaOverlay.isActive.value),
-    book,
-  )
+  const isCurrent = () => startId === mediaOverlayStartId && mediaOverlay.isActive.value
+  try {
+    const found = await mediaOverlay.start(
+      mo,
+      () => startMediaOverlayWithFallback(mo, sectionIdx, matches, isCurrent),
+      book,
+      progress.finishNarration,
+    )
+    if (!found && isCurrent()) {
+      mediaOverlay.stop()
+      toast.error(t('reader.narration.unavailable'))
+    }
+  } catch {
+    if (!isCurrent()) return
+    mediaOverlay.stop()
+    toast.error(t('reader.narration.error'))
+  }
 }
 
 async function handleStartMediaOverlay() {
@@ -793,7 +808,7 @@ async function handlePlayFromCurrentPage() {
 }
 
 function onRelocateHandler(detail: RelocateDetail) {
-  progress.onRelocate(detail, relocationSource)
+  progress.onRelocate(detail, showReadAlongPrompt.value && detail.restoring ? 'preview' : relocationSource)
   onActivity()
   bookmarks.setCfi(detail?.cfi ?? null)
   toc.setActiveHref(detail?.tocItem?.href ?? '')
@@ -828,9 +843,11 @@ async function offerNewerPosition() {
   newerPosition.value = newer
 }
 
-async function narrationSecondsAt(fragment: string, section: number | null): Promise<number | null> {
+async function narrationTimeAt(fragment: string, section: number | null) {
   const playlist = await loadMediaOverlayPlaylist()
-  return playlist ? mediaOverlayFragmentSeconds(playlist, fragment, section) : null
+  if (!playlist) return null
+  const seconds = mediaOverlayFragmentSeconds(playlist, fragment, section)
+  return seconds === null ? null : { seconds, total: playlist.durationSeconds }
 }
 
 let resumeNarrationAfterStay = false
@@ -1023,6 +1040,7 @@ onMounted(async () => {
     fixedLayoutSpread: state.value.fixedLayoutSpread,
     mediaOverlayFragment: savedNarration?.fragment,
     mediaOverlaySectionIndex: savedNarration?.section,
+    preferNarration: readAlongRequested,
   })
   setChapters(getChapters())
   sectionFractions.value = getSectionFractions()
@@ -1052,7 +1070,7 @@ onMounted(async () => {
 
   initialNavigationPending.value = error.value !== null
 
-  const resumedPercentage = resumeTarget.checkpointPercentage ?? (hadProgress ? progress.percentage.value : null)
+  const resumedPercentage = resumeTarget.checkpointPercentage ?? (hadProgress && !readAlongRequested ? progress.percentage.value : null)
   if (resumedPercentage !== null) {
     const pct = Math.round(resumedPercentage)
     const label = chapterTitle.value || t('reader.chapterNumber', { number: sectionIndex.value + 1 })
@@ -1463,6 +1481,28 @@ onUnmounted(() => {
         @touchstart.stop.prevent="handleBlockedPageInteraction"
         @click.stop.prevent="handleBlockedPageInteraction"
       />
+
+      <div
+        v-if="showReadAlongPrompt && isMediaOverlayAvailable && !initialNavigationPending && !mediaOverlay.isActive.value"
+        class="absolute bottom-16 left-1/2 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-1 rounded-full border border-border bg-card p-1 text-foreground shadow-lg"
+      >
+        <button
+          type="button"
+          class="flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 text-sm font-semibold whitespace-nowrap text-primary-foreground hover:bg-primary/90"
+          @click="handleStartMediaOverlay"
+        >
+          <Play class="size-4 fill-current" aria-hidden="true" />
+          {{ progress.mediaOverlayFragment.value ? t('reader.narration.resume') : t('reader.narration.play') }}
+        </button>
+        <button
+          type="button"
+          class="grid size-11 shrink-0 place-items-center rounded-full hover:bg-accent"
+          :aria-label="t('common.close')"
+          @click="dismissReadAlongPrompt"
+        >
+          <X class="size-4" aria-hidden="true" />
+        </button>
+      </div>
 
       <!-- Tap/Click Zones Reference Overlay -->
       <Transition name="fade">

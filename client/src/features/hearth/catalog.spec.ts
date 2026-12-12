@@ -37,7 +37,7 @@ it('links each mode of a mixed book to its own file and position', () => {
     fileFormat: 'epub',
     readFileId: 4,
     readFileFormat: 'pdf',
-    readAlongFileId: null,
+    readAlongFileId: 3,
     hasAudio: true,
     positions: [3, 4].map((fileId) => ({
       fileId,
@@ -48,7 +48,7 @@ it('links each mode of a mixed book to its own file and position', () => {
       mediaOverlaySectionIndex: null,
       mediaOverlayFragment: null,
       narrationUpdatedAt: null,
-      narrationPercentage: null,
+      narrationPercentage: fileId === 3 ? 19 : null,
       updatedAt: '2026-12-12T09:00:00Z',
       textUpdatedAt: null,
     })),
@@ -67,5 +67,6 @@ it('links each mode of a mixed book to its own file and position', () => {
   expect(book.actions).toEqual([
     { label: 'Read', fileId: 4, format: 'pdf', percentage: 0 },
     { label: 'Listen', fileId: 5, format: 'm4b', percentage: 55 },
+    { label: 'Read along', fileId: 3, format: 'epub', percentage: 19 },
   ])
 })

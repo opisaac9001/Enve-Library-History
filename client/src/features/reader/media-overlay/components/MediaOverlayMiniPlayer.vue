@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { ChevronDown, ChevronUp, Headphones, Pause, Play, SkipBack, SkipForward, X } from '@lucide/vue'
+import { ChevronDown, ChevronUp, Headphones, Pause, Play, RotateCcw, SkipBack, SkipForward, X } from '@lucide/vue'
 import { useI18n } from 'vue-i18n'
 import { useMediaOverlay } from '../composables/useMediaOverlay'
 import { useTtsMiniPlayerUi } from '@/features/tts/composables/useTtsMiniPlayerUi'
@@ -9,7 +9,21 @@ import TtsSleepTimerPicker from '@/features/tts/components/TtsSleepTimerPicker.v
 import CoverFill from '@/features/book/components/CoverFill.vue'
 
 const { t } = useI18n()
-const { isActive, isPlaying, rate, currentBook, error, sleepTimer, toggle, nextSentence, prevSentence, setRate, stop } = useMediaOverlay()
+const {
+  isActive,
+  isPlaying,
+  rate,
+  currentBook,
+  currentFragment,
+  error,
+  sleepTimer,
+  toggle,
+  nextSentence,
+  prevSentence,
+  restartSentence,
+  setRate,
+  stop,
+} = useMediaOverlay()
 const { isReaderFooterVisible } = useTtsMiniPlayerUi()
 
 const showPanel = ref(false)
@@ -41,6 +55,16 @@ function handleStop() {
     >
       <div class="bg-card border border-border rounded-xl shadow-2xl overflow-hidden">
         <div v-if="showPanel" class="px-3 pt-3 pb-1 space-y-3">
+          <button
+            type="button"
+            class="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-primary/10 px-3 text-sm font-medium text-primary hover:bg-primary/20 disabled:opacity-50"
+            :disabled="!currentFragment"
+            @keydown.space.stop
+            @click="restartSentence"
+          >
+            <RotateCcw class="size-4" aria-hidden="true" />
+            {{ t('reader.narration.restartSentence') }}
+          </button>
           <TtsSpeedControl :speed="rate" @update:speed="handleSetRate" />
           <TtsSleepTimerPicker :sleepTimer="sleepTimer" />
         </div>

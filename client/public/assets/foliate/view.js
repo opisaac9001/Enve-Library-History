@@ -399,9 +399,22 @@ export class View extends HTMLElement {
       const playbackActiveClass = book.media.playbackActiveClass
       this.mediaOverlay = book.getMediaOverlay()
       let lastActive
+      let pendingHighlight
+      const clearHighlight = () => {
+        pendingHighlight = null
+        const el = lastActive?.deref()
+        if (!el) return
+        el.classList.remove(activeClass)
+        if (playbackActiveClass) el.ownerDocument.documentElement.classList.remove(playbackActiveClass)
+        lastActive = null
+      }
       this.mediaOverlay.addEventListener('highlight', (e) => {
+        clearHighlight()
         const resolved = this.resolveNavigation(e.detail.text)
+        if (!resolved) return
+        pendingHighlight = resolved
         const mark = () => {
+          if (pendingHighlight !== resolved) return
           const content = this.renderer.getContents().find((x) => x.index === resolved.index)
           if (!content) return
           const el = resolved.anchor(content.doc)
@@ -410,18 +423,11 @@ export class View extends HTMLElement {
           if (playbackActiveClass) el.ownerDocument.documentElement.classList.add(playbackActiveClass)
           lastActive = new WeakRef(el)
         }
-        // BookOrbit: following the voice relocates the page, and every relocation collapses the selection,
-        // so a reader selecting text keeps it; the sentence is still marked wherever it is laid out.
+        // Relocating the page would collapse the reader's selection.
         if (holdsTextSelection(this.renderer)) mark()
         else this.renderer.goTo(resolved).then(mark)
       })
-      this.mediaOverlay.addEventListener('unhighlight', () => {
-        const el = lastActive?.deref()
-        if (el) {
-          el.classList.remove(activeClass)
-          if (playbackActiveClass) el.ownerDocument.documentElement.classList.remove(playbackActiveClass)
-        }
-      })
+      this.mediaOverlay.addEventListener('unhighlight', clearHighlight)
     }
   }
 

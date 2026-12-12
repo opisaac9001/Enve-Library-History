@@ -20,6 +20,7 @@ function makeFakeMediaOverlay() {
   mo.stop = vi.fn<() => void>()
   mo.next = vi.fn<() => void>()
   mo.prev = vi.fn<() => void>()
+  mo.restartSentence = vi.fn<() => void>()
   mo.setRate = vi.fn<(rate: number) => void>()
   mo.setVolume = vi.fn<(volume: number) => void>()
   return mo
@@ -77,16 +78,18 @@ describe('useMediaOverlay', () => {
     expect(player.isPlaying.value).toBe(true)
   })
 
-  it('next/prev delegate to the instance', () => {
+  it('delegates sentence navigation to the instance', () => {
     const mo = makeFakeMediaOverlay()
     const player = useMediaOverlay()
     player.start(mo, vi.fn<() => void>(), book)
 
     player.nextSentence()
     player.prevSentence()
+    player.restartSentence()
 
     expect(mo.next).toHaveBeenCalledOnce()
     expect(mo.prev).toHaveBeenCalledOnce()
+    expect(mo.restartSentence).toHaveBeenCalledOnce()
   })
 
   it('setRate clamps to the supported range and forwards to the instance', () => {
@@ -116,7 +119,7 @@ describe('useMediaOverlay', () => {
     expect(player.currentBook.value).toBeNull()
   })
 
-  it('highlight events keep playback marked as playing and track the fragment', () => {
+  it('tracks a sentence change while paused without claiming playback', () => {
     const mo = makeFakeMediaOverlay()
     const player = useMediaOverlay()
     player.start(mo, vi.fn<() => void>(), book)
@@ -124,9 +127,37 @@ describe('useMediaOverlay', () => {
     expect(player.isPlaying.value).toBe(false)
 
     mo.dispatchEvent(new CustomEvent('highlight', { detail: { text: 'ch.xhtml#s1', sectionIndex: 3 } }))
-    expect(player.isPlaying.value).toBe(true)
+    expect(player.isPlaying.value).toBe(false)
     expect(player.currentFragment.value).toBe('ch.xhtml#s1')
     expect(player.currentSectionIndex.value).toBe(3)
+  })
+
+  it('unlocks the reader when narration finishes and ignores a superseded session', () => {
+    const previous = makeFakeMediaOverlay()
+    const current = makeFakeMediaOverlay()
+    const player = useMediaOverlay()
+    player.start(previous, vi.fn<() => void>(), book)
+    const onEnded = vi.fn<() => void>()
+    player.start(current, vi.fn<() => void>(), book, onEnded)
+    previous.dispatchEvent(new Event('ended'))
+    expect(onEnded).not.toHaveBeenCalled()
+    expect(player.isPlaying.value).toBe(true)
+    current.dispatchEvent(new Event('ended'))
+    expect(onEnded).toHaveBeenCalledOnce()
+    expect(player.isPlaying.value).toBe(false)
+    expect(player.isActive.value).toBe(false)
+  })
+
+  it('pauses on playback failure and clears the error when the reader retries', () => {
+    const mo = makeFakeMediaOverlay()
+    const player = useMediaOverlay()
+    player.start(mo, vi.fn<() => void>(), book)
+    mo.dispatchEvent(new CustomEvent('error', { detail: new Error('Playback blocked') }))
+    expect(player.isPlaying.value).toBe(false)
+    expect(player.error.value).toBe('Playback blocked')
+    player.resume()
+    expect(mo.resume).toHaveBeenCalledOnce()
+    expect(player.error.value).toBeNull()
   })
 
   it('stop clears the tracked fragment', () => {

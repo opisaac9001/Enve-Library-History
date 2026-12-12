@@ -10,6 +10,7 @@ function makeMediaOverlay(start: FoliateMediaOverlay['start']): FoliateMediaOver
   mediaOverlay.stop = vi.fn<() => void>()
   mediaOverlay.next = vi.fn<() => void>()
   mediaOverlay.prev = vi.fn<() => void>()
+  mediaOverlay.restartSentence = vi.fn<() => void>()
   mediaOverlay.setRate = vi.fn<(rate: number) => void>()
   mediaOverlay.setVolume = vi.fn<(volume: number) => void>()
   return mediaOverlay
@@ -38,10 +39,24 @@ describe('startMediaOverlayWithFallback', () => {
     const mediaOverlay = makeMediaOverlay(start)
     const filter = (item: { text: string }) => item.text.endsWith('#missing')
 
-    await startMediaOverlayWithFallback(mediaOverlay, 3, filter, () => true)
+    await expect(startMediaOverlayWithFallback(mediaOverlay, 3, filter, () => true)).resolves.toBe(true)
 
     expect(start).toHaveBeenNthCalledWith(1, 3, filter)
     expect(start).toHaveBeenNthCalledWith(2, 3)
+  })
+
+  it('reports when even the section start has no playable narration', async () => {
+    const start = vi.fn<FoliateMediaOverlay['start']>().mockResolvedValue(false)
+    const mediaOverlay = makeMediaOverlay(start)
+    await expect(
+      startMediaOverlayWithFallback(
+        mediaOverlay,
+        3,
+        () => false,
+        () => true,
+      ),
+    ).resolves.toBe(false)
+    expect(start).toHaveBeenCalledTimes(2)
   })
 
   it('does not fall back after the request is no longer current', async () => {

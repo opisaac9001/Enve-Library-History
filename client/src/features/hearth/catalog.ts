@@ -1,7 +1,7 @@
 import type { BookCard, CurrentlyReadingBook, EnveResumeBook } from '@bookorbit/types'
 
 export interface ResumeAction {
-  label: 'Read' | 'Listen'
+  label: 'Read' | 'Listen' | 'Read along'
   fileId: number
   format: string
   percentage?: number
@@ -44,6 +44,10 @@ export function resumeBook(book: EnveResumeBook): ShelfBook {
   }
   if (book.audioFile) {
     actions.push({ label: 'Listen', fileId: book.audioFile.id, format: book.audioFile.format, percentage: book.audioPosition?.percentage })
+  }
+  if (book.readAlongFileId) {
+    const position = book.positions.find((item) => item.fileId === book.readAlongFileId)
+    actions.push({ label: 'Read along', fileId: book.readAlongFileId, format: 'epub', percentage: position?.narrationPercentage ?? undefined })
   }
   return { ...localBook(book), actions }
 }

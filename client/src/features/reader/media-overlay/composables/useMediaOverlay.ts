@@ -16,13 +16,12 @@ const rate = ref(1.0)
 const volume = ref(1.0)
 const currentBook = ref<TtsCurrentBook | null>(null)
 const error = ref<string | null>(null)
-// The SMIL text fragment of the sentence currently being narrated, e.g.
-// ".../chap02.xhtml#sentence14". Used to persist + resume the exact sentence.
 const currentFragment = ref<string | null>(null)
 const currentSectionIndex = ref<number | null>(null)
 
 let instance: FoliateMediaOverlay | null = null
 let highlightListener: ((e: Event) => void) | null = null
+let endedListener: (() => void) | null = null
 let errorListener: ((e: Event) => void) | null = null
 
 const mediaSession = useTtsMediaSession()
@@ -31,7 +30,9 @@ function detachListeners() {
   if (instance) {
     if (highlightListener) instance.removeEventListener('highlight', highlightListener)
     if (errorListener) instance.removeEventListener('error', errorListener)
+    if (endedListener) instance.removeEventListener('ended', endedListener)
   }
+  endedListener = null
   highlightListener = null
   errorListener = null
 }
@@ -46,6 +47,7 @@ function pause() {
 function resume() {
   if (!instance) return
   requestAudioFocus('media-overlay')
+  error.value = null
   instance.resume()
   isPlaying.value = true
   mediaSession.setPlaybackState('playing')
@@ -83,9 +85,11 @@ export function useMediaOverlay() {
     instance?.prev()
   }
 
-  // `mo` is the foliate MediaOverlay instance (view.mediaOverlay) and `startFn`
-  // is view.startMediaOverlay - both obtained from useFoliate in the reader.
-  function start<T>(mo: FoliateMediaOverlay, startFn: () => T, book: TtsCurrentBook): T {
+  function restartSentence() {
+    instance?.restartSentence()
+  }
+
+  function start<T>(mo: FoliateMediaOverlay, startFn: () => T, book: TtsCurrentBook, onEnded?: () => void): T {
     stop()
     requestAudioFocus('media-overlay')
     instance = mo
@@ -98,21 +102,26 @@ export function useMediaOverlay() {
     instance.setVolume(volume.value)
 
     highlightListener = (e: Event) => {
-      isPlaying.value = true
       const text = (e as CustomEvent).detail?.text
       const section = (e as CustomEvent).detail?.sectionIndex
       currentSectionIndex.value = Number.isInteger(section) && section >= 0 ? section : null
       if (typeof text === 'string') currentFragment.value = text
-      mediaSession.setPlaybackState('playing')
     }
     errorListener = (e: Event) => {
+      pause()
       const detail = (e as CustomEvent).detail
       error.value = detail instanceof Error ? detail.message : i18n.global.t('reader.narration.error')
     }
     instance.addEventListener('highlight', highlightListener)
     instance.addEventListener('error', errorListener)
+    endedListener = () => {
+      onEnded?.()
+      stop()
+    }
+    instance.addEventListener('ended', endedListener)
 
     mediaSession.setMetadata(book)
+    mediaSession.setPlaybackState('playing')
     mediaSession.registerHandlers({
       play: resume,
       pause,
@@ -167,6 +176,7 @@ export function useMediaOverlay() {
     stop,
     nextSentence,
     prevSentence,
+    restartSentence,
     setRate,
     setVolume,
     increaseRate,

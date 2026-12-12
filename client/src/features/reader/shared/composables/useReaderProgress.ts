@@ -8,8 +8,7 @@ export type FooterDisplayMode = 0 | 1 | 2
 
 export interface ReaderProgressOptions {
   trackingEnabled?: MaybeRef<boolean>
-  /** Where a narrated sentence starts in the narration, in seconds, or null when it cannot be placed. */
-  narrationSeconds?: (fragment: string, sectionIndex: number | null) => Promise<number | null>
+  narrationTime?: (fragment: string, sectionIndex: number | null) => Promise<{ seconds: number; total: number | null } | null>
   /** Told when a narration save was held back because another device sent the narration well behind it. */
   onNarrationMovedBack?: (position: NewerPosition) => void
 }
@@ -188,7 +187,7 @@ export function useReaderProgress(
     saveTimer = setTimeout(() => void save(), 2000)
   }
 
-  function onRelocate(detail: RelocateDetail, source: ReadingPositionKind = 'text') {
+  function onRelocate(detail: RelocateDetail, source: ReadingPositionKind | 'preview' = 'text') {
     cfi.value = normalizeString(detail?.cfi)
     const relocatedFraction = normalizeFraction(detail?.fraction)
     if (relocatedFraction !== null) {
@@ -216,7 +215,7 @@ export function useReaderProgress(
     if (!hasSaveableLocation) return
     // Restoring or reflowing can snap to a different page start without a reader move.
     const repositionOnly = (detail?.restoring === true && hadSavedPosition) || adoptingNewerPosition || detail?.reason === 'anchor'
-    if (repositionOnly) return
+    if (repositionOnly || source === 'preview') return
     scheduleSave(source)
   }
 
@@ -227,7 +226,13 @@ export function useReaderProgress(
     scheduleSave('narration')
   }
 
-  async function save() {
+  async function finishNarration() {
+    if (!mediaOverlayFragment.value) return
+    pendingWrite = captureWrite('narration')
+    await save(true)
+  }
+
+  async function save(finished = false) {
     const queued = pendingWrite
     clearPending()
     if (!canTrack()) return
@@ -237,7 +242,7 @@ export function useReaderProgress(
     activeSaves++
     try {
       if (write.kind === 'narration') {
-        const movedBack = await narrationMovedBack(write)
+        const movedBack = await prepareNarrationWrite(write, finished)
         if (!canTrack() || revision !== sending) return
         if (movedBack) {
           options.onNarrationMovedBack?.(movedBack)
@@ -263,22 +268,27 @@ export function useReaderProgress(
     }
   }
 
-  async function narrationMovedBack(write: ReadingProgressWrite): Promise<NewerPosition | null> {
-    const secondsOf = options.narrationSeconds
-    const fragment = write.narration?.fragment
-    if (!secondsOf || !fragment) return null
-    const data = await fetchFileProgress(fileId).catch(() => null)
+  async function prepareNarrationWrite(write: ReadingProgressWrite, finished: boolean): Promise<NewerPosition | null> {
+    const timing = options.narrationTime
+    const marker = write.narration
+    if (!timing || !marker?.fragment) return null
+    const fragment = marker.fragment
+    const [data, time] = await Promise.all([fetchFileProgress(fileId).catch(() => null), timing(fragment, marker.sectionIndex ?? null)])
+    if (finished) {
+      marker.seconds = time?.total ?? null
+      write.percentage = 100
+    } else if (time) {
+      marker.seconds ??= time.seconds
+      if (time.total && time.total > 0) write.percentage = Math.min(100, (marker.seconds / time.total) * 100)
+    }
     if (!data || !canTrack()) return null
     const stamp = positionStamp(data)
     const serverFragment = normalizeString(data.mediaOverlayFragment)
     if (!serverFragment || serverFragment === fragment) return null
     if (stamp <= knownServerStamp && (knownNarrationFragment === null || serverFragment === knownNarrationFragment)) return null
     const serverSection = typeof data.mediaOverlaySectionIndex === 'number' ? data.mediaOverlaySectionIndex : null
-    const [serverAt, savingAt] = await Promise.all([
-      secondsOf(serverFragment, serverSection),
-      secondsOf(fragment, write.narration?.sectionIndex ?? null),
-    ])
-    if (serverAt === null || savingAt === null || serverAt >= savingAt - NARRATION_MOVED_BACK_SECONDS) return null
+    const serverAt = await timing(serverFragment, serverSection)
+    if (!serverAt || marker.seconds == null || serverAt.seconds >= marker.seconds - NARRATION_MOVED_BACK_SECONDS) return null
     return { percentage: normalizePercentage(data.percentage) ?? 0, stamp, data }
   }
 
@@ -498,6 +508,7 @@ export function useReaderProgress(
     keepCurrentPosition,
     onRelocate,
     setMediaOverlayProgress,
+    finishNarration,
     save,
     cycleFooterMode,
     updateHeadsFeet,

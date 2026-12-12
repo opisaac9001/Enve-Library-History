@@ -381,6 +381,31 @@ describe('useFoliate.open', () => {
     expect(mockGoToFraction).not.toHaveBeenCalled()
   })
 
+  it('opens the saved sentence first for an explicit read-along request', async () => {
+    mockOpen.mockImplementationOnce(async () => Object.assign(viewEl!, { mediaOverlay: new EventTarget() }))
+    const foliate = useFoliate(() => container)
+    await foliate.open(1, 1, 'epub', {
+      preferNarration: true,
+      cfi: 'epubcfi(/6/4!)',
+      fallbackFraction: 0.75,
+      mediaOverlayFragment: 'OPS/ch1.xhtml#s12',
+    })
+    expect(mockGoTo).toHaveBeenCalledExactlyOnceWith('OPS/ch1.xhtml#s12')
+    expect(mockGoToFraction).not.toHaveBeenCalled()
+  })
+
+  it('retains the reading position when a read-along link names a missing fragment', async () => {
+    mockOpen.mockImplementationOnce(async () => Object.assign(viewEl!, { mediaOverlay: new EventTarget() }))
+    mockGoTo.mockResolvedValueOnce(undefined)
+    const foliate = useFoliate(() => container)
+    await foliate.open(1, 1, 'epub', {
+      preferNarration: true,
+      cfi: 'epubcfi(/6/4!)',
+      mediaOverlayFragment: 'OPS/ch1.xhtml#missing',
+    })
+    expect(mockGoTo.mock.calls).toEqual([['OPS/ch1.xhtml#missing'], ['epubcfi(/6/4!)']])
+  })
+
   it('restores the reading fraction when its CFI cannot be resolved, retaining narration as a fallback', async () => {
     mockGoTo.mockResolvedValueOnce(undefined)
     const foliate = useFoliate(() => container)

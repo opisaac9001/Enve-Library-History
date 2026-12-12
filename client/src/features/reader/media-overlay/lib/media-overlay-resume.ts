@@ -75,8 +75,28 @@ export function resolveMediaOverlayResume(playlist: EpubMediaOverlayPlaylist, st
   return null
 }
 
-/** Where the sentence `fragment` names starts in the narration, in seconds, or null when it is not in it. */
+const sentenceStarts = new WeakMap<EpubMediaOverlayPlaylist, Map<string, number>>()
+
+function indexSentences(playlist: EpubMediaOverlayPlaylist) {
+  const starts = new Map<string, number>()
+  let elapsed = 0
+  for (const item of playlist.items) {
+    const fragment = mediaOverlayItemFragment(item)
+    const key = item.sectionIndex + ':' + fragment
+    if (fragment && !starts.has(key)) starts.set(key, elapsed)
+    const duration = item.durationSeconds
+    if (duration == null || !Number.isFinite(duration) || duration < 0) break
+    elapsed += duration
+  }
+  sentenceStarts.set(playlist, starts)
+  return starts
+}
+
 export function mediaOverlayFragmentSeconds(playlist: EpubMediaOverlayPlaylist, fragment: string, sectionIndex: number | null): number | null {
+  if (sectionIndex !== null && !fragment.startsWith('#')) {
+    const starts = sentenceStarts.get(playlist) ?? indexSentences(playlist)
+    return starts.get(sectionIndex + ':' + fragment) ?? null
+  }
   let elapsed = 0
   for (const item of playlist.items) {
     const itemFragment = mediaOverlayItemFragment(item)

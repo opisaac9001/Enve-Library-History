@@ -564,15 +564,26 @@ describe('useReaderProgress', () => {
           }),
         )
         const progress = useReaderProgress(1, 42, ref(0), 0, {
-          narrationSeconds: async (fragment) => SECONDS[fragment] ?? null,
+          narrationTime: async (fragment) => (SECONDS[fragment] === undefined ? null : { seconds: SECONDS[fragment], total: 3000 }),
           onNarrationMovedBack: movedBack,
         })
         await progress.load()
         return { progress, movedBack }
       }
 
-      // Read-aloud saves every few sentences, so a reset made on another device while it played was
-      // overwritten by the next save and nobody was asked.
+      it('uses the narration timeline even when the whole text fits on one page', async () => {
+        const { progress } = await narrating()
+        mockApi.mockResolvedValue(makeOkResponse({}))
+        progress.onRelocate({ fraction: 1 }, 'preview')
+        await vi.advanceTimersByTimeAsync(2500)
+        expect(posts()).toHaveLength(0)
+        progress.setMediaOverlayProgress('c.xhtml#s9', 3)
+        await vi.advanceTimersByTimeAsync(2500)
+        expect(postedProgressBody(2)).toMatchObject({ source: 'narration', percentage: 31, positionSeconds: 930 })
+        await progress.finishNarration()
+        expect(postedProgressBody(4)).toMatchObject({ source: 'narration', percentage: 100, positionSeconds: 3000 })
+      })
+
       it('holds the save and asks when another device sent narration well behind it', async () => {
         const { progress, movedBack } = await narrating()
         mockApi.mockResolvedValueOnce(makeOkResponse(resetRow))
@@ -937,7 +948,7 @@ describe('useReaderProgress', () => {
     })
 
     it('checks the user again after the narration preflight', async () => {
-      const progress = useReaderProgress(1, 42, ref(0), 0, { narrationSeconds: async () => 30 })
+      const progress = useReaderProgress(1, 42, ref(0), 0, { narrationTime: async () => ({ seconds: 30, total: 60 }) })
       mockApi.mockResolvedValueOnce(makeOkResponse({}))
       progress.setMediaOverlayProgress('chapter.xhtml#s3', 1)
       const saving = progress.save()

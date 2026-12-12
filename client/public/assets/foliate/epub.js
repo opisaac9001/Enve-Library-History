@@ -467,7 +467,7 @@ class MediaOverlay extends EventTarget {
     return true
   }
   get #activeAudio() {
-    return this.#entries[this.#audioIndex]
+    return this.#entries?.[this.#audioIndex]
   }
   get #activeItem() {
     return this.#activeAudio?.items?.[this.#itemIndex]
@@ -482,14 +482,31 @@ class MediaOverlay extends EventTarget {
   #unhighlight() {
     this.dispatchEvent(new CustomEvent('unhighlight', { detail: this.#activeItem }))
   }
+  #seek(itemIndex) {
+    this.#unhighlight()
+    this.#itemIndex = itemIndex
+    if (!this.#audio) return
+    this.#audio.currentTime = this.#activeItem.begin ?? 0
+    this.#highlight()
+  }
   async #play(audioIndex, itemIndex, playbackId = ++this.#playbackId) {
     this.#stop()
     this.#audioIndex = audioIndex
     this.#itemIndex = itemIndex
     const src = this.#activeAudio?.src
-    if (!src || !this.#activeItem) return this.start(this.#sectionIndex + 1, undefined, playbackId)
+    if (!src || !this.#activeItem) {
+      const found = await this.start(this.#sectionIndex + 1, undefined, playbackId)
+      if (!found && playbackId === this.#playbackId) this.dispatchEvent(new Event('ended'))
+      return
+    }
 
-    const blob = await this.book.loadBlob(src)
+    let blob
+    try {
+      blob = await this.book.loadBlob(src)
+    } catch (e) {
+      if (playbackId !== this.#playbackId) return
+      throw e
+    }
     if (playbackId !== this.#playbackId) return
     const url = URL.createObjectURL(blob)
     const audio = new Audio(url)
@@ -533,16 +550,21 @@ class MediaOverlay extends EventTarget {
         'canplaythrough',
         () => {
           if (!isCurrent()) return
-          // for some reason need to seek in `canplaythrough`
-          // or it won't play when skipping in WebKit
+          // WebKit needs the seek to happen at canplaythrough.
           audio.currentTime = this.#activeItem.begin ?? 0
+          if (this.#state === 'paused') {
+            this.#highlight()
+            return
+          }
           this.#state = 'playing'
-          audio.play().catch((e) => this.#error(e))
+          audio.play().catch((e) => {
+            if (isCurrent() && this.#state === 'playing') this.#error(e)
+          })
         },
         { once: true },
       )
   }
-  async start(sectionIndex, filter = () => true, playbackId = ++this.#playbackId) {
+  async start(sectionIndex, filter = () => true, playbackId = ++this.#playbackId, backwards = false) {
     if (playbackId !== this.#playbackId) return false
     this.#audio?.pause()
     const section = this.book.sections[sectionIndex]
@@ -554,9 +576,10 @@ class MediaOverlay extends EventTarget {
     this.#sectionIndex = sectionIndex
     if (!(await this.#loadSMIL(mediaOverlay, playbackId))) return false
 
-    for (let i = 0; i < this.#entries.length; i++) {
+    const step = backwards ? -1 : 1
+    for (let i = backwards ? this.#entries.length - 1 : 0; this.#entries[i]; i += step) {
       const { items } = this.#entries[i]
-      for (let j = 0; j < items.length; j++) {
+      for (let j = backwards ? items.length - 1 : 0; items[j]; j += step) {
         if (items[j].text.split('#')[0] === href && filter(items[j], j, items)) {
           await this.#play(i, j, playbackId).catch((e) => this.#error(e))
           return true
@@ -571,7 +594,10 @@ class MediaOverlay extends EventTarget {
   }
   resume() {
     this.#state = 'playing'
-    this.#audio?.play().catch((e) => this.#error(e))
+    const audio = this.#audio
+    audio?.play().catch((e) => {
+      if (audio === this.#audio && this.#state === 'playing') this.#error(e)
+    })
   }
   #stop() {
     if (this.#audio) {
@@ -585,14 +611,27 @@ class MediaOverlay extends EventTarget {
     this.#playbackId++
     this.#state = 'stopped'
     this.#stop()
+    this.#audioIndex = -1
+    this.#itemIndex = -1
+  }
+  restartSentence() {
+    if (this.#activeItem) this.#seek(this.#itemIndex)
   }
   prev() {
-    if (this.#itemIndex > 0) this.#play(this.#audioIndex, this.#itemIndex - 1)
-    else if (this.#audioIndex > 0) this.#play(this.#audioIndex - 1, this.#entries[this.#audioIndex - 1].items.length - 1)
-    else if (this.#sectionIndex > 0) this.start(this.#sectionIndex - 1, (_, i, items) => i === items.length - 1)
+    if (!this.#activeItem) return
+    if (this.#itemIndex > 0) return this.#seek(this.#itemIndex - 1)
+    if (this.#audioIndex > 0) {
+      const previous = this.#audioIndex - 1
+      return this.#play(previous, this.#entries[previous].items.length - 1).catch((e) => this.#error(e))
+    }
+    let section = this.#sectionIndex - 1
+    while (section >= 0 && !this.book.sections[section].mediaOverlay) section--
+    if (section >= 0) return this.start(section, undefined, undefined, true).catch((e) => this.#error(e))
   }
   next() {
-    this.#play(this.#audioIndex, this.#itemIndex + 1)
+    if (!this.#activeItem) return
+    if (this.#activeAudio.items[this.#itemIndex + 1]) return this.#seek(this.#itemIndex + 1)
+    return this.#play(this.#audioIndex + 1, 0).catch((e) => this.#error(e))
   }
   setVolume(volume) {
     this.#volume = volume

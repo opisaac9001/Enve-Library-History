@@ -403,6 +403,13 @@ describe('Foliate navigation', () => {
       selection.removeAllRanges()
       await highlight('s1')
       expect(goTo).toHaveBeenCalledTimes(1)
+      expect(document.querySelector('.narrating')?.id).toBe('s1')
+      expect(document.querySelectorAll('.narrating')).toHaveLength(1)
+
+      const lateMark = highlight('s2')
+      overlay.dispatchEvent(new Event('unhighlight'))
+      await lateMark
+      expect(document.querySelector('.narrating')).toBeNull()
     } finally {
       createElement.mockRestore()
       window.getSelection()?.removeAllRanges()

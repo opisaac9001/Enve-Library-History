@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BookOpen, Headphones } from '@lucide/vue'
+import { BookOpen, Headphones, Speech } from '@lucide/vue'
 import HearthCover from './HearthCover.vue'
 import type { ShelfBook } from './catalog'
 
@@ -32,11 +32,20 @@ defineProps<{ books: ShelfBook[]; title: string; compact?: boolean }>()
               <RouterLink
                 v-for="action in book.actions"
                 :key="action.label"
-                :to="{ name: 'reader', params: { bookId: book.id, fileId: action.fileId }, query: { format: action.format } }"
+                :to="{
+                  name: 'reader',
+                  params: { bookId: book.id, fileId: action.fileId },
+                  query: { format: action.format, readAlong: action.label === 'Read along' ? '1' : undefined },
+                }"
                 :aria-label="action.label + ' ' + book.title + (action.percentage == null ? '' : ', ' + Math.round(action.percentage) + '%')"
                 class="relative flex min-h-11 min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-primary/25 bg-primary/5 px-3 text-sm font-semibold hover:bg-primary/15 focus-visible:outline-primary"
               >
-                <component :is="action.label === 'Read' ? BookOpen : Headphones" :size="16" class="shrink-0 text-primary" aria-hidden="true" />
+                <component
+                  :is="action.label === 'Read' ? BookOpen : action.label === 'Listen' ? Headphones : Speech"
+                  :size="16"
+                  class="shrink-0 text-primary"
+                  aria-hidden="true"
+                />
                 {{ action.label }}
                 <template v-if="action.percentage != null">
                   <span class="ml-auto text-xs tabular-nums">{{ Math.round(action.percentage) }}%</span>
