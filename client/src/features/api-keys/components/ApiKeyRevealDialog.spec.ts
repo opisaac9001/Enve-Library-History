@@ -37,8 +37,8 @@ describe('ApiKeyRevealDialog', () => {
     await flushPromises()
 
     const examples = [...document.body.querySelectorAll('pre')].map((pre) => pre.textContent ?? '')
-    expect(examples.some((example) => example.includes('Authorization: Bearer $BOOKORBIT_API_KEY'))).toBe(true)
-    expect(examples.some((example) => example.includes('X-Api-Key: $BOOKORBIT_API_KEY'))).toBe(true)
+    expect(examples.some((example) => example.includes('Authorization: Bearer $ENVE_LIBRARY_API_KEY'))).toBe(true)
+    expect(examples.some((example) => example.includes('X-Api-Key: $ENVE_LIBRARY_API_KEY'))).toBe(true)
     expect(examples.join('\n')).not.toContain(TOKEN)
     wrapper.unmount()
   })

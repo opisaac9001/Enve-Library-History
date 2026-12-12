@@ -497,6 +497,33 @@ export class BookConsolidationRepository {
       update collection_books c set book_id = ${k}
       where c.book_id = ${s} and not exists (select 1 from collection_books t where t.book_id = ${k} and t.collection_id = c.collection_id)
     `);
+
+    // Match the club's start-read lock order so voting or closing a read cannot race the merge.
+    const [picks] = rowsOf<{ has_source: boolean | null }>(
+      await tx.execute(sql`
+        select bool_or(book_id = ${s}) as has_source from (
+          select book_id from club_picks where book_id in (${s}, ${k})
+          order by club_id, (phase = 'reading') desc, id for update
+        ) locked
+      `),
+    );
+    if (!picks?.has_source) return;
+
+    // Combine votes only for two nominations. A current read supersedes either nomination.
+    await tx.execute(sql`
+      update club_votes v set pick_id = t.id
+      from club_picks s join club_picks t on t.club_id = s.club_id
+      where s.book_id = ${s} and t.book_id = ${k} and s.phase = 'ballot' and t.phase = 'ballot'
+        and v.club_id = s.club_id and v.pick_id = s.id
+    `);
+    await tx.execute(sql`
+      delete from club_picks b using club_picks winner
+      where b.club_id = winner.club_id and b.phase = 'ballot' and (
+        (b.book_id = ${s} and winner.book_id = ${k} and winner.phase <> 'past')
+        or (b.book_id = ${k} and winner.book_id = ${s} and winner.phase = 'reading')
+      )
+    `);
+    await tx.execute(sql`update club_picks set book_id = ${k} where book_id = ${s}`);
   }
 
   /** Both non-empty and different: joined when it fits the 10,000-character limit, else the source's goes to the journal. */
@@ -632,6 +659,7 @@ export class BookConsolidationRepository {
           or exists (select 1 from user_book_notes where book_id = ${bookId})
           or exists (select 1 from user_book_ratings where book_id = ${bookId})
           or exists (select 1 from collection_books where book_id = ${bookId})
+          or exists (select 1 from club_picks where book_id = ${bookId})
           or exists (select 1 from audiobook_progress where book_id = ${bookId})
           or exists (select 1 from kobo_book_entitlements where book_id = ${bookId})
           or exists (select 1 from hardcover_book_state where book_id = ${bookId})

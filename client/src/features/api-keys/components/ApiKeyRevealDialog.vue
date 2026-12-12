@@ -27,8 +27,8 @@ const open = computed(() => props.token !== null)
 const examples = computed(() => {
   const origin = window.location.origin
   return [
-    `curl -H "Authorization: Bearer $BOOKORBIT_API_KEY" ${origin}/api/v1/auth/me`,
-    `curl -H "X-Api-Key: $BOOKORBIT_API_KEY" ${origin}/api/v1/auth/me`,
+    `curl -H "Authorization: Bearer $ENVE_LIBRARY_API_KEY" ${origin}/api/v1/auth/me`,
+    `curl -H "X-Api-Key: $ENVE_LIBRARY_API_KEY" ${origin}/api/v1/auth/me`,
   ]
 })
 
