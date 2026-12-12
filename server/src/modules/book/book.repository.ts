@@ -2015,6 +2015,14 @@ export class BookRepository {
     return row ?? null;
   }
 
+  async findProgressResets(userId: number, fileIds: number[]) {
+    if (!fileIds.length) return [];
+    return this.db
+      .select({ fileId: koreaderProgressResets.bookFileId, resetAt: koreaderProgressResets.resetAt })
+      .from(koreaderProgressResets)
+      .where(and(eq(koreaderProgressResets.userId, userId), inArray(koreaderProgressResets.bookFileId, fileIds)));
+  }
+
   async findProgress(userId: number, fileId: number) {
     const [row] = await this.db
       .select()
@@ -2085,35 +2093,37 @@ export class BookRepository {
     sourceUpdatedAt = new Date(),
   ) {
     const now = new Date();
-    const [row] = await this.db
-      .insert(audiobookProgress)
-      .values({
-        userId,
-        bookId,
-        currentFileId,
-        positionSeconds,
-        percentage,
-        capturedAt: sourceUpdatedAt,
-        operationId: null,
-        manifestRevision: null,
-        updatedAt: now,
-      })
-      .onConflictDoUpdate({
-        target: [audiobookProgress.userId, audiobookProgress.bookId],
-        set: {
+    return this.persistProgress(userId, currentFileId, sourceUpdatedAt, async (tx) => {
+      const [row] = await tx
+        .insert(audiobookProgress)
+        .values({
+          userId,
+          bookId,
           currentFileId,
           positionSeconds,
           percentage,
-          revision: sql`${audiobookProgress.revision} + 1`,
           capturedAt: sourceUpdatedAt,
           operationId: null,
           manifestRevision: null,
           updatedAt: now,
-        },
-        setWhere: lte(audiobookProgress.capturedAt, sourceUpdatedAt),
-      })
-      .returning();
-    return row;
+        })
+        .onConflictDoUpdate({
+          target: [audiobookProgress.userId, audiobookProgress.bookId],
+          set: {
+            currentFileId,
+            positionSeconds,
+            percentage,
+            revision: sql`${audiobookProgress.revision} + 1`,
+            capturedAt: sourceUpdatedAt,
+            operationId: null,
+            manifestRevision: null,
+            updatedAt: now,
+          },
+          setWhere: lte(audiobookProgress.capturedAt, sourceUpdatedAt),
+        })
+        .returning();
+      return row;
+    });
   }
 
   async findKoboReadingState(userId: number, bookId: number) {
@@ -2894,12 +2904,12 @@ export class BookRepository {
     `);
   }
 
-  private async persistProgress(
+  private async persistProgress<T>(
     userId: number,
     fileId: number,
     editedAt: Date | undefined,
-    write: (tx: BookRepositoryTx) => Promise<boolean>,
-  ): Promise<boolean> {
+    write: (tx: BookRepositoryTx) => Promise<T>,
+  ): Promise<T | false> {
     return this.db.transaction(async (tx) => {
       // Use the same user/library key as resetBookReadingState, even when no position exists to lock.
       await tx.execute(sql`
@@ -2916,9 +2926,9 @@ export class BookRepository {
           .limit(1);
         if (reset) return false;
       }
-      if (!(await write(tx))) return false;
-      await tx.delete(koreaderProgressResets).where(marker);
-      return true;
+      const result = await write(tx);
+      if (result) await tx.delete(koreaderProgressResets).where(marker);
+      return result;
     });
   }
 
@@ -3062,7 +3072,11 @@ export class BookRepository {
             textUpdatedAt: params.sourceUpdatedAt,
             ...narrationColumns,
           },
-          setWhere: lte(readingProgress.updatedAt, params.sourceUpdatedAt),
+          setWhere: and(
+            lte(readingProgress.updatedAt, params.sourceUpdatedAt),
+            or(isNull(readingProgress.textUpdatedAt), lte(readingProgress.textUpdatedAt, params.sourceUpdatedAt)),
+            or(isNull(readingProgress.narrationUpdatedAt), lte(readingProgress.narrationUpdatedAt, params.sourceUpdatedAt)),
+          ),
         })
         .returning({ fileId: readingProgress.bookFileId });
       return rows.length !== 0;

@@ -101,9 +101,13 @@ export class AudiobookService {
     const fileIndex = context.files.findIndex((file) => audiobookAssetId(file.publicId) === dto.assetId);
     if (fileIndex < 0) throw new BadRequestException('assetId does not belong to this audiobook');
 
+    const currentFileId = context.files[fileIndex]!.id;
+    const capturedAt = new Date(Math.min(Date.parse(dto.capturedAt), Date.now()));
     const previous = await this.repo.findPlaybackState(user.id, bookId);
     if (previous?.operationId === dto.operationId) {
-      const existing = (await this.getPlaybackState(bookId, user))!;
+      const existing = await this.getPlaybackState(bookId, user);
+      if (!existing) return this.rejectPlaybackConflict(user.id, bookId, currentFileId, capturedAt);
+      if (existing.revision !== previous.revision || existing.capturedAt !== previous.capturedAt.toISOString()) return existing;
       await this.bookService.syncEbookProgressForAudiobookPlayback(
         user,
         bookId,
@@ -129,10 +133,10 @@ export class AudiobookService {
         ? Math.max(0, Math.min(measured ? 100 : ESTIMATED_PERCENTAGE_CEILING, (absolutePositionMs / totalDurationMs) * 100))
         : (previous?.percentage ?? 0);
     const values = {
-      currentFileId: context.files[fileIndex]!.id,
+      currentFileId,
       positionSeconds: positionMs / 1000,
       percentage,
-      capturedAt: new Date(dto.capturedAt),
+      capturedAt,
       operationId: dto.operationId,
       manifestRevision,
     };
@@ -140,7 +144,7 @@ export class AudiobookService {
       dto.baseRevision === 0
         ? await this.repo.createPlaybackState(user.id, bookId, values)
         : await this.repo.updatePlaybackState(user.id, bookId, dto.baseRevision, values);
-    if (!saved) throw new ConflictException('Playback state revision conflict');
+    if (!saved) return this.rejectPlaybackConflict(user.id, bookId, currentFileId, capturedAt);
 
     // An estimate can run well ahead of the listener, so only a measured percentage moves the read
     // status. Finishing a book on an estimate is what the duration check exists to prevent.
@@ -173,6 +177,18 @@ export class AudiobookService {
       revision: saved.revision,
       manifestRevision,
     };
+  }
+
+  private async rejectPlaybackConflict(userId: number, bookId: number, fileId: number, capturedAt: Date): Promise<never> {
+    const resetAt = await this.repo.findBlockingReset(userId, bookId, fileId, capturedAt);
+    if (resetAt) {
+      throw new ConflictException({
+        message: 'Playback was reset after this position was saved.',
+        errorCode: 'PLAYBACK_RESET',
+        errorMeta: { resetAt: resetAt.toISOString() },
+      });
+    }
+    throw new ConflictException('Playback state revision conflict');
   }
 
   async deletePlaybackState(bookId: number, user: RequestUser): Promise<void> {

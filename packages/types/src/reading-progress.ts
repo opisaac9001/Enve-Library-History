@@ -40,8 +40,10 @@ export interface ReadingProgressEntry {
   fileId: number;
   /** 0 to 100. */
   percentage: number;
-  /** When any position on the file was last saved; null when none ever was. */
+  /** When a position was last saved, or null when the file has no saved position. */
   updatedAt: string | null;
+  /** Present only while a reset has left this reader's file without a position. */
+  resetAt?: string;
   text: ReadingTextPosition;
   narration: ReadingNarrationPosition;
   kobo: ReadingKoboLocation;

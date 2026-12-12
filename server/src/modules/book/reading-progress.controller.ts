@@ -1,4 +1,4 @@
-import { BadRequestException, Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseIntPipe, Put, Query } from '@nestjs/common';
+import { BadRequestException, Body, Controller, Delete, Get, Header, HttpCode, HttpStatus, Param, ParseIntPipe, Put, Query } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { RequestUser } from '../../common/types/request-user';
 import { ReadingProgressQueryDto, ReadingProgressWritesDto } from './dto/reading-progress.dto';
@@ -9,6 +9,7 @@ export class ReadingProgressController {
   constructor(private readonly progress: ReadingProgressService) {}
 
   @Get()
+  @Header('Cache-Control', 'private, no-store')
   list(@Query() query: ReadingProgressQueryDto, @CurrentUser() user: RequestUser) {
     if (query.fileId != null && query.bookId == null) return this.progress.forFile(query.fileId, user);
     if (query.bookId != null && query.fileId == null) return this.progress.forBook(query.bookId, user);

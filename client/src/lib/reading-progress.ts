@@ -6,6 +6,7 @@ export type FlatReadingProgress = {
   fileId: number
   percentage: number
   updatedAt: string | null
+  resetAt?: string
   cfi: string | null
   pageNumber: number | null
   textUpdatedAt: string | null
@@ -26,6 +27,7 @@ export function flattenReadingProgress(entry: ReadingProgressEntry): FlatReading
     fileId: entry.fileId,
     percentage: entry.percentage,
     updatedAt: entry.updatedAt,
+    ...(entry.resetAt ? { resetAt: entry.resetAt } : {}),
     cfi: entry.text?.cfi ?? null,
     pageNumber: entry.text?.page ?? null,
     textUpdatedAt: entry.text?.updatedAt ?? null,

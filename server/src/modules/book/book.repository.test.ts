@@ -714,12 +714,14 @@ describe('BookRepository', () => {
     const audioInsert = {
       values: vi.fn().mockReturnValue({ onConflictDoUpdate }),
     };
+    const insert = vi.fn().mockReturnValue(audioInsert);
     const db = {
+      ...makeProgressDb({ insert, delete: vi.fn().mockReturnValue({ where: vi.fn() }) }),
       select: vi
         .fn()
         .mockReturnValueOnce(makeSelectChain('limit', [{ percentage: 22 }]))
         .mockReturnValueOnce(makeSelectChain('limit', [])),
-      insert: vi.fn().mockReturnValue(audioInsert),
+      insert,
     };
     const repo = new BookRepository(db as never);
 

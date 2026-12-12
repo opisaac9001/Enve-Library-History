@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
+import { BookRepository } from '../src/modules/book/book.repository';
 import type { EnveHearth } from '@bookorbit/types';
 import { audiobookProgress, bookFiles, readingProgress, userBookStatus } from '../src/db/schema';
 import { createEpubFixture, writeFixtureFile } from './e2e/reader-state-isolation/reader-state-isolation-fixture-builder';
@@ -130,11 +131,45 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
     expect(resume?.positions[0]).toMatchObject({ fileId, percentage: 12, cfi: 'epubcfi(/6/4!/4/2:2)' });
 
     expect((await ctx.app.inject({ method: 'DELETE', url, headers })).statusCode).toBe(204);
-    expect((await play(8, 35000, 0, operationId)).statusCode).toBe(409);
+    for (const revision of [0, 2]) {
+      const stale = await play(8, 35000, revision, operationId);
+      expect(stale.statusCode).toBe(409);
+      expect(stale.json()).toMatchObject({ errorCode: 'PLAYBACK_RESET', errorMeta: { resetAt: expect.any(String) } });
+      expect(Date.parse(stale.json().errorMeta.resetAt)).toBeGreaterThan(Date.parse(time(9)));
+    }
+    const repo = ctx.app.get(BookRepository);
+    expect(await repo.upsertAudioProgress(reader.userId, bookId, track.bookFileId, 32, 32, new Date(time(8)))).toBeFalsy();
     expect((await ctx.app.inject({ method: 'GET', url, headers })).statusCode).toBe(204);
     const afterReset = await ctx.app.inject({ method: 'GET', url: '/api/v1/reading-progress?fileId=' + fileId, headers });
     expect(afterReset.json().items[0]).toMatchObject({ fileId, percentage: 12, text: { cfi: 'epubcfi(/6/4!/4/2:2)' } });
-    const fresh = await play(10, 3100, 0, randomUUID(), new Date().toISOString());
+    const future = new Date(Date.now() + 86_400_000).toISOString();
+    const fresh = await play(10, 3100, 0, randomUUID(), future);
     expect(fresh.json()).toMatchObject({ revision: 1, positionMs: 3100 });
+    expect(Date.parse(fresh.json().capturedAt)).toBeLessThanOrEqual(Date.now());
+    const obsolete = await play(8, 35000, 0, operationId);
+    expect(obsolete.statusCode).toBe(409);
+    expect(obsolete.json()).not.toHaveProperty('errorCode');
+    const correctClock = await play(11, 1500, 1, randomUUID(), new Date().toISOString());
+    expect(correctClock.json()).toMatchObject({ revision: 2, positionMs: 1500 });
+
+    for (const field of ['textUpdatedAt', 'narrationUpdatedAt']) {
+      await ctx.db
+        .update(readingProgress)
+        .set({ textUpdatedAt: null, narrationUpdatedAt: null, [field]: new Date(time(9)) })
+        .where(eq(readingProgress.bookFileId, fileId));
+      expect(
+        await repo.upsertSyncedEpubProgressIfNewer({
+          userId: reader.userId,
+          fileId,
+          cfi: 'epubcfi(/6/4!/4/2:8)',
+          percentage: 30,
+          positionSeconds: 30,
+          mediaOverlayFragment: null,
+          mediaOverlaySectionIndex: null,
+          koreaderProgress: null,
+          sourceUpdatedAt: new Date(time(8)),
+        }),
+      ).toBe(false);
+    }
   });
 });

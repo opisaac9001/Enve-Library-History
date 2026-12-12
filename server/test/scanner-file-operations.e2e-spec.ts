@@ -1756,7 +1756,14 @@ describe('Scanner file operations (e2e)', () => {
   // inside another's. The innermost folder owns everything under it.
   describe('nested library folders', () => {
     async function withNestedLibraries(
-      run: (setup: { outerRoot: string; innerRoot: string; outerId: number; innerId: number; ctx: ScannerE2EContext }) => Promise<void>,
+      run: (setup: {
+        outerRoot: string;
+        innerRoot: string;
+        outerId: number;
+        outerFolderId: number;
+        innerId: number;
+        ctx: ScannerE2EContext;
+      }) => Promise<void>,
       options: { seedInner?: boolean } = {},
     ): Promise<void> {
       if (!context) throw new Error('E2E context not initialized');
@@ -1775,6 +1782,7 @@ describe('Scanner file operations (e2e)', () => {
           outerRoot,
           innerRoot,
           outerId: outer.libraryId,
+          outerFolderId: outer.libraryFolderId,
           innerId: inner?.libraryId ?? -1,
           ctx,
         });
@@ -1885,7 +1893,7 @@ describe('Scanner file operations (e2e)', () => {
       'scans a library whose second folder sits inside its first without counting a book twice',
       async () => {
         await withNestedLibraries(
-          async ({ outerRoot, innerRoot, outerId, ctx }) => {
+          async ({ outerRoot, innerRoot, outerId, outerFolderId, ctx }) => {
             const [innerFolder] = await ctx.db
               .insert(schema.libraryFolders)
               .values({ libraryId: outerId, path: innerRoot })
@@ -1897,13 +1905,10 @@ describe('Scanner file operations (e2e)', () => {
             const rows = await ctx.db
               .select({ folderPath: schema.books.folderPath, libraryFolderId: schema.books.libraryFolderId, status: schema.books.status })
               .from(schema.books)
-              .where(eq(schema.books.libraryId, outerId))
-              .orderBy(schema.books.folderPath);
-            expect(rows).toEqual([
-              { folderPath: join(innerRoot, 'Dune'), libraryFolderId: innerFolder.id, status: 'present' },
-              { folderPath: join(outerRoot, 'Loose'), libraryFolderId: expect.any(Number), status: 'present' },
-            ]);
-            expect(rows[1].libraryFolderId).not.toBe(innerFolder.id);
+              .where(eq(schema.books.libraryId, outerId));
+            expect(rows).toHaveLength(2);
+            expect(rows).toContainEqual({ folderPath: join(innerRoot, 'Dune'), libraryFolderId: innerFolder.id, status: 'present' });
+            expect(rows).toContainEqual({ folderPath: join(outerRoot, 'Loose'), libraryFolderId: outerFolderId, status: 'present' });
           },
           { seedInner: false },
         );

@@ -75,6 +75,7 @@ function makeFixture() {
     findAudioFiles: vi.fn().mockResolvedValue(files),
     findAsset: vi.fn(),
     findPlaybackState: vi.fn().mockResolvedValue(null),
+    findBlockingReset: vi.fn().mockResolvedValue(null),
     createPlaybackState: vi.fn(),
     updatePlaybackState: vi.fn(),
     deletePlaybackState: vi.fn(),

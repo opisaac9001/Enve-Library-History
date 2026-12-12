@@ -63,6 +63,8 @@ function serverTime(value: unknown): number | null {
 
 /** When the row's positions last moved, on the server's clock; the row's own stamp before the split. */
 function positionStamp(data: Record<string, unknown>): number {
+  const reset = serverTime(data.resetAt)
+  if (reset !== null) return reset
   const text = serverTime(data.textUpdatedAt)
   const narration = serverTime(data.narrationUpdatedAt)
   if (text === null && narration === null) return serverTime(data.updatedAt) ?? 0
@@ -148,6 +150,7 @@ export function useReaderProgress(
     const data = await fetchFileProgress(fileId)
     if (!data || !canTrack() || beforeLoad !== revision) return
     hadSavedPosition =
+      serverTime(data.resetAt) !== null ||
       normalizeString(data.cfi) !== null ||
       normalizeString(data.koboLocationValue) !== null ||
       normalizeString(data.koreaderProgress) !== null ||
@@ -314,6 +317,7 @@ export function useReaderProgress(
     const stamp = positionStamp(data)
     if (stamp <= knownServerStamp) return null
     if (
+      (serverTime(data.resetAt) === null || percentage.value === 0) &&
       normalizeString(data.cfi) === cfi.value &&
       normalizePageNumber(data.pageNumber) === pageNumber.value &&
       normalizeString(data.mediaOverlayFragment) === mediaOverlayFragment.value

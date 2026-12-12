@@ -37,6 +37,7 @@ function makeService() {
   const repo = {
     findProgress: vi.fn().mockResolvedValue(storedRow()),
     findProgressByBook: vi.fn().mockResolvedValue([]),
+    findProgressResets: vi.fn().mockResolvedValue([]),
   };
   return { service: new ReadingProgressService(books as never, repo as never), books, repo };
 }
@@ -67,11 +68,37 @@ describe('toReadingProgressEntry', () => {
 
 describe('ReadingProgressService', () => {
   it('reads one file through the access-checked lookup', async () => {
-    const { service, books } = makeService();
+    const { service, books, repo } = makeService();
     const result = await service.forFile(64, user);
     expect(books.getProgress).toHaveBeenCalledWith(7, 64, user);
+    expect(repo.findProgressResets).not.toHaveBeenCalled();
     expect(result.items).toHaveLength(1);
     expect(result.items[0]!.fileId).toBe(64);
+  });
+
+  it('distinguishes a cleared file from one that was never opened', async () => {
+    const { service, books, repo } = makeService();
+    books.getProgress.mockResolvedValue(null);
+    const resetAt = new Date('2026-10-22T10:00:00.000Z');
+    repo.findProgressResets.mockResolvedValueOnce([{ fileId: 64, resetAt }]);
+    expect((await service.forFile(64, user)).items[0]).toEqual({ ...toReadingProgressEntry(64, null), resetAt: resetAt.toISOString() });
+    expect(repo.findProgressResets).toHaveBeenCalledWith(7, [64]);
+    expect((await service.forFile(65, user)).items[0]).toEqual(toReadingProgressEntry(65, null));
+  });
+
+  it('looks up reset markers only for empty files, once per book', async () => {
+    const { service, repo } = makeService();
+    repo.findProgressByBook.mockResolvedValue([
+      { fileId: 64, ...storedRow({ textUpdatedAt: null, narrationUpdatedAt: null }) },
+      { fileId: 65, updatedAt: null },
+      { fileId: 66, updatedAt: null },
+    ]);
+    const resetAt = new Date('2026-10-22T10:00:00.000Z');
+    repo.findProgressResets.mockResolvedValue([{ fileId: 65, resetAt }]);
+    const { items } = await service.forBook(60, user);
+    expect(repo.findProgressResets).toHaveBeenCalledTimes(1);
+    expect(repo.findProgressResets).toHaveBeenCalledWith(7, [65, 66]);
+    expect(items.map((item) => item.resetAt)).toEqual([undefined, resetAt.toISOString(), undefined]);
   });
 
   it('checks book access before listing every file of the book', async () => {
@@ -152,12 +179,16 @@ describe('ReadingProgressService', () => {
     expect(result.results[0]).toEqual({ fileId: 64, status: 'superseded', progress: toReadingProgressEntry(64, storedRow()) });
   });
 
-  it('returns an empty position when a reset supersedes an offline write after the preliminary lookup', async () => {
+  it('returns the reset time when a reset supersedes an offline write after the preliminary lookup', async () => {
     const { service, books, repo } = makeService();
     repo.findProgress.mockResolvedValue(null);
     books.saveProgress.mockResolvedValue('superseded');
+    const resetAt = new Date('2026-10-22T10:00:00.000Z');
+    repo.findProgressResets.mockResolvedValue([{ fileId: 64, resetAt }]);
     const result = await service.save([{ fileId: 64, kind: 'text', percentage: 30, editedAt: '2026-10-19T10:00:00.000Z' }], user);
-    expect(result.results).toEqual([{ fileId: 64, status: 'superseded', progress: toReadingProgressEntry(64, null) }]);
+    expect(result.results).toEqual([
+      { fileId: 64, status: 'superseded', progress: { ...toReadingProgressEntry(64, null), resetAt: resetAt.toISOString() } },
+    ]);
   });
 
   it('saves a write made at or after the stored position', async () => {

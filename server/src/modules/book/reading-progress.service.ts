@@ -100,13 +100,17 @@ export class ReadingProgressService {
 
   async forFile(fileId: number, user: RequestUser): Promise<ReadingProgressListResponse> {
     const row = await this.books.getProgress(user.id, fileId, user);
-    return { items: [toReadingProgressEntry(fileId, row)] };
+    const items = [toReadingProgressEntry(fileId, row)];
+    await this.attachResetTimes(user.id, items);
+    return { items };
   }
 
   async forBook(bookId: number, user: RequestUser): Promise<ReadingProgressListResponse> {
     await this.books.verifyBookAccess(bookId, user);
     const rows = await this.bookRepo.findProgressByBook(user.id, bookId);
-    return { items: rows.map((row) => toReadingProgressEntry(row.fileId, row)) };
+    const items = rows.map((row) => toReadingProgressEntry(row.fileId, row));
+    await this.attachResetTimes(user.id, items);
+    return { items };
   }
 
   /**
@@ -118,11 +122,25 @@ export class ReadingProgressService {
     for (const write of writes) await this.books.verifyFileAccess(write.fileId, user);
     const results: ReadingProgressWriteResult[] = [];
     for (const write of writes) results.push(await this.saveOne(write, user));
+    await this.attachResetTimes(
+      user.id,
+      results.filter((result) => result.status === 'superseded').map((result) => result.progress),
+    );
     return { results };
   }
 
   async clear(fileId: number, user: RequestUser): Promise<void> {
     await this.books.clearFileProgress(user.id, fileId, user);
+  }
+
+  private async attachResetTimes(userId: number, entries: ReadingProgressEntry[]): Promise<void> {
+    // The row timestamp is non-null even on older saves without separate text or narration timestamps.
+    const empty = new Map(entries.filter((entry) => entry.updatedAt === null).map((entry) => [entry.fileId, entry]));
+    if (!empty.size) return;
+    for (const { fileId, resetAt } of await this.bookRepo.findProgressResets(userId, [...empty.keys()])) {
+      const entry = empty.get(fileId);
+      if (entry) entry.resetAt = resetAt.toISOString();
+    }
   }
 
   private async saveOne(write: ReadingProgressWriteDto, user: RequestUser): Promise<ReadingProgressWriteResult> {

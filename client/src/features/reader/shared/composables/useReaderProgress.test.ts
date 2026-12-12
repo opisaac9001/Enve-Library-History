@@ -15,6 +15,7 @@ function makeOkResponse(data: Record<string, unknown>) {
     fileId: 42,
     percentage: data.percentage,
     updatedAt: data.updatedAt ?? null,
+    resetAt: data.resetAt,
     text: { cfi: data.cfi, page: data.pageNumber, updatedAt: data.textUpdatedAt },
     narration: {
       seconds: data.positionSeconds,
@@ -397,6 +398,14 @@ describe('useReaderProgress', () => {
 
         expect(postCount()).toBe(1)
       })
+
+      it('keeps a cleared position empty when restoring the first page', async () => {
+        const progress = await openWith({ cfi: null, percentage: 0, resetAt: '2026-10-17T06:45:00.000Z' })
+        progress.onRelocate({ cfi: 'epubcfi(/6/2!/4/2/1:0)', fraction: 0, reason: 'navigation', restoring: true } as never)
+        await vi.advanceTimersByTimeAsync(2500)
+        expect(postCount()).toBe(0)
+        expect(await progress.checkForNewerPosition()).toBeNull()
+      })
     })
 
     describe('a position another device moved on to', () => {
@@ -425,6 +434,46 @@ describe('useReaderProgress', () => {
         const newer = await progress.checkForNewerPosition()
 
         expect(newer?.percentage).toBe(31.6)
+      })
+
+      it('offers a newer reset once and adopts the beginning without writing a position back', async () => {
+        const progress = await openAt('epubcfi(/6/4!/4/2/1:0)')
+        mockApi.mockResolvedValue(makeOkResponse({ percentage: 0, resetAt: LATER }))
+        const reset = await progress.checkForNewerPosition()
+        expect(reset).toMatchObject({ percentage: 0, stamp: Date.parse(LATER) })
+        expect(progress.percentage.value).toBe(20)
+        await progress.adoptNewerPosition(reset!, async () => {
+          expect(progress.cfi.value).toBeNull()
+          expect(progress.percentage.value).toBe(0)
+          expect(progress.mediaOverlayFragment.value).toBeNull()
+          progress.onRelocate({ cfi: 'epubcfi(/6/2)', fraction: 0, reason: 'navigation' } as never)
+        })
+        await vi.advanceTimersByTimeAsync(2500)
+        expect(await progress.checkForNewerPosition()).toBeNull()
+        expect(mockApi.mock.calls.some(([, opts]) => (opts as RequestInit | undefined)?.method === 'PUT')).toBe(false)
+      })
+
+      it('allows a reader with only a percentage to keep it over an explicit reset', async () => {
+        const progress = useReaderProgress(1, 42, ref(0))
+        mockApi.mockResolvedValueOnce(makeOkResponse({ percentage: 40, cfi: null }))
+        await progress.load()
+        mockApi.mockResolvedValueOnce(makeOkResponse({ percentage: 0, resetAt: LATER }))
+        const reset = await progress.checkForNewerPosition()
+        expect(reset?.percentage).toBe(0)
+        mockApi.mockResolvedValueOnce(makeWriteResponse('2026-10-17T06:46:00.000Z'))
+        await progress.keepCurrentPosition(reset!)
+        expect(sentWrite(2)).toMatchObject({ kind: 'text', percentage: 40 })
+        mockApi.mockResolvedValueOnce(makeOkResponse({ percentage: 0, resetAt: LATER }))
+        expect(await progress.checkForNewerPosition()).toBeNull()
+      })
+
+      it('keeps the local position through a failed GET, an undated empty response or an older reset', async () => {
+        const progress = await openAt('epubcfi(/6/4!/4/2/1:0)')
+        for (const response of [makeErrorResponse(), makeOkResponse({ percentage: 0 }), makeOkResponse({ percentage: 0, resetAt: OPENED })]) {
+          mockApi.mockResolvedValueOnce(response)
+          expect(await progress.checkForNewerPosition()).toBeNull()
+          expect(progress.percentage.value).toBe(20)
+        }
       })
 
       it('does not offer the position this reader saved itself', async () => {

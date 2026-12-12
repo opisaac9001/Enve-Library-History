@@ -57,6 +57,23 @@ export class AudiobookRepository {
     return row ?? null;
   }
 
+  async findBlockingReset(userId: number, bookId: number, fileId: number, capturedAt: Date) {
+    const [reset] = await this.db
+      .select({ resetAt: koreaderProgressResets.resetAt })
+      .from(koreaderProgressResets)
+      .leftJoin(audiobookProgress, and(eq(audiobookProgress.userId, userId), eq(audiobookProgress.bookId, bookId)))
+      .where(
+        and(
+          eq(koreaderProgressResets.userId, userId),
+          eq(koreaderProgressResets.bookFileId, fileId),
+          gte(koreaderProgressResets.resetAt, capturedAt),
+          isNull(audiobookProgress.bookId),
+        ),
+      )
+      .limit(1);
+    return reset?.resetAt;
+  }
+
   async createPlaybackState(userId: number, bookId: number, values: PlaybackStateWrite) {
     return this.db.transaction(async (tx) => {
       // The first write and a reset can race even when there is no progress row to lock.

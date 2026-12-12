@@ -57,3 +57,12 @@ For example, a text position for file 7 looks like this.
 Use `readFileId` for the selected readable edition and `audioFile.id` to open the audiobook. A book may have an audio file and no saved listening position. The server supplies `audioPosition.totalDurationMs` when it knows the duration of every track. Hearth reports `audioPosition.globalPositionMs` only when the durations preceding the current track are known. Keep the track-relative position if this is null. Never use a different edition’s CFI or write the initial page while restoring progress.
 
 Manage integrated clubs in the library web app. The standalone Enve Book Club mobile connection uses its own API. See the [library guide](GUIDE.md) for setup and imports.
+
+### Resets and offline changes
+
+Keep an offline edit’s original time and file ID. Retrying with the current time can undo a rewind made on a different device. Only remove the pending change after the server accepts it or confirms that it was superseded. A newer local edit takes priority over an older request still in flight.
+
+- To clear one reading position, use `DELETE /reading-progress/{fileId}`. A cleared file returns zero percent and an ISO `resetAt` until the reader makes a new edit. A never-opened file has no reset time. Compare a reset against the time of the last local edit before returning to the beginning.
+- To clear listening without moving the page, use `DELETE /audiobooks/{bookId}/playback-state`. A GET without a saved position returns 204. A pre-reset save rejected while playback is still cleared returns 409 with `errorCode` set to `PLAYBACK_RESET` and the reset time in `errorMeta.resetAt`. Discard only the matching capture at or before that time.
+- For other 409 responses, reload playback state. If the server has a newer capture, use its asset and offset. If the local capture is newer, retry against the current revision with its original operation ID. A failed request gives no evidence of a reset.
+- Use one synchronized clock on the host and automatic time on each device. The library limits future edit times to the time it receives the request.

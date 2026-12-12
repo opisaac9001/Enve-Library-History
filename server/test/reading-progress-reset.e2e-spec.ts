@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { and, eq } from 'drizzle-orm';
-import type { ReadingProgressWrite, ReadingProgressWriteResponse } from '@bookorbit/types';
+import type { ReadingProgressListResponse, ReadingProgressWrite, ReadingProgressWriteResponse } from '@bookorbit/types';
 import { bookFiles, bookMetadata, books, koreaderProgressResets, readingProgress } from '../src/db/schema';
 import {
   authHeader,
@@ -75,6 +75,32 @@ describe('Queued reading positions after reset (e2e)', { timeout: 60_000 }, () =
       .from(koreaderProgressResets)
       .where(and(eq(koreaderProgressResets.userId, reader.userId), eq(koreaderProgressResets.bookFileId, fileId)));
   }
+
+  async function get(query: string, token = reader.accessToken) {
+    const response = await ctx.app.inject({ method: 'GET', url: `/api/v1/reading-progress?${query}`, headers: authHeader(token) });
+    expect(response.statusCode, response.body).toBe(200);
+    expect(response.headers['cache-control']).toBe('private, no-store');
+    return response.json<ReadingProgressListResponse>().items;
+  }
+
+  it('reports a cleared EPUB only to its reader until a new position is saved', async () => {
+    const query = `fileId=${epubId}`;
+    expect((await get(query))[0]?.resetAt).toBeUndefined();
+    const queued: ReadingProgressWrite = { fileId: epubId, kind: 'text', percentage: 47, text: { cfi: 'epubcfi(/6/2!/4/2:1)' }, editedAt: oldEdit };
+    expect((await put([queued]))[0]?.status).toBe('saved');
+    const clear = await ctx.app.inject({ method: 'DELETE', url: `/api/v1/reading-progress/${epubId}`, headers: authHeader(reader.accessToken) });
+    expect(clear.statusCode, clear.body).toBe(204);
+    const [marker] = await resets(epubId);
+    const cleared = { fileId: epubId, resetAt: marker!.resetAt.toISOString(), percentage: 0, updatedAt: null, text: { cfi: null } };
+    expect((await get(query))[0]).toMatchObject(cleared);
+    const items = await get(`bookId=${bookId}`);
+    expect(items.find((item) => item.fileId === epubId)).toMatchObject(cleared);
+    expect(items.find((item) => item.fileId === pdfId)?.resetAt).toBeUndefined();
+    expect((await get(query, ctx.adminToken))[0]?.resetAt).toBeUndefined();
+    expect((await put([queued]))[0]).toMatchObject({ status: 'superseded', progress: cleared });
+    expect((await put([{ ...queued, editedAt: new Date().toISOString() }]))[0]?.status).toBe('saved');
+    expect((await get(query))[0]?.resetAt).toBeUndefined();
+  });
 
   it('rejects a pre-reset page in a batch without blocking its sibling, another reader, or a later edit', async () => {
     const queued: ReadingProgressWrite = { fileId: pdfId, kind: 'text', percentage: 47, text: { page: 47 }, editedAt: oldEdit };
