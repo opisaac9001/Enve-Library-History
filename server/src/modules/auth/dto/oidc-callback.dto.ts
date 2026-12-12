@@ -4,7 +4,7 @@ import { IsNotEmpty, IsString, MaxLength } from 'class-validator';
 export class OidcCallbackDto extends AuthClientDto {
   @IsString()
   @IsNotEmpty()
-  @MaxLength(2048)
+  @MaxLength(8192)
   code: string;
 
   @IsString()

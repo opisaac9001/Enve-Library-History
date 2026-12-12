@@ -20,7 +20,13 @@ import { OidcStateService } from './oidc-state.service';
 import { OidcTokenClientService } from './oidc-token-client.service';
 import { OidcTokenValidatorService } from './oidc-token-validator.service';
 import { AuthenticationPolicyService } from '../../../common/services/authentication-policy.service';
+import type { RequestUser } from '../../../common/types/request-user';
 import { appConfig } from '../../../config/config';
+
+const ACCOUNT_NOT_PROVISIONED = {
+  message: 'Your account has not been set up. Contact your administrator for access.',
+  errorCode: OidcErrorCode.USER_NOT_PROVISIONED,
+};
 
 function isUniqueViolation(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
@@ -157,7 +163,7 @@ export class OidcService {
     const autoProvision = provider.autoProvision as OidcAutoProvision;
 
     if (!isAllowedRedirectUri(params.redirectUri, { appUrl: this.appUrl, nativeRedirectUri: this.nativeRedirectUri })) {
-      throw new BadRequestException(`Redirect URI is not allowed: ${params.redirectUri}`);
+      throw new BadRequestException('Redirect URI is not allowed');
     }
 
     const disc = await this.discovery.getDiscoveryDoc(provider.issuerUri);
@@ -238,7 +244,6 @@ export class OidcService {
       return { mode: 'link', linked: true };
     }
 
-    // Default: login flow
     const user = await this.findOrProvisionUser(claims, provider, disc.issuer, autoProvision);
 
     const sid = (idTokenClaims as Record<string, unknown>).sid ? String((idTokenClaims as Record<string, unknown>).sid) : undefined;
@@ -263,19 +268,27 @@ export class OidcService {
     return { mode: 'login' as const, ...authResult } as OidcCallbackResponse;
   }
 
+  private assertOidcAccount(user: Pick<RequestUser, 'id' | 'provisioningMethod'>, providerId: number): void {
+    if (user.provisioningMethod !== 'shared') return;
+    this.logger.warn(
+      `[auth.oidc_callback] [fail] providerId=${providerId} userId=${user.id} errorClass=UnauthorizedException error="shared account requires a magic link" - OIDC sign-in refused`,
+    );
+    throw new UnauthorizedException(ACCOUNT_NOT_PROVISIONED);
+  }
+
   private async findOrProvisionUser(
     claims: { subject: string; username: string; name: string; email?: string; avatarUrl?: string; groups: string[] },
     provider: Awaited<ReturnType<OidcProviderService['findByIdOrFail']>>,
     issuer: string,
     autoProvision: OidcAutoProvision,
   ) {
-    // Look up by identity table first
     const identity = await this.identityRepo.findByProviderAndSubject(provider.id, claims.subject);
     let user = identity ? await this.userService.findById(identity.userId) : null;
 
     if (!user && autoProvision.allowLocalLinking) {
       const byUsername = await this.userService.findByUsernameExact(claims.username);
       if (byUsername) {
+        this.assertOidcAccount(byUsername, provider.id);
         let linkConflict: unknown;
         try {
           await this.identityRepo.create({
@@ -318,9 +331,6 @@ export class OidcService {
           oidcIssuer: issuer,
           avatarUrl: claims.avatarUrl,
         });
-        createdUser = true;
-
-        // Create identity link in new table
         await this.identityRepo.create({
           userId: rawUser.id,
           providerId: provider.id,
@@ -329,45 +339,35 @@ export class OidcService {
         });
 
         user = await this.userService.findById(rawUser.id);
+        createdUser = true;
       } catch (error) {
         if (!isUniqueViolation(error)) throw error;
         const recheckIdentity = await this.identityRepo.findByProviderAndSubject(provider.id, claims.subject);
         user = recheckIdentity ? await this.userService.findById(recheckIdentity.userId) : null;
-        if (!user) {
-          throw new UnauthorizedException({
-            message: 'Your account has not been set up. Contact your administrator for access.',
-            errorCode: OidcErrorCode.USER_NOT_PROVISIONED,
-          });
-        }
-      }
-
-      if (createdUser && autoProvision.defaultPermissionNames?.length) {
-        await this.userService.setPermissionsDirectly(user!.id, autoProvision.defaultPermissionNames as Permission[]);
-      }
-
-      if (createdUser && user) {
-        this.auditEvents.emit(AUDIT_EVENT, {
-          userId: user.id,
-          actorUsername: user.username,
-          action: AuditAction.OidcUserProvisioned,
-          resource: AuditResource.OidcIdentity,
-          resourceId: user.id,
-          description: `User auto-provisioned via OIDC (issuer: ${issuer}, subject: ${claims.subject})`,
-        });
       }
     }
 
-    if (!user) {
-      throw new UnauthorizedException({
-        message: 'Your account has not been set up. Contact your administrator for access.',
-        errorCode: OidcErrorCode.USER_NOT_PROVISIONED,
-      });
-    }
+    if (!user) throw new UnauthorizedException(ACCOUNT_NOT_PROVISIONED);
+    this.assertOidcAccount(user, provider.id);
 
     if (!user.active) {
       throw new UnauthorizedException({
         message: 'Your account has been deactivated. Contact your administrator.',
         errorCode: OidcErrorCode.USER_INACTIVE,
+      });
+    }
+
+    if (createdUser) {
+      if (autoProvision.defaultPermissionNames?.length) {
+        await this.userService.setPermissionsDirectly(user.id, autoProvision.defaultPermissionNames as Permission[]);
+      }
+      this.auditEvents.emit(AUDIT_EVENT, {
+        userId: user.id,
+        actorUsername: user.username,
+        action: AuditAction.OidcUserProvisioned,
+        resource: AuditResource.OidcIdentity,
+        resourceId: user.id,
+        description: `User auto-provisioned via OIDC (issuer: ${issuer}, subject: ${claims.subject})`,
       });
     }
 

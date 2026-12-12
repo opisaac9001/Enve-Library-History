@@ -1,4 +1,5 @@
-import { BadRequestException, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Logger, UnauthorizedException } from '@nestjs/common';
+import { OidcErrorCode, Permission } from '@bookorbit/types';
 
 import { OidcService } from './oidc.service';
 
@@ -21,6 +22,11 @@ const PROVIDER = {
   displayOrder: 0,
   createdAt: new Date(),
   updatedAt: new Date(),
+};
+
+const AUTO_PROVIDER = {
+  ...PROVIDER,
+  autoProvision: { enabled: true, allowLocalLinking: true, defaultPermissionNames: [Permission.LibraryDownload] },
 };
 
 function makeService() {
@@ -170,6 +176,10 @@ describe('OidcService', () => {
   });
 
   describe('handleCallback', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
     it('rejects callback when state is invalid', async () => {
       const { service, stateService } = makeService();
       stateService.validateAndConsume.mockResolvedValue({ valid: false });
@@ -226,6 +236,73 @@ describe('OidcService', () => {
 
       const result = await service.handleCallback(BASE_CALLBACK, {} as never);
       expect(result).toMatchObject({ mode: 'login', accessToken: 'at' });
+    });
+
+    it.each(['matching username', 'existing identity'])('prevents shared account sign-in via %s before account changes', async (match) => {
+      const { service, identityRepo, providerService, userService, groupMapping, authService, auditEvents } = makeService();
+      const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+      providerService.findByIdOrFail.mockResolvedValue(AUTO_PROVIDER);
+      const user = { id: 5, username: 'u1', active: true, provisioningMethod: 'shared' };
+      if (match === 'existing identity') {
+        identityRepo.findByProviderAndSubject.mockResolvedValue({ userId: user.id });
+        userService.findById.mockResolvedValue(user);
+      } else {
+        userService.findByUsernameExact.mockResolvedValue(user);
+      }
+
+      await expect(service.handleCallback(BASE_CALLBACK, {} as never)).rejects.toMatchObject({
+        status: 401,
+        response: {
+          errorCode: OidcErrorCode.USER_NOT_PROVISIONED,
+          message: 'Your account has not been set up. Contact your administrator for access.',
+        },
+      });
+      expect(warn).toHaveBeenCalledWith(expect.stringMatching(/providerId=1 userId=5 .*shared account requires a magic link/));
+      expect(identityRepo.create).not.toHaveBeenCalled();
+      expect(userService.linkOidcIdentity).not.toHaveBeenCalled();
+      expect(userService.createOidcUser).not.toHaveBeenCalled();
+      expect(userService.setPermissionsDirectly).not.toHaveBeenCalled();
+      expect(groupMapping.syncUserGroups).not.toHaveBeenCalled();
+      expect(authService.issueTokensForUser).not.toHaveBeenCalled();
+      expect(auditEvents.emit).not.toHaveBeenCalled();
+    });
+
+    it('auto-links a local account and syncs groups without replacing its permissions', async () => {
+      const { service, identityRepo, providerService, userService, groupMapping } = makeService();
+      providerService.findByIdOrFail.mockResolvedValue(AUTO_PROVIDER);
+      const user = { id: 5, username: 'u1', active: true, provisioningMethod: 'local' };
+      userService.findByUsernameExact.mockResolvedValue(user);
+      identityRepo.findByProviderAndSubject.mockResolvedValueOnce(null).mockResolvedValueOnce({ userId: user.id });
+      userService.findById.mockResolvedValue(user);
+
+      await expect(service.handleCallback(BASE_CALLBACK, {} as never)).resolves.toMatchObject({ mode: 'login' });
+      expect(identityRepo.create).toHaveBeenCalledWith(expect.objectContaining({ userId: 5, providerId: 1, oidcSubject: 'sub-1' }));
+      expect(userService.setPermissionsDirectly).not.toHaveBeenCalled();
+      expect(groupMapping.syncUserGroups).toHaveBeenCalledWith(5, 1, []);
+    });
+
+    it('grants default permissions to a newly provisioned OIDC account', async () => {
+      const { service, providerService, userService, groupMapping } = makeService();
+      providerService.findByIdOrFail.mockResolvedValue(AUTO_PROVIDER);
+      userService.createOidcUser.mockResolvedValue({ id: 5 });
+      userService.findById.mockResolvedValue({ id: 5, username: 'u1', active: true, provisioningMethod: 'oidc' });
+
+      await expect(service.handleCallback(BASE_CALLBACK, {} as never)).resolves.toMatchObject({ mode: 'login' });
+      expect(userService.setPermissionsDirectly).toHaveBeenCalledWith(5, [Permission.LibraryDownload]);
+      expect(groupMapping.syncUserGroups).toHaveBeenCalledWith(5, 1, []);
+    });
+
+    it('preserves existing permissions when another sign-in links the identity first', async () => {
+      const { service, identityRepo, providerService, userService, groupMapping } = makeService();
+      providerService.findByIdOrFail.mockResolvedValue(AUTO_PROVIDER);
+      userService.createOidcUser.mockResolvedValue({ id: 5 });
+      identityRepo.create.mockRejectedValue({ code: '23505' });
+      identityRepo.findByProviderAndSubject.mockResolvedValueOnce(null).mockResolvedValueOnce({ userId: 7 });
+      userService.findById.mockResolvedValue({ id: 7, username: 'u1', active: true, provisioningMethod: 'oidc' });
+
+      await expect(service.handleCallback(BASE_CALLBACK, {} as never)).resolves.toMatchObject({ mode: 'login' });
+      expect(userService.setPermissionsDirectly).not.toHaveBeenCalled();
+      expect(groupMapping.syncUserGroups).toHaveBeenCalledWith(7, 1, []);
     });
 
     it('returns preview mode response with raw+mapped claims', async () => {

@@ -1,6 +1,8 @@
 import { Injectable, InternalServerErrorException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
+import { sanitizeLogValue } from '../../../common/utils/log-sanitize.utils';
+
 export interface TokenResponse {
   accessToken: string;
   idToken: string;
@@ -40,28 +42,18 @@ export class OidcTokenClientService {
       client_id: params.clientId,
     });
 
-    // Public clients (token_endpoint_auth_method: none) must not send client_secret.
-    // Sending an empty secret is still interpreted as client_secret_post by some providers.
+    // Some providers treat even an empty secret as client_secret_post.
     if (params.clientSecret) {
       body.set('client_secret', params.clientSecret);
     }
 
-    const res = await fetch(params.tokenEndpoint, {
+    const data = await this.requestJson<TokenEndpointResponse>('token_exchange', params.tokenEndpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: body.toString(),
       signal: AbortSignal.timeout(this.tokenExchangeTimeoutMs),
     });
 
-    if (!res.ok) {
-      const text = await res.text().catch(() => '');
-      this.logger.warn(
-        `[auth.oidc_token_exchange] [fail] status=${res.status} errorClass=InternalServerErrorException error="${text || 'non-ok response'}" - token exchange failed`,
-      );
-      throw new InternalServerErrorException('Token exchange with OIDC provider failed');
-    }
-
-    const data = (await res.json()) as TokenEndpointResponse;
     return {
       accessToken: data.access_token,
       idToken: data.id_token,
@@ -70,28 +62,32 @@ export class OidcTokenClientService {
     };
   }
 
-  async fetchUserInfo(userinfoEndpoint: string, accessToken: string): Promise<Record<string, unknown>> {
+  fetchUserInfo(userinfoEndpoint: string, accessToken: string): Promise<Record<string, unknown>> {
+    return this.requestJson('userinfo', userinfoEndpoint, {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(10_000),
+    });
+  }
+
+  private async requestJson<T>(operation: 'token_exchange' | 'userinfo', endpoint: string, options: RequestInit): Promise<T> {
+    const startedAt = Date.now();
+    let status: number | undefined;
+    let reason = 'provider returned an error';
     try {
-      const res = await fetch(userinfoEndpoint, {
-        headers: { Authorization: `Bearer ${accessToken}` },
-        signal: AbortSignal.timeout(10_000),
-      });
-      if (!res.ok) {
-        const text = await res.text().catch(() => '');
-        this.logger.warn(
-          `[auth.oidc_userinfo] [fail] status=${res.status} errorClass=InternalServerErrorException error="${text || 'non-ok response'}" - userinfo fetch failed`,
-        );
-        throw new InternalServerErrorException('Failed to fetch OIDC userinfo');
-      }
-      return (await res.json()) as Promise<Record<string, unknown>>;
+      const response = await fetch(endpoint, options);
+      status = response.status;
+      if (response.ok) return (await response.json()) as T;
+      await response.body?.cancel();
     } catch (error) {
-      if (error instanceof InternalServerErrorException) {
-        throw error;
-      }
-      const errorClass = error instanceof Error ? error.name : 'UnknownError';
-      const errorMessage = error instanceof Error ? error.message : 'unknown error';
-      this.logger.warn(`[auth.oidc_userinfo] [fail] errorClass=${errorClass} error="${errorMessage}" - userinfo fetch failed`);
-      throw new InternalServerErrorException('Failed to fetch OIDC userinfo');
+      reason = error instanceof SyntaxError ? 'invalid JSON response' : 'request failed';
+      if (options.signal?.aborted) reason = 'request timed out';
     }
+
+    this.logger.warn(
+      `[auth.oidc_${operation}] [fail] status=${status ?? 'none'} durationMs=${Date.now() - startedAt} errorClass=InternalServerErrorException error="${sanitizeLogValue(reason)}" - OIDC request failed`,
+    );
+    throw new InternalServerErrorException(
+      operation === 'token_exchange' ? 'Token exchange with OIDC provider failed' : 'Failed to fetch OIDC userinfo',
+    );
   }
 }
