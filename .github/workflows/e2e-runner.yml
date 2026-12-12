@@ -85,7 +85,7 @@ jobs:
           sudo apt-get install -y mergerfs
           mkdir -p "$RUNNER_TEMP"/{destination,disk-a,disk-b,pool}
           sudo mount -t tmpfs -o "size=2G,uid=$(id -u),gid=$(id -g)" tmpfs "$RUNNER_TEMP/destination"
-          mergerfs -o inodecalc=path-hash "$RUNNER_TEMP/disk-a:$RUNNER_TEMP/disk-b" "$RUNNER_TEMP/pool"
+          sudo mergerfs -o allow_other,default_permissions,inodecalc=path-hash "$RUNNER_TEMP/disk-a:$RUNNER_TEMP/disk-b" "$RUNNER_TEMP/pool"
           echo "E2E_SECOND_DEVICE_PATH=$RUNNER_TEMP/destination" >> "$GITHUB_ENV"
 
       - name: Run e2e suite

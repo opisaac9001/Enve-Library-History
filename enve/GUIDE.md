@@ -14,6 +14,17 @@ Use Library Dock for incoming files. Keep any managed import destinations separa
 
 One Enve Library login covers books, progress, personal shelves and clubs. Create regular accounts for daily reading, then assign library permissions. Club hosts can invite existing users. Joining a club never expands a user’s catalog permissions. Do not share administrator credentials.
 
+## Check sync between devices
+
+Use two devices with the same account. Choose a book with both an EPUB and an audiobook. Keep a second full recording in its own folder so it does not appear as an extra track.
+
+1. Read to a distinctive line on the first device, then close the reader. Refresh the second device and open the same edition. Compare the passage. Page numbers and percentages can change with the screen size and type settings.
+2. Move back a few pages on the second device and close it. Open the book on the first device. The newer position should win even though it is earlier in the book.
+3. Play the audiobook, pause midway through a chapter and resume it on the other device. Open the ebook and check that the passage is unchanged.
+4. For a test book, clear only the reading position. Refresh the other device and reopen the book. It should start on the first page while the audiobook still resumes where you paused.
+
+If a position does not move, check that server sync is enabled for the current profile. Confirm the account and edition match, allow any pending offline updates to finish and reopen the book. A refresh leaves an active reader alone. For custom clients, see [position and conflict handling](PLAYER_API.md#resets-and-offline-changes).
+
 ## EPUB reader
 
 Reflowable EPUBs open in Readium by default. Choose **Reader settings** to switch between pages and scrolling, change text size or pick a page color. Press Escape to show the controls, T for contents or B to toggle a bookmark. Select text to highlight it. Your reading position, bookmarks and annotations still use EPUB CFIs, so the change requires no conversion of saved marks.
@@ -85,6 +96,27 @@ Only club members with access to a book can see its title and discussion. The se
 Hearth shows your clubs’ current books and upcoming meetings in local time. The host can set one meeting per active book. Select **Count me in** to RSVP, or **Going** to withdraw. Only the total and your own response appear. **Calendar** downloads a one-hour event with the checkpoint and a generic title. This is a snapshot. If the host cancels or changes plans, update your calendar manually.
 
 The host can close the read without marking anyone’s book finished. In **Past reads**, choose a cover to revisit a discussion. Posting is closed and checkpoints still apply. Authors can remove their own posts and the host can remove visible posts. Leaving a club drops its votes, RSVPs and private checkpoints for your account. Your posts remain. Hosts must stay in their own club.
+
+## Backups and recovery
+
+Use a private backup location outside the Git checkout. The database holds accounts, reading history, club discussions, notes and related metadata. Keep the original `.env` with its encryption keys. Store a separate copy of the books and any writable import folders.
+
+Before an upgrade, close readers and pause imports. From the checkout, stop the library service while leaving PostgreSQL running. This temporarily disconnects everyone. Replace the backup path with an empty directory on your backup drive.
+
+```sh
+umask 077
+backup=/path/to/empty/backup
+docker compose stop library
+git rev-parse HEAD > "$backup/revision"
+cp .env "$backup/.env"
+docker compose exec -T postgres pg_dump -U library -d library -Fc > "$backup/library.dump"
+docker compose run --rm --no-deps -T --entrypoint tar library -C /data -czf - . > "$backup/library-data.tar.gz"
+docker compose start library
+```
+
+Check that each command succeeded. If the backup fails, restart the library and resolve the error before upgrading. Verify that the data archive opens and restore the database into a separate, empty PostgreSQL instance with the same extensions. Keep the last working backup until you have tested its replacement.
+
+To recover, use an isolated host with the saved Git revision, original configuration, book paths and empty volumes. Start PostgreSQL first. Restore the database using `pg_restore --exit-on-error`, unpack the data archive into the library data volume and start the matching version of the app. Verify a login, book count, private journal entry, club discussion and both positions on a mixed title before switching readers over.
 
 ## Upgrading the preview
 

@@ -106,6 +106,8 @@ The starter requires a clean Git checkout so the source link identifies the vers
 
 The direct connection requires a player build that lists **Enve Library**. Store releases can lag behind the source. See the [player API and troubleshooting guide](enve/PLAYER_API.md) for discovery, sign-in, resume and playback.
 
+Reading and listening keep separate places. If one device has been offline, let it sync before clearing a position elsewhere. [Check a round trip between two devices](enve/GUIDE.md#check-sync-between-devices).
+
 Use the web app for the integrated clubs. The standalone mobile club connection uses a separate API.
 
 ### Other readers and devices
@@ -153,7 +155,7 @@ Also explore [Enve Notes](https://envemedia.com/notes/) for Markdown notes and [
 
 ## Keep your library running
 
-Back up your books, `.env`, the `library-data` volume and PostgreSQL. Use a database-aware backup or stop the services before copying volumes. Read the [upgrade notes](enve/GUIDE.md#upgrading-the-preview) before updating.
+[Back up your books, `.env`, the `library-data` volume and PostgreSQL](enve/GUIDE.md#backups-and-recovery). Use a database-aware backup or stop the services before copying volumes. Read the [upgrade notes](enve/GUIDE.md#upgrading-the-preview) before updating.
 
 ```sh
 git pull --ff-only
@@ -162,7 +164,7 @@ git pull --ff-only
 
 Use `docker compose stop` and `docker compose start` to pause and resume. For a failed start, inspect `docker compose logs --tail=100 library postgres`. Remove credentials and personal details before sharing logs.
 
-[Hosting guide](enve/GUIDE.md) · [Editable SVG logo](client/public/enve-library.svg) · [Feature documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Report a security issue privately](.github/SECURITY.md)
+[Install and migration checks](https://github.com/opisaac9001/Enve-Library/actions/workflows/enve-verify.yml) · [Hosting guide](enve/GUIDE.md) · [Editable SVG logo](client/public/enve-library.svg) · [Feature documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Report a security issue privately](.github/SECURITY.md)
 
 ## Community and support
 

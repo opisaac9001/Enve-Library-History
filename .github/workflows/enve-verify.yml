@@ -31,6 +31,16 @@ jobs:
           docker compose restart library
           docker compose up -d --wait --wait-timeout 240
           check_library
+      - name: Back up data and restore to a separate database
+        run: |
+          set -eo pipefail
+          docker compose stop library
+          docker compose exec -T postgres pg_dump -U library -d library -Fc > "$RUNNER_TEMP/library.dump"
+          docker compose run --rm --no-deps -T --entrypoint tar library -C /data -czf - . | tar -tzf - >/dev/null
+          docker compose exec -T postgres createdb -U library recovered
+          docker compose exec -T postgres pg_restore -U library -d recovered --exit-on-error < "$RUNNER_TEMP/library.dump"
+          docker compose exec -T postgres psql -U library -d recovered -v ON_ERROR_STOP=1 -c 'SELECT count(*) FROM books'
+          docker compose start library
       - name: Remove test containers and volumes
         if: always()
         run: if [ -f .env ]; then docker compose down -v; fi
