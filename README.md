@@ -9,6 +9,7 @@
   <a href="https://play.google.com/store/apps/details?id=com.enve.app">Book Player for Android</a>
 </p>
 <p align="center">
+  <a href="https://github.com/opisaac9001/Enve-Library">Star Enve Library</a> &nbsp; · &nbsp;
   <a href="https://envemedia.com/">Enve Media</a> &nbsp; · &nbsp;
   <a href="https://discord.gg/Hw4nmXRehb">Join Discord</a> &nbsp; · &nbsp;
   <a href="https://buymeacoffee.com/envebookplayer"><strong>☕ Buy me a coffee</strong></a>
@@ -16,9 +17,90 @@
 
 [![Enve Library in dark mode with separate reading and listening positions for The Glass Tide](enve/screenshots/ReadingRoom.png)](enve/screenshots/ReadingRoom.png)
 
-Start a novel on the train, pick up the audiobook on the way home and meet your club at chapter ten. Enve Library keeps the files on your server. Each reader gets their own account, shelves, notes and separate reading and listening positions.
+Run Enve Library on your own server. Open a book in the browser, pick up the same edition in Enve Book Player and meet your club at the next chapter. **One account per reader** covers the catalog, saved positions, notebook and clubs.
 
-[Take a tour](#take-a-tour) · [Connect a phone](#connect-enve-book-player) · [Start a club](#start-a-club) · [Browse Enve apps](#more-from-enve) · [Hosting guide](enve/GUIDE.md) · [Get help](#community-and-support)
+Keep your place in the ebook and audiobook independently. If you’ve read 42% of a novel and listened to 27%, **Read** returns to your page and **Listen** returns to your track. For an EPUB with timed narration, **Read along** follows the words as you listen.
+
+[Quick start](#quick-start) · [Connect iOS or Android](#connect-enve-book-player) · [Take a tour](#take-a-tour) · [Start a club](#start-a-club) · [Player API](#player-api) · [Enve apps](#more-from-enve) · [Support](#community-and-support) · [Credits](#credits-and-licenses)
+
+## Quick start
+
+You’ll need Git, a POSIX shell, OpenSSL, Docker Engine and Docker Compose v2.24 or newer. The default installation runs two containers, **Enve Library** and **PostgreSQL**. The web reader, audio player and book clubs run inside Enve Library.
+
+**Already hosting a library?** [Back up your data](enve/GUIDE.md#backups-and-recovery) and [read the upgrade guide](enve/GUIDE.md#upgrading-the-preview) before updating. Scanning your books alone won’t restore reading history or earlier club discussions.
+
+### 1. Create your configuration
+
+```sh
+git clone https://github.com/opisaac9001/Enve-Library.git
+cd Enve-Library
+./enve/setup
+```
+
+Setup creates a private `.env` file and a `books` folder. Save a secure copy of `.env`. It contains your database password, encryption keys and first sign-in token.
+
+| If you want to                    | Set up your books                                                                                                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Try a few titles                  | Put them in `./books`.                                                                                                                                       |
+| Use an existing collection        | Set `BOOKS_HOST_PATH` in `.env` to the folder’s absolute path on the host.                                                                                   |
+| Keep both formats under one title | Put the ebook and its audio tracks in one folder. Choose per-folder organization when adding the library. Keep a second full recording in a separate folder. |
+
+### 2. Start the library
+
+```sh
+./enve/start
+docker compose ps
+```
+
+The first run builds the web app and server from source. The startup script checks for a clean Git checkout so the app can link to its exact source revision. By default, only the host computer can reach the server.
+
+### 3. Add your first books
+
+1. Open [Enve Library on this computer](http://127.0.0.1:3000). Use `SETUP_BOOTSTRAP_TOKEN` from `.env` to create the administrator account.
+2. Add a library. Select `/books` or a folder inside it. Docker mounts the host folder read-only at that path.
+3. Scan the library, open **Hearth** and choose a cover. For a mixed-format title, check that both **Read** and **Listen** appear.
+4. Create a regular account for each reader and grant access to the libraries they need.
+
+[Sign-in preview](enve/screenshots/Welcome.png) · [Organize mixed editions](enve/GUIDE.md#folders) · [Manage imports](enve/GUIDE.md#bookdrop) · [Configure metadata](enve/GUIDE.md#metadata) · [Troubleshoot a scan](enve/GUIDE.md#task-manager)
+
+## Connect Enve Book Player
+
+Use **Add Source → Enve Library** on iOS or Android. The app connects directly to your server. The same connection opens Book Clubs in supported builds.
+
+**[Apple App Store](https://apps.apple.com/us/app/enve-book-player/id6757518773) · [Google Play](https://play.google.com/store/apps/details?id=com.enve.app) · [GitHub releases](https://github.com/opisaac9001/Enve-Book-Player/releases) · [Player guides](https://envemedia.com/docs/)**
+
+<p align="center">
+  <a href="enve/screenshots/PlayeriOS.png"><img width="235" src="enve/screenshots/PlayeriOS.png" alt="Enve Book Player on iPhone showing the library in list view"></a>
+  &nbsp;&nbsp;
+  <a href="enve/screenshots/PlayerAndroid.png"><img width="230" src="enve/screenshots/PlayerAndroid.png" alt="Enve Book Player on Android showing the same books and positions in grid view"></a>
+</p>
+<p align="center"><em>The same library on iPhone and Android. Wild Letters is at 40% on both.</em></p>
+
+1. On the host, point your reverse proxy at `http://127.0.0.1:3000` if you kept the default port. Set `ENVE_URL` in `.env` to the HTTPS address your phone will use and run `./enve/start` again.
+2. Open that address in your phone’s browser. If you enter `127.0.0.1` on a phone, it points back to the phone itself.
+3. In **Add Source → Enve Library**, enter the same address, including any path prefix. Sign in with your library account or use [single sign-on](enve/PLAYER_API.md#single-sign-on) if your administrator has enabled it.
+4. Turn a page and close the reader. Refresh the same edition on your other device. Try the reverse trip by playing a chapter there, pausing and reopening the audiobook on the first device.
+
+**Missing the Enve Library option?** Check that your installed player build includes it. Store releases can lag behind the source. [Check sync between devices](enve/GUIDE.md#check-sync-between-devices) or [troubleshoot sign-in](enve/PLAYER_API.md#discovery-and-sessions).
+
+### What syncs
+
+| Activity                           | What to expect on your other device                                                                                                                               |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Turn a page                        | Open the same edition to resume at the saved passage. Page numbers can change with the screen size.                                                               |
+| Pause an audiobook                 | Resume at the saved track and time. Finishing the recording leaves the ebook’s place available.                                                                   |
+| Switch devices after going offline | Let the first device send pending changes before clearing a position on the other. [How the server handles resets](enve/PLAYER_API.md#resets-and-offline-changes) |
+| Rate a title                       | Your rating belongs to your account. It leaves the shared catalog metadata unchanged.                                                                             |
+| Join a club                        | Open the club with the same account on the web or in a [compatible mobile build](#start-a-club).                                                                  |
+
+### Other readers and devices
+
+| Connect                                     | Where to start                                                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [OPDS](enve/GUIDE.md#opds)                  | Create feed credentials and use the catalog URL ending in `/api/v1/opds`.                                                      |
+| [Kobo](enve/GUIDE.md#kobo)                  | Choose the shelves to send to your device.                                                                                     |
+| [KOReader](enve/GUIDE.md#koreader)          | Set up progress sync with separate credentials.                                                                                |
+| [Third-party apps](docs/APP_ATTESTATION.md) | Use authenticated sessions without a vendor signature. Library permissions and [API key scopes](docs/API_KEYS.md) still apply. |
 
 ## Take a tour
 
@@ -33,9 +115,9 @@ Move between **Hearth**, **Discover**, **Listen**, **Clubs** and **Notebook** fr
 
 [![Discover with a gallery of covers, format filters and searchable tags](enve/screenshots/Discover.png)](enve/screenshots/Discover.png)
 
-Open **Discover** to search for a title, series, author, narrator or tag. For a short trip, choose **Listen** and set a maximum length. **Text + audio** finds books with a separate recording. **Read along** finds EPUBs that highlight each passage as you listen.
+Search **Discover** by title, series, author, narrator or tag. Choose **Text + audio** to find books with a separate recording, or **Read along** for EPUBs with synchronized narration.
 
-Choose [**Tags**](enve/screenshots/Tags.png) or tap a tag on a book. Combine **Coastal** and **Mystery** to find books with both tags. The numbers beside the remaining tags show how many books you’ll get if you add one more. [See tag search on a phone](enve/screenshots/TagsPhone.png).
+Looking for a mystery you can finish on a two-hour drive? Choose **Listen**, set the maximum length to two hours and open [**Tags**](enve/screenshots/Tags.png). Pick **Mystery**. The count beside **Coastal** now tells you how many coastal mysteries fit the trip. Select both tags to see just those books. [See tag search on a phone](enve/screenshots/TagsPhone.png).
 
 Save a book to [**Up next**](enve/screenshots/UpNextPhone.png) and move it to the top when you're ready. Your list is private and updates across open browsers. [See how to use Discover and Up next](enve/GUIDE.md#discover-and-up-next).
 
@@ -43,17 +125,19 @@ Save a book to [**Up next**](enve/screenshots/UpNextPhone.png) and move it to th
 
 [![The Glass Tide with separate Read and Listen buttons, club nominations, notes and tags](enve/screenshots/Book.png)](enve/screenshots/Book.png)
 
-Select a title under **Also reading** on Hearth, then open its cover. On the book page, **Read** returns to your page and **Listen** resumes the recording. Each button shows its own progress. In this example, you can pick up the ebook at 42% while the audiobook stays at 27%.
+Select a title under **Also reading** on Hearth, then open its cover. Each format shows its own progress. The highlighted button shows which unfinished format you used most recently. If you have several text editions, use the format menu to switch copies.
 
 Choose **Peek** to sample the book without moving your place. Open **My notebook** to keep a private note or **Read with a club** to nominate the book for your group. [See the phone layout](enve/screenshots/BookPhone.png) or [connect Enve Book Player](#connect-enve-book-player).
 
-For synchronized EPUBs, choose **Read along**, then **Play narration** or **Resume narration**. You can [restart a sentence](enve/screenshots/ReadAlongReplay.png) or move between passages while paused. [See narrated editions in Discover](enve/screenshots/ReadAlongProgress.png).
+For EPUBs with embedded timing, choose **Read along**, then **Play narration** or **Resume narration**. You can [restart a sentence](enve/screenshots/ReadAlongReplay.png) or move between passages while paused. [See narrated editions in Discover](enve/screenshots/ReadAlongProgress.png).
 
 ### Find your place in an audiobook
 
 [![Listen with Honey Season paused in The orchard, time remaining and a week of listening](enve/screenshots/Listen.png)](enve/screenshots/Listen.png)
 
-Open **Listen** to see your current chapter, who’s narrating and how much time is left. Hearth and Listen update as your devices sync. **Resume** goes straight to your saved spot. **Replay** takes you back up to 30 seconds in the chapter, even across track boundaries. [See Listen on a phone](enve/screenshots/ListenPhone.png). For an offline copy, [export the recording as a single chaptered M4B](enve/GUIDE.md#audiobooks).
+Open **Listen** to see the narrator, current chapter and time remaining. **Resume** goes straight to your saved spot. **Replay** takes you back up to 30 seconds within the chapter, even across track boundaries. Skipping ahead while paused updates your place without counting the skipped minutes as listening time.
+
+Need a single file for a trip? On the book’s **Details** tab, choose **Export as one M4B**, then **Download M4B**. The export uses your track order and chapters and leaves the originals in place. [See Listen on a phone](enve/screenshots/ListenPhone.png) · [Export limits and connection recovery](enve/GUIDE.md#audiobooks)
 
 ### Read in the browser
 
@@ -83,74 +167,9 @@ Set a reading goal on Hearth or [bring your annual targets over from Book Club](
 
 [Choose goals to import](enve/screenshots/GoalImport.png) · [Edit a goal on a phone](enve/screenshots/GoalPhone.png)
 
-## Quick start
-
-You need Git, a POSIX shell, OpenSSL, Docker Engine and Docker Compose v2.24 or newer. The first launch builds the web app and server from source and starts PostgreSQL alongside them.
-
-**Upgrading an existing installation?** [Read the upgrade guide first](enve/GUIDE.md#upgrading-the-preview). Standalone clubs and external catalogs have separate data stores.
-
-### 1. Create your configuration
-
-```sh
-git clone https://github.com/opisaac9001/Enve-Library.git
-cd Enve-Library
-./enve/setup
-```
-
-Setup creates a private `.env` and a `books` folder. Keep the generated keys, passwords and setup token safe. If you already have a collection, set `BOOKS_HOST_PATH` in `.env` to its absolute path. Otherwise, put a few books in `./books` to try it out.
-
-### 2. Start the library
-
-```sh
-./enve/start
-docker compose ps
-```
-
-The starter requires a clean Git checkout so the source link identifies the version you built. By default only the host can reach the server.
-
-### 3. Add your first books
-
-1. Open [Enve Library on this computer](http://127.0.0.1:3000) and use `SETUP_BOOTSTRAP_TOKEN` from `.env` to create your administrator.
-2. Add a library and choose a folder under `/books`. This is the read-only view of the folder you selected on the host.
-3. Scan the library. Open **Hearth** to find the new covers, then open a book to start reading.
-4. Create regular accounts for other readers and grant access to the libraries they need.
-
-[Sign-in preview](enve/screenshots/Welcome.png) · [Organize mixed editions](enve/GUIDE.md#folders) · [Manage imports](enve/GUIDE.md#bookdrop) · [Configure metadata](enve/GUIDE.md#metadata) · [Troubleshoot a scan](enve/GUIDE.md#task-manager)
-
-## Connect Enve Book Player
-
-**[Apple App Store](https://apps.apple.com/us/app/enve-book-player/id6757518773) · [Google Play](https://play.google.com/store/apps/details?id=com.enve.app) · [GitHub releases](https://github.com/opisaac9001/Enve-Book-Player/releases) · [Player guides](https://envemedia.com/docs/)**
-
-<p align="center">
-  <a href="enve/screenshots/PlayeriOS.png"><img width="235" src="enve/screenshots/PlayeriOS.png" alt="Enve Book Player on iPhone showing the library in list view"></a>
-  &nbsp;&nbsp;
-  <a href="enve/screenshots/PlayerAndroid.png"><img width="230" src="enve/screenshots/PlayerAndroid.png" alt="Enve Book Player on Android showing the same books and positions in grid view"></a>
-</p>
-<p align="center"><em>The same library on iPhone and Android. Wild Letters is at 40% on both.</em></p>
-
-1. Configure a reverse proxy on the host and set `ENVE_URL` in `.env` to the HTTPS address your phone can reach. Run `./enve/start` again.
-2. Open that address in the phone’s browser. A loopback address such as `127.0.0.1` points to the phone itself.
-3. In a compatible Enve Book Player build, open **Add Source** and choose **Enve Library**. Enter the address from step 2, including any path prefix. Sign in with your library account or choose [Single Sign-On](enve/PLAYER_API.md#single-sign-on) if your administrator has enabled it.
-4. Open a book, turn a page or listen for a few seconds, then close the reader or pause. Refresh on a second device signed into the same account and open the same edition.
-
-The direct connection requires a player build that lists **Enve Library**. Store releases can lag behind the source. See the [player API and troubleshooting guide](enve/PLAYER_API.md) for discovery, sign-in, resume and playback.
-
-Building a client? The [player route directory](enve/PLAYER_API.md#player-route-directory) lists the calls available on your server, including private ratings, club meetings and reading statistics. [Check up to 50 books at once](enve/PLAYER_API.md#refresh-downloaded-books) to reconcile offline progress, even for books that have left Hearth.
-
-You can finish listening and keep reading from the same page. Hearth keeps the unfinished format in view. If one device has been offline, let it sync before clearing a position elsewhere. [Check a round trip between two devices](enve/GUIDE.md#check-sync-between-devices).
-
-In Enve Book Player builds with integrated Book Clubs, your library login also opens your clubs. Use **Settings → Book Clubs** on iOS or **Library → More → Book Clubs** on Android. [Start a club, invite another reader or share a passage](enve/GUIDE.md#book-club-connections).
-
-### Other readers and devices
-
-| Connect                                     | Where to start                                                                                                                 |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [OPDS](enve/GUIDE.md#opds)                  | Create feed credentials and use the catalog URL ending in `/api/v1/opds`.                                                      |
-| [Kobo](enve/GUIDE.md#kobo)                  | Choose the shelves to send to your device.                                                                                     |
-| [KOReader](enve/GUIDE.md#koreader)          | Set up progress sync with separate credentials.                                                                                |
-| [Third-party apps](docs/APP_ATTESTATION.md) | Use authenticated sessions without a vendor signature. Library permissions and [API key scopes](docs/API_KEYS.md) still apply. |
-
 ## Start a club
+
+On the web, open **Clubs**. In Enve Book Player, choose an adult profile and open **Settings → Book Clubs** on iOS or **Library → More → Book Clubs** on Android. If you have several servers, select the library where the host created the club.
 
 | Choose a book together                                                                                          | Talk about a chapter                                                                         |
 | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
@@ -163,13 +182,30 @@ In Enve Book Player builds with integrated Book Clubs, your library login also o
 
 Hosting duties can change hands without losing the discussion. [Transfer hosting](enve/GUIDE.md#transfer-hosting) to another reader before leaving.
 
-Your progress stays private. Club posts share your display name, message and selected checkpoint with eligible readers. [Read about privacy and access](enve/GUIDE.md#book-club-connections).
+To share a passage from the mobile reader, open **Contents → Notes**, select a highlight and choose **Share with a Club**. On iOS, press and hold the highlight. Review the excerpt and your comment before sending. Your private note and exact reading position stay with you. [Read about privacy and access](enve/GUIDE.md#book-club-connections).
+
+**Moving an existing club?** Invite readers to a new club on this server. You can [import personal journals and goals](#bring-your-notes-and-goals-with-you). Keep your previous server or a backup for historical discussions, polls, meetings and hosted copies.
 
 <p align="center">
   <a href="enve/screenshots/ReadingRoomPhone.png"><img src="enve/screenshots/ReadingRoomPhone.png" width="30%" alt="Hearth on a phone"></a>
   <a href="enve/screenshots/EnveReadingPhone.png"><img src="enve/screenshots/EnveReadingPhone.png" width="30%" alt="An EPUB on a phone"></a>
   <a href="enve/screenshots/MeetingPhone.png"><img src="enve/screenshots/MeetingPhone.png" width="30%" alt="A club meeting on a phone"></a>
 </p>
+
+## Player API
+
+To check that an address reaches Enve Library, open [the local discovery endpoint](http://127.0.0.1:3000/api/v1/enve) on the host or append `/api/v1/enve` to your library URL. The public response identifies the server as `Enve Library`, gives the API version and lists supported features.
+
+| For client developers                 | Start here                                                                                                                                                                   |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Discover routes and limits            | [Player route directory](enve/PLAYER_API.md#player-route-directory)                                                                                                          |
+| Sign in and renew a session           | [Discovery and sessions](enve/PLAYER_API.md#discovery-and-sessions) · [Single sign-on](enve/PLAYER_API.md#single-sign-on)                                                    |
+| Sync ebooks and audio                 | [Positions and playback](enve/PLAYER_API.md#resume-on-another-device) · [Refresh up to 50 downloaded books at once](enve/PLAYER_API.md#refresh-downloaded-books)             |
+| Search the catalog and manage a queue | [Discover and Up next](enve/PLAYER_API.md#discover-and-up-next)                                                                                                              |
+| Work with reader data                 | [Bookmarks, notes and goals](enve/PLAYER_API.md#bookmarks-private-notes-and-goals) · [Reading and listening statistics](enve/PLAYER_API.md#reading-and-listening-statistics) |
+| Build club and audio features         | [Book Clubs](enve/PLAYER_API.md#book-clubs) · [Listening and export](enve/PLAYER_API.md#listening-and-export)                                                                |
+
+Use the [full API guide](enve/PLAYER_API.md) for request examples and conflict handling. Check the server’s advertised features before offering optional actions.
 
 ## More from Enve
 
@@ -207,8 +243,14 @@ Use `docker compose stop` and `docker compose start` to pause and resume. For a 
 
 If Enve Library has earned a spot on your server, [star the project](https://github.com/opisaac9001/Enve-Library) or [buy me a coffee](https://buymeacoffee.com/envebookplayer). Thank you for supporting Enve.
 
----
+## Credits and licenses
 
-<sub>Powered by Grimmory and Bookorbit</sub>
+Enve Library is independently maintained. Our [source history](enve/SOURCES.md) lists the original projects, contributors and revisions. Readium displays reflowable EPUBs. Foliate parses the files and locates saved passages. PostgreSQL stores library data, and FFmpeg creates M4B exports.
 
-<sub>Modified December 12, 2026. [Source history and credits](enve/SOURCES.md) · [Grimmory license](grimmory/LICENSE) and [notices](grimmory/NOTICE) · [BookOrbit license](LICENSE), [notice](NOTICE) and [additional terms](ADDITIONAL_TERMS.md) · [Enve Book Club license](book-club/LICENSE), [notice](book-club/NOTICE.md) and [third-party credits](book-club/THIRD_PARTY_NOTICES.md)</sub>
+We also credit the projects that inspired [catalog search, reading lists and narrated EPUB controls](enve/SOURCES.md#discovery-and-reading-lists) and [audiobook playback and export](enve/SOURCES.md#audiobook-design-references). Those features run in Enve Library without a separate server for each service.
+
+**This is a modified version of BookOrbit and is not an official BookOrbit release.** Modified December 12, 2026.
+
+<sub>[Grimmory license](grimmory/LICENSE) and [notices](grimmory/NOTICE) · [Enve Book Club license](book-club/LICENSE), [notice](book-club/NOTICE.md) and [third-party credits](book-club/THIRD_PARTY_NOTICES.md) · [Reader notices](client/public/readium-notices.txt) · [BookOrbit license](LICENSE), [notice](NOTICE) and [additional terms](ADDITIONAL_TERMS.md)</sub>
+
+<sub>Powered by Grimmory, BookLore, Enve Book Club, Enve Book Player, Audiobookshelf, Silo Server, Komga, Storyteller, Silveran Reader, Readium, Foliate, PostgreSQL, FFmpeg and Bookorbit</sub>
