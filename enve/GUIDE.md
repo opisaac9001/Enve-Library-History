@@ -30,6 +30,12 @@ If a position does not move, check that server sync is enabled for the current p
 
 In the browser, [**Listen**](screenshots/ListenPhone.png) collects books in progress, titles marked **Want to read** and recent additions. The week chart uses recorded listening time split at midnight in your account’s time zone. A seek changes your position without adding the skipped minutes to the chart. For older libraries, the chart fills in as players upload listening sessions.
 
+Listen and Hearth update when a player saves or clears an audio position on your account. If the browser is hidden, it can wait until you return. This never seeks inside a book you already have open.
+
+**If you lose the connection**, pause normally. The browser can hold up to 32 pending positions and listening sessions for up to seven days and retry when you reconnect or reopen the library. Use the same browser profile and stay signed in. Sign out to discard pending updates. If site storage is disabled, keep the player open until sync resumes. Streaming still requires the server.
+
+If the player cannot check your saved position, select **Retry**. It waits for a response before playing. When an offline position conflicts with a different device’s saved position, reopening uses the server’s copy. This protects intentional rewinds and resets.
+
 Choose **Replay** to hear the last few seconds again. It stops at the start of the current chapter. Use **Resume** for your exact saved position or **Listen again** to start a finished recording from the beginning. When track lengths are unknown, the player keeps the saved position within its track and omits estimates that depend on missing times.
 
 On a book’s **Details** tab, select **Export as one M4B**, then **Download M4B**. The library uses your track order and chapter edits, embeds available artwork and encodes a new AAC copy at 96 kbps. Original audio stays in place. Exports require download permission and are unavailable to demo accounts. Reopen the same book and request the export again to resume checking an existing job. Cancel to discard it.
@@ -117,7 +123,15 @@ Only club members with access to a book can see its title and discussion. The se
 
 Hearth shows your clubs’ current books and upcoming meetings in local time. The host can set one meeting per active book. Select **Count me in** to RSVP, or **Going** to withdraw. Only the total and your own response appear. **Calendar** downloads a one-hour event with the checkpoint and a generic title. This is a snapshot. If the host cancels or changes plans, update your calendar manually.
 
-The host can close the read without marking anyone’s book finished. In **Past reads**, choose a cover to revisit a discussion. Posting is closed and checkpoints still apply. Authors can remove their own posts and the host can remove visible posts. Leaving a club drops its votes, RSVPs and private checkpoints for your account. Your posts remain. Hosts must stay in their own club.
+The host can close the read without marking anyone’s book finished. In **Past reads**, choose a cover to revisit a discussion. Posting is closed and checkpoints still apply. Authors can remove their own posts and the host can remove visible posts. Leaving a club drops its votes, RSVPs and private checkpoints for your account. Your posts remain. The current host can leave after handing over the role.
+
+### Transfer hosting
+
+Open **Book Clubs** in a browser, choose the club and select **Transfer hosting**. Pick an active reader, check the display name and account number, then select **Confirm transfer**. The new host can invite members, manage meetings and start or archive reads. The previous host stays as a reader. The ballot, meetings and discussions stay with the club. Unused invitation codes expire immediately.
+
+Only the current host can transfer the role. Shared accounts cannot take it on. If you administer the library, arrange the transfer before disabling a host’s account. The server blocks deletion while the account hosts a club with other members. Deleting a sole member’s account also deletes that private club.
+
+[Preview the confirmation screen](screenshots/TransferHosting.png)
 
 ## Backups and recovery
 

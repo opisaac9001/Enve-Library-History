@@ -37,7 +37,7 @@ One book can hold two places. Choose **Read** to return to your page or **Listen
 
 [![Listen with Winter Atlas paused in chapter two, time remaining and a week of listening](enve/screenshots/Listen.png)](enve/screenshots/Listen.png)
 
-Open **Listen** to see your current chapter, who’s narrating and how much time is left. **Resume** goes straight to your saved spot. **Replay** takes you back up to 30 seconds in the chapter, even across track boundaries. [See Listen on a phone](enve/screenshots/ListenPhone.png). For an offline copy, [export the recording as a single chaptered M4B](enve/GUIDE.md#audiobooks).
+Open **Listen** to see your current chapter, who’s narrating and how much time is left. Hearth and Listen update as your devices sync. **Resume** goes straight to your saved spot. **Replay** takes you back up to 30 seconds in the chapter, even across track boundaries. [See Listen on a phone](enve/screenshots/ListenPhone.png). For an offline copy, [export the recording as a single chaptered M4B](enve/GUIDE.md#audiobooks).
 
 ### Read in the browser
 
@@ -142,6 +142,8 @@ In Enve Book Player builds with integrated Book Clubs, your library login also o
 2. **Pick the next read.** Choose **Read with a club** from Hearth or a book page. Members nominate and vote. The host chooses **Start read**.
 3. **Set a pace.** Schedule a meeting, pick a checkpoint and download a calendar event. Discussions open before reading and at 25%, 50%, 75% and 100%. If you read on paper, set a private checkpoint without moving your saved position.
 4. **Keep the conversation.** Archive a finished read to revisit its discussion later. Use **Older posts** to page through a checkpoint. The same spoiler checks apply.
+
+Hosting duties can change hands without losing the discussion. [Transfer hosting](enve/GUIDE.md#transfer-hosting) to another reader before leaving.
 
 Your progress stays private. Club posts share your display name, message and selected checkpoint with eligible readers. [Read about privacy and access](enve/GUIDE.md#book-club-connections).
 

@@ -63,11 +63,17 @@ For servers advertising `clubs`, use the signed-in reader’s library session fo
 - `GET /clubs`, `GET /clubs/agenda` and `GET /clubs/reading/{bookId}` supply membership, active reads and destinations for sharing a passage. Use `GET /clubs/{id}` for the current discussion, ballot and meeting.
 - Create with `POST /clubs` and a `name`. Generate a single-use invitation with `POST /clubs/{id}/invite`. Submit it as `{"code":"…"}` to `POST /clubs/join`. Keep codes out of URLs, logs and analytics.
 - Use `POST /clubs/{id}/discuss` with `pickId`, `checkpoint` and the reviewed `body`. Checkpoints are 0, 25, 50, 75 and 100. Reload the room after changes. The server enforces progress, membership and book permissions. Never send a private annotation object.
+- On `POST /clubs/{id}/start`, include `expectedCurrentPickId` with the current pick ID or explicit null when there is no read. On 409, reload the ballot and confirm any replacement again. Omission preserves the original behavior for older clients.
+- Hosts can page through `GET /clubs/{id}/members`. Each response has up to 25 eligible `members` with `id` and `name`. Use `?after={next}` until `next` is null. After confirmation send `POST /clubs/{id}/transfer` with `{"userId":42}`. On 204 clear cached invitations and reload host controls. On 409 fetch the candidates again.
 - Request past reads from `GET /clubs/{id}/archive` and individual discussions from `GET /clubs/{id}/archive/{pickId}`. Paginate posts using `GET /clubs/{id}/reads/{pickId}/posts?checkpoint=50&before={messageId}`. Discard stale pages on rewind or loss of access.
 
 ### Listening and export
 
 With `listening-v1`, `GET /enve/listening` returns private `listening`, `saved` and `recent` shelves and seven local `days` of listening time in seconds. Audio positions and chapter boundaries use milliseconds on the book timeline and may be null. Use the playback state and manifest for the exact asset and position.
+
+Use `POST /books/files/{fileId}/sessions` to record listening time. Send `sessionType` set to `listen`, a unique `sessionId`, ISO timestamps `startedAt` and `endedAt`, and cumulative `durationSeconds` of actual playback. Keep the same start, source and ID for checkpoints and the final pause. A track can change within the same book. Shorter or repeated reports do not add seconds. Start a new ID after a pause. The browser checkpoints each minute and on backgrounding.
+
+The authenticated `/scan` socket sends `listening:changed` to the affected account. It contains no book or position data. Refresh any visible listening shelves, coalesce repeated events and fetch the latest playback state on open.
 
 With `m4b-export`, send `POST /audiobooks/{bookId}/export-m4b` to start or rejoin a job. A 202 response includes `id`, `status`, `progress` and `filename`. Poll that path with `/{id}` appended every few seconds while status is `preparing`. On `ready`, stream `/{id}/download` once. Use `DELETE` on the job to cancel. Stop polling on `failed`, on loss of access or when the user signs out. A 429 means the encoder or queue is busy. See [export limits](GUIDE.md#audiobooks).
 
@@ -76,6 +82,8 @@ With `m4b-export`, send `POST /audiobooks/{bookId}/export-m4b` to start or rejoi
 A dated position at 0% or 100% can be a real page or track position. Apply it to that format even if the app hides it from Continue reading. For example, an audiobook at 100% and an EPUB at 60% still have two saved places. Use the individual positions for sync and the card percentage for display. A manual book status takes precedence over automatic shelf placement.
 
 On refresh, read `currentlyReading.resets` from the Hearth response even when `books` is empty. The server lists up to 100 recent resets for visible books, newest first. Match the signed-in account, `bookId`, `kind` and `fileIds`. A text event identifies one file. An audio event covers the whole track list. Apply `resetAt` only if the device has no newer or pending edit. An unlisted book may simply be older, filtered or in another library. Fetch the individual position on open.
+
+Playback responses may include the last accepted `operationId`. When a pause follows an unacknowledged save, check that ID before rebasing the pause. A matching ID and the next revision identify the missing acknowledgement. A different ID can indicate activity on another device, even when a clear and restart reuse a revision number.
 
 Keep an offline edit’s original time and file ID. Retrying with the current time can undo a rewind made on a different device. Only remove the pending change after the server accepts it or confirms that it was superseded. A newer local edit takes priority over an older request still in flight.
 
