@@ -87,7 +87,7 @@ async function bootstrap() {
     await setupSwaggerDocs(app, appConfiguration);
   }
 
-  await app.register(fastifyHelmet as never, buildHelmetOptions({ allowCloudflareInsights, grimmoryOrigin: process.env.GRIMMORY_URL }));
+  await app.register(fastifyHelmet as never, buildHelmetOptions({ allowCloudflareInsights }));
   registerConditionalHsts(standardFastify);
 
   await app.register(fastifyCompress as never, { encodings: ['gzip', 'br'] });

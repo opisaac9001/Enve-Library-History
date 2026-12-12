@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import type { Library } from '@bookorbit/types'
 import { formatCompactNumber } from '@/i18n/formatters'
-import { Flame } from '@lucide/vue'
+import { Flame, Users } from '@lucide/vue'
 import EnveMark from '@/components/EnveMark.vue'
 import { Sidebar, SidebarContent, SidebarHeader, SidebarRail, SidebarSeparator, SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 import SidebarZone from '@/components/sidebar/SidebarZone.vue'
@@ -224,6 +224,14 @@ async function onLibrarySaved(library: Library) {
             to="/hearth"
             :icon="Flame"
             label="Hearth"
+            @navigate="handleNavigate"
+          />
+          <SidebarNavItem
+            :is-active="route.name === 'clubs'"
+            tooltip="Book Clubs"
+            to="/clubs"
+            :icon="Users"
+            label="Book Clubs"
             @navigate="handleNavigate"
           />
           <SidebarSearchItem :framed="showPrimaryIcons" />

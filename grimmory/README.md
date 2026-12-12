@@ -1,8 +1,6 @@
-# Enve Library · Second catalog
+# Enve Library · Previous catalog service
 
-This directory builds the Angular and Spring Boot catalog in the [Enve Library stack](../README.md). Use the [root Compose file](../compose.yaml) for the complete installation. The service stores its index in MariaDB and its application files in a separate data volume.
-
-[Library setup](../enve/GUIDE.md#folders) · [BookDrop](../enve/GUIDE.md#bookdrop) · [Accounts](../enve/GUIDE.md#accounts) · [Report an issue](https://github.com/opisaac9001/Enve-Library/issues)
+This directory holds the separately licensed Angular and Spring Boot catalog from the earlier preview. The [current installation](../README.md) uses one catalog and one database. See [upgrade guidance](../enve/GUIDE.md#upgrading-the-preview) and [Magic Shelf imports](../enve/GUIDE.md#magic-shelves).
 
 ## API Reference Docs
 

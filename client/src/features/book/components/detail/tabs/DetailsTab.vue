@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BookClubDrawer from '@/features/club/BookClubDrawer.vue'
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatDate as formatLocaleDate, formatNumber } from '@/i18n/formatters'
@@ -1550,6 +1551,7 @@ watch(
         @show-all="handleShowAllEditions"
       />
 
+      <BookClubDrawer :book-id="book.id" />
       <div data-test="cover-actions">
         <div class="space-y-2">
           <div class="flex gap-2">

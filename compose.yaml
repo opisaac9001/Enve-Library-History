@@ -4,8 +4,6 @@ services:
     build:
       context: .
       args:
-        VITE_GRIMMORY_URL: ${GRIMMORY_URL:?Set GRIMMORY_URL}
-        VITE_CLUB_URL: ${CLUB_URL:?Set CLUB_URL}
         SOURCE_REVISION: ${SOURCE_REVISION:-main}
         VITE_SOURCE_REVISION: ${SOURCE_REVISION:-main}
         APP_VERSION: ${SOURCE_REVISION:-dev}
@@ -14,7 +12,6 @@ services:
     environment:
       APP_URL: ${ENVE_URL:?Set ENVE_URL}
       CLIENT_URL: ${ENVE_URL}
-      GRIMMORY_URL: ${GRIMMORY_URL}
       GITHUB_RELEASES_REPO: opisaac9001/Enve-Library
       POSTGRES_HOST: postgres
       POSTGRES_DB: library
@@ -41,28 +38,6 @@ services:
     security_opt: [no-new-privileges:true]
     restart: unless-stopped
 
-  book-club:
-    build:
-      context: ./book-club
-      args:
-        ENVE_URL: ${ENVE_URL}
-        SOURCE_URL: https://github.com/opisaac9001/Enve-Library/tree/${SOURCE_REVISION:-main}/book-club
-    ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:${CLUB_PORT:-8794}:8794"
-    environment:
-      BOOK_CLUB_PUBLIC_ORIGIN: ${CLUB_URL}
-      BOOK_CLUB_REGISTRATION: invite
-      BOOK_CLUB_SOURCE_URL: https://github.com/opisaac9001/Enve-Library/tree/${SOURCE_REVISION:-main}/book-club
-      BOOK_CLUB_CATALOG_CONFIG: ${BOOK_CLUB_CATALOG_CONFIG:-}
-      BOOK_CLUB_TRUSTED_PROXIES: ${BOOK_CLUB_TRUSTED_PROXIES:-}
-    env_file:
-      - path: ./book-club/config/catalog.env
-        required: false
-    volumes:
-      - club-data:/data
-      - ./book-club/config:/config:ro
-    restart: unless-stopped
-
   postgres:
     image: pgvector/pgvector:pg18
     environment:
@@ -78,53 +53,6 @@ services:
       retries: 20
     restart: unless-stopped
 
-  grimmory:
-    build:
-      context: ./grimmory
-      args:
-        APP_VERSION: 3.6.0-enve
-        APP_REVISION: ${SOURCE_REVISION:-main}
-        SOURCE_REVISION: ${SOURCE_REVISION:-main}
-        ENVE_URL: ${ENVE_URL}
-    ports:
-      - "${BIND_ADDRESS:-127.0.0.1}:${GRIMMORY_PORT:-6060}:6060"
-    environment:
-      DATABASE_URL: jdbc:mariadb://mariadb:3306/grimmory
-      DATABASE_USERNAME: grimmory
-      DATABASE_PASSWORD: ${MARIADB_PASSWORD:?Run ./enve/setup}
-      ALLOWED_ORIGINS: ${ENVE_URL},${GRIMMORY_URL}
-      USER_ID: ${PUID:-1000}
-      GROUP_ID: ${PGID:-1000}
-      TZ: ${TZ:-UTC}
-    depends_on:
-      mariadb:
-        condition: service_healthy
-    volumes:
-      - grimmory-data:/app/data
-      - bookdrop:/bookdrop
-      - ${BOOKS_HOST_PATH:-./books}:/books:ro
-    restart: unless-stopped
-
-  mariadb:
-    image: mariadb:11.4
-    environment:
-      MARIADB_DATABASE: grimmory
-      MARIADB_USER: grimmory
-      MARIADB_PASSWORD: ${MARIADB_PASSWORD}
-      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
-    volumes:
-      - mariadb-data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-      interval: 5s
-      timeout: 5s
-      retries: 30
-    restart: unless-stopped
-
 volumes:
-  club-data:
   library-data:
   postgres-data:
-  grimmory-data:
-  bookdrop:
-  mariadb-data:

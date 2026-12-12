@@ -12,7 +12,7 @@
   <a href="https://buymeacoffee.com/envebookplayer"><img src="https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=000000" alt="Support Enve on Buy Me a Coffee"></a>
 </p>
 
-For the bundled service, start with the [Enve Library setup](../README.md#quick-start) and [catalog connections](../enve/GUIDE.md#book-club-connections). The standalone instructions below use a separate Compose project.
+For native Book Clubs, use the [Enve Library setup](../README.md#quick-start) and [club guide](../enve/GUIDE.md#book-club-connections). This directory documents the standalone service with its own accounts, API and storage.
 
 Pick a book, set a reading plan, and talk about it as you go. Members can bring their own copy or read a copy shared by the host. The browser client runs on your server; no Enve app is required.
 

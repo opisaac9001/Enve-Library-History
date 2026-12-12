@@ -17,7 +17,7 @@
     <CPUset/>
     <DateInstalled/>
     <Screenshots>
-        <Screenshot>https://raw.githubusercontent.com/opisaac9001/Enve-Library/main/enve/screenshots/Catalog.png</Screenshot>
+        <Screenshot>https://raw.githubusercontent.com/opisaac9001/Enve-Library/98bb60019a38b49e5cfc1679376e0c5fa9440758/enve/screenshots/Catalog.png</Screenshot>
     </Screenshots>
     <Network>bridge</Network>
     <Requires>Requires a local image built using docker compose build grimmory and a MariaDB database. See setup and configuration docs: https://github.com/opisaac9001/Enve-Library#quick-start</Requires>

@@ -81,6 +81,18 @@ export const E2E_SUITES = Object.freeze({
       ...SHARED_DB_AND_HELPER_PATHS,
     ],
   },
+  "library-clubs": {
+    id: "library-clubs",
+    name: "Library clubs",
+    timeout: 30,
+    lane: "full",
+    description: "Test private club membership, voting and reading checkpoints",
+    vitestTarget: "test/club.e2e-spec.ts",
+    junitOutput: `${TEST_RESULTS_DIR}/library-clubs-e2e-junit.xml`,
+    prepareDedicatedDatabase: true,
+    useDedicatedDatabase: true,
+    changedPaths: ["server/src/modules/club/**", "server/src/db/schema/clubs.ts", "server/test/club.e2e-spec.ts", ...SHARED_DB_AND_HELPER_PATHS],
+  },
   "third-party-sessions": {
     id: "third-party-sessions",
     name: "Third-party sessions",

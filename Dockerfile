@@ -25,8 +25,6 @@ COPY packages/ ./packages/
 RUN pnpm --config.verify-deps-before-run=false --filter @bookorbit/types run build
 
 COPY client/ ./client/
-ARG VITE_GRIMMORY_URL
-ARG VITE_CLUB_URL
 ARG VITE_SOURCE_REVISION=main
 RUN pnpm --config.verify-deps-before-run=false --filter client run build-only
 

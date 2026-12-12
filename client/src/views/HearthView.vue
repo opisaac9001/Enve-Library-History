@@ -1,29 +1,24 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { Flame, Users, Search, BookOpen, NotebookPen, ChartColumn, X, LockKeyhole, ArrowUpRight } from '@lucide/vue'
+import { Flame, Users, Search, BookOpen, NotebookPen, ChartColumn, X, ArrowUpRight } from '@lucide/vue'
 import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
 import HearthShelf from '@/features/hearth/HearthShelf.vue'
-import { useHearth, grimmory, club } from '@/features/hearth/useHearth'
-import { SECRET_INPUT_ATTRS } from '@/lib/secret-input'
+import { useHearth } from '@/features/hearth/useHearth'
+import MagicShelf from '@/features/magic-shelf/MagicShelf.vue'
 import { useThemeStore } from '@/stores/theme'
 import { useLegalNotices } from '@/components/legal/useLegalNotices'
 
 const theme = useThemeStore()
 const { openLegalNotices } = useLegalNotices()
-const { query, term, books, added, busy, error, token, lock, unlock, loginError, signingIn, remoteError } = useHearth()
-const showLogin = ref(false)
+const { query, term, books, added, busy, error } = useHearth()
 const palette = ref(document.documentElement.dataset.hearth ?? 'parchment')
 const here = window.location.origin
-const sources = [
-  ...(club ? [{ name: 'Book Club', url: club }] : []),
-  { name: 'BookOrbit', url: here },
-  ...(grimmory ? [{ name: 'Grimmory', url: grimmory }] : []),
-]
 const dock = [
   { to: '/hearth', label: 'Hearth', icon: Flame },
   { to: '/libraries', label: 'Library', icon: BookOpen },
   { to: '/annotations', label: 'Notebook', icon: NotebookPen },
   { to: '/statistics', label: 'Stats', icon: ChartColumn },
+  { to: '/clubs', label: 'Clubs', icon: Users },
 ]
 watch(palette, (value) => {
   document.documentElement.dataset.hearth = value
@@ -37,12 +32,6 @@ function changeMode(event: Event) {
     if (palette.value === 'oled' || palette.value === 'eink') palette.value = 'parchment'
     theme.setTheme(value)
   }
-}
-function toggleLogin() {
-  if (token.value) {
-    lock()
-    showLogin.value = false
-  } else showLogin.value = !showLogin.value
 }
 function clearSearch() {
   query.value = ''
@@ -85,44 +74,12 @@ function clearSearch() {
         />
         <button v-if="query" type="button" aria-label="Clear search" @click="clearSearch"><X :size="18" /></button>
       </label>
-      <button
-        v-if="grimmory"
-        type="button"
-        class="flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium hover:bg-accent"
-        @click="toggleLogin"
-      >
-        <LockKeyhole :size="15" aria-hidden="true" />{{ token ? 'Lock second catalog' : showLogin ? 'Cancel' : 'Unlock second catalog' }}
-      </button>
     </div>
-    <form
-      v-if="!token && showLogin"
-      class="hearth-card flex flex-wrap items-end gap-3 rounded-2xl border border-border bg-card p-5 text-sm"
-      @submit.prevent="unlock"
-    >
-      <p class="w-full">
-        Use your local account at <strong class="break-all">{{ grimmory }}</strong>. Access lasts until you leave Hearth or the session expires.
-      </p>
-      <label class="flex min-w-0 flex-1 flex-col gap-1"
-        >Username<input required name="username" autocomplete="off" class="min-h-11 rounded-lg border border-input bg-background px-3"
-      /></label>
-      <label class="flex min-w-0 flex-1 flex-col gap-1"
-        >Password<input
-          required
-          name="password"
-          type="text"
-          v-bind="SECRET_INPUT_ATTRS"
-          class="input-secret min-h-11 rounded-lg border border-input bg-background px-3"
-      /></label>
-      <button :disabled="signingIn" class="min-h-11 rounded-full bg-primary px-6 font-semibold text-primary-foreground">
-        {{ signingIn ? 'Connecting…' : 'Unlock' }}
-      </button>
-    </form>
-    <p v-if="loginError || remoteError" role="alert">{{ loginError || remoteError }}</p>
     <p v-if="error" role="alert">Some Enve Library books could not load. Refresh to try again.</p>
-    <HearthShelf :books="books" :token="token" :title="term ? 'Search results' : 'Continue reading'" />
+    <HearthShelf :books="books" :title="term ? 'Search results' : 'Continue reading'" />
     <p v-if="busy" role="status" class="text-sm text-muted-foreground">Loading books…</p>
-    <p v-else-if="term && !books.length && !error" role="status">No matches in your unlocked libraries.</p>
-    <HearthShelf v-if="!term" :books="added" :token="token" title="Recently added" compact />
+    <p v-else-if="term && !books.length && !error" role="status">No matches in your library.</p>
+    <HearthShelf v-if="!term" :books="added" title="Recently added" compact />
     <div
       v-if="!term && !busy && !books.length && !added.length && !error"
       class="hearth-card rounded-2xl border border-border bg-card px-6 py-9 sm:p-10"
@@ -136,38 +93,25 @@ function clearSearch() {
         >Open dashboard</RouterLink
       >
     </div>
-    <a
-      v-if="club && !term"
-      :href="club"
-      target="_blank"
-      rel="noopener noreferrer"
+    <RouterLink
+      v-if="!term"
+      to="/clubs"
       class="hearth-card flex items-center gap-4 rounded-2xl border border-border bg-card p-5 hover:border-primary"
     >
       <Users :size="24" class="shrink-0 text-primary" aria-hidden="true" />
       <div class="flex-1">
         <h2 class="font-serif text-xl font-semibold">Enve Book Club</h2>
-        <p class="mt-1 text-sm text-muted-foreground">
-          Plan a group read, vote on the next book or catch up on discussions. Sign in separately with your club account.
-        </p>
+        <p class="mt-1 text-sm text-muted-foreground">Nominate a book, vote on the next read and join discussions as you reach each checkpoint.</p>
       </div>
       <ArrowUpRight :size="20" aria-hidden="true" />
-    </a>
+    </RouterLink>
+    <MagicShelf v-if="!term" />
     <details class="rounded-xl border border-border bg-card p-4 text-sm">
       <summary class="cursor-pointer font-semibold">Connect Enve Book Player</summary>
       <p class="mt-3 text-muted-foreground">
-        In Enve, choose the matching provider for each library. Add Book Club separately in Book Clubs settings. Use an address your phone can reach.
+        In Enve Book Player choose the BookOrbit provider. Use your library account and a server address your phone can reach.
       </p>
-      <a
-        v-for="source in sources"
-        :key="source.name"
-        class="mt-3 flex flex-wrap items-center gap-2 hover:underline"
-        :href="source.url"
-        rel="noopener noreferrer"
-        target="_blank"
-        ><strong>{{ source.name }}</strong
-        ><span class="break-all">{{ source.url }}</span
-        ><ArrowUpRight :size="15"
-      /></a>
+      <p class="mt-2 break-all font-medium">{{ here }}</p>
     </details>
     <footer class="flex flex-wrap gap-5 text-[13px] text-muted-foreground">
       <RouterLink to="/dashboard">Dashboard</RouterLink><RouterLink to="/settings">Settings</RouterLink
@@ -185,16 +129,6 @@ function clearSearch() {
         :class="item.label === 'Hearth' ? 'bg-primary text-primary-foreground hover:bg-primary' : ''"
         ><component :is="item.icon" :size="17" aria-hidden="true" />{{ item.label }}</RouterLink
       >
-      <a
-        v-if="club"
-        :href="club"
-        rel="noopener noreferrer"
-        target="_blank"
-        aria-label="Open Book Club"
-        class="flex min-h-12 min-w-0 flex-col items-center justify-center gap-1 rounded-full px-2 text-[11px] font-medium hover:bg-accent sm:flex-row sm:gap-2 sm:px-5 sm:text-sm"
-      >
-        <Users :size="17" aria-hidden="true" />Clubs
-      </a>
     </nav>
   </div>
 </template>

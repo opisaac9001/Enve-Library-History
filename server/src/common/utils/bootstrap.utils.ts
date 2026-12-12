@@ -37,7 +37,6 @@ export function parseBooleanEnv(value: string | undefined, fallback = false): bo
 
 export interface CspOptions {
   allowCloudflareInsights?: boolean;
-  grimmoryOrigin?: string;
 }
 
 const CLOUDFLARE_INSIGHTS_SCRIPT_SRC = 'https://static.cloudflareinsights.com';
@@ -54,7 +53,6 @@ export function buildCspDirectives(options: CspOptions = {}) {
     'ws:',
     'wss:',
     'https://cdn.jsdelivr.net',
-    ...(options.grimmoryOrigin ? [new URL(options.grimmoryOrigin).origin] : []),
     ...DICTIONARY_CONNECT_SRC,
     TRANSLATE_CONNECT_SRC,
     ...(allowCloudflareInsights ? [CLOUDFLARE_INSIGHTS_CONNECT_SRC] : []),

@@ -1,27 +1,27 @@
 # Enve Library
 
-A self-hosted home for your ebooks, audiobooks, comics and reading groups. **Hearth** brings your reading progress and recently added books together. Search both catalogs, open a title in its library, or take the title to your book club.
+One self-hosted library for ebooks, audiobooks, comics and reading groups. Sign in once to browse your books, build shelves, read and talk with your club. Enve Library uses one web app, one API and one PostgreSQL database.
 
-[Install](#quick-start) · [Connect Enve Book Player](#connect-enve-book-player) · [Hosting guide](enve/GUIDE.md) · [Third-party readers](docs/APP_ATTESTATION.md) · [Report a problem](https://github.com/opisaac9001/Enve-Library/issues/new?template=bug_report.yml)
+[Install](#quick-start) · [Upgrading](enve/GUIDE.md#upgrading-the-preview) · [Connect Enve Book Player](#connect-enve-book-player) · [Third-party readers](docs/APP_ATTESTATION.md) · [Report a problem](https://github.com/opisaac9001/Enve-Library/issues/new?template=bug_report.yml)
 
-![Hearth showing reading positions and both library catalogs](enve/screenshots/Together.png)
+![Hearth showing reading positions and recently added books](enve/screenshots/Hearth.png)
 
-## A shelf for each reader
+## Your library
 
-- **Continue reading** orders books by recent activity. Text and audio positions stay separate. Titles with the same ID in different catalogs keep their own covers and progress.
-- **Appearance** includes Parchment, Classic, OLED, E-ink and Custom. Follow the system or switch between light and dark.
-- **Enve Book Club** includes invitations, reading plans, nominations, votes, discussions, sessions and a private journal. **Find in Book Club** fills in a title for review. It leaves your private progress and files in your library.
-- **Reader access** uses normal authenticated sessions. Third-party clients can use reading tools without a vendor-specific app signature. Existing permissions, library restrictions and API key limits still apply.
+- **Hearth** brings together Continue Reading, Recently Added and search. Choose Parchment, Classic, OLED, E-ink or a custom appearance.
+- **Magic shelves** update as your library changes. Start with the next unread volume in each series, books in progress, unread audiobooks or new unread arrivals. You can also [import shelf rules](enve/GUIDE.md#magic-shelves).
+- **Book Clubs** use the same accounts, catalog and reading positions. Nominate a book, vote and set a finish date. Discussions open at the start, quarter, halfway, three-quarter and finish checkpoints.
+- **Reader access** works with ordinary authenticated sessions. No vendor app signature is required. Account permissions and API key restrictions still apply.
 
-| Parchment                                               | Enve Book Club                                                         |
-| ------------------------------------------------------- | ---------------------------------------------------------------------- |
-| ![Parchment light mode](enve/screenshots/Parchment.png) | ![A private club with its first checkpoint](enve/screenshots/Club.png) |
+| Private club                                                                             | Discussion in the EPUB reader                                             |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| ![Club with an active book, reading progress and checkpoints](enve/screenshots/Club.png) | ![Discussing a book from the reader sidebar](enve/screenshots/Reader.png) |
 
-[Phone layout](enve/screenshots/Mobile.png) · [Second catalog](enve/screenshots/Catalog.png) · [Combined search](enve/screenshots/CombinedSearch.png)
+[Light mode](enve/screenshots/Parchment.png) · [Phone layout](enve/screenshots/Mobile.png) · [Mobile club](enve/screenshots/ClubPhone.png) · [Rule preview](enve/screenshots/Import.png) · [Saved shelf](enve/screenshots/Shelf.png)
 
 ## Quick start
 
-Use a machine with Git, a POSIX shell, OpenSSL, Docker Engine and Docker Compose v2.24 or newer. The first run builds all three applications from source. Allow time and disk space for the Node, Angular and Java builds.
+Use Git, a POSIX shell, OpenSSL, Docker Engine and Docker Compose v2.24 or newer. The first start builds the app from source.
 
 ```sh
 git clone https://github.com/opisaac9001/Enve-Library.git
@@ -29,43 +29,36 @@ cd Enve-Library
 ./enve/setup
 ```
 
-Review the generated `.env`. Set `BOOKS_HOST_PATH` to the absolute path of a readable library root or put a few books under `./books`. Both catalogs mount this folder read-only. Keep the generated database passwords, encryption keys and bootstrap token private. Setup preserves an existing configuration.
+Review the generated `.env`. Put books under `./books` or set `BOOKS_HOST_PATH` to an absolute folder path. The app sees this directory at `/books` with read-only access. Keep the generated passwords, encryption keys and setup token private. Setup preserves any existing configuration.
 
 ```sh
 ./enve/start
 docker compose ps
 ```
 
-The starter builds the services in sequence from a clean Git checkout. Source links use the checked-out commit. The default addresses are loopback-only. Finish all three setup steps before exposing any service.
+Open [Enve Library](http://127.0.0.1:3000) on the host. Use `SETUP_BOOTSTRAP_TOKEN` from `.env` to create your administrator. Add a library, choose a folder under `/books` and scan it. The default configuration binds to loopback. The starter uses a clean checkout so the source link identifies the commit you built.
 
-| Service        | Local address                           | First sign-in                                                                                                      |
-| -------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| Enve Library   | [127.0.0.1:3000](http://127.0.0.1:3000) | Use `SETUP_BOOTSTRAP_TOKEN` from your private `.env` to create the administrator. Add a library under `/books`.    |
-| Second catalog | [127.0.0.1:6060](http://127.0.0.1:6060) | Complete the setup wizard. Select the appropriate folder and scan it. On Hearth, choose **Unlock second catalog**. |
-| Enve Book Club | [127.0.0.1:8794](http://127.0.0.1:8794) | Run the following command once, choose a password and store the recovery key offline.                              |
+## Start a club
 
-```sh
-docker compose exec book-club node src/homelab/setup.mjs --name "Your name" --username reader
-```
+Choose **Book Clubs** and enter a name. Invite another Enve Library user with a single-use code. Each reader needs access to the selected book. An invitation grants club membership only.
 
-Start a club, pick a title and invite readers. To share a catalog with hosts, follow [Book Club connections](enve/GUIDE.md#book-club-connections). File sharing is optional. Book Club has its own storage and no mount of the library folder.
+Choose **Read with a club** on Hearth or on a book page. Confirm your nomination. Readers can change their vote until the host chooses **Start read**. In the EPUB reader, open the table of contents and select **Read with a club** to follow the discussion without leaving the book.
+
+Your reading percentage stays private. The server uses it to decide which discussions to send. Posting shares your display name, message and chosen checkpoint with participants who can access that discussion.
 
 ## Connect Enve Book Player
 
 [Apple App Store](https://apps.apple.com/app/id6757518773) · [Google Play](https://play.google.com/store/apps/details?id=com.enve.app) · [Enve Media](https://envemedia.com/)
 
-On a phone, loopback points to the phone itself. Configure three reachable HTTPS origins in `.env` using `ENVE_URL`, `GRIMMORY_URL` and `CLUB_URL` without paths or trailing slashes. Route each hostname to its matching port. Keep the loopback binding when the reverse proxy runs on the same host. Rebuild with `./enve/start` after changing addresses.
-
-Expand **Connect Enve Book Player** on Hearth. Use each listed provider and address in the app. Add the club separately in Book Clubs settings. The services have independent accounts, permissions and databases. The second catalog token stays in memory while Hearth is open. Its detail pages use their own login.
+Set `ENVE_URL` to a reachable HTTPS origin. Point the reverse proxy at the library port, then run `./enve/start`. A phone cannot use the server’s loopback address. Choose the BookOrbit provider in Enve Book Player and use your Enve Library address and account. Integrated clubs are available in the web app. The standalone mobile Book Club protocol uses separate endpoints.
 
 ## Operate and update
 
-- **Storage** uses PostgreSQL with pgvector, MariaDB and Book Club’s SQLite database. Keep the books, `.env`, private catalog configuration and all named volumes in your backups. Use database-aware backups or stop the services before copying volumes. See [Book Club maintenance](book-club/docs/hosting.md) for backup and restore.
-- **Existing installations** can point to a copy of the same media. This stack starts with new databases. It does not migrate accounts, merge duplicate records, copy live clubs or synchronize progress between separate catalogs.
-- **Updates** start with a backup. Run `git pull --ff-only` followed by `./enve/start`. Review any new settings in [the environment template](.env.example) and preserve existing secrets. Use `docker compose stop` to pause services and `docker compose start` to resume them.
-- **Troubleshooting** starts with `docker compose ps` and `docker compose logs --tail=100 library grimmory book-club`. Remove personal information and credentials before sharing logs. Check the public origins if a catalog cannot connect. Check folder permissions and organization modes if books are missing.
+Keep backups of your books, `.env`, the `library-data` volume and PostgreSQL. Use a database-aware backup or stop the services before copying volumes. To update, review the [hosting guide](enve/GUIDE.md), run `git pull --ff-only` and then `./enve/start`. Use `docker compose stop` and `docker compose start` to pause and resume the installation.
 
-[Feature documentation](docs/README.md) · [API keys](docs/API_KEYS.md) · [Book Club protocol](book-club/protocol/BOOK-CLUB.md) · [Contributing](CONTRIBUTING.md) · [Security](.github/SECURITY.md)
+**Coming from the three-service preview?** Back up the old databases and hosted books first. Read the [upgrade notes](enve/GUIDE.md#upgrading-the-preview) before changing your stack. The new setup keeps the main library and starts integrated clubs empty.
+
+[Feature documentation](docs/README.md) · [API keys](docs/API_KEYS.md) · [Contributing](CONTRIBUTING.md) · [Security](.github/SECURITY.md)
 
 ---
 

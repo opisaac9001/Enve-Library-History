@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BookClubDrawer from '@/features/club/BookClubDrawer.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Bookmark, BookOpen, Highlighter, Pencil, Pin, PinOff, Trash2, TriangleAlert, X } from '@lucide/vue'
@@ -14,6 +15,7 @@ const { t } = useI18n()
 
 const props = withDefaults(
   defineProps<{
+    bookId?: number
     chapters: TocItem[]
     bookmarks: BookmarkType[]
     annotations: Annotation[]
@@ -311,6 +313,7 @@ function togglePinned() {
       </div>
 
       <div ref="scrollContainer" class="flex-1 overflow-y-auto">
+        <BookClubDrawer v-if="bookId" :book-id="bookId" class="p-3" />
         <template v-if="activeTab === 'chapters'">
           <TocList
             :items="chapters"

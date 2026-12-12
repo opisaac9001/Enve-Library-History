@@ -178,12 +178,6 @@ describe('buildCspDirectives', () => {
   });
 
   describe('connectSrc', () => {
-    it('only adds the configured library origin', () => {
-      const origin = 'https://books.example.org:6060';
-      expect(buildCspDirectives().connectSrc).not.toContain(origin);
-      expect(buildCspDirectives({ grimmoryOrigin: origin + '/path' }).connectSrc).toContain(origin);
-    });
-
     it('always includes jsDelivr CDN for embedpdf stamps manifest', () => {
       const { connectSrc } = buildCspDirectives({ allowCloudflareInsights: false });
 

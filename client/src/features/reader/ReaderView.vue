@@ -1701,6 +1701,7 @@ onUnmounted(() => {
     </div>
 
     <ReaderSidebar
+      :book-id="bookId"
       v-if="showSidebar"
       :chapters="chapters"
       :bookmarks="bookmarks.bookmarks.value"

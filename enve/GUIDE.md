@@ -1,39 +1,53 @@
 # Enve Library guide
 
-[Install and update](../README.md#quick-start) · [API access](../docs/APP_ATTESTATION.md) · [Book Club](../book-club/docs/hosting.md)
+[Install and update](../README.md#quick-start) · [API access](../docs/APP_ATTESTATION.md) · [Source and notices](SOURCES.md)
 
 ## Folders
 
-The two catalogs see the same read-only mount at `/books`. Create a folder for each library and choose the matching path in the setup screen. For example, point Fiction at `/books/Fiction` and Field Notes at `/books/Field Notes`. Use separate subfolders for the two catalogs if you want each title to appear just once on Hearth.
-
-Choose the per-folder organization mode for titles that belong together. A folder like `Fiction/Lea Bell/Winter Atlas/` can contain the ebook, audio files and cover. Use the per-file mode for independent single-file books. Scan a small sample first, then check the chosen editions and formats before expanding the library. The same numeric ID in two catalogs represents two independent records.
+The default library folder is a read-only mount at `/books`. If your books are split between two directories, add each directory as a folder under the same server. Avoid scanning overlapping paths. For mixed ebook and audiobook editions, put the files for one title in a folder together and select the per-folder organization mode. Test a few titles before importing the entire library.
 
 ## BookDrop
 
-The second catalog watches `/bookdrop` for incoming books. Its queue lives in the separate bookdrop volume. Both shared book mounts are read-only by default. To import into a managed library, add a writable folder outside the shared tree to the second catalog with a Compose override and select it as the destination. Back it up alongside the database. Keep exactly one writer for each managed folder.
+Use Library Dock for incoming files. Keep any managed import destinations separate from the read-only media mount. Give the application write access only to the directories you intend it to manage. Make a backup before applying bulk changes.
 
 ## Accounts
 
-Create each administrator separately. Use ordinary accounts for daily reading and grant only the required libraries. Unlocking the second catalog in Hearth uses local credentials and keeps the session token in memory. Leaving Hearth, refreshing or pressing **Lock second catalog** clears it. Opening book details in a new tab uses the destination’s own browser login. A server configured for external sign-in only can still be used in its own tab.
+One Enve Library login covers books, progress, personal shelves and clubs. Create regular accounts for daily reading, then assign library permissions. Club hosts can invite existing users. Joining a club never expands a user’s catalog permissions. Do not share administrator credentials.
 
-For OIDC, configure the exact callback shown in the service’s settings with your identity provider. Check the public origin, issuer and redirect before testing in a private window. Keep a working administrator login while changing authentication. Configure each service independently.
+## Magic shelves
+
+On Hearth, choose a preset to create a private smart scope. To bring over a Magic Shelf, expand **Import shelf rules** and paste a filter group or an exported object containing `filterJson`. For example, this group finds titles containing Atlas.
+
+```json
+{
+  "type": "group",
+  "join": "and",
+  "rules": [{ "field": "title", "operator": "contains", "value": "Atlas" }]
+}
+```
+
+Choose **Translate and check**. Review the result count and any conversion notes, then name and save your shelf. Nested rules can use AND or OR. Some relative dates and rating scales are approximate. Unsupported conditions block saving. Source-specific shelf and library IDs must be rebuilt in the native filter editor. You can nominate a book from its detail page. Other club members cannot see your private shelf.
+
+## Book Club connections
+
+Use **Book Clubs** in the sidebar or **Clubs** on Hearth. Codes expire after 48 hours, work once and are replaced when a host generates a new one. A ballot holds up to 50 choices. The host chooses the next read and an optional finish date. Starting a new book closes the previous discussion and resets votes.
+
+Only club members with access to a book can see its title and discussion. The server checks the signed-in reader’s latest saved file position and audiobook percentage, using the further of the two. A finished book unlocks all checkpoints. The room returns the most recent 60 eligible posts. Refresh to pick up a newly saved position. Rewinding can close later checkpoints. Do not include spoilers beyond the checkpoint you select.
+
+## Upgrading the preview
+
+The default Compose project still uses `library-data` and `postgres-data`. Keep the original project name, encryption keys and database password. The library applies an additive migration for club records. It does not import MariaDB or standalone club records automatically.
+
+1. Before updating, save your old revision, `.env` and configuration, then back up the main library, both legacy services, their databases and hosted copies. Stop the old stack from its original checkout. Keep the volumes.
+2. Update to the new version and run `./enve/start`. Check the original book count and sign in with the main library account. Only the library and PostgreSQL should be running for this project.
+3. Add any missing media folders. Scanning indexes files but cannot recover reading history. For an existing secondary catalog, use the migration settings with a copy of the source database, review user and file mappings and inspect the migration plan before applying it. Import Magic Shelf rules separately.
+4. Create native clubs and invite existing library accounts. The standalone service’s journal, history, polls, meetings and hosted books remain in its own storage. Keep the [standalone software](../book-club/README.md) and backups available if you need these records. The [previous preview](https://github.com/opisaac9001/Enve-Library/tree/98bb60019a38b49e5cfc1679376e0c5fa9440758) documents its original setup.
+
+For troubleshooting, inspect `docker compose ps` and `docker compose logs --tail=100 library postgres`. Remove private data and credentials before sharing logs.
 
 ## OPDS
 
 In the main library, enable OPDS in settings and create a dedicated OPDS username and password. Use the full feed URL ending in `/api/v1/opds`. In the second catalog, use its OPDS settings to create a feed account and copy the address displayed there. These credentials are separate from browser passwords.
-
-## Book Club connections
-
-In Book Club, an administrator can open **Admin** and add library connections. The server makes these requests from inside Compose. Use a restricted reader account, review the results and keep file sharing off unless you intend to distribute copies.
-
-| Library        | Connection type | Address inside Compose            | Credentials                                   |
-| -------------- | --------------- | --------------------------------- | --------------------------------------------- |
-| Main library   | OPDS catalog    | `http://library:3000/api/v1/opds` | Dedicated OPDS account                        |
-| Second catalog | Second catalog  | `http://grimmory:6060`            | Local reader account, then select one library |
-
-Check the connection, save it and grant access only to the intended hosts. The club container has no direct mount of your books. See [hosting](../book-club/docs/hosting.md) for the optional read-only configuration files, backups and recovery. The main Compose file reads `book-club/config/catalog.env` if present. Set `BOOK_CLUB_CATALOG_CONFIG=/config/catalogs.json` to use a private configuration.
-
-**Find in Book Club** opens the community book search with a title in the URL fragment. Anyone with the full link can read that title. Review it and press Search to send the query. This action never creates a post, copies a file or sends reading progress.
 
 ## Kobo
 

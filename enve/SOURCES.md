@@ -1,6 +1,6 @@
 # Source and notices
 
-Enve Library was modified on December 11, 2026. It combines three separately licensed services. This distribution includes shared navigation, combined search and resume, Enve themes, Book Club search handoff, third-party reader access and a Compose installation. The Git history contains the original import trees and subsequent modifications. AI assistance included Codex implementation and testing and Claude Fable design discussions and interface work.
+Enve Library was modified on December 11, 2026. The default installation runs one application with PostgreSQL. It includes native club membership, nominations, votes and checkpoint discussions, a Magic Shelf rule importer, Enve themes and third-party reader access. The source trees of the earlier separate services remain in this repository for reference and standalone use. The Git history contains the original import trees and subsequent modifications. AI assistance included Codex implementation and testing and Claude Fable design discussions and interface work.
 
 ## Grimmory
 
