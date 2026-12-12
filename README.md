@@ -37,7 +37,7 @@ One book can hold two places. Choose **Read** to return to your page or **Listen
 
 [![Listen with Winter Atlas paused in chapter two, time remaining and a week of listening](enve/screenshots/Listen.png)](enve/screenshots/Listen.png)
 
-Open **Listen** to see your current chapter, who’s narrating and how much time is left. **Resume** goes straight to your saved spot. **Replay** takes you back up to 30 seconds in the chapter, even across track boundaries. For an offline copy, [export the recording as a single chaptered M4B](enve/GUIDE.md#audiobooks).
+Open **Listen** to see your current chapter, who’s narrating and how much time is left. **Resume** goes straight to your saved spot. **Replay** takes you back up to 30 seconds in the chapter, even across track boundaries. [See Listen on a phone](enve/screenshots/ListenPhone.png). For an offline copy, [export the recording as a single chaptered M4B](enve/GUIDE.md#audiobooks).
 
 ### Read in the browser
 

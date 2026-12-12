@@ -28,7 +28,7 @@ If a position does not move, check that server sync is enabled for the current p
 
 ## Audiobooks
 
-In the browser, **Listen** collects books in progress, titles marked **Want to read** and recent additions. The week chart uses recorded listening time split at midnight in your account’s time zone. A seek changes your position without adding the skipped minutes to the chart. For older libraries, the chart fills in as players upload listening sessions.
+In the browser, [**Listen**](screenshots/ListenPhone.png) collects books in progress, titles marked **Want to read** and recent additions. The week chart uses recorded listening time split at midnight in your account’s time zone. A seek changes your position without adding the skipped minutes to the chart. For older libraries, the chart fills in as players upload listening sessions.
 
 Choose **Replay** to hear the last few seconds again. It stops at the start of the current chapter. Use **Resume** for your exact saved position or **Listen again** to start a finished recording from the beginning. When track lengths are unknown, the player keeps the saved position within its track and omits estimates that depend on missing times.
 
@@ -103,9 +103,11 @@ Choose **Translate and check**. Review the result count and any conversion notes
 Sign in once to **Enve Library**. Open **Book Clubs** in the web sidebar or **Clubs** on Hearth. In a mobile build with integrated clubs, use an adult profile and the same Enve Library source you use to read.
 
 - On iOS, open **Settings → Book Clubs** or **All clubs** on Hearth.
-- On Android, open **Library**, tap the three dots and choose **Book Clubs**.
-- If you have multiple libraries, select the one where the host created the club. Join with the 32-character code from the host. You each need your own account on that server and access to the book.
+- On Android, open **Library**, tap the three dots and choose **Book Clubs**. Current club reads also appear on Hearth. Tap a card to open its discussion.
+- If you have multiple libraries, select the one where the host created the club. Join with the 32-character code from the host. You each need your own account on that server and access to the book. Club membership does not grant either library or download permissions.
 - To share a highlight from the current book, open **Contents → Notes** in the reader. On iOS, hold the highlight. Choose **Share with a Club**, pick an unlocked discussion, check the excerpt and send. Only the passage and the comment you enter for the club appear in the post. Your personal note stays private.
+
+**Can discuss a book but can’t open the EPUB on a phone?** The native reader needs a local copy. Ask the administrator to check download permission for your account. If downloads are disabled, use the web reader or follow along with your own copy. Joining a club never changes the download policy.
 
 An existing standalone club account remains separate. Its history and members do not move automatically. To switch a group, create a club in Enve Library and invite each reader. No standalone server is required for new clubs.
 
