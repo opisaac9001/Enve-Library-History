@@ -235,126 +235,34 @@ describe('ReadingEvaluator', () => {
     });
   });
 
-  describe('all_nighter', () => {
-    it('awards all_nighter for 1am-3:59am session in UTC', async () => {
+  describe('reading hours in the reader time zone', () => {
+    it.each([
+      ['UTC', '2026-03-15T01:00:00Z', '2026-03-15T01:30:00Z', 'all_nighter'],
+      ['UTC', '2026-03-15T04:00:00Z', '2026-03-15T04:30:00Z', null],
+      ['UTC', '2026-03-15T05:00:00Z', '2026-03-15T05:30:00Z', 'early_bird'],
+      ['UTC', '2026-03-15T04:50:00Z', '2026-03-15T05:30:00Z', null],
+      ['UTC', '2026-03-15T07:00:00Z', '2026-03-15T07:30:00Z', null],
+      ['UTC', '2026-03-15T09:00:00Z', '2026-03-15T09:30:00Z', null],
+      ['America/New_York', '2026-03-15T01:00:00Z', '2026-03-15T01:30:00Z', null],
+      ['America/New_York', '2026-03-15T05:00:00Z', '2026-03-15T05:30:00Z', 'all_nighter'],
+      ['America/New_York', '2026-03-15T09:00:00Z', '2026-03-15T09:30:00Z', 'early_bird'],
+      ['America/Los_Angeles', '2026-03-08T07:30:00Z', '2026-03-08T12:30:00Z', 'all_nighter'],
+      ['America/Los_Angeles', '2026-11-01T08:30:00Z', '2026-11-01T09:30:00Z', 'all_nighter'],
+      ['Asia/Kathmandu', '2026-03-15T23:30:00Z', '2026-03-15T23:45:00Z', 'early_bird'],
+    ] as const)('uses %s for a UTC device session from %s to %s', async (timeZone, start, end, expected) => {
+      const startedAt = new Date(start);
+      const endedAt = new Date(end);
       const awards = await evaluator.evaluate(
         {
-          userId: 1,
-          cutoff: null,
+          ...backfillCtx,
           eventName: ACHIEVEMENT_EVENT_READING_SESSION_SAVED,
-          payload: makeSessionPayload({
-            startedAt: new Date(Date.UTC(2026, 2, 15, 1, 0, 0)),
-            endedAt: new Date(Date.UTC(2026, 2, 15, 1, 30, 0)),
-          }) as never,
+          timeZone,
+          payload: makeSessionPayload({ startedAt, endedAt, durationSeconds: (endedAt.getTime() - startedAt.getTime()) / 1000 }),
         },
         new Set(),
       );
-      expect(awards).toContainEqual(expect.objectContaining({ key: 'all_nighter' }));
-    });
-
-    it('awards all_nighter using local timezone when UTC hour is outside range', async () => {
-      // 5am UTC = 1am EDT (America/New_York in March = UTC-4)
-      const awards = await evaluator.evaluate(
-        {
-          userId: 1,
-          cutoff: null,
-          eventName: ACHIEVEMENT_EVENT_READING_SESSION_SAVED,
-          payload: makeSessionPayload({
-            startedAt: new Date('2026-03-15T05:00:00Z'),
-            endedAt: new Date('2026-03-15T05:30:00Z'),
-            timezone: 'America/New_York',
-          }) as never,
-        },
-        new Set(),
-      );
-      expect(awards).toContainEqual(expect.objectContaining({ key: 'all_nighter' }));
-    });
-
-    it('does not award all_nighter when local timezone puts session outside 1am-3:59am', async () => {
-      // 4am UTC is outside the all_nighter range
-      const awards = await evaluator.evaluate(
-        {
-          userId: 1,
-          cutoff: null,
-          eventName: ACHIEVEMENT_EVENT_READING_SESSION_SAVED,
-          payload: makeSessionPayload({
-            startedAt: new Date('2026-03-15T04:00:00Z'),
-            endedAt: new Date('2026-03-15T04:30:00Z'),
-            timezone: 'UTC',
-          }) as never,
-        },
-        new Set(),
-      );
-      expect(awards.find((a) => a.key === 'all_nighter')).toBeUndefined();
-    });
-  });
-
-  describe('early_bird', () => {
-    it('awards early_bird for session starting between 5am and 6:59am in UTC', async () => {
-      const awards = await evaluator.evaluate(
-        {
-          userId: 1,
-          cutoff: null,
-          eventName: ACHIEVEMENT_EVENT_READING_SESSION_SAVED,
-          payload: makeSessionPayload({
-            startedAt: new Date(Date.UTC(2026, 2, 15, 5, 0, 0)),
-            endedAt: new Date(Date.UTC(2026, 2, 15, 5, 30, 0)),
-          }) as never,
-        },
-        new Set(),
-      );
-      expect(awards).toContainEqual(expect.objectContaining({ key: 'early_bird' }));
-    });
-
-    it('does not award early_bird for session starting before 5am', async () => {
-      const awards = await evaluator.evaluate(
-        {
-          userId: 1,
-          cutoff: null,
-          eventName: ACHIEVEMENT_EVENT_READING_SESSION_SAVED,
-          payload: makeSessionPayload({
-            startedAt: new Date(Date.UTC(2026, 2, 15, 4, 0, 0)),
-            endedAt: new Date(Date.UTC(2026, 2, 15, 4, 30, 0)),
-          }) as never,
-        },
-        new Set(),
-      );
-      expect(awards.find((a) => a.key === 'early_bird')).toBeUndefined();
-    });
-
-    it('awards early_bird using local timezone when UTC hour is 9am but local is 5am', async () => {
-      // 9am UTC = 5am EDT (America/New_York in March = UTC-4)
-      const awards = await evaluator.evaluate(
-        {
-          userId: 1,
-          cutoff: null,
-          eventName: ACHIEVEMENT_EVENT_READING_SESSION_SAVED,
-          payload: makeSessionPayload({
-            startedAt: new Date('2026-03-15T09:00:00Z'),
-            endedAt: new Date('2026-03-15T09:30:00Z'),
-            timezone: 'America/New_York',
-          }) as never,
-        },
-        new Set(),
-      );
-      expect(awards).toContainEqual(expect.objectContaining({ key: 'early_bird' }));
-    });
-
-    it('does not award early_bird when 9am UTC but uses UTC timezone', async () => {
-      const awards = await evaluator.evaluate(
-        {
-          userId: 1,
-          cutoff: null,
-          eventName: ACHIEVEMENT_EVENT_READING_SESSION_SAVED,
-          payload: makeSessionPayload({
-            startedAt: new Date('2026-03-15T09:00:00Z'),
-            endedAt: new Date('2026-03-15T09:30:00Z'),
-            timezone: 'UTC',
-          }) as never,
-        },
-        new Set(),
-      );
-      expect(awards.find((a) => a.key === 'early_bird')).toBeUndefined();
+      const hours = awards.filter(({ key }) => key === 'all_nighter' || key === 'early_bird');
+      expect(hours).toEqual(expected ? [{ key: expected, context: { startedAt: startedAt.toISOString() } }] : []);
     });
   });
 
@@ -516,13 +424,15 @@ describe('ReadingEvaluator', () => {
 
     it('awards all_nighter via hour range check', async () => {
       repo.hasSessionInHourRange.mockResolvedValue(true);
-      const awards = await evaluator.evaluate(backfillCtx, new Set());
+      const awards = await evaluator.evaluate({ ...backfillCtx, timeZone: 'America/Los_Angeles' }, new Set());
+      expect(repo.hasSessionInHourRange).toHaveBeenCalledWith(1, null, 1, 4, 'America/Los_Angeles');
       expect(awards).toContainEqual(expect.objectContaining({ key: 'all_nighter' }));
     });
 
     it('awards early_bird via hour check', async () => {
       repo.hasSessionStartingInHourRange.mockResolvedValue(true);
-      const awards = await evaluator.evaluate(backfillCtx, new Set());
+      const awards = await evaluator.evaluate({ ...backfillCtx, timeZone: 'Asia/Kathmandu' }, new Set());
+      expect(repo.hasSessionStartingInHourRange).toHaveBeenCalledWith(1, null, 5, 7, 'Asia/Kathmandu');
       expect(awards).toContainEqual(expect.objectContaining({ key: 'early_bird' }));
     });
 

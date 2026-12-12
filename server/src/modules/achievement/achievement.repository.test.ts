@@ -1177,9 +1177,13 @@ describe('AchievementRepository', () => {
       const db = { select: vi.fn().mockReturnValue(chain) };
       const repo = makeRepo(db);
 
-      const result = await repo.hasSessionInHourRange(1, null, 22, 6);
+      const cutoff = { day: '2026-12-01', from: new Date('2026-12-01T08:00:00.000Z') };
+      const result = await repo.hasSessionInHourRange(1, cutoff, 1, 4, 'America/Los_Angeles');
 
       expect(result).toBe(true);
+      const where = chain.where.mock.calls[0][0];
+      expect(flattenSql(where)).toContain('AT TIME ZONE');
+      expect(boundValues(where)).toEqual(expect.arrayContaining(['America/Los_Angeles', cutoff.from.toISOString()]));
     });
 
     it('returns false when no session in hour range', async () => {
@@ -1187,7 +1191,7 @@ describe('AchievementRepository', () => {
       const db = { select: vi.fn().mockReturnValue(chain) };
       const repo = makeRepo(db);
 
-      const result = await repo.hasSessionInHourRange(1, null, 22, 6);
+      const result = await repo.hasSessionInHourRange(1, null, 1, 4, 'UTC');
 
       expect(result).toBe(false);
     });
@@ -1199,9 +1203,12 @@ describe('AchievementRepository', () => {
       const db = { select: vi.fn().mockReturnValue(chain) };
       const repo = makeRepo(db);
 
-      const result = await repo.hasSessionStartingInHourRange(1, null, 5, 8);
+      const result = await repo.hasSessionStartingInHourRange(1, null, 5, 7, 'Asia/Kathmandu');
 
       expect(result).toBe(true);
+      const where = chain.where.mock.calls[0][0];
+      expect(flattenSql(where)).toContain('AT TIME ZONE');
+      expect(boundValues(where)).toContain('Asia/Kathmandu');
     });
 
     it('returns false when no session starts in hour range', async () => {
@@ -1209,7 +1216,7 @@ describe('AchievementRepository', () => {
       const db = { select: vi.fn().mockReturnValue(chain) };
       const repo = makeRepo(db);
 
-      const result = await repo.hasSessionStartingInHourRange(1, null, 5, 8);
+      const result = await repo.hasSessionStartingInHourRange(1, null, 5, 7, 'UTC');
 
       expect(result).toBe(false);
     });

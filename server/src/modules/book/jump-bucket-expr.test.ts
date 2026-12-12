@@ -22,6 +22,6 @@ describe('jump-bucket-expr', () => {
   it('preserves non-Latin alphabetic initials instead of folding them into the symbol bucket', () => {
     const text = toSqlText(letterJumpBucketExpr(sql.raw('rail_value')));
     expect(text).toContain("~ '^[[:alpha:]]$'");
-    expect(text).toContain('upper(substr(btrim(COALESCE(rail_value');
+    expect(text).toContain(`upper(substr(btrim(COALESCE(rail_value, '') COLLATE pg_catalog."pg_c_utf8"), 1, 1))`);
   });
 });

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import { toZonedTime } from 'date-fns-tz';
 
+import { addDateKeyDays } from '../../../common/utils/reading-daily-stats.utils';
+import { toDateKeyInTimeZone } from '../../../common/utils/timezone.utils';
 import { AchievementRepository } from '../achievement.repository';
 import type { AchievementCutoff } from '../achievement-cutoff';
 import {
@@ -84,8 +85,7 @@ export class ReadingEvaluator implements IAchievementEvaluator {
       await this.evaluatePagesRead(ctx.userId, ctx.cutoff, earnedKeys, awards);
       await this.evaluateHoursRead(ctx.userId, ctx.cutoff, earnedKeys, awards);
       this.evaluateMarathoner(payload, earnedKeys, awards);
-      this.evaluateAllNighter(payload, earnedKeys, awards);
-      this.evaluateEarlyBird(payload, earnedKeys, awards);
+      this.evaluateSessionHours(payload, ctx.timeZone, earnedKeys, awards);
       this.evaluateOneSitting(payload, earnedKeys, awards);
       await this.evaluatePowerHour(payload, earnedKeys, awards);
       await this.evaluateSpeedReader(ctx.userId, ctx.cutoff, ctx.timeZone, payload, earnedKeys, awards);
@@ -96,8 +96,8 @@ export class ReadingEvaluator implements IAchievementEvaluator {
       await this.evaluatePagesRead(ctx.userId, ctx.cutoff, earnedKeys, awards);
       await this.evaluateHoursRead(ctx.userId, ctx.cutoff, earnedKeys, awards);
       await this.evaluateMarathonerBackfill(ctx.userId, ctx.cutoff, earnedKeys, awards);
-      await this.evaluateAllNighterBackfill(ctx.userId, ctx.cutoff, earnedKeys, awards);
-      await this.evaluateEarlyBirdBackfill(ctx.userId, ctx.cutoff, earnedKeys, awards);
+      await this.evaluateAllNighterBackfill(ctx.userId, ctx.cutoff, ctx.timeZone, earnedKeys, awards);
+      await this.evaluateEarlyBirdBackfill(ctx.userId, ctx.cutoff, ctx.timeZone, earnedKeys, awards);
       await this.evaluateLongBookTiersBackfill(ctx.userId, ctx.cutoff, earnedKeys, awards);
       await this.evaluateSprintBackfill(ctx.userId, ctx.cutoff, earnedKeys, awards);
       await this.evaluateBingeReader(ctx.userId, ctx.cutoff, earnedKeys, awards);
@@ -175,27 +175,19 @@ export class ReadingEvaluator implements IAchievementEvaluator {
     }
   }
 
-  private evaluateAllNighter(payload: ReadingSessionSavedPayload, earnedKeys: Set<string>, awards: AchievementAward[]): void {
-    if (earnedKeys.has('all_nighter')) return;
-    const localStartedAt = toZonedTime(payload.startedAt, payload.timezone);
-    const localEndedAt = toZonedTime(payload.endedAt, payload.timezone);
-    const startHour = localStartedAt.getHours();
-    const endHour = localEndedAt.getHours();
-    const sessionSpansAllNighterHours =
-      (startHour >= ALL_NIGHTER_START_HOUR && startHour < ALL_NIGHTER_END_HOUR) ||
-      (endHour >= ALL_NIGHTER_START_HOUR && endHour < ALL_NIGHTER_END_HOUR) ||
-      (startHour < ALL_NIGHTER_START_HOUR && endHour >= ALL_NIGHTER_END_HOUR);
-    if (sessionSpansAllNighterHours) {
-      awards.push({ key: 'all_nighter', context: { startedAt: payload.startedAt.toISOString() } });
-    }
-  }
-
-  private evaluateEarlyBird(payload: ReadingSessionSavedPayload, earnedKeys: Set<string>, awards: AchievementAward[]): void {
-    if (earnedKeys.has('early_bird')) return;
-    const localStartedAt = toZonedTime(payload.startedAt, payload.timezone);
-    const startHour = localStartedAt.getHours();
-    if (startHour >= EARLY_BIRD_START_HOUR && startHour < EARLY_BIRD_END_HOUR) {
+  private evaluateSessionHours(payload: ReadingSessionSavedPayload, timeZone: string, earnedKeys: Set<string>, awards: AchievementAward[]): void {
+    if (earnedKeys.has('early_bird') && earnedKeys.has('all_nighter')) return;
+    const hour = new Intl.DateTimeFormat('en-US', { timeZone, hour: '2-digit', hourCycle: 'h23' });
+    const startHour = Number(hour.format(payload.startedAt));
+    if (!earnedKeys.has('early_bird') && startHour >= EARLY_BIRD_START_HOUR && startHour < EARLY_BIRD_END_HOUR) {
       awards.push({ key: 'early_bird', context: { startedAt: payload.startedAt.toISOString() } });
+    }
+    if (earnedKeys.has('all_nighter')) return;
+    const startDay = toDateKeyInTimeZone(payload.startedAt, timeZone);
+    const endDay = toDateKeyInTimeZone(payload.endedAt, timeZone);
+    const night = startHour < ALL_NIGHTER_END_HOUR ? startDay : addDateKeyDays(startDay, 1);
+    if (endDay > night || (endDay === night && Number(hour.format(payload.endedAt)) >= ALL_NIGHTER_START_HOUR)) {
+      awards.push({ key: 'all_nighter', context: { startedAt: payload.startedAt.toISOString() } });
     }
   }
 
@@ -317,11 +309,12 @@ export class ReadingEvaluator implements IAchievementEvaluator {
   private async evaluateAllNighterBackfill(
     userId: number,
     cutoff: AchievementCutoff | null,
+    timeZone: string,
     earnedKeys: Set<string>,
     awards: AchievementAward[],
   ): Promise<void> {
     if (earnedKeys.has('all_nighter')) return;
-    const hasSession = await this.repo.hasSessionInHourRange(userId, cutoff, ALL_NIGHTER_START_HOUR, ALL_NIGHTER_END_HOUR);
+    const hasSession = await this.repo.hasSessionInHourRange(userId, cutoff, ALL_NIGHTER_START_HOUR, ALL_NIGHTER_END_HOUR, timeZone);
     if (hasSession) {
       awards.push({ key: 'all_nighter', context: {} });
     }
@@ -330,11 +323,12 @@ export class ReadingEvaluator implements IAchievementEvaluator {
   private async evaluateEarlyBirdBackfill(
     userId: number,
     cutoff: AchievementCutoff | null,
+    timeZone: string,
     earnedKeys: Set<string>,
     awards: AchievementAward[],
   ): Promise<void> {
     if (earnedKeys.has('early_bird')) return;
-    const hasSession = await this.repo.hasSessionStartingInHourRange(userId, cutoff, EARLY_BIRD_START_HOUR, EARLY_BIRD_END_HOUR);
+    const hasSession = await this.repo.hasSessionStartingInHourRange(userId, cutoff, EARLY_BIRD_START_HOUR, EARLY_BIRD_END_HOUR, timeZone);
     if (hasSession) {
       awards.push({ key: 'early_bird', context: {} });
     }

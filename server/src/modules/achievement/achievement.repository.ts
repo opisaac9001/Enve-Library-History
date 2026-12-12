@@ -604,36 +604,38 @@ export class AchievementRepository {
     return !!row;
   }
 
-  async hasSessionInHourRange(userId: number, cutoff: AchievementCutoff | null, startHour: number, endHour: number): Promise<boolean> {
+  async hasSessionInHourRange(
+    userId: number,
+    cutoff: AchievementCutoff | null,
+    startHour: number,
+    endHour: number,
+    timeZone: string,
+  ): Promise<boolean> {
+    const localStart = sql`(${readingSessions.startedAt} AT TIME ZONE ${timeZone})`;
+    const localEnd = sql`(${readingSessions.endedAt} AT TIME ZONE ${timeZone})`;
+    // Once today's window has closed, the session must reach tomorrow's opening hour.
+    const opens = sql`date_trunc('day', ${localStart}) + make_interval(hours => ${startHour})
+      + CASE WHEN EXTRACT(HOUR FROM ${localStart}) >= ${endHour} THEN interval '1 day' ELSE interval '0 days' END`;
     const [row] = await this.db
       .select({ sessionId: readingSessions.sessionId })
       .from(readingSessions)
-      .where(
-        and(
-          eq(readingSessions.userId, userId),
-          sql`(
-            EXTRACT(HOUR FROM ${readingSessions.startedAt}) >= ${startHour} AND EXTRACT(HOUR FROM ${readingSessions.startedAt}) < ${endHour}
-            OR EXTRACT(HOUR FROM ${readingSessions.endedAt}) >= ${startHour} AND EXTRACT(HOUR FROM ${readingSessions.endedAt}) < ${endHour}
-            OR EXTRACT(HOUR FROM ${readingSessions.startedAt}) < ${startHour} AND EXTRACT(HOUR FROM ${readingSessions.endedAt}) >= ${endHour}
-          )`,
-          sessionSince(cutoff),
-        ),
-      )
+      .where(and(eq(readingSessions.userId, userId), sql`${localEnd} >= ${opens}`, sessionSince(cutoff)))
       .limit(1);
     return !!row;
   }
 
-  async hasSessionStartingInHourRange(userId: number, cutoff: AchievementCutoff | null, startHour: number, endHour: number): Promise<boolean> {
+  async hasSessionStartingInHourRange(
+    userId: number,
+    cutoff: AchievementCutoff | null,
+    startHour: number,
+    endHour: number,
+    timeZone: string,
+  ): Promise<boolean> {
+    const hour = sql`EXTRACT(HOUR FROM (${readingSessions.startedAt} AT TIME ZONE ${timeZone}))`;
     const [row] = await this.db
       .select({ sessionId: readingSessions.sessionId })
       .from(readingSessions)
-      .where(
-        and(
-          eq(readingSessions.userId, userId),
-          sql`EXTRACT(HOUR FROM ${readingSessions.startedAt}) >= ${startHour} AND EXTRACT(HOUR FROM ${readingSessions.startedAt}) < ${endHour}`,
-          sessionSince(cutoff),
-        ),
-      )
+      .where(and(eq(readingSessions.userId, userId), sql`${hour} >= ${startHour} AND ${hour} < ${endHour}`, sessionSince(cutoff)))
       .limit(1);
     return !!row;
   }

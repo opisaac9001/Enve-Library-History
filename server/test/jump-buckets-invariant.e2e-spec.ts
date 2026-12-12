@@ -1,5 +1,5 @@
 import type { BookCard, BooksPage, JumpBucketsResponse, SortSpec, TemporalJumpBucketGranularity } from '@bookorbit/types';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 
 import { refreshPrimaryAuthorSortNamesForBooks } from '../src/db/book-author-sort-key';
 import {
@@ -14,6 +14,7 @@ import {
   userBookStatus,
   users,
 } from '../src/db/schema';
+import { letterJumpBucketExpr } from '../src/modules/book/jump-bucket-expr';
 import {
   authHeader,
   closeMetadataWriteE2EContext,
@@ -42,7 +43,6 @@ type SeededBook = {
   finishedAt: string | null;
 };
 
-// Mirrors the SQL letter bucket expression: empty -> null, A-Z -> letter, else '#'.
 function letterOf(value: string | null): string | null {
   const trimmed = (value ?? '').trim();
   if (trimmed === '') return null;
@@ -361,6 +361,25 @@ describe('Jump buckets invariant (e2e)', { timeout: SCENARIO_TIMEOUT_MS }, () =>
     expect(response.statusCode).toBe(201);
     return response.json() as BooksPage;
   }
+
+  it('groups Cyrillic titles by uppercase initial even under C collation', async () => {
+    const key = letterJumpBucketExpr(sql`sample.title COLLATE "C"`);
+    const rows = await ctx.db
+      .select({ key, total: sql<number>`count(*)::int` })
+      .from(sql`(VALUES ('Дальний берег'), ('дальний свет'), ('θάλασσα'), ('東京'), ('Émile'), ('1984'), ('!')) AS sample(title)`)
+      .groupBy(key);
+
+    expect(rows).toHaveLength(5);
+    expect(rows).toEqual(
+      expect.arrayContaining([
+        { key: 'Д', total: 2 },
+        { key: 'Θ', total: 1 },
+        { key: '東', total: 1 },
+        { key: 'E', total: 1 },
+        { key: '#', total: 2 },
+      ]),
+    );
+  });
 
   const fields = ['title', 'author', 'series', 'publisher', 'publishedYear'] as const;
   const dirs = ['asc', 'desc'] as const;
