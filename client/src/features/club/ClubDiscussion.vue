@@ -1,10 +1,30 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { LockKeyhole, MessageCircle } from '@lucide/vue'
-import { CLUB_CHECKPOINTS, type ClubRoom } from '@bookorbit/types'
-const props = defineProps<{ current: NonNullable<ClubRoom['current']>; busy: boolean; checkpoint: number }>()
-const emit = defineEmits<{ post: []; select: [point: number] }>()
+import { CLUB_CHECKPOINTS, type ClubRead } from '@bookorbit/types'
+const props = defineProps<{ current: ClubRead; archived?: boolean; host: boolean; busy: boolean; checkpoint: number }>()
+const emit = defineEmits<{ post: []; offline: [point: number]; remove: [id: number]; select: [point: number] }>()
 const message = defineModel<string>({ required: true })
+const limit = computed(() => Math.max(props.current.progress, props.current.offline))
+const point = ref(0)
+const removing = ref<number>()
+watch(
+  () => props.current,
+  (read) => {
+    point.value = read.offline
+    removing.value = undefined
+  },
+  { immediate: true },
+)
+function applyCheckpoint() {
+  emit('offline', point.value)
+}
+function remove(id: number) {
+  if (removing.value === id) {
+    emit('remove', id)
+    removing.value = undefined
+  } else removing.value = id
+}
 const posts = computed(() => props.current.posts.filter((entry) => entry.checkpoint === props.checkpoint))
 function selectCheckpoint(point: number) {
   emit('select', point)
@@ -33,13 +53,29 @@ function dateLabel(date: string) {
         :class="checkpoint === point ? button : secondary"
         class="px-3"
         :aria-pressed="checkpoint === point"
-        :disabled="point > current.progress || busy"
+        :disabled="point > limit || busy"
         @click="selectCheckpoint(point)"
       >
-        <LockKeyhole v-if="point > current.progress" :size="12" />{{ point ? point + '%' : 'Before reading' }}
+        <LockKeyhole v-if="point > limit" :size="12" />{{ point ? point + '%' : 'Before reading' }}
       </button>
     </div>
-    <form class="space-y-2" @submit.prevent="post">
+    <details class="text-sm">
+      <summary class="cursor-pointer font-medium">
+        {{ current.offline ? 'Read elsewhere through ' + current.offline + '%' : 'Reading a print copy or another edition?' }}
+      </summary>
+      <form class="mt-3 space-y-2" @submit.prevent="applyCheckpoint">
+        <p class="text-muted-foreground">
+          Only unlock what you’ve read. This private setting applies to this discussion and leaves your saved reading and listening positions alone.
+        </p>
+        <div class="flex flex-wrap gap-2">
+          <select v-model.number="point" aria-label="Read elsewhere through" :class="field" class="max-w-full">
+            <option v-for="value in CLUB_CHECKPOINTS" :key="value" :value="value">{{ value ? value + '%' : 'Use saved progress' }}</option>
+          </select>
+          <button :class="secondary" :disabled="busy || current.offline === point">Update access</button>
+        </div>
+      </form>
+    </details>
+    <form v-if="!archived" class="space-y-2" @submit.prevent="post">
       <textarea
         v-model="message"
         :class="field"
@@ -58,6 +94,9 @@ function dateLabel(date: string) {
         {{ entry.author }} <span class="font-normal text-muted-foreground"> · {{ dateLabel(entry.postedAt) }}</span>
       </p>
       <p class="whitespace-pre-wrap break-words">{{ entry.body }}</p>
+      <button v-if="entry.mine || host" :disabled="busy" class="min-h-10 text-sm text-muted-foreground hover:underline" @click="remove(entry.id)">
+        {{ removing === entry.id ? 'Confirm removal' : 'Remove post' }}
+      </button>
     </article>
     <p v-if="!posts.length" class="text-sm text-muted-foreground">No posts at this checkpoint yet.</p>
   </section>

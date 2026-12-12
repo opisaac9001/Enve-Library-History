@@ -68,6 +68,8 @@ const NO_VALUE_OPS: RuleOperator[] = [
   'isFinished',
   'isLocked',
   'isUnlocked',
+  'isClubRead',
+  'isPastClubRead',
   'isUpNext',
   'hasGaps',
   'isTrue',

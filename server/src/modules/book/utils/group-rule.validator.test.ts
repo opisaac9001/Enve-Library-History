@@ -43,6 +43,8 @@ function validRuleValue(operator: RuleOperator, field: RuleField): { value?: unk
     case 'isFinished':
     case 'isLocked':
     case 'isUnlocked':
+    case 'isClubRead':
+    case 'isPastClubRead':
     case 'isUpNext':
     case 'hasGaps':
     case 'isTrue':

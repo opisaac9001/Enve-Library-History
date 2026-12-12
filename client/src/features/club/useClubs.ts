@@ -4,7 +4,7 @@ import type { ClubRoom, ClubSummary, BookDetail } from '@bookorbit/types'
 import { api } from '@/lib/api'
 import { useAuth } from '@/features/auth/composables/useAuth'
 
-async function request<T>(path: string, body?: object): Promise<T> {
+export async function clubRequest<T>(path: string, body?: object): Promise<T> {
   const res = await api(
     '/api/v1/clubs' + path,
     body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' },
@@ -14,7 +14,7 @@ async function request<T>(path: string, body?: object): Promise<T> {
       res.status === 403
         ? 'You don’t have access to this action.'
         : res.status === 409
-          ? 'This pick or membership already exists, or the ballot has changed.'
+          ? 'The club has changed or this already exists. Refresh and try again.'
           : res.status === 404
             ? 'Club, invitation or book unavailable.'
             : 'Check your details and try again.',
@@ -57,7 +57,7 @@ export function useClubs(bookId?: number) {
   }
   async function load(id: number) {
     const ticket = ++generation
-    const next = await request<ClubRoom>('/' + id)
+    const next = await clubRequest<ClubRoom>('/' + id)
     if (ticket !== generation) return
     if (bookId && next.current?.bookId !== bookId) {
       room.value = undefined
@@ -71,7 +71,7 @@ export function useClubs(bookId?: number) {
     }
     if (room.value?.id !== id) invitation.value = ''
     room.value = next
-    if (checkpoint.value > (current.value?.progress ?? 0)) checkpoint.value = 0
+    if (checkpoint.value > Math.max(current.value?.progress ?? 0, current.value?.offline ?? 0)) selectCheckpoint(0)
   }
   function choose(id: number) {
     return run(() => load(id))
@@ -105,7 +105,7 @@ export function useClubs(bookId?: number) {
       code.value = ''
       if (!id) return
       void run(async () => {
-        const memberships = await request<ClubSummary[]>(bookId ? '/reading/' + bookId : '')
+        const memberships = await clubRequest<ClubSummary[]>(bookId ? '/reading/' + bookId : '')
         if (ticket !== generation) return
         list.value = memberships
         if (list.value.length) await load(list.value.find((item) => item.id === Number(route.query.club))?.id ?? list.value[0]!.id)
@@ -135,11 +135,11 @@ export function useClubs(bookId?: number) {
 
   async function enter(path: string, body: object) {
     const session = identity
-    const { id } = await request<{ id: number }>(path, body)
+    const { id } = await clubRequest<{ id: number }>(path, body)
     if (session !== identity) return
     name.value = ''
     code.value = ''
-    const memberships = await request<ClubSummary[]>('')
+    const memberships = await clubRequest<ClubSummary[]>('')
     if (session !== identity) return
     list.value = memberships
     await load(id)
@@ -153,7 +153,7 @@ export function useClubs(bookId?: number) {
   function invite() {
     return run(async () => {
       const session = identity
-      const result = await request<{ code: string }>('/' + room.value!.id + '/invite', {})
+      const result = await clubRequest<{ code: string }>('/' + room.value!.id + '/invite', {})
       if (session === identity) invitation.value = result.code
     })
   }
@@ -161,7 +161,7 @@ export function useClubs(bookId?: number) {
     const id = room.value!.id
     return run(async () => {
       const session = identity
-      await request('/' + id + '/' + action, payload)
+      await clubRequest('/' + id + '/' + action, payload)
       if (session !== identity) return
       done?.()
       await load(id)
@@ -184,12 +184,49 @@ export function useClubs(bookId?: number) {
     const date = finishBy.value ? new Date(finishBy.value + 'T23:59:59').toISOString() : undefined
     return change('start', { pickId, finishBy: date })
   }
+  function plan(startsAt: string, point: number) {
+    return change('meeting', { pickId: current.value!.id, startsAt, checkpoint: point })
+  }
+  function attend() {
+    const meeting = current.value!.meeting!
+    return change('attend', { pickId: current.value!.id, meetingId: meeting.id, attending: !meeting.attending })
+  }
+  function cancelMeeting() {
+    return change('cancel', { pickId: current.value!.id, meetingId: current.value!.meeting!.id })
+  }
+  function finish() {
+    return change('finish', { pickId: current.value!.id })
+  }
+  function leave() {
+    return run(async () => {
+      const id = room.value!.id
+      const session = identity
+      await clubRequest('/' + id + '/leave', {})
+      if (session !== identity) return
+      room.value = undefined
+      list.value = list.value.filter((item) => item.id !== id)
+      if (list.value[0]) await load(list.value[0].id)
+    })
+  }
+  function offline(point: number) {
+    return change('checkpoint', { pickId: current.value!.id, checkpoint: point })
+  }
+  function removePost(messageId: number) {
+    return change('remove-post', { pickId: current.value!.id, messageId })
+  }
   function post() {
     return change('discuss', { pickId: current.value!.id, body: message.value.trim(), checkpoint: checkpoint.value }, () => {
       message.value = ''
     })
   }
   return {
+    plan,
+    attend,
+    cancelMeeting,
+    finish,
+    leave,
+    offline,
+    removePost,
     changeClub,
     selectCheckpoint,
     list,

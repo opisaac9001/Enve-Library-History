@@ -11,6 +11,22 @@ export type MagicShelfPreset = {
 
 export const MAGIC_SHELF_PRESETS: readonly MagicShelfPreset[] = [
   {
+    key: 'club-reads',
+    name: 'Reading together',
+    description: 'Current picks across your clubs, updated as hosts start new reads.',
+    icon: 'Users',
+    filter: { type: 'group', join: 'AND', rules: [{ type: 'rule', field: 'clubPick', operator: 'isClubRead' }] },
+    defaultSort: [{ field: 'title', dir: 'asc' }],
+  },
+  {
+    key: 'past-club-reads',
+    name: 'Past club picks',
+    description: 'Books your clubs have discussed, even if you are still reading.',
+    icon: 'History',
+    filter: { type: 'group', join: 'AND', rules: [{ type: 'rule', field: 'clubPick', operator: 'isPastClubRead' }] },
+    defaultSort: [{ field: 'title', dir: 'asc' }],
+  },
+  {
     key: 'up-next',
     name: 'Up next in series',
     description: 'The next unread book of every series you are working through.',

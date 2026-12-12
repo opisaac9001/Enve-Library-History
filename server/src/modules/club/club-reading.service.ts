@@ -1,9 +1,9 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, desc, eq, lte } from 'drizzle-orm';
+import { and, desc, eq, lte, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DB } from '../../db';
 import type * as schema from '../../db/schema';
-import { audiobookProgress, bookFiles, clubMessages, readingProgress, userBookStatus, users } from '../../db/schema';
+import { audiobookProgress, bookFiles, clubCheckpoints, clubMessages, readingProgress, userBookStatus, users } from '../../db/schema';
 
 @Injectable()
 export class ClubReadingService {
@@ -32,11 +32,29 @@ export class ClubReadingService {
     return Math.floor(Math.max(text?.percentage ?? 0, audio?.percentage ?? 0));
   }
 
-  async thread(pickId: number, progress: number) {
+  async position(userId: number, bookId: number, pickId: number) {
+    const [progress, [manual]] = await Promise.all([
+      this.progress(userId, bookId),
+      this.db
+        .select({ checkpoint: clubCheckpoints.checkpoint })
+        .from(clubCheckpoints)
+        .where(and(eq(clubCheckpoints.pickId, pickId), eq(clubCheckpoints.userId, userId))),
+    ]);
+    return { progress, offline: manual?.checkpoint ?? 0 };
+  }
+
+  async discussion(userId: number, bookId: number, pickId: number) {
+    const position = await this.position(userId, bookId, pickId);
+    const posts = await this.thread(userId, pickId, Math.max(position.progress, position.offline));
+    return { ...position, posts };
+  }
+
+  private async thread(userId: number, pickId: number, progress: number) {
     const rows = await this.db
       .select({
         id: clubMessages.id,
         author: users.name,
+        mine: sql<boolean>`${clubMessages.userId} = ${userId}`,
         body: clubMessages.body,
         checkpoint: clubMessages.checkpoint,
         postedAt: clubMessages.postedAt,

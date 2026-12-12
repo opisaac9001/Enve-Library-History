@@ -80,4 +80,103 @@ describe('Native library clubs', { timeout: 90000 }, () => {
     expect((await call(reader, room + '/discuss', { ...post, checkpoint: 40 })).statusCode).toBe(400);
     expect((await call(reader, room + '/discuss', { ...post, body: '   ' })).statusCode).toBe(400);
   });
+
+  it('keeps club shelves, meetings, print checkpoints and the archive scoped to members and book access', async () => {
+    const library = await createLibraryWithFolder(ctx, { name: randomUUID() });
+    const path = await createEpubFixture(library.folderPath, 'maps.epub', { title: 'Night Maps' });
+    await triggerAndWaitForLibraryScan(ctx, library.libraryId);
+    const { bookId } = await locateBookByAbsolutePath(ctx, path);
+    const [host, reader, guest, outsider] = await Promise.all(Array.from({ length: 4 }, () => createUserAndLogin(ctx, { permissions: [] })));
+    for (const account of [host, reader, outsider]) await grantLibraryAccess(ctx, account.userId, library.libraryId);
+    const send = async (account: TestUserSession, path: string, payload?: object, status = payload ? 204 : 200) => {
+      const response = await ctx.app.inject({
+        method: payload ? 'POST' : 'GET',
+        url: '/api/v1/' + path,
+        headers: authHeader(account.accessToken),
+        ...(payload ? { payload } : {}),
+      });
+      expect(response.statusCode, response.body).toBe(status);
+      return response.body ? response.json() : null;
+    };
+    const room = 'clubs/' + (await send(host, 'clubs', { name: 'Evening crew' }, 201)).id;
+    const read = async (account: TestUserSession) => (await send(account, room)).current;
+    const shelf = async (account: TestUserSession, operator = 'isClubRead') =>
+      (
+        await send(
+          account,
+          'books/query',
+          {
+            filter: { type: 'group', join: 'AND', rules: [{ type: 'rule', field: 'clubPick', operator }] },
+            sort: [],
+            pagination: { page: 0, size: 10 },
+          },
+          201,
+        )
+      ).total;
+    for (const account of [reader, guest]) {
+      await send(account, 'clubs/join', await send(host, room + '/invite', {}, 201), 201);
+    }
+    const pickId = (await send(reader, room + '/nominate', { bookId }, 201)).id;
+    expect(await shelf(reader)).toBe(0);
+    await send(host, room + '/start', { pickId });
+    expect(await shelf(reader)).toBe(1);
+    expect(await shelf(outsider)).toBe(0);
+    const plan = { pickId, checkpoint: 75, startsAt: new Date(Date.now() + 86400000).toISOString() };
+    await send(reader, room + '/meeting', plan, 403);
+    await send(host, room + '/meeting', { ...plan, checkpoint: 12 }, 400);
+    await send(host, room + '/meeting', { ...plan, startsAt: '2021-01-01T00:00:00Z' }, 400);
+    await send(host, room + '/meeting', plan);
+    await send(host, room + '/meeting', plan, 409);
+    const meetingId = (await read(reader)).meeting.id;
+    expect(await send(reader, 'clubs/agenda')).toMatchObject([{ name: 'Evening crew', bookId, startsAt: plan.startsAt, checkpoint: 75 }]);
+    for (const account of [guest, outsider]) {
+      expect(await send(account, 'clubs/agenda')).toEqual([]);
+      await send(account, room + '/attend', { pickId, meetingId, attending: true }, 404);
+      await send(account, room + '/checkpoint', { pickId, checkpoint: 75 }, 404);
+    }
+    for (const attending of [true, true, false, true]) {
+      await send(reader, room + '/attend', { pickId, meetingId, attending });
+      expect((await read(host)).meeting).toEqual({
+        id: meetingId,
+        startsAt: plan.startsAt,
+        checkpoint: 75,
+        attending: false,
+        going: attending ? 1 : 0,
+      });
+    }
+    await send(reader, room + '/cancel', { pickId, meetingId }, 403);
+    await send(host, room + '/cancel', { pickId, meetingId });
+    await send(host, room + '/meeting', plan);
+    await send(reader, room + '/attend', { pickId, meetingId, attending: true }, 409);
+    expect((await read(host)).meeting.going).toBe(0);
+    await send(reader, room + '/checkpoint', { pickId, checkpoint: 75 });
+    expect(await read(reader)).toMatchObject({ offline: 75, progress: 0 });
+    await send(reader, room + '/discuss', { pickId, checkpoint: 75, body: 'Private until the third checkpoint' });
+    const messageId = (await read(reader)).posts[0].id;
+    expect(await read(host)).toMatchObject({ offline: 0, progress: 0, posts: [] });
+    await send(host, room + '/remove-post', { pickId, messageId }, 404);
+    await send(reader, room + '/finish', { pickId }, 403);
+    await send(host, room + '/finish', { pickId });
+    expect(await shelf(reader)).toBe(0);
+    expect(await shelf(reader, 'isPastClubRead')).toBe(1);
+    expect(await send(reader, 'clubs/agenda')).toEqual([]);
+    await send(reader, room + '/discuss', { pickId, checkpoint: 0, body: 'Closed' }, 404);
+    expect((await send(reader, room + '/archive')).picks).toMatchObject([{ id: pickId, bookId }]);
+    expect((await send(guest, room + '/archive')).picks).toEqual([]);
+    await send(reader, room + '/archive?before=bogus', undefined, 400);
+    await send(outsider, room + '/archive', undefined, 404);
+    const archive = room + '/archive/' + pickId;
+    await send(guest, archive, undefined, 404);
+    expect((await send(host, archive)).posts).toEqual([]);
+    expect((await send(reader, archive)).posts).toMatchObject([{ mine: true, id: messageId }]);
+    await send(reader, room + '/checkpoint', { pickId, checkpoint: 0 });
+    expect((await send(reader, archive)).posts).toEqual([]);
+    await send(host, room + '/checkpoint', { pickId, checkpoint: 100 });
+    await send(host, room + '/remove-post', { pickId, messageId });
+    expect((await send(host, archive)).posts).toEqual([]);
+    await send(host, room + '/leave', {}, 403);
+    await send(reader, room + '/leave', {});
+    await send(reader, archive, undefined, 404);
+    expect(await shelf(reader, 'isPastClubRead')).toBe(0);
+  });
 });

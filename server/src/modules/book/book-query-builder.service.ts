@@ -326,6 +326,17 @@ export class BookQueryBuilder {
         return this.audioCoverRuleToSql(operator);
       case 'lockStatus':
         return this.lockStatusRuleToSql(operator);
+      case 'clubPick': {
+        if (ctx.userId === undefined) throw new BadRequestException('Club filter requires an authenticated user');
+        if (operator !== 'isClubRead' && operator !== 'isPastClubRead') throw new BadRequestException('Invalid club filter');
+        const { clubMembers, clubPicks } = schema;
+        return sql`${books.id} in (
+          select ${clubPicks.bookId} from ${clubPicks}
+          inner join ${clubMembers} on ${clubMembers.clubId} = ${clubPicks.clubId}
+          where ${clubMembers.userId} = ${ctx.userId}
+            and ${clubPicks.phase} = ${operator === 'isClubRead' ? 'reading' : 'past'}
+        )`;
+      }
       case 'seriesStatus':
         return this.seriesStatusRuleToSql(operator, ctx);
       default:

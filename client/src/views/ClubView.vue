@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { ref, watch } from 'vue'
+import ClubMeetup from '@/features/club/ClubMeetup.vue'
+import ClubArchive from '@/features/club/ClubArchive.vue'
 import ClubDiscussion from '@/features/club/ClubDiscussion.vue'
 import { Users, RefreshCw, BookOpen, Ticket } from '@lucide/vue'
 import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
@@ -8,6 +11,13 @@ import { useClubs } from '@/features/club/useClubs'
 
 const { coverUrl } = useCoverVersions()
 const {
+  plan,
+  attend,
+  cancelMeeting,
+  finish,
+  leave,
+  offline,
+  removePost,
   list,
   room,
   current,
@@ -33,6 +43,22 @@ const {
   start,
   post,
 } = useClubs()
+const confirmation = ref(false)
+watch([() => room.value?.id, () => current.value?.id], () => {
+  confirmation.value = false
+})
+function confirmAction() {
+  if (!confirmation.value) {
+    confirmation.value = true
+    return
+  }
+  confirmation.value = false
+  if (room.value?.host) void finish()
+  else void leave()
+}
+function reset() {
+  confirmation.value = false
+}
 const field = 'min-w-0 min-h-11 rounded-xl border border-input bg-background px-3 text-sm'
 const button =
   'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground hover:opacity-90 disabled:opacity-50'
@@ -115,15 +141,29 @@ function dateLabel(date: string) {
             Choose a book from your library and select <strong>Read with a club</strong> to nominate it. The host can start the read from the ballot.
           </p>
         </section>
+        <ClubMeetup
+          v-if="current"
+          :key="current.id + '-' + current.meeting?.id"
+          :current="current"
+          :host="room.host"
+          :busy="busy"
+          @plan="plan"
+          @attend="attend"
+          @cancel="cancelMeeting"
+        />
         <ClubDiscussion
           v-if="current"
           v-model="message"
           :current="current"
+          :host="room.host"
+          @offline="offline"
+          @remove="removePost"
           :busy="busy"
           :checkpoint="checkpoint"
           @select="selectCheckpoint"
           @post="post"
         />
+        <ClubArchive :key="room.id + '-' + current?.id" :club-id="room.id" :host="room.host" />
       </main>
       <aside class="min-w-0 space-y-5">
         <section :class="card">
@@ -157,6 +197,19 @@ function dateLabel(date: string) {
           </p>
           <code v-if="invitation" class="block select-all break-all rounded-xl bg-background p-3 text-sm">{{ invitation }}</code>
           <button :class="secondary" :disabled="busy" @click="invite">{{ invitation ? 'Replace code' : 'Create invitation' }}</button>
+        </section>
+        <section v-if="!room.host || current" class="space-y-2 px-2">
+          <p v-if="confirmation" class="text-sm">
+            {{
+              room.host
+                ? 'This closes the discussion and any scheduled meeting. Your personal reading status stays the same.'
+                : 'You’ll need a new invitation to return. Existing posts stay in the discussion.'
+            }}
+          </p>
+          <button :class="secondary" :disabled="busy" @click="confirmAction">
+            {{ confirmation ? 'Confirm' : room.host ? 'Archive this read' : 'Leave club' }}
+          </button>
+          <button v-if="confirmation" class="min-h-11 px-4 text-sm" @click="reset">Cancel</button>
         </section>
       </aside>
     </div>

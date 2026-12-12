@@ -7672,6 +7672,7 @@
         "cover": "Cover",
         "audioCover": "Audiobook Cover",
         "lockStatus": "Lock Status",
+        "clubPick": "My Book Clubs",
         "seriesStatus": "Series Status",
         "cawpileKind": "CAWPILE kind"
       },
@@ -7703,6 +7704,8 @@
         "isFinished": "is finished",
         "isLocked": "is locked",
         "isUnlocked": "is unlocked",
+        "isClubRead": "currently reading",
+        "isPastClubRead": "previously selected",
         "isUpNext": "is up next",
         "hasGaps": "has gaps",
         "isTrue": "is yes",

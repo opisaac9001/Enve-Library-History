@@ -32,7 +32,11 @@ Choose **Translate and check**. Review the result count and any conversion notes
 
 Use **Book Clubs** in the sidebar or **Clubs** on Hearth. Codes expire after 48 hours, work once and are replaced when a host generates a new one. A ballot holds up to 50 choices. The host chooses the next read and an optional finish date. Starting a new book closes the previous discussion and resets votes.
 
-Only club members with access to a book can see its title and discussion. The server checks the signed-in reader’s latest saved file position and audiobook percentage, using the further of the two. A finished book unlocks all checkpoints. The room returns the most recent 60 eligible posts. Refresh to pick up a newly saved position. Rewinding can close later checkpoints. Do not include spoilers beyond the checkpoint you select.
+Only club members with access to a book can see its title and discussion. The server checks the signed-in reader’s latest saved file position and audiobook percentage, using the further of the two. A finished book unlocks all checkpoints. The room returns the most recent 60 eligible posts. If you use a print copy or another reader, open **Reading a print copy or another edition?** in the discussion. Set the last checkpoint you reached. The server uses the higher of this checkpoint and your saved progress for this discussion only. Choose **Use saved progress** to clear it. Refresh to pick up a newly saved position. Rewinding can close later checkpoints. Do not include spoilers beyond the checkpoint you select.
+
+Hearth shows your clubs’ current books and upcoming meetings in local time. The host can set one meeting per active book. Select **Count me in** to RSVP, or **Going** to withdraw. Only the total and your own response appear. **Calendar** downloads a one-hour event with the checkpoint and a generic title. This is a snapshot. If the host cancels or changes plans, update your calendar manually.
+
+The host can close the read without marking anyone’s book finished. In **Past reads**, choose a cover to revisit a discussion. Posting is closed and checkpoints still apply. Authors can remove their own posts and the host can remove visible posts. Leaving a club drops its votes, RSVPs and private checkpoints for your account. Your posts remain. Hosts must stay in their own club.
 
 ## Upgrading the preview
 
@@ -47,7 +51,7 @@ For troubleshooting, inspect `docker compose ps` and `docker compose logs --tail
 
 ## OPDS
 
-In the main library, enable OPDS in settings and create a dedicated OPDS username and password. Use the full feed URL ending in `/api/v1/opds`. In the second catalog, use its OPDS settings to create a feed account and copy the address displayed there. These credentials are separate from browser passwords.
+In the main library, enable OPDS in settings and create a dedicated OPDS username and password. Use the full feed URL ending in `/api/v1/opds`. These credentials are separate from browser passwords.
 
 ## Kobo
 

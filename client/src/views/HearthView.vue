@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { Flame, Users, Search, BookOpen, NotebookPen, ChartColumn, X, ArrowUpRight } from '@lucide/vue'
+import { Flame, Users, Search, BookOpen, NotebookPen, ChartColumn, X } from '@lucide/vue'
 import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
 import HearthShelf from '@/features/hearth/HearthShelf.vue'
 import { useHearth } from '@/features/hearth/useHearth'
+import ClubAgenda from '@/features/club/ClubAgenda.vue'
 import MagicShelf from '@/features/magic-shelf/MagicShelf.vue'
 import { useThemeStore } from '@/stores/theme'
 import { useLegalNotices } from '@/components/legal/useLegalNotices'
@@ -79,6 +80,7 @@ function clearSearch() {
     <HearthShelf :books="books" :title="term ? 'Search results' : 'Continue reading'" />
     <p v-if="busy" role="status" class="text-sm text-muted-foreground">Loading books…</p>
     <p v-else-if="term && !books.length && !error" role="status">No matches in your library.</p>
+    <ClubAgenda v-if="!term" />
     <HearthShelf v-if="!term" :books="added" title="Recently added" compact />
     <div
       v-if="!term && !busy && !books.length && !added.length && !error"
@@ -93,18 +95,6 @@ function clearSearch() {
         >Open dashboard</RouterLink
       >
     </div>
-    <RouterLink
-      v-if="!term"
-      to="/clubs"
-      class="hearth-card flex items-center gap-4 rounded-2xl border border-border bg-card p-5 hover:border-primary"
-    >
-      <Users :size="24" class="shrink-0 text-primary" aria-hidden="true" />
-      <div class="flex-1">
-        <h2 class="font-serif text-xl font-semibold">Enve Book Club</h2>
-        <p class="mt-1 text-sm text-muted-foreground">Nominate a book, vote on the next read and join discussions as you reach each checkpoint.</p>
-      </div>
-      <ArrowUpRight :size="20" aria-hidden="true" />
-    </RouterLink>
     <MagicShelf v-if="!term" />
     <details class="rounded-xl border border-border bg-card p-4 text-sm">
       <summary class="cursor-pointer font-semibold">Connect Enve Book Player</summary>

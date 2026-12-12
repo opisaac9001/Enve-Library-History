@@ -3,7 +3,9 @@ import { RefreshCw } from '@lucide/vue'
 import { useClubs } from './useClubs'
 import ClubDiscussion from './ClubDiscussion.vue'
 const props = defineProps<{ bookId: number }>()
-const { list, room, current, busy, error, message, checkpoint, refresh, changeClub, selectCheckpoint, post } = useClubs(props.bookId)
+const { list, room, current, busy, error, message, checkpoint, refresh, changeClub, offline, removePost, selectCheckpoint, post } = useClubs(
+  props.bookId,
+)
 </script>
 <template>
   <div class="min-w-0 space-y-3 py-2" @keydown.stop>
@@ -24,7 +26,17 @@ const { list, room, current, busy, error, message, checkpoint, refresh, changeCl
           <RefreshCw :size="16" />
         </button>
       </div>
-      <ClubDiscussion v-model="message" :current="current" :busy="busy" :checkpoint="checkpoint" @select="selectCheckpoint" @post="post" />
+      <ClubDiscussion
+        v-model="message"
+        :current="current"
+        :host="room.host"
+        @offline="offline"
+        @remove="removePost"
+        :busy="busy"
+        :checkpoint="checkpoint"
+        @select="selectCheckpoint"
+        @post="post"
+      />
     </div>
     <RouterLink
       v-if="!busy"

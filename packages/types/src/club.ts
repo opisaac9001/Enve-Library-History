@@ -9,15 +9,33 @@ export interface ClubSelection {
   bookId: number;
   title: string;
 }
+export interface ClubMeeting {
+  id: number;
+  startsAt: string;
+  checkpoint: number;
+  going: number;
+  attending: boolean;
+}
+export interface ClubAgenda extends ClubSelection {
+  clubId: number;
+  name: string;
+  finishBy: string | null;
+  startsAt: string | null;
+  checkpoint: number | null;
+}
+export interface ClubArchive {
+  picks: (ClubSelection & { closedAt: string | null })[];
+  next: number | null;
+}
+export interface ClubRead extends ClubSelection {
+  finishBy: string | null;
+  progress: number;
+  offline: number;
+  posts: { id: number; author: string; body: string; checkpoint: number; postedAt: string; mine: boolean }[];
+}
 export interface ClubRoom extends ClubSummary {
   readers: number;
   ballot: (ClubSelection & { votes: number; mine: boolean })[];
-  current:
-    | (ClubSelection & {
-        finishBy: string | null;
-        progress: number;
-        posts: { id: number; author: string; body: string; checkpoint: number; postedAt: string }[];
-      })
-    | null;
+  current: (ClubRead & { meeting: ClubMeeting | null }) | null;
   restricted: boolean;
 }

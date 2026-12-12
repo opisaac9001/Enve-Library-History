@@ -1,14 +1,33 @@
-import { Body, Controller, Get, Post, Param, ParseIntPipe, Header, HttpCode } from '@nestjs/common';
+import { ClubMeetingService } from './club-meeting.service';
+import { ClubHistoryService } from './club-history.service';
+import { Body, Query, Controller, Get, Post, Param, ParseIntPipe, Header, HttpCode } from '@nestjs/common';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { RequestUser } from '../../common/types/request-user';
 import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorator';
 import { ClubService } from './club.service';
-import { CreateClubDto, JoinClubDto, NominateDto, PickDto, StartReadDto, DiscussDto } from './dto/club.dto';
+import {
+  CreateClubDto,
+  JoinClubDto,
+  NominateDto,
+  PickDto,
+  StartReadDto,
+  DiscussDto,
+  AttendanceDto,
+  MeetingDto,
+  PlanMeetingDto,
+  RemovePostDto,
+  CheckpointDto,
+  ArchivePageDto,
+} from './dto/club.dto';
 
 @Controller('clubs')
 @InteractiveOnly()
 export class ClubController {
-  constructor(private readonly clubs: ClubService) {}
+  constructor(
+    private readonly clubs: ClubService,
+    private readonly meetings: ClubMeetingService,
+    private readonly history: ClubHistoryService,
+  ) {}
 
   @Get()
   @Header('Cache-Control', 'private, no-store')
@@ -20,6 +39,66 @@ export class ClubController {
   @Header('Cache-Control', 'private, no-store')
   readingClubs(@CurrentUser() user: RequestUser, @Param('bookId', ParseIntPipe) bookId: number) {
     return this.clubs.readingClubs(user, bookId);
+  }
+
+  @Get('agenda')
+  @Header('Cache-Control', 'private, no-store')
+  agenda(@CurrentUser() user: RequestUser) {
+    return this.history.agenda(user);
+  }
+
+  @Get(':id/archive')
+  @Header('Cache-Control', 'private, no-store')
+  archive(@CurrentUser() user: RequestUser, @Param('id', ParseIntPipe) id: number, @Query() input: ArchivePageDto) {
+    return this.history.archive(user, id, input.before);
+  }
+
+  @Get(':id/archive/:pickId')
+  @Header('Cache-Control', 'private, no-store')
+  past(@CurrentUser() user: RequestUser, @Param('id', ParseIntPipe) id: number, @Param('pickId', ParseIntPipe) pickId: number) {
+    return this.history.past(user, id, pickId);
+  }
+
+  @Post(':id/meeting')
+  @HttpCode(204)
+  plan(@CurrentUser() user: RequestUser, @Param('id', ParseIntPipe) id: number, @Body() input: PlanMeetingDto) {
+    return this.meetings.plan(user, id, input);
+  }
+
+  @Post(':id/attend')
+  @HttpCode(204)
+  attend(@CurrentUser() user: RequestUser, @Param('id', ParseIntPipe) id: number, @Body() input: AttendanceDto) {
+    return this.meetings.attend(user, id, input);
+  }
+
+  @Post(':id/cancel')
+  @HttpCode(204)
+  cancel(@CurrentUser() user: RequestUser, @Param('id', ParseIntPipe) id: number, @Body() input: MeetingDto) {
+    return this.meetings.cancel(user, id, input);
+  }
+
+  @Post(':id/checkpoint')
+  @HttpCode(204)
+  checkpoint(@CurrentUser() user: RequestUser, @Param('id', ParseIntPipe) id: number, @Body() input: CheckpointDto) {
+    return this.clubs.checkpoint(user, id, input);
+  }
+
+  @Post(':id/finish')
+  @HttpCode(204)
+  finish(@CurrentUser() user: RequestUser, @Param('id', ParseIntPipe) id: number, @Body() input: PickDto) {
+    return this.clubs.finish(user, id, input.pickId);
+  }
+
+  @Post(':id/leave')
+  @HttpCode(204)
+  leave(@CurrentUser() user: RequestUser, @Param('id', ParseIntPipe) id: number) {
+    return this.clubs.leave(user, id);
+  }
+
+  @Post(':id/remove-post')
+  @HttpCode(204)
+  removePost(@CurrentUser() user: RequestUser, @Param('id', ParseIntPipe) id: number, @Body() input: RemovePostDto) {
+    return this.clubs.removePost(user, id, input);
   }
 
   @Get(':id')

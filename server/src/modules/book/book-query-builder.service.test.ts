@@ -188,6 +188,8 @@ function buildValueFor(operator: RuleOperator, field: RuleField): { value?: unkn
     case 'isFinished':
     case 'isLocked':
     case 'isUnlocked':
+    case 'isClubRead':
+    case 'isPastClubRead':
     case 'isUpNext':
     case 'hasGaps':
     case 'isTrue':

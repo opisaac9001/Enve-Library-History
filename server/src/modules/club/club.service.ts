@@ -1,24 +1,26 @@
+import { ClubAccessService, membership } from './club-access.service';
+import { ClubMeetingService } from './club-meeting.service';
 import { BadRequestException, ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
-import { and, asc, count, eq, gt, inArray, sql } from 'drizzle-orm';
+import { and, asc, lte, count, eq, gt, inArray, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import type { ClubRoom, ClubSummary } from '@bookorbit/types';
 import type { RequestUser } from '../../common/types/request-user';
 import { DB } from '../../db';
 import type * as schema from '../../db/schema';
-import { clubs, clubMembers, clubPicks, clubVotes, clubMessages } from '../../db/schema';
+import { clubs, clubCheckpoints, users, clubMembers, clubPicks, clubVotes, clubMessages } from '../../db/schema';
 import { BookService } from '../book/book.service';
 import { ClubReadingService } from './club-reading.service';
-import type { DiscussDto, StartReadDto } from './dto/club.dto';
+import type { DiscussDto, StartReadDto, CheckpointDto, RemovePostDto } from './dto/club.dto';
 
 type Db = NodePgDatabase<typeof schema>;
 const digest = (code: string) => createHash('sha256').update(code).digest('hex');
-const membership = (id: number, userId: number) => and(eq(clubMembers.clubId, id), eq(clubMembers.userId, userId));
-
 @Injectable()
 export class ClubService {
   constructor(
     @Inject(DB) private readonly db: Db,
+    private readonly access: ClubAccessService,
+    private readonly meetings: ClubMeetingService,
     private readonly books: BookService,
     private readonly reading: ClubReadingService,
   ) {}
@@ -46,6 +48,7 @@ export class ClubService {
   }
 
   private async checkCapacity(tx: Pick<Db, 'select'>, userId: number) {
+    await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('update');
     const [row] = await tx.select({ total: count() }).from(clubMembers).where(eq(clubMembers.userId, userId));
     if (row.total >= 100) throw new ConflictException('You have reached the club limit.');
   }
@@ -86,18 +89,8 @@ export class ClubService {
     });
   }
 
-  private async member(user: RequestUser, id: number) {
-    const [club] = await this.db
-      .select({ id: clubs.id, name: clubs.name, ownerId: clubs.ownerId })
-      .from(clubMembers)
-      .innerJoin(clubs, eq(clubMembers.clubId, clubs.id))
-      .where(membership(id, user.id));
-    if (!club) throw new NotFoundException('Club unavailable.');
-    return { id, name: club.name, host: club.ownerId === user.id };
-  }
-
   async room(user: RequestUser, id: number): Promise<ClubRoom> {
-    const club = await this.member(user, id);
+    const club = await this.access.member(user, id);
     const [[members], picks] = await Promise.all([
       this.db.select({ readers: count() }).from(clubMembers).where(eq(clubMembers.clubId, id)),
       this.db
@@ -129,12 +122,15 @@ export class ClubService {
       const selection = { id: pick.id, bookId: pick.bookId, title: titles.get(pick.bookId) || 'Untitled' };
       if (pick.phase === 'ballot') room.ballot.push({ ...selection, votes: pick.votes, mine: pick.mine });
       else {
-        const progress = await this.reading.progress(user.id, pick.bookId);
+        const [discussion, meeting] = await Promise.all([
+          this.reading.discussion(user.id, pick.bookId, pick.id),
+          this.meetings.get(user.id, pick.id),
+        ]);
         room.current = {
           ...selection,
-          progress,
+          ...discussion,
+          meeting,
           finishBy: pick.finishBy?.toISOString() ?? null,
-          posts: await this.reading.thread(pick.id, progress),
         };
       }
     }
@@ -143,7 +139,7 @@ export class ClubService {
   }
 
   async nominate(user: RequestUser, id: number, bookId: number) {
-    await this.member(user, id);
+    await this.access.member(user, id);
     await this.books.verifyBookAccess(bookId, user);
     return this.db.transaction(async (tx) => {
       await tx.select({ id: clubs.id }).from(clubs).where(eq(clubs.id, id)).for('update');
@@ -158,20 +154,10 @@ export class ClubService {
     });
   }
 
-  private async selection(user: RequestUser, id: number, pickId: number, phase: 'ballot' | 'reading') {
-    const club = await this.member(user, id);
-    const [pick] = await this.db
-      .select({ bookId: clubPicks.bookId })
-      .from(clubPicks)
-      .where(and(eq(clubPicks.clubId, id), eq(clubPicks.id, pickId), eq(clubPicks.phase, phase)));
-    if (!pick) throw new NotFoundException('Pick unavailable.');
-    await this.books.verifyBookAccess(pick.bookId, user);
-    return { ...club, bookId: pick.bookId };
-  }
-
   async vote(user: RequestUser, id: number, pickId: number) {
-    await this.selection(user, id, pickId, 'ballot');
+    await this.access.selection(user, id, pickId, 'ballot');
     await this.db.transaction(async (tx) => {
+      await tx.select({ id: clubs.id }).from(clubs).where(eq(clubs.id, id)).for('update');
       const [open] = await tx
         .select({ id: clubPicks.id })
         .from(clubPicks)
@@ -186,14 +172,14 @@ export class ClubService {
   }
 
   async start(user: RequestUser, id: number, { pickId, finishBy }: StartReadDto) {
-    const club = await this.selection(user, id, pickId, 'ballot');
+    const club = await this.access.selection(user, id, pickId, 'ballot');
     if (!club.host) throw new ForbiddenException('Host only.');
     if (finishBy && Date.parse(finishBy) <= Date.now()) throw new BadRequestException('Choose a future finish date.');
     await this.db.transaction(async (tx) => {
       await tx.select({ id: clubs.id }).from(clubs).where(eq(clubs.id, id)).for('update');
       await tx
         .update(clubPicks)
-        .set({ phase: 'past' })
+        .set({ phase: 'past', closedAt: new Date() })
         .where(and(eq(clubPicks.clubId, id), eq(clubPicks.phase, 'reading')));
       const [pick] = await tx
         .update(clubPicks)
@@ -206,8 +192,52 @@ export class ClubService {
   }
 
   async discuss(user: RequestUser, id: number, { pickId, checkpoint, body }: DiscussDto) {
-    const { bookId } = await this.selection(user, id, pickId, 'reading');
-    if (checkpoint > (await this.reading.progress(user.id, bookId))) throw new ForbiddenException('Keep reading to post here.');
-    await this.db.insert(clubMessages).values({ pickId, userId: user.id, checkpoint, body });
+    const { pick } = await this.access.selection(user, id, pickId, 'reading');
+    const position = await this.reading.position(user.id, pick.bookId, pickId);
+    if (checkpoint > Math.max(position.progress, position.offline)) throw new ForbiddenException('Keep reading to post here.');
+    await this.access.write(user, id, pickId, false, async (tx) => {
+      await tx.insert(clubMessages).values({ pickId, userId: user.id, checkpoint, body });
+    });
+  }
+
+  async checkpoint(user: RequestUser, id: number, { pickId, checkpoint }: CheckpointDto) {
+    await this.access.selection(user, id, pickId, 'discussion');
+    if (!checkpoint) {
+      await this.db.delete(clubCheckpoints).where(and(eq(clubCheckpoints.userId, user.id), eq(clubCheckpoints.pickId, pickId)));
+      return;
+    }
+    await this.db
+      .insert(clubCheckpoints)
+      .values({ pickId, clubId: id, userId: user.id, checkpoint })
+      .onConflictDoUpdate({ target: [clubCheckpoints.pickId, clubCheckpoints.userId], set: { checkpoint } });
+  }
+
+  async removePost(user: RequestUser, id: number, { pickId, messageId }: RemovePostDto) {
+    const { pick, host } = await this.access.selection(user, id, pickId, 'discussion');
+    const { progress, offline } = await this.reading.position(user.id, pick.bookId, pickId);
+    const removed = await this.db
+      .delete(clubMessages)
+      .where(
+        and(
+          eq(clubMessages.pickId, pickId),
+          eq(clubMessages.id, messageId),
+          lte(clubMessages.checkpoint, Math.max(progress, offline)),
+          host ? undefined : eq(clubMessages.userId, user.id),
+        ),
+      )
+      .returning({ id: clubMessages.id });
+    if (!removed.length) throw new NotFoundException('Message unavailable.');
+  }
+
+  async leave(user: RequestUser, id: number) {
+    const club = await this.access.member(user, id);
+    if (club.host) throw new ForbiddenException('The host must stay in the club.');
+    await this.db.delete(clubMembers).where(membership(id, user.id));
+  }
+
+  finish(user: RequestUser, id: number, pickId: number) {
+    return this.access.write(user, id, pickId, true, async (tx) => {
+      await tx.update(clubPicks).set({ phase: 'past', closedAt: new Date() }).where(eq(clubPicks.id, pickId));
+    });
   }
 }

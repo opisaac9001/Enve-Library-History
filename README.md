@@ -4,20 +4,20 @@ One self-hosted library for ebooks, audiobooks, comics and reading groups. Sign 
 
 [Install](#quick-start) · [Upgrading](enve/GUIDE.md#upgrading-the-preview) · [Connect Enve Book Player](#connect-enve-book-player) · [Third-party readers](docs/APP_ATTESTATION.md) · [Report a problem](https://github.com/opisaac9001/Enve-Library/issues/new?template=bug_report.yml)
 
-![Hearth showing reading positions and recently added books](enve/screenshots/Hearth.png)
+![Hearth showing reading positions, club meetings and recent books](enve/screenshots/Agenda.png)
 
 ## Your library
 
 - **Hearth** brings together Continue Reading, Recently Added and search. Choose Parchment, Classic, OLED, E-ink or a custom appearance.
-- **Magic shelves** update as your library changes. Start with the next unread volume in each series, books in progress, unread audiobooks or new unread arrivals. You can also [import shelf rules](enve/GUIDE.md#magic-shelves).
-- **Book Clubs** use the same accounts, catalog and reading positions. Nominate a book, vote and set a finish date. Discussions open at the start, quarter, halfway, three-quarter and finish checkpoints.
+- **Magic shelves** update as your library changes. Start with the next unread volume in each series, books in progress, unread audiobooks new unread arrivals, current club reads or past picks. You can also [import shelf rules](enve/GUIDE.md#magic-shelves).
+- **Book Clubs** use the same accounts, catalog and reading positions. Nominate a book, vote, set a finish date and schedule a meeting. Discussions open at the start, quarter, halfway, three-quarter and finish checkpoints.
 - **Reader access** works with ordinary authenticated sessions. No vendor app signature is required. Account permissions and API key restrictions still apply.
 
 | Private club                                                                             | Discussion in the EPUB reader                                             |
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | ![Club with an active book, reading progress and checkpoints](enve/screenshots/Club.png) | ![Discussing a book from the reader sidebar](enve/screenshots/Reader.png) |
 
-[Light mode](enve/screenshots/Parchment.png) · [Phone layout](enve/screenshots/Mobile.png) · [Mobile club](enve/screenshots/ClubPhone.png) · [Rule preview](enve/screenshots/Import.png) · [Saved shelf](enve/screenshots/Shelf.png)
+[Meeting](enve/screenshots/Meeting.png) · [Phone RSVP](enve/screenshots/MeetingPhone.png) · [Past reads](enve/screenshots/Archive.png) · [Light mode](enve/screenshots/Parchment.png) · [Phone layout](enve/screenshots/Mobile.png) · [Mobile club](enve/screenshots/ClubPhone.png) · [Rule preview](enve/screenshots/Import.png) · [Saved shelf](enve/screenshots/Shelf.png)
 
 ## Quick start
 
@@ -44,7 +44,9 @@ Choose **Book Clubs** and enter a name. Invite another Enve Library user with a 
 
 Choose **Read with a club** on Hearth or on a book page. Confirm your nomination. Readers can change their vote until the host chooses **Start read**. In the EPUB reader, open the table of contents and select **Read with a club** to follow the discussion without leaving the book.
 
-Your reading percentage stays private. The server uses it to decide which discussions to send. Posting shares your display name, message and chosen checkpoint with participants who can access that discussion.
+Use **Next meeting** to set a date and a reading checkpoint. Readers can RSVP and download a calendar event. **Archive this read** keeps the discussion available under **Past reads**. On Hearth, choose **Reading together** or **Past club picks** in Magic shelves for a private shelf that follows your clubs.
+
+Your reading percentage stays private. If you read elsewhere, you can [set a private checkpoint](enve/GUIDE.md#book-club-connections) without changing either saved position. The server uses it to decide which discussions to send. Posting shares your display name, message and chosen checkpoint with participants who can access that discussion.
 
 ## Connect Enve Book Player
 

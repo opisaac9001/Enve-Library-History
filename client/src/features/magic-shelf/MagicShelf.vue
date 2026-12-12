@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref, watch, type Component } from 'vue'
-import { BookOpen, ClipboardPaste, Clock, Headphones, Sparkles } from '@lucide/vue'
+import { BookOpen, ClipboardPaste, Clock, Headphones, Users, History, Sparkles } from '@lucide/vue'
 import { useMagicShelf } from './composables/useMagicShelf'
 import { parseGrimmoryShelfJson, type TranslationResult } from './lib/grimmory-rules'
 import { MAGIC_SHELF_PRESETS, type MagicShelfPreset } from './lib/presets'
 
-const PRESET_ICONS: Record<string, Component> = { Sparkles, BookOpen, Headphones, Clock }
+const PRESET_ICONS: Record<string, Component> = { Sparkles, BookOpen, Headphones, Clock, Users, History }
 
 const { busyKey, createError, matchCount, createShelf } = useMagicShelf()
 const importText = ref('')
