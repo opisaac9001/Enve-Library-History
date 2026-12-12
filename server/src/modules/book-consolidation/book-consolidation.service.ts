@@ -140,7 +140,7 @@ export class BookConsolidationService {
     await this.repository.moveReaderRows(tx, k, s);
     await this.repository.mergeNotes(tx, k, s, NOTE_MAX_LENGTH);
     const ratingChangedUserIds = await this.repository.reconcileRatings(tx, k, s);
-    await this.repository.reconcileAudiobookProgress(tx, k, s, sourceOwnsAudio);
+    if (sourceOwnsAudio) await this.repository.reconcileAudiobookProgress(tx, k, s);
 
     // Devices and services.
     const sourceHadKoboEntitlements = await this.repository.hasKoboEntitlements(tx, s);
@@ -196,6 +196,31 @@ export class BookConsolidationService {
     if (!target || !duplicate) return false;
     if (!(await this.repository.carriesUserData(tx, d))) return false;
 
+    const incomingByPath = new Map(input.incomingFiles.map((file) => [file.absolutePath, file.fileId]));
+    const [playback, otherPlayback] = await this.repository.lockPlaybackFileIds(tx, d);
+    if (playback) {
+      const [incoming, otherIncoming] = await this.repository.lockFirstTwoAudioTracks(tx, k);
+      if (incoming) {
+        // One matching file cannot establish the order or duration of a multipart recording.
+        const [replaced, otherReplaced] = await this.repository.lockFirstTwoAudioTracks(tx, d);
+        if (
+          !replaced ||
+          otherReplaced ||
+          otherIncoming ||
+          otherPlayback ||
+          playback.current_file_id !== replaced.id ||
+          incomingByPath.get(replaced.absolutePath) !== incoming.id ||
+          !incoming.fileHash ||
+          incoming.fileHash !== replaced.fileHash ||
+          incoming.format?.toLowerCase() !== replaced.format?.toLowerCase() ||
+          (incoming.sizeBytes !== null && replaced.sizeBytes !== null && incoming.sizeBytes !== replaced.sizeBytes)
+        ) {
+          throw new ConflictException('Cannot safely transfer playback between these audiobook files.');
+        }
+        await this.repository.reconcileAudiobookProgress(tx, k, d, incoming.id);
+      }
+    }
+
     if (target.libraryId !== duplicate.libraryId || target.libraryFolderId !== duplicate.libraryFolderId) {
       await this.repository.moveBookToLibrary(tx, k, duplicate.libraryId, duplicate.libraryFolderId);
     }
@@ -206,7 +231,6 @@ export class BookConsolidationService {
       mergedByUserId: input.mergedByUserId,
     });
 
-    const incomingByPath = new Map(input.incomingFiles.map((file) => [file.absolutePath, file.fileId]));
     const taken = await this.repository.findFilesAtPaths(tx, k, [...incomingByPath.keys()]);
     for (const row of taken) {
       const survivorFileId = incomingByPath.get(row.absolutePath);

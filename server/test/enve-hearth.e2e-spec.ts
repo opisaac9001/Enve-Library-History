@@ -105,7 +105,7 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
     const empty = await ctx.app.inject({ method: 'GET', url, headers });
     expect(empty.statusCode).toBe(204);
     const manifest = (await ctx.app.inject({ method: 'GET', url: base + '/manifest', headers })).json();
-    const play = (minute: number, positionMs: number, baseRevision: number, operationId = randomUUID()) =>
+    const play = (minute: number, positionMs: number, baseRevision: number, operationId = randomUUID(), capturedAt = time(minute)) =>
       ctx.app.inject({
         method: 'PUT',
         url,
@@ -114,7 +114,7 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
           assetId: manifest.assets[0].assetId,
           positionMs,
           baseRevision,
-          capturedAt: time(minute),
+          capturedAt,
           operationId,
           manifestRevision: manifest.revision,
         },
@@ -128,5 +128,13 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
     const resume = (await home(reader))?.find((item) => item.bookId === bookId);
     expect(resume?.audioPosition).toMatchObject({ updatedAt: time(9), globalPositionMs: 5000 });
     expect(resume?.positions[0]).toMatchObject({ fileId, percentage: 12, cfi: 'epubcfi(/6/4!/4/2:2)' });
+
+    expect((await ctx.app.inject({ method: 'DELETE', url, headers })).statusCode).toBe(204);
+    expect((await play(8, 35000, 0, operationId)).statusCode).toBe(409);
+    expect((await ctx.app.inject({ method: 'GET', url, headers })).statusCode).toBe(204);
+    const afterReset = await ctx.app.inject({ method: 'GET', url: '/api/v1/reading-progress?fileId=' + fileId, headers });
+    expect(afterReset.json().items[0]).toMatchObject({ fileId, percentage: 12, text: { cfi: 'epubcfi(/6/4!/4/2:2)' } });
+    const fresh = await play(10, 3100, 0, randomUUID(), new Date().toISOString());
+    expect(fresh.json()).toMatchObject({ revision: 1, positionMs: 3100 });
   });
 });

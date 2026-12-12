@@ -1,10 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, isNotNull, isNull, lte, sql } from 'drizzle-orm';
+import { isAudioFormat } from '@bookorbit/types';
+import { and, asc, eq, gte, isNotNull, isNull, lte, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 import { DB } from '../../db';
 import * as schema from '../../db/schema';
-import { audiobookProgress, bookmarks, bookFiles } from '../../db/schema';
+import { audiobookProgress, bookmarks, bookFiles, books, koreaderProgressResets } from '../../db/schema';
 
 type Db = NodePgDatabase<typeof schema>;
 
@@ -57,12 +58,31 @@ export class AudiobookRepository {
   }
 
   async createPlaybackState(userId: number, bookId: number, values: PlaybackStateWrite) {
-    const [row] = await this.db
-      .insert(audiobookProgress)
-      .values({ userId, bookId, ...values, revision: 1 })
-      .onConflictDoNothing()
-      .returning();
-    return row ?? null;
+    return this.db.transaction(async (tx) => {
+      // The first write and a reset can race even when there is no progress row to lock.
+      await tx.execute(sql`
+        SELECT pg_advisory_xact_lock_shared(${userId}::int, ${books.libraryId})
+        FROM ${books} WHERE ${books.id} = ${bookId}
+      `);
+      const [reset] = await tx
+        .select({ resetAt: koreaderProgressResets.resetAt })
+        .from(koreaderProgressResets)
+        .where(
+          and(
+            eq(koreaderProgressResets.userId, userId),
+            eq(koreaderProgressResets.bookFileId, values.currentFileId),
+            gte(koreaderProgressResets.resetAt, values.capturedAt),
+          ),
+        )
+        .limit(1);
+      if (reset) return null;
+      const [row] = await tx
+        .insert(audiobookProgress)
+        .values({ userId, bookId, ...values, revision: 1 })
+        .onConflictDoNothing()
+        .returning();
+      return row ?? null;
+    });
   }
 
   async updatePlaybackState(userId: number, bookId: number, baseRevision: number, values: PlaybackStateWrite) {
@@ -82,7 +102,23 @@ export class AudiobookRepository {
   }
 
   async deletePlaybackState(userId: number, bookId: number) {
-    await this.db.delete(audiobookProgress).where(and(eq(audiobookProgress.userId, userId), eq(audiobookProgress.bookId, bookId)));
+    await this.db.transaction(async (tx) => {
+      await tx.execute(sql`
+        SELECT pg_advisory_xact_lock(${userId}::int, ${books.libraryId})
+        FROM ${books} WHERE ${books.id} = ${bookId}
+      `);
+      await tx.delete(audiobookProgress).where(and(eq(audiobookProgress.userId, userId), eq(audiobookProgress.bookId, bookId)));
+      const files = await tx.select({ id: bookFiles.id, format: bookFiles.format }).from(bookFiles).where(eq(bookFiles.bookId, bookId));
+      const tracks = files.filter((file) => file.format && isAudioFormat(file.format));
+      if (!tracks.length) return;
+      await tx
+        .insert(koreaderProgressResets)
+        .values(tracks.map((track) => ({ userId, bookFileId: track.id, resetAt: sql`statement_timestamp()` })))
+        .onConflictDoUpdate({
+          target: [koreaderProgressResets.userId, koreaderProgressResets.bookFileId],
+          set: { resetAt: sql`statement_timestamp()` },
+        });
+    });
   }
 
   findAudioBookmarks(userId: number, bookId: number) {

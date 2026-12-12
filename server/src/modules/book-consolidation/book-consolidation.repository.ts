@@ -583,18 +583,42 @@ export class BookConsolidationRepository {
     return after.filter((row) => previous.get(Number(row.user_id)) !== row.rating).map((row) => Number(row.user_id));
   }
 
-  async reconcileAudiobookProgress(tx: ConsolidationTx, targetBookId: number, sourceBookId: number, sourceOwnsAudio: boolean): Promise<void> {
-    if (!sourceOwnsAudio) return;
+  async lockPlaybackFileIds(tx: ConsolidationTx, bookId: number) {
+    return rowsOf<{ current_file_id: number }>(
+      await tx.execute(sql`
+        select distinct current_file_id from (
+          select current_file_id from audiobook_progress where book_id = ${bookId} order by user_id for update
+        ) locked limit 2
+      `),
+    );
+  }
+
+  async lockFirstTwoAudioTracks(tx: ConsolidationTx, bookId: number) {
+    const files = schema.bookFiles;
+    return tx
+      .select({ id: files.id, absolutePath: files.absolutePath, format: files.format, fileHash: files.fileHash, sizeBytes: files.sizeBytes })
+      .from(files)
+      .where(and(eq(files.bookId, bookId), eq(files.role, 'content'), sql`lower(${files.format}) in ${[...AUDIO_FORMAT_LIST]}`))
+      .orderBy(asc(files.id))
+      .limit(2)
+      .for('update');
+  }
+
+  async reconcileAudiobookProgress(tx: ConsolidationTx, targetBookId: number, sourceBookId: number, replacementFileId?: number): Promise<void> {
     await tx.execute(sql`
       update audiobook_progress t set
-        percentage = s.percentage, current_file_id = s.current_file_id, position_seconds = s.position_seconds,
+        percentage = s.percentage, current_file_id = ${replacementFileId ?? sql`s.current_file_id`}, position_seconds = s.position_seconds,
         captured_at = s.captured_at, revision = greatest(t.revision, s.revision) + 1,
         operation_id = null, manifest_revision = null, updated_at = now()
       from audiobook_progress s
       where t.book_id = ${targetBookId} and s.book_id = ${sourceBookId} and s.user_id = t.user_id and s.captured_at > t.captured_at
     `);
+    const replacement =
+      replacementFileId === undefined
+        ? sql``
+        : sql`current_file_id = ${replacementFileId}, revision = p.revision + 1, operation_id = null, manifest_revision = null,`;
     await tx.execute(sql`
-      update audiobook_progress p set book_id = ${targetBookId}, updated_at = now()
+      update audiobook_progress p set ${replacement} book_id = ${targetBookId}, updated_at = now()
       where p.book_id = ${sourceBookId} and not exists (select 1 from audiobook_progress t where t.book_id = ${targetBookId} and t.user_id = p.user_id)
     `);
   }
