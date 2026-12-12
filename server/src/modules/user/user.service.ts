@@ -2,7 +2,7 @@ import { BadRequestException, ConflictException, ForbiddenException, Inject, Inj
 import type { ConfigType } from '@nestjs/config';
 import { hash } from 'bcryptjs';
 import { randomBytes } from 'crypto';
-import { Permission } from '@bookorbit/types';
+import { Permission, validReadingGoal } from '@bookorbit/types';
 import type { PasswordResetLink, ProvisioningMethod, UserAttentionResponse, UserLibraryGrant, UserListSummary, UserSettings } from '@bookorbit/types';
 
 import type { RequestUser } from '../../common/types/request-user';
@@ -220,7 +220,23 @@ export class UserService {
     const touchesTimeZone = Object.prototype.hasOwnProperty.call(dto.settings, 'timezone');
     const previousSettings = touchesTimeZone ? await this.userRepo.findSettingsById(userId) : null;
 
-    const user = await this.userRepo.update(userId, { settings: dto.settings });
+    const targets = dto.settings.yearlyReadingGoals;
+    if (targets !== undefined) {
+      if (
+        !targets ||
+        typeof targets !== 'object' ||
+        Array.isArray(targets) ||
+        !Object.entries(targets).every(([year, count]) => validReadingGoal(year, count))
+      ) {
+        throw new BadRequestException('Invalid annual reading goals.');
+      }
+      if (dto.accountId !== userId || !dto.expectedYearlyGoals) throw new ConflictException('Check the signed-in account and reading goals.');
+    }
+    const user =
+      targets !== undefined
+        ? await this.userRepo.update(userId, { settings: dto.settings }, dto.expectedYearlyGoals)
+        : await this.userRepo.update(userId, { settings: dto.settings });
+    if (!user && targets !== undefined) throw new ConflictException('Reading goals changed. Review them again.');
     if (!user) throw new NotFoundException('User not found');
     this.updateAchievementEnabledCache(userId, dto.settings);
 

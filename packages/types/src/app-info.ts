@@ -203,6 +203,7 @@ export const SERVER_FEATURES = [
   "series-publication-date-sort",
   "journal-import",
   "journal-filter",
+  "yearly-reading-goals",
 ] as const;
 
 export type ServerFeature = (typeof SERVER_FEATURES)[number];

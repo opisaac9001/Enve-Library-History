@@ -2,6 +2,8 @@
 import { ref, watch } from 'vue'
 import { Flame, Users, Search, BookOpen, NotebookPen, ChartColumn, X } from '@lucide/vue'
 import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
+import { useAuth } from '@/features/auth/composables/useAuth'
+import AnnualGoal from '@/features/reading-goals/AnnualGoal.vue'
 import HearthShelf from '@/features/hearth/HearthShelf.vue'
 import { useHearth } from '@/features/hearth/useHearth'
 import ClubAgenda from '@/features/club/ClubAgenda.vue'
@@ -9,6 +11,7 @@ import MagicShelf from '@/features/magic-shelf/MagicShelf.vue'
 import { useThemeStore } from '@/stores/theme'
 import { useLegalNotices } from '@/components/legal/useLegalNotices'
 
+const { user } = useAuth()
 const theme = useThemeStore()
 const { openLegalNotices } = useLegalNotices()
 const { query, term, books, added, busy, error } = useHearth()
@@ -80,6 +83,7 @@ function clearSearch() {
     <HearthShelf :books="books" :title="term ? 'Search results' : 'Continue reading'" />
     <p v-if="busy" role="status" class="text-sm text-muted-foreground">Loading books…</p>
     <p v-else-if="term && !books.length && !error" role="status">No matches in your library.</p>
+    <AnnualGoal v-if="!term && user" :key="user.id" />
     <ClubAgenda v-if="!term" />
     <HearthShelf v-if="!term" :books="added" title="Recently added" compact />
     <div
@@ -99,7 +103,15 @@ function clearSearch() {
     <details class="rounded-xl border border-border bg-card p-4 text-sm">
       <summary class="cursor-pointer font-semibold">Connect Enve Book Player</summary>
       <p class="mt-3 text-muted-foreground">
-        In Enve Book Player choose the BookOrbit provider. Use your library account and a server address your phone can reach.
+        Use your library account and a server address your phone can reach. See the
+        <a
+          class="font-medium text-primary hover:underline"
+          href="https://github.com/opisaac9001/Enve-Library#connect-enve-book-player"
+          target="_blank"
+          rel="noopener noreferrer"
+          >connection guide</a
+        >
+        for the provider to select in Enve Book Player.
       </p>
       <p class="mt-2 break-all font-medium">{{ here }}</p>
       <div class="mt-3 flex flex-wrap gap-x-5 gap-y-3 font-medium text-primary">

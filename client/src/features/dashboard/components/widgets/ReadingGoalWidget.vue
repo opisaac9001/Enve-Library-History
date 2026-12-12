@@ -6,9 +6,11 @@ import { ArrowRight, Target, Pencil } from '@lucide/vue'
 
 import { useChartTokens } from '@/composables/useChartTokens'
 import { useReadingGoalWidget } from '../../composables/useReadingGoalWidget'
+import { useAnnualGoals } from '@/features/reading-goals/useAnnualGoals'
 import { useDashboardWidgets } from '../../composables/useDashboardWidgets'
 
 const { data, loading, error, refresh } = useReadingGoalWidget()
+const { goals, save, error: goalError } = useAnnualGoals()
 const { readingGoal, saveReadingGoal } = useDashboardWidgets()
 const { t } = useI18n()
 const chartTokens = useChartTokens()
@@ -69,16 +71,19 @@ watchEffect(() => {
 })
 
 function handleStartEditing() {
-  goalInput.value = String(readingGoal.value ?? 12)
+  goalInput.value = String(data.value?.goalBooks ?? readingGoal.value ?? 12)
   editing.value = true
 }
 
 async function handleSaveGoal() {
-  const parsed = parseInt(goalInput.value, 10)
-  if (isNaN(parsed) || parsed < 1 || parsed > 999) return
+  const parsed = Number(goalInput.value)
+  if (!Number.isInteger(parsed) || parsed < 1 || parsed > 1000) return
   saving.value = true
   try {
-    await saveReadingGoal(parsed)
+    const year = data.value?.year
+    if (year && goals.value[year]) {
+      if (!(await save({ [year]: parsed }))) return
+    } else await saveReadingGoal(parsed)
     editing.value = false
     await refresh()
   } finally {
@@ -124,12 +129,15 @@ function handleCancelEdit() {
     <!-- Editing goal -->
     <template v-else-if="editing">
       <div class="flex flex-1 flex-col items-center justify-center gap-2">
-        <label class="text-xs text-muted-foreground">{{ t('dashboard.widgets.readingGoal.booksPerYear') }}</label>
+        <label class="text-xs text-muted-foreground">{{
+          data && goals[data.year] ? 'Books in ' + data.year : t('dashboard.widgets.readingGoal.booksPerYear')
+        }}</label>
+        <p v-if="goalError" role="alert" class="text-xs">{{ goalError }}</p>
         <input
           v-model="goalInput"
           type="number"
           min="1"
-          max="999"
+          max="1000"
           class="h-8 w-20 rounded-md border border-input bg-background px-2 text-center text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
         />
         <div class="flex gap-1.5">

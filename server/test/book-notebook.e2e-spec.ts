@@ -584,6 +584,38 @@ describe('Book notebook (e2e)', { timeout: 120_000 }, () => {
       expect((await call(outsider, 'POST', base + '/import', { ...source, accountId: outsider.userId, apply: true })).statusCode).toBe(404);
     });
 
+    it('keeps annual targets private, rejects stale edits and preserves the dashboard default', async () => {
+      const reader = await createUserAndLogin(ctx);
+      await grantLibraryAccess(ctx, reader.userId, library.libraryId, 'viewer');
+      const url = '/users/me/settings';
+      const goal = async () => (await call(reader, 'GET', '/dashboard/widgets/reading-goal')).json();
+      const year = (await goal()).year;
+      const history = async () => (await call(reader, 'GET', '/reading-history/summary?year=' + (year - 1))).json().goal;
+      const stats = async () => (await call(reader, 'GET', '/user-statistics/reading-year?period=' + (year - 1))).json().goalBooks;
+      expect((await call(reader, 'PATCH', url, { settings: { dashboardConfig: { readingGoal: 12 } } })).statusCode).toBe(200);
+      expect(await history()).toMatchObject({ target: 12 });
+      expect(await stats()).toBe(12);
+      const annual = { [year - 1]: 24, [year]: 52 };
+      const changes = { accountId: reader.userId, expectedYearlyGoals: {}, settings: { yearlyReadingGoals: annual } };
+      expect((await call(peer, 'PATCH', url, changes)).statusCode).toBe(409);
+      for (const invalid of [null, [], { before: 3 }, { [year]: 1001 }, { [year]: 0 }, { [year]: 1.5 }]) {
+        expect((await call(reader, 'PATCH', url, { ...changes, settings: { yearlyReadingGoals: invalid } })).statusCode).toBe(400);
+      }
+      const results = await Promise.all([call(reader, 'PATCH', url, changes), call(reader, 'PATCH', url, changes)]);
+      expect(results.map((r) => r.statusCode).sort()).toEqual([200, 409]);
+      expect(await goal()).toMatchObject({ goalBooks: 52, completedBooks: 0 });
+      expect(await history()).toMatchObject({ target: 24, reached: 0 });
+      expect(await stats()).toBe(24);
+      expect((await call(reader, 'PATCH', url, { settings: { dashboardConfig: { readingGoal: 30 } } })).statusCode).toBe(200);
+      expect((await goal()).goalBooks).toBe(52);
+      expect(
+        (await call(reader, 'PATCH', url, { ...changes, expectedYearlyGoals: annual, settings: { yearlyReadingGoals: { [year - 1]: 24 } } }))
+          .statusCode,
+      ).toBe(200);
+      expect((await goal()).goalBooks).toBe(30);
+      expect(await stats()).toBe(24);
+    });
+
     it('deduplicates concurrent Markdown imports without dropping repeated passages', async () => {
       const reader = await createUserAndLogin(ctx);
       await grantLibraryAccess(ctx, reader.userId, library.libraryId, 'viewer');

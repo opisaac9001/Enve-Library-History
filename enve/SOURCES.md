@@ -28,7 +28,7 @@ The web reader uses the Readium TypeScript Toolkit with Navigator 2.19.1 and Sha
 
 ## Notebook imports
 
-Enve Library reads the [Markdown notebook export](../grimmory/frontend/src/app/features/notebook/components/notebook/notebook.component.ts) and [Book Club journal export](../book-club/src/journal.mjs). The [importer](../client/src/features/notebook/transfer/) converts selected entries into the signed-in reader’s private journal. The [server](../server/src/modules/book-journal/) checks book access and recognizes repeat imports within that account.
+Enve Library reads the [Markdown notebook export](../grimmory/frontend/src/app/features/notebook/components/notebook/notebook.component.ts) and [Book Club journal export](../book-club/src/journal.mjs). The [importer](../client/src/features/notebook/transfer/) converts selected entries into the signed-in reader’s private journal. The [server](../server/src/modules/book-journal/) checks book access and recognizes repeat imports within that account. Readers can also [import yearly goals](../client/src/features/reading-goals/) separately from Book Club exports. Hearth, the dashboard, history and statistics use the library’s own reading records.
 
 ## Corresponding source
 

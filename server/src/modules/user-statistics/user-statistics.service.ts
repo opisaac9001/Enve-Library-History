@@ -45,7 +45,13 @@ import type {
   UserStatisticsSummary,
   WhereYouStopResponse,
 } from '@bookorbit/types';
-import { ACTIVITY_MEDIA_BUCKETS, READING_SESSION_SOURCE_BUCKETS, emptySourceBucketRecord, toReadingSessionSourceBucket } from '@bookorbit/types';
+import {
+  annualReadingTarget,
+  ACTIVITY_MEDIA_BUCKETS,
+  READING_SESSION_SOURCE_BUCKETS,
+  emptySourceBucketRecord,
+  toReadingSessionSourceBucket,
+} from '@bookorbit/types';
 
 import type { RequestUser } from '../../common/types/request-user';
 import { StatsCache } from '../../common/cache/stats-cache';
@@ -277,9 +283,8 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
     return { currentStreak, longestStreak };
   }
 
-  /** The dashboard's reading goal in books a year, or null when none is set. */
-  private readingGoalBooks(user: RequestUser): number | null {
-    const value = (user.settings?.dashboardConfig as { readingGoal?: unknown } | undefined)?.readingGoal;
+  private readingGoalBooks(user: RequestUser, year: string | number): number | null {
+    const value = annualReadingTarget(user.settings, year) ?? (user.settings?.dashboardConfig as { readingGoal?: unknown } | undefined)?.readingGoal;
     return typeof value === 'number' && Number.isFinite(value) && value > 0 ? Math.round(value) : null;
   }
 
@@ -302,7 +307,9 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
     const timeZone = resolveTimeZone(user.settings?.timezone, 'UTC');
     const today = toDateKeyInTimeZone(new Date(), timeZone);
     const year = Number(today.slice(0, 4));
+    const goalBooks = this.readingGoalBooks(user, year);
     const key = this.buildUserCacheKey('activity-overview', user, {
+      goal: goalBooks ?? 0,
       libraries: this.normalizeLibraryIds(query.libraryIds),
       timeZone,
       today,
@@ -377,7 +384,6 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
       }
 
       let completedBooks = 0;
-      const goalBooks = this.readingGoalBooks(user);
       const goalPoints = Array.from({ length: 12 }, (_, index) => {
         const month = index + 1;
         completedBooks += completionByMonth.get(`${year}-${month}`) ?? 0;
@@ -936,7 +942,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
 
   async getReadingYear(user: RequestUser, query: ReadingStatsQueryDto): Promise<ReadingYearResponse> {
     const period = this.readingStatsPeriod(user, query);
-    const goalBooks = this.readingGoalBooks(user);
+    const goalBooks = this.readingGoalBooks(user, period.key);
     const currentYear = Number(period.today.slice(0, 4));
 
     return this.cachedReadingStats('reading-year', user, query, { ...this.periodCacheParams(period), goal: goalBooks ?? 0 }, async (libraryIds) => {
@@ -1113,7 +1119,7 @@ export class UserStatisticsService implements OnModuleInit, OnModuleDestroy {
 
   async getFinishedBooks(user: RequestUser, query: ReadingStatsQueryDto): Promise<FinishedBooksResponse> {
     const period = this.readingStatsPeriod(user, query);
-    const goalBooks = this.readingGoalBooks(user);
+    const goalBooks = this.readingGoalBooks(user, period.key);
 
     return this.cachedReadingStats('finished-books', user, query, { ...this.periodCacheParams(period), goal: goalBooks ?? 0 }, async (libraryIds) => {
       const [rows, months] = await Promise.all([

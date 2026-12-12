@@ -117,6 +117,20 @@ export interface DashboardConfig {
   libraryIds?: number[];
 }
 
+export function validReadingGoal(year: string, target: unknown): target is number {
+  return /^\d{4}$/.test(year) && Number(year) >= 1970 && typeof target === "number" && Number.isInteger(target) && target >= 1 && target <= 1000;
+}
+
+export function annualReadingTarget(
+  settings: { yearlyReadingGoals?: unknown } | Record<string, unknown> | undefined,
+  year: string | number,
+): number | undefined {
+  const values = settings?.yearlyReadingGoals;
+  if (!values || typeof values !== "object" || Array.isArray(values)) return undefined;
+  const target = (values as Record<string, unknown>)[String(year)];
+  return validReadingGoal(String(year), target) ? target : undefined;
+}
+
 export interface ReadingGoalWidgetData {
   goalBooks: number | null;
   completedBooks: number;

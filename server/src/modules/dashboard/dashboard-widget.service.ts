@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import { DEFAULT_LOCALE, type Locale } from '@bookorbit/types';
+import { annualReadingTarget, DEFAULT_LOCALE, type Locale } from '@bookorbit/types';
 
 import type {
   CurrentlyReadingWidgetData,
@@ -151,8 +151,8 @@ export class DashboardWidgetService implements OnModuleInit, OnModuleDestroy {
 
   async getReadingGoal(user: RequestUser): Promise<ReadingGoalWidgetData> {
     const settings = user.settings as UserSettings | undefined;
-    const goalBooks = settings?.dashboardConfig?.readingGoal ?? null;
     const { year } = this.readerClock(user);
+    const goalBooks = annualReadingTarget(settings, year) ?? settings?.dashboardConfig?.readingGoal ?? null;
 
     const accessibleLibraryIds = await this.getLibraryIds(user, 'stats');
     // Keyed by the local year alone: attempt end dates are already local days, so the zone only

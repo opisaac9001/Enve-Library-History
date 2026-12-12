@@ -2,7 +2,7 @@ import { LibraryScopeService } from '../../common/library-scope/library-scope.se
 import { visibleIdsOrAllForPlace } from '../../common/library-visibility/library-visibility';
 import { BadRequestException, Injectable, Logger, NotFoundException, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import type { CawpileRating, ReadingHistoryMarks, ReadingHistoryPage, ReadingHistoryRatingResponse, ReadingHistorySummary } from '@bookorbit/types';
-import { cawpileScore, cawpileStars } from '@bookorbit/types';
+import { annualReadingTarget, cawpileScore, cawpileStars } from '@bookorbit/types';
 
 import { StatsCache } from '../../common/cache/stats-cache';
 import { cawpileRating, type CawpileInput } from '../../common/utils/cawpile.utils';
@@ -92,8 +92,11 @@ export class ReadingHistoryService implements OnModuleInit, OnModuleDestroy {
     const scope = await this.scope(user);
     const period = this.period(query);
     const libraryKey = scope.libraryIds === null ? 'all' : [...scope.libraryIds].sort((a, b) => a - b).join(',');
-    const key = `${scope.timeZone}:${libraryKey}:${query.year ?? 'all'}:${query.quarter ?? '-'}`;
-    return this.summaryCache.get(`${user.id}:`, principalCacheKey(user, key), () => this.loadSummary(user, scope, period, query));
+    const target = Number(
+      annualReadingTarget(user.settings, query.year ?? '') ?? (user.settings?.dashboardConfig as { readingGoal?: unknown } | undefined)?.readingGoal,
+    );
+    const key = `${scope.timeZone}:${libraryKey}:${query.year ?? 'all'}:${query.quarter ?? '-'}:${target}`;
+    return this.summaryCache.get(`${user.id}:`, principalCacheKey(user, key), () => this.loadSummary(user, scope, period, query, target));
   }
 
   private async loadSummary(
@@ -101,6 +104,7 @@ export class ReadingHistoryService implements OnModuleInit, OnModuleDestroy {
     scope: ReadingHistoryScope,
     period: ReadingHistoryPeriod,
     query: ReadingHistoryPeriodQueryDto,
+    target: number,
   ): Promise<ReadingHistorySummary> {
     const event = 'reading_history.summary';
     const startedAt = Date.now();
@@ -131,7 +135,6 @@ export class ReadingHistoryService implements OnModuleInit, OnModuleDestroy {
         }
       }
 
-      const target = Number((user.settings?.dashboardConfig as { readingGoal?: unknown } | undefined)?.readingGoal);
       let goal: ReadingHistorySummary['goal'] = null;
       if (yearPeriod && Number.isInteger(target) && target > 0) {
         const reached = query.quarter == null ? totals.reads : (years.years.find((row) => row.year === query.year)?.reads ?? 0);

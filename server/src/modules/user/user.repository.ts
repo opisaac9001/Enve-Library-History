@@ -463,23 +463,34 @@ export class UserRepository {
       .limit(5);
   }
 
-  async update(id: number, data: Partial<Pick<typeof schema.users.$inferInsert, 'name' | 'email' | 'active' | 'settings' | 'seeOwnRequestedBooks'>>) {
+  async update(
+    id: number,
+    data: Partial<Pick<typeof schema.users.$inferInsert, 'name' | 'email' | 'active' | 'settings' | 'seeOwnRequestedBooks'>>,
+    expectedYearlyGoals?: Record<string, number>,
+  ) {
     const { settings, ...rest } = data;
     const setData: Record<string, unknown> = { ...rest, updatedAt: new Date() };
     if (settings !== undefined) {
       setData.settings = sql`${schema.users.settings} || ${JSON.stringify(settings)}::jsonb`;
     }
-    const [user] = await this.db.update(schema.users).set(setData).where(eq(schema.users.id, id)).returning({
-      id: schema.users.id,
-      username: schema.users.username,
-      name: schema.users.name,
-      email: schema.users.email,
-      active: schema.users.active,
-      isDefaultPassword: schema.users.isDefaultPassword,
-      settings: schema.users.settings,
-      createdAt: schema.users.createdAt,
-      updatedAt: schema.users.updatedAt,
-    });
+    const unchanged = expectedYearlyGoals
+      ? sql`coalesce(${schema.users.settings} -> 'yearlyReadingGoals', '{}'::jsonb) = ${JSON.stringify(expectedYearlyGoals)}::jsonb`
+      : undefined;
+    const [user] = await this.db
+      .update(schema.users)
+      .set(setData)
+      .where(and(eq(schema.users.id, id), unchanged))
+      .returning({
+        id: schema.users.id,
+        username: schema.users.username,
+        name: schema.users.name,
+        email: schema.users.email,
+        active: schema.users.active,
+        isDefaultPassword: schema.users.isDefaultPassword,
+        settings: schema.users.settings,
+        createdAt: schema.users.createdAt,
+        updatedAt: schema.users.updatedAt,
+      });
     return user;
   }
 

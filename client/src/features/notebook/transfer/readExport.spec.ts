@@ -84,3 +84,23 @@ describe('Private journal exports', () => {
     expect(() => parseJournalExport(source)).toThrow(reason)
   })
 })
+
+describe('Book Club reading goals', () => {
+  function journal(goals: unknown[], entries: unknown[] = []) {
+    return JSON.stringify({ format: 'enve-book-club-journal', version: 1, entries, goals })
+  }
+  it('allows goals without journal entries and keeps goal data separate from notes', () => {
+    const goals = [
+      { year: 2025, targetBooks: 1 },
+      { year: 2026, targetBooks: 1000, updatedAt: 99 },
+    ]
+    expect(parseJournalExport(journal(goals))).toMatchObject({ count: 0, books: [], goals: { 2025: 1, 2026: 1000 } })
+    expect(parseJournalExport(journal(goals, [entry]))).toMatchObject({ count: 1, goals: { 2025: 1, 2026: 1000 } })
+  })
+  it('rejects ambiguous goals and invalid targets', () => {
+    const item = { year: 2025, targetBooks: 5 }
+    for (const goals of [[item, item], [{ ...item, year: 0 }], [{ ...item, targetBooks: 1001 }], [{ ...item, targetBooks: 0.5 }]]) {
+      expect(() => parseJournalExport(journal(goals))).toThrow('Check the years')
+    }
+  })
+})

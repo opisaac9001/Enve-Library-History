@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { JOURNAL_IMPORT_BATCH } from '@bookorbit/types'
 import { ArrowLeft, ArrowRight, BookOpen, Check, FileUp, LockKeyhole, Search } from '@lucide/vue'
 import AnnotationBookThumb from '@/features/annotations/components/AnnotationBookThumb.vue'
+import GoalImport from '@/features/reading-goals/GoalImport.vue'
 import { useJournalTransfer } from './useJournalTransfer'
 const props = defineProps<{ accountId: number }>()
 const emit = defineEmits<{ close: [] }>()
@@ -42,6 +43,10 @@ const {
   changeEdition,
   search,
 } = useJournalTransfer(props.accountId)
+const savingGoals = ref(false)
+function goalStatus(value: boolean) {
+  savingGoals.value = value
+}
 const result = computed(() => imported.value ?? checked.value)
 const start = computed(() => previewPage.value * pageSize)
 const pill =
@@ -56,7 +61,7 @@ function close() {
   <section class="hearth-card min-w-0 space-y-5 rounded-2xl border border-border bg-card p-4 sm:p-6" aria-label="Import notes">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <h2 class="flex items-center gap-2 font-serif text-2xl font-semibold"><FileUp class="text-primary" :size="22" />Import notes</h2>
-      <button :class="pill" :disabled="busy" @click="close"><ArrowLeft :size="16" />Back to notebook</button>
+      <button :class="pill" :disabled="busy || savingGoals" @click="close"><ArrowLeft :size="16" />Back to notebook</button>
     </div>
     <p class="flex items-start gap-2 text-sm text-muted-foreground">
       <LockKeyhole :size="16" class="mt-0.5 shrink-0" />Only you can see these entries. Your file stays in this tab. Checking sends the selected notes
@@ -65,7 +70,10 @@ function close() {
     <template v-if="!file">
       <div class="space-y-2 rounded-xl border border-dashed border-input p-5 text-sm">
         <h3 class="font-semibold">Choose an export</h3>
-        <p>Open <strong>journal.json</strong> from Enve Book Club or <strong>notebook-export.md</strong> from a Markdown notebook export.</p>
+        <p>
+          Open <strong>journal.json</strong> from Enve Book Club to review your notes and yearly goals, or choose
+          <strong>notebook-export.md</strong> from a Markdown notebook export.
+        </p>
         <p class="text-muted-foreground">Up to 8 MB and 20,000 entries. Passages become journal quotes. Your reading position stays where it is.</p>
         <input
           aria-label="Journal export"
@@ -77,7 +85,14 @@ function close() {
         />
       </div>
     </template>
-    <template v-else-if="current">
+    <GoalImport v-if="file?.goals" :incoming="file.goals" :disabled="busy" @saving="goalStatus" />
+    <template v-if="file && !current">
+      <p class="text-sm text-muted-foreground">
+        No journal entries to import.<span v-if="file.skipped"> {{ file.skipped }} skipped.</span>
+      </p>
+      <button :class="pill" :disabled="savingGoals" @click="reset">Choose a different file</button>
+    </template>
+    <template v-if="file && current">
       <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
         <div>
           <p class="text-xs font-semibold tracking-wider text-primary uppercase">
@@ -212,7 +227,7 @@ function close() {
           Import {{ checked.fresh }} {{ checked.fresh === 1 ? 'entry' : 'entries' }}
         </button>
         <button v-if="result && index + 1 < file.books.length" :class="pill" :disabled="busy" @click="next">Continue to next book</button>
-        <button class="min-h-11 text-sm font-medium text-muted-foreground hover:underline" :disabled="busy" @click="reset">
+        <button class="min-h-11 text-sm font-medium text-muted-foreground hover:underline" :disabled="busy || savingGoals" @click="reset">
           Choose a different file
         </button>
       </div>

@@ -43,11 +43,17 @@ Save a passage and a thought from the EPUB reader, a book page or a club discuss
 
 [Notebook on a phone](enve/screenshots/NotebookPhone.png) · [Writing a private entry](enve/screenshots/Composing.png) · [Editing and restoring entries](enve/GUIDE.md#my-notebook)
 
-### Bring your notes with you
+### Bring your notes and goals with you
 
 [Import a Book Club journal or Markdown notebook](enve/GUIDE.md#import-notes). Pick the right edition, review your notes and see which entries are already there before saving. On Hearth, choose **Books I’ve written about** to keep a private shelf of books with journal entries.
 
 [Preview an import](enve/screenshots/JournalImport.png) · [Import on a phone](enve/screenshots/MarkdownPhone.png) · [See the journal shelf](enve/screenshots/JournalShelf.png)
+
+Set a reading goal on Hearth or [bring your annual targets over from Book Club](enve/GUIDE.md#reading-goals). Pick the years you want to keep. Open the finished count to see the books behind it.
+
+[![Hearth showing six books finished toward a goal of ten](enve/screenshots/HearthGoal.png)](enve/screenshots/HearthGoal.png)
+
+[Choose goals to import](enve/screenshots/GoalImport.png) · [Edit a goal on a phone](enve/screenshots/GoalPhone.png)
 
 ## Quick start
 

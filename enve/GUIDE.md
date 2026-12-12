@@ -32,10 +32,10 @@ Choose **Edit entry** to change the text. To remove an entry, choose **Move to t
 
 Before retiring an old server, export each reader’s notes from their own account. Keep the original files somewhere private. Each file can contain up to 20,000 entries and must be 8 MB or smaller.
 
-| Where to export                                                                                                      | What comes across                                                                                                                                                                                                          |
-| -------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| In Enve Book Club, choose **Export my journal** and keep the version 1 `journal.json`.                               | Journal text, title, passage, location and entry date. A star marks favorites in the text. Dates use noon UTC, with future timestamps limited to the time of import. Goals and club activity stay in the original service. |
-| In the previous notebook, choose **Export** and keep `notebook-export.md` with its original headings and separators. | Notes, quoted passages and chapter headings. The export lacks timestamps and precise locations, so Enve Library dates these entries at import and saves passages as journal quotes. Empty bookmarks are skipped.           |
+| Where to export                                                                                                      | What comes across                                                                                                                                                                                                                                                           |
+| -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| In Enve Book Club, choose **Export my journal** and keep the version 1 `journal.json`.                               | Journal text, title, passage, location and entry date. A star marks favorites in the text. Dates use noon UTC, with future timestamps limited to the time of import. You can select [annual goals](#reading-goals) separately. Club activity stays in the original service. |
+| In the previous notebook, choose **Export** and keep `notebook-export.md` with its original headings and separators. | Notes, quoted passages and chapter headings. The export lacks timestamps and precise locations, so Enve Library dates these entries at import and saves passages as journal quotes. Empty bookmarks are skipped.                                                            |
 
 1. Sign in to your Enve Library account. Open **My notebook → Import notes** and choose the file. The browser reads it locally and searches your library for the current title. Check the skipped count for invalid, oversized or empty entries and repeated IDs.
 2. Review one group at a time. All entries in the group start selected, including those on later pages. Deselect any you want to leave out. Choose the matching edition by cover, author, year or format. For an entry without a book, search for a title yourself or skip it.
@@ -47,6 +47,18 @@ Before retiring an old server, export each reader’s notes from their own accou
 Imports leave your edits, trashed entries and earlier edition choices intact. Book Club entries are recognized by ID. Markdown has no entry IDs, so the importer compares the original title, chapter, passage, note and occurrence number. Editing the Markdown file can create new entries. Check your selection carefully for books that share a title.
 
 [Phone preview](screenshots/MarkdownPhone.png) · [Edit or restore a note](#my-notebook)
+
+## Reading goals
+
+On Hearth, open **Set a goal** or **Manage goals**. Choose a year and enter a target of 1 to 1,000 books. Open the finished count to see your reading history for the year. The progress bar counts finishes recorded in Enve Library using the same library scope as the dashboard.
+
+To bring over Book Club goals, open **My notebook → Import notes** and choose `journal.json`. You can use a file with only goals. Select the years to keep, review any targets they will replace and choose **Save selected goals**. Nothing is selected automatically. You can import the notes separately. The export includes targets and journal entries. It does not include the books you finished.
+
+[![Choosing which yearly goals to save](screenshots/GoalImport.png)](screenshots/GoalImport.png)
+
+A goal saved for a particular year overrides the dashboard default for that year, even if both numbers match today. Changing the default affects every year without its own goal. Select **Use default** to follow the default again or **Remove goal** if you have no default. The dashboard widget edits this year’s goal when it has one and the default otherwise.
+
+[Progress on Hearth](screenshots/HearthGoal.png) · [Year selector on a phone](screenshots/GoalPhone.png)
 
 ## Magic shelves
 
@@ -81,7 +93,7 @@ The default Compose project still uses `library-data` and `postgres-data`. Keep 
 1. Before updating, save your old revision, `.env` and configuration, then back up the main library, both legacy services, their databases and hosted copies. Have each reader [export their notes](#import-notes) before you stop the old stack from its original checkout. Keep the volumes.
 2. Update to the new version and run `./enve/start`. Check the original book count and sign in with the main library account. Only the library and PostgreSQL should be running for this project.
 3. Add any missing media folders. Scanning indexes files but cannot recover reading history. For an existing secondary catalog, use the migration settings with a copy of the source database, review user and file mappings and inspect the migration plan before applying it. Import Magic Shelf rules separately.
-4. Create native clubs and invite existing library accounts. Each reader can now [import their notes](#import-notes). Standalone club history, goals, polls, meetings and hosted books remain in the old service’s storage. Keep the [standalone software](../book-club/README.md) and backups available if you need these records. The [previous preview](https://github.com/opisaac9001/Enve-Library/tree/98bb60019a38b49e5cfc1679376e0c5fa9440758) documents its original setup.
+4. Create native clubs and invite existing library accounts. Each reader can now [import their notes](#import-notes) and [annual targets](#reading-goals). Standalone club history, polls, meetings and hosted books remain in the old service’s storage. Keep the [standalone software](../book-club/README.md) and backups available if you need these records. The [previous preview](https://github.com/opisaac9001/Enve-Library/tree/98bb60019a38b49e5cfc1679376e0c5fa9440758) documents its original setup.
 
 For troubleshooting, inspect `docker compose ps` and `docker compose logs --tail=100 library postgres`. Remove private data and credentials before sharing logs.
 

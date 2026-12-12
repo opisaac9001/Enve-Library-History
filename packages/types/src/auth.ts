@@ -57,6 +57,7 @@ export interface UserSettings {
   };
   notificationPreferences?: import("./notification").NotificationPreferences;
   seriesCollapsePreferences?: import("./series-collapse").SeriesCollapsePreferences;
+  yearlyReadingGoals?: Record<string, number>;
   dashboardConfig?: import("./dashboard").DashboardConfig;
   /** Separate from dashboardConfig so legacy clients replacing it preserve shelf preferences. */
   dashboardShelfConfig?: import("./dashboard").DashboardShelfConfig;

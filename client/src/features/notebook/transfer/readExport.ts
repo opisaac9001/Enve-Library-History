@@ -1,4 +1,5 @@
 import {
+  validReadingGoal,
   BOOK_JOURNAL_BODY_MAX_LENGTH,
   BOOK_JOURNAL_CHAPTER_TITLE_MAX_LENGTH,
   BOOK_JOURNAL_QUOTE_MAX_LENGTH,
@@ -18,6 +19,7 @@ export interface JournalFile {
   books: SourceBook[]
   count: number
   skipped: number
+  goals?: Record<string, number>
 }
 const maxEntries = 20000
 const tooMany = 'Choose an export with at most 20,000 entries.'
@@ -50,6 +52,16 @@ function readClub(data: unknown): JournalFile {
   if (!record(data) || data.format !== 'enve-book-club-journal' || data.version !== 1 || !Array.isArray(data.entries)) throw new Error(invalid)
   if (data.entries.length > maxEntries) throw new Error(tooMany)
   const file: JournalFile = { source: 'club', books: [], count: 0, skipped: 0 }
+  if (data.goals != null) {
+    if (!Array.isArray(data.goals)) throw new Error(invalid)
+    const goals: Record<string, number> = {}
+    for (const item of data.goals) {
+      if (!record(item) || typeof item.year !== 'number' || !validReadingGoal(String(item.year), item.targetBooks) || goals[item.year] != null)
+        throw new Error('Check the years and reading goals in your original journal export.')
+      goals[item.year] = item.targetBooks
+    }
+    if (data.goals.length) file.goals = goals
+  }
   const groups = new Map<string, SourceBook>()
   const seen = new Set<string>()
   for (const row of data.entries) {
@@ -163,6 +175,6 @@ export function parseJournalExport(raw: string): JournalFile {
     }
     file = readClub(value)
   } else file = readMarkdown(content)
-  if (!file.count) throw new Error('No readable journal entries were found. Check the export and try again.')
+  if (!file.count && !file.goals) throw new Error('No readable journal entries were found. Check the export and try again.')
   return file
 }
