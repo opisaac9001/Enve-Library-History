@@ -3,17 +3,13 @@ import BookClubDrawer from '@/features/club/BookClubDrawer.vue'
 import { computed, defineAsyncComponent, nextTick, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { formatDate as formatLocaleDate, formatNumber } from '@/i18n/formatters'
-import { formatBytes as formatFileSize } from '@/lib/formatting'
 import { useRouter } from 'vue-router'
 import {
-  BookOpen,
   Check,
   ChevronDown,
   Combine,
   Crown,
-  Eye,
   Library,
-  Headphones,
   Link2,
   Lock,
   MoreVertical,
@@ -42,15 +38,7 @@ import { readStatusLabel } from '@/features/book/lib/read-status-label'
 import { getProviderColor, providerShortLabel } from '@/lib/provider-colors'
 import { useCoverVersions } from '@/features/book/composables/useCoverVersions'
 import { useBookCoverAspectRatio } from '@/features/book/composables/useBookCoverAspectRatio'
-import {
-  FORMAT_TO_GROUP,
-  getPrimaryBookFile,
-  Permission,
-  READER_OPENABLE_FORMATS,
-  READ_STATUSES,
-  isComicFormat,
-  showsFirstPublished,
-} from '@bookorbit/types'
+import { FORMAT_TO_GROUP, getPrimaryBookFile, Permission, READ_STATUSES, isComicFormat, showsFirstPublished } from '@bookorbit/types'
 import type {
   BookDetail,
   BookKoboState,
@@ -74,7 +62,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { api } from '@/lib/api'
-import { clearReadingProgress, fetchBookProgress } from '@/lib/reading-progress'
+import { clearReadingProgress, type FlatReadingProgress } from '@/lib/reading-progress'
 import { useAuth } from '@/features/auth/composables/useAuth'
 import { usePermissions } from '@/features/auth/composables/usePermissions'
 import { useLibraryPermissions } from '@/features/library/composables/useLibraryPermissions'
@@ -105,7 +93,9 @@ import { useDisplaySettings } from '@/composables/useDisplaySettings'
 import HardcoverBookSyncGridItem from '@/features/hardcover/components/HardcoverBookSyncGridItem.vue'
 import StorygraphBookSyncGridItem from '@/features/storygraph/components/StorygraphBookSyncGridItem.vue'
 import BookEditionsCard, { type EditionProgress } from '@/features/book/components/detail/details/BookEditionsCard.vue'
-import HeroReadingProgress from '@/features/book/components/detail/details/HeroReadingProgress.vue'
+import BookResumeActions from '../details/BookResumeActions.vue'
+import { useBookPositions } from '@/features/book/composables/useBookPositions'
+import { playbackUrl } from '@/features/listening/listeningSync'
 import BookReadingActivityCard from '@/features/book/components/detail/details/BookReadingActivityCard.vue'
 import ReadAloudSyncMeter from '@/features/book/components/detail/details/ReadAloudSyncMeter.vue'
 import StoryGuideCard from '@/features/story-guide/components/StoryGuideCard.vue'
@@ -119,20 +109,6 @@ import ReadAloudInviteChip from '@/features/read-aloud/components/ReadAloudInvit
 import ReadAloudSparkles from '@/features/read-aloud/components/ReadAloudSparkles.vue'
 import { useReadAloudInvite } from '@/features/read-aloud/composables/useReadAloudInvite'
 import { seriesNameWithPosition } from '@/features/series/lib/series-unit-label'
-
-type FileProgress = {
-  percentage: number
-  cfi: string | null
-  pageNumber: number | null
-  positionSeconds: number | null
-  mediaOverlayFragment: string | null
-  mediaOverlaySectionIndex: number | null
-  updatedAt: string | null
-}
-
-type FileProgressRow = FileProgress & {
-  fileId: number
-}
 
 type CollectionMembership = {
   id: number
@@ -177,8 +153,6 @@ const linkExcludedIds = computed(() => linkedBooks.value.map((book) => book.book
 const scoreBreakdownOpen = ref(false)
 const moreMenuOpen = ref(false)
 const mobileMoreMenuOpen = ref(false)
-const readMenuOpen = ref(false)
-const mobileReadMenuOpen = ref(false)
 const showSendDialog = ref(false)
 const personalReviewOpen = ref(false)
 const personalReviewHeadingId = useId()
@@ -217,6 +191,26 @@ const coverFailed = ref(false)
 const coverImageRatio = ref<number | null>(null)
 const coverLightboxOpen = ref(false)
 const descriptionExpanded = ref(false)
+const synopsis = ref<HTMLElement>()
+const canExpand = ref(false)
+function measureSynopsis() {
+  const el = synopsis.value
+  canExpand.value = !!el && (el.clientHeight === 0 || el.scrollHeight > el.clientHeight + 1)
+}
+watch(synopsis, (el, _, cleanup) => {
+  if (!el) return
+  const observer = new ResizeObserver(measureSynopsis)
+  observer.observe(el)
+  measureSynopsis()
+  cleanup(() => observer.disconnect())
+})
+watch(
+  () => [props.book.id, props.book.description],
+  () => {
+    descriptionExpanded.value = false
+    void nextTick(measureSynopsis)
+  },
+)
 const genreMeasureContainer = ref<HTMLElement | null>(null)
 const genreHiddenCount = ref(0)
 const visibleGenreCount = ref(0)
@@ -380,7 +374,6 @@ const {
   resetReadingState,
 } = useResetReadingState(resetReadingStateBookId)
 
-const coverSeed = computed(() => props.book.title ?? props.book.folderPath.split('/').pop() ?? String(props.book.id))
 const coverPlaceholderTitle = computed(() => props.book.title ?? props.book.folderPath.split('/').pop() ?? null)
 const coverAuthors = computed(() => props.book.authors.map((a) => a.name))
 const hasCover = computed(() => props.book.coverSource !== null)
@@ -420,14 +413,6 @@ const isFaceAudio = computed(() => {
 })
 const isPrimaryComic = computed(() => primaryFile.value?.format != null && isComicFormat(primaryFile.value.format))
 const formatEntries = computed(() => bookFormatEntries(props.book.files, props.book.formatPriority))
-const isMultiTrackAudio = computed(() => formatEntries.value.some((entry) => entry.audio && entry.files.length > 1))
-// A multi-file audiobook opens from its first track, so it is one entry in the menu.
-const openableFiles = computed(() =>
-  formatEntries.value
-    .flatMap((entry) => (entry.audio ? entry.files.slice(0, 1) : entry.files))
-    .filter((file) => READER_OPENABLE_FORMATS.has(file.format!.toLowerCase())),
-)
-const hasMultipleFiles = computed(() => openableFiles.value.length > 1)
 const readAloudSync = ref<ReadAloudProgressSync>(props.book.readAloudSync)
 const readAloudSyncSaving = ref(false)
 const readAloudSyncError = ref<string | null>(null)
@@ -857,11 +842,9 @@ async function saveReadingDates(dates: { startedAt: string; finishedAt: string }
   }
 }
 
-const fileProgressById = ref<Record<number, FileProgress>>({})
-const audiobookProgress = ref<{ percentage: number; assetId: string; positionMs: number; capturedAt: string; revision: number } | null>(null)
+const { files: fileProgressById, audio: audiobookProgress, refresh: refreshPositions } = useBookPositions(() => props.book)
 const collections = ref<CollectionMembership[]>([])
 const koboState = ref<BookKoboState | null>(null)
-const supplementalLoading = ref(false)
 const resettingFileIds = ref<number[]>([])
 const providerIconErrors = ref<Record<string, boolean>>({})
 
@@ -892,53 +875,19 @@ const communityRatingBadges = computed(() => {
 
 const unlinkedCommunityBadges = computed(() => communityRatingBadges.value.filter((badge) => !badge.url))
 
-const fileProgressRows = computed(() =>
-  props.book.files.map((file) => ({
-    file,
-    progress: fileProgressById.value[file.id] ?? {
-      percentage: 0,
-      cfi: null,
-      pageNumber: null,
-      positionSeconds: null,
-      mediaOverlayFragment: null,
-      mediaOverlaySectionIndex: null,
-      updatedAt: null,
-    },
-  })),
-)
-
-function hasMediaOverlayProgress(progress: FileProgress): boolean {
+function hasMediaOverlayProgress(progress: FlatReadingProgress): boolean {
   return (
     (progress.positionSeconds != null && progress.positionSeconds > 0) || !!progress.mediaOverlayFragment || progress.mediaOverlaySectionIndex != null
   )
 }
 
-function effectiveFileProgressPercentage(file: BookDetail['files'][number], progress: FileProgress): number {
-  if (progress.percentage > 0) return progress.percentage
-  const duration = file.mediaOverlay?.durationSeconds
-  if (duration != null && duration > 0 && progress.positionSeconds != null && progress.positionSeconds > 0) {
-    return (progress.positionSeconds / duration) * 100
-  }
-  return progress.percentage
-}
-
-const detailProgressRows = computed(() =>
-  fileProgressRows.value
-    .map(({ file, progress }) => ({
-      file,
-      progress,
-      percentage: effectiveFileProgressPercentage(file, progress),
-    }))
-    .filter(({ progress, percentage }) => percentage > 0 || hasMediaOverlayProgress(progress)),
-)
-
-/**
- * One bar per edition: each read file's own progress, and the audiobook's playback position on the
- * audio edition. Two files of one edition keep the further of the two.
- */
 const editionProgress = computed<EditionProgress[]>(() => {
   const byKey = new Map<string, EditionProgress>()
-  for (const { file, percentage } of detailProgressRows.value) {
+  for (const file of props.book.files) {
+    const progress = fileProgressById.value[file.id]
+    if (!progress || (file.format && FORMAT_TO_GROUP[file.format] === 'audio')) continue
+    const percentage = progress.percentage || progress.narrationPercentage || 0
+    if (!percentage && !hasMediaOverlayProgress(progress)) continue
     const key = fileFormatKey(file)
     if (!key) continue
     const current = byKey.get(key)
@@ -951,13 +900,6 @@ const editionProgress = computed<EditionProgress[]>(() => {
     byKey.set(audioEntry.key, { key: audioEntry.key, percentage: audioPercentage, finished: audioPercentage >= 100, resetFileId: -props.book.id })
   }
   return [...byKey.values()]
-})
-
-/** The furthest part-read edition, shown beside the reading status. A book marked read or skimmed shows none. */
-const heroProgress = computed<number | null>(() => {
-  if (localReadStatus.value === 'read' || localReadStatus.value === 'skimmed') return null
-  const partial = editionProgress.value.filter((entry) => !entry.finished && entry.percentage > 0)
-  return partial.length ? Math.max(...partial.map((entry) => entry.percentage)) : null
 })
 
 function handleEditionReset(key: string) {
@@ -1188,7 +1130,7 @@ async function handleResetReadingState() {
   const result = await resetReadingState()
   if (!result) return
 
-  await loadSupplemental()
+  await Promise.all([loadSupplemental(), refreshPositions()])
   emit('saved', { ...props.book, readStatus: result.readStatus })
   refreshEditionProgress()
 }
@@ -1227,31 +1169,12 @@ function openEditCover() {
   router.push({ name: 'book-detail', params: { bookId: props.book.id }, query: { tab: 'edit' } })
 }
 
-function openBookWithMode(mode?: 'peek') {
-  if (!primaryFile.value) return
-  router.push({
-    name: 'reader',
-    params: { bookId: props.book.id, fileId: primaryFile.value.id },
-    query: mode === 'peek' ? { format: primaryFile.value.format ?? 'epub', mode } : { format: primaryFile.value.format ?? 'epub' },
-  })
+function openCollection() {
+  addToCollectionOpen.value = true
 }
 
-function openBook() {
-  openBookWithMode()
-}
-
-function peekBook() {
-  openBookWithMode('peek')
-}
-
-function openBookFile(file: BookDetail['files'][number], mode?: 'peek') {
-  readMenuOpen.value = false
-  mobileReadMenuOpen.value = false
-  router.push({
-    name: 'reader',
-    params: { bookId: props.book.id, fileId: file.id },
-    query: mode === 'peek' ? { format: file.format ?? 'epub', mode } : { format: file.format ?? 'epub' },
-  })
+function updateCollectionOpen(value: boolean) {
+  addToCollectionOpen.value = value
 }
 
 function isResettingFile(fileId: number | null): boolean {
@@ -1274,10 +1197,11 @@ async function handleResetFileProgress(row: EditionProgress) {
 
   setFileResetting(fileId, true)
   try {
-    const res =
-      fileId < 0 ? await api(`/api/v1/audiobooks/${props.book.id}/playback-state`, { method: 'DELETE' }) : await clearReadingProgress(fileId)
-    if (!res.ok) throw new Error('Failed to reset file progress')
-    await loadSupplemental()
+    const res = fileId < 0 ? await api(playbackUrl(props.book.id), { method: 'DELETE' }) : await clearReadingProgress(fileId)
+    if (res.ok) await refreshPositions()
+    else toast.error(t('book.detail.details.resetProgressFailed'))
+  } catch {
+    toast.error(t('book.detail.details.resetProgressFailed'))
   } finally {
     setFileResetting(fileId, false)
   }
@@ -1287,11 +1211,7 @@ let supplementalRequestId = 0
 
 async function loadSupplemental() {
   const requestId = ++supplementalRequestId
-  supplementalLoading.value = true
-  const hasAudio = props.book.files.some((f) => f.format && FORMAT_TO_GROUP[f.format] === 'audio')
   try {
-    const progressPromise = fetchBookProgress(props.book.id).catch(() => null)
-    const audioProgressPromise = hasAudio ? api(`/api/v1/audiobooks/${props.book.id}/playback-state`).catch(() => null) : Promise.resolve(null)
     const collectionsPromise = api('/api/v1/collections/membership', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1300,58 +1220,20 @@ async function loadSupplemental() {
     const koboPromise = canViewKobo.value ? api(`/api/v1/books/${props.book.id}/kobo-state`) : Promise.resolve(null)
     const koreaderProgressPromise = canViewKoreader.value ? fetchKoreaderProgress(props.book.id) : Promise.resolve()
 
-    const [fetchedProgressRows, audioProgressRes, collectionsRes, koboRes] = await Promise.all([
-      progressPromise,
-      audioProgressPromise,
-      collectionsPromise,
-      koboPromise,
+    const [fetchedCollections, kobo] = await Promise.all([
+      collectionsPromise.then<CollectionMembership[]>((res) => (res.ok ? res.json() : [])).catch(() => []),
+      koboPromise.then<BookKoboState | null>((res) => (res?.ok ? res.json() : null)).catch(() => null),
+      koreaderProgressPromise,
     ])
-    await koreaderProgressPromise
-
     if (requestId !== supplementalRequestId) return
-
-    const progressRows: FileProgressRow[] = fetchedProgressRows ?? []
-    const progressMap: Record<number, FileProgress> = {}
-    for (const row of progressRows) {
-      if (!Number.isFinite(row.fileId)) continue
-      progressMap[row.fileId] = {
-        percentage: typeof row.percentage === 'number' && Number.isFinite(row.percentage) ? row.percentage : 0,
-        cfi: row.cfi,
-        pageNumber: row.pageNumber,
-        positionSeconds: typeof row.positionSeconds === 'number' && Number.isFinite(row.positionSeconds) ? row.positionSeconds : null,
-        mediaOverlayFragment: typeof row.mediaOverlayFragment === 'string' ? row.mediaOverlayFragment : null,
-        mediaOverlaySectionIndex:
-          typeof row.mediaOverlaySectionIndex === 'number' && Number.isFinite(row.mediaOverlaySectionIndex) ? row.mediaOverlaySectionIndex : null,
-        updatedAt: row.updatedAt,
-      }
-    }
-    fileProgressById.value = progressMap
-
-    if (audioProgressRes && audioProgressRes.ok) {
-      const data = await audioProgressRes.json()
-      audiobookProgress.value = data
-        ? {
-            percentage: data.percentage,
-            assetId: data.assetId,
-            positionMs: data.positionMs,
-            capturedAt: data.capturedAt,
-            revision: data.revision,
-          }
-        : null
-    } else {
-      audiobookProgress.value = null
-    }
-
-    const fetchedCollections = collectionsRes.ok ? ((await collectionsRes.json()) as CollectionMembership[]) : []
     collections.value = fetchedCollections.filter((collection) => (collection.memberCount ?? 0) > 0)
 
     if (canViewKobo.value) {
       const fallbackSyncCollections = collections.value.filter((c) => c.syncToKobo && (c.memberCount ?? 0) > 0).map((c) => c.name)
-      if (koboRes && koboRes.ok) {
-        const data = (await koboRes.json()) as BookKoboState
+      if (kobo) {
         koboState.value = {
-          ...data,
-          syncCollections: data.syncCollections.length > 0 ? data.syncCollections : fallbackSyncCollections,
+          ...kobo,
+          syncCollections: kobo.syncCollections.length > 0 ? kobo.syncCollections : fallbackSyncCollections,
         }
       } else {
         koboState.value = {
@@ -1366,8 +1248,6 @@ async function loadSupplemental() {
     }
   } catch {
     if (requestId !== supplementalRequestId) return
-    fileProgressById.value = {}
-    audiobookProgress.value = null
     collections.value = []
     koboState.value = canViewKobo.value
       ? {
@@ -1377,8 +1257,6 @@ async function loadSupplemental() {
           snapshots: [],
         }
       : null
-  } finally {
-    if (requestId === supplementalRequestId) supplementalLoading.value = false
   }
 }
 
@@ -1393,30 +1271,25 @@ watch(
 </script>
 
 <template>
-  <div v-if="book.status === 'missing'" class="mb-6 flex items-start gap-3 rounded-md border border-amber-500/40 bg-amber-500/10 px-4 py-3">
-    <TriangleAlert class="size-4 text-amber-500 shrink-0 mt-0.5" />
+  <div v-if="book.status === 'missing'" role="alert" class="mb-6 flex items-start gap-3 rounded-md border border-warning/40 bg-warning/10 px-4 py-3">
+    <TriangleAlert class="size-4 text-warning shrink-0 mt-0.5" />
     <div>
-      <p class="text-sm font-medium text-amber-600 dark:text-amber-400">{{ t('book.detail.details.filesNotFound') }}</p>
+      <p class="text-sm font-medium text-warning">{{ t('book.detail.details.filesNotFound') }}</p>
       <p class="text-xs text-muted-foreground mt-0.5">
         {{ t('book.detail.details.filesNotFoundDescription') }}
       </p>
     </div>
   </div>
 
-  <!-- Below 46rem of pane width the page is a single column. Above it, the shelf follows the
-       natural height of the three-column content instead of being pinned to the viewport bottom. -->
   <div
     data-test="details-layout"
-    class="flex flex-col gap-5 @min-[46rem]/book-detail:grid @min-[46rem]/book-detail:content-start @min-[46rem]/book-detail:grid-cols-[clamp(12rem,23cqi,17rem)_minmax(16rem,1fr)_clamp(15rem,26cqi,19.25rem)] @min-[46rem]/book-detail:gap-x-6 @min-[46rem]/book-detail:gap-y-5"
+    class="grid min-w-0 grid-cols-[32%_minmax(0,1fr)] gap-x-5 gap-y-5 @min-[46rem]/book-detail:content-start @min-[46rem]/book-detail:items-start @min-[46rem]/book-detail:grid-cols-[clamp(14rem,25cqi,18rem)_minmax(0,1fr)] @min-[46rem]/book-detail:gap-x-10 @min-[46rem]/book-detail:grid-rows-[max-content_1fr_auto_auto] @min-[46rem]/book-detail:gap-y-4 @min-[67rem]/book-detail:gap-x-14"
   >
-    <!-- Cover column -->
-    <div
-      data-test="cover-column"
-      class="flex min-w-0 flex-col gap-4 @min-[46rem]/book-detail:col-start-1 @min-[46rem]/book-detail:row-start-1 @min-[46rem]/book-detail:min-h-0 @min-[46rem]/book-detail:self-start"
-    >
-      <div class="flex items-start gap-4 sm:gap-5 @min-[46rem]/book-detail:block @min-[46rem]/book-detail:min-h-0">
+    <div data-test="cover-column" class="min-w-0">
+      <div class="relative isolate min-w-0 self-start w-full">
+        <span aria-hidden="true" class="absolute inset-4 -z-10 rounded-full bg-primary/15 blur-3xl" />
         <div
-          class="w-28 shrink-0 sm:w-36 @min-[46rem]/book-detail:flex @min-[46rem]/book-detail:w-full @min-[46rem]/book-detail:items-start @min-[46rem]/book-detail:justify-end"
+          class="w-full @min-[46rem]/book-detail:flex @min-[46rem]/book-detail:items-start @min-[46rem]/book-detail:justify-end"
           :class="!showCoverStack && hasCover && coverLoaded && !coverFailed ? 'cursor-zoom-in' : ''"
         >
           <div class="w-full @min-[46rem]/book-detail:max-h-full">
@@ -1461,7 +1334,7 @@ watch(
                 :title="coverPlaceholderTitle"
                 :author-line="book.authors.map((a) => a.name).join(', ') || null"
                 :is-audio="isFaceAudio"
-                :seed="coverSeed"
+                :seed="'book' + book.id"
                 :alt="book.title ?? ''"
                 :frame-aspect-ratio="detailCoverAspectRatio"
                 loading="eager"
@@ -1479,315 +1352,41 @@ watch(
             </BookCoverSurface>
           </div>
         </div>
-
-        <!-- Compact identity, replaced by the full block in column two from 46rem -->
-        <div class="min-w-0 flex-1 @min-[46rem]/book-detail:hidden">
-          <h1 class="font-serif text-2xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-3xl">
-            {{ book.title ?? t('book.detail.details.untitled') }}
-          </h1>
-          <p v-if="book.subtitle" class="mt-1 text-sm leading-snug text-muted-foreground break-words">{{ book.subtitle }}</p>
-          <p v-if="authorLinks.length" class="mt-2 text-[13px] break-words">
-            <span class="text-muted-foreground">{{ t('book.detail.details.by') }}</span>
-            <span class="ml-1 font-semibold">
-              <template v-for="(author, index) in authorLinks" :key="`m-${author.id}-${index}`">
-                <RouterLink
-                  :to="{ name: 'author-detail', params: { id: author.id } }"
-                  class="transition-colors hover:text-primary hover:underline underline-offset-2"
-                  >{{ author.name }}</RouterLink><span v-if="index < authorLinks.length - 1">, </span>
-              </template>
-            </span>
-          </p>
-          <p v-if="narratorLine" class="mt-1 text-[13px] break-words">
-            <span class="text-muted-foreground">{{ t('book.detail.details.narratedBy') }}</span>
-            <span class="ml-1 font-semibold">{{ narratorLine }}</span>
-          </p>
-          <div v-if="seriesLinks.length" class="mt-2 flex flex-wrap gap-1.5">
-            <template v-for="series in seriesLinks" :key="`m-${series.key}`">
-              <RouterLink
-                v-if="series.seriesId != null"
-                :to="{ name: 'series-detail', params: { seriesId: series.seriesId } }"
-                class="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium transition-colors hover:bg-muted/80"
-                >{{ series.label }}</RouterLink
-              >
-              <span v-else class="rounded-full bg-muted px-2.5 py-0.5 text-xs font-medium">{{ series.label }}</span>
-            </template>
-          </div>
-          <div v-if="cawpileEnabled" class="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1.5" data-test="compact-rating-row">
-            <span class="inline-flex items-center gap-1">
-              <PersonalRatingStars :rating="localRating" :interactive="!isRatingLocked" :disabled="isSavingRating" :size="18" @rate="setRating" />
-              <span v-if="localRating !== null" class="text-xs tabular-nums text-muted-foreground">{{ formatNumber(localRating) }}</span>
-            </span>
-            <CawpileRatingControl
-              :cawpile="localCawpile"
-              :stars="localRating"
-              :readonly="isRatingLocked"
-              :disabled="isSavingRating"
-              :persist="persistCawpile"
-            />
-          </div>
-          <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
-            <DropdownMenu>
-              <DropdownMenuTrigger as-child>
-                <button class="flex items-center gap-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">
-                  <component :is="STATUS_ICONS[localReadStatus ?? 'unread']" class="size-3.5" :class="STATUS_COLORS[localReadStatus ?? 'unread']" />
-                  {{ readStatusLabel(localReadStatus ?? 'unread') }}
-                  <ChevronDown class="size-3 opacity-60" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
-                <DropdownMenuItem v-for="status in READ_STATUSES" :key="status" @click="handleSetReadStatus(status)">
-                  <component :is="STATUS_ICONS[status]" class="mr-2 size-4" :class="STATUS_COLORS[status]" />
-                  {{ readStatusLabel(status) }}
-                  <Check v-if="localReadStatus === status" class="ml-auto size-3 text-primary" />
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <HeroReadingProgress v-if="heroProgress !== null" :percentage="heroProgress" />
-          </div>
-        </div>
       </div>
-
-      <EditionStrip
-        v-if="editions.length > 1"
-        :editions="editions"
-        layout="scroll"
-        class="mt-3 @min-[46rem]/book-detail:hidden"
-        @show-all="handleShowAllEditions"
-      />
-
-      <div data-test="cover-actions">
-        <div class="space-y-2">
-          <div class="flex gap-2">
-            <!-- Read/Play button: split when multiple files, plain when single -->
-            <div v-if="hasMultipleFiles" class="flex flex-1 h-9 rounded-md overflow-hidden">
-              <button
-                class="flex flex-1 items-center justify-center gap-2 bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
-                :disabled="!primaryFile"
-                @click="openBook"
-              >
-                <Headphones v-if="isPrimaryAudio" class="size-4" />
-                <BookOpen v-else class="size-4" />
-                {{ isPrimaryAudio ? t('book.detail.details.listen') : t('book.detail.details.read') }}
-              </button>
-              <div class="w-px bg-primary-foreground/20 shrink-0" />
-              <Popover :open="readMenuOpen" @update:open="(v) => (readMenuOpen = v)">
-                <PopoverTrigger as-child>
-                  <button
-                    class="w-8 shrink-0 flex items-center justify-center bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                    :title="t('book.detail.details.chooseFormat')"
-                  >
-                    <ChevronDown class="size-3.5" />
-                  </button>
-                </PopoverTrigger>
-                <PopoverContent class="w-52 p-1" align="end">
-                  <button
-                    v-for="file in openableFiles"
-                    :key="file.id"
-                    class="flex w-full items-center gap-2.5 px-2 py-1.5 rounded-xs text-sm hover:bg-muted transition-colors"
-                    @click="openBookFile(file)"
-                  >
-                    <BookFormatChip :format-key="fileFormatKey(file) ?? '?'" class="shrink-0 rounded-xs px-1.5 py-0.5 text-[10px] tracking-wider" />
-                    <span class="flex-1 text-left text-muted-foreground text-xs truncate">
-                      <template v-if="isMultiTrackAudio && FORMAT_TO_GROUP[file.format!] === 'audio'">{{
-                        t('book.detail.details.audiobook')
-                      }}</template>
-                      <template v-else>{{ formatFileSize(file.sizeBytes) }}</template>
-                    </span>
-                    <span v-if="file.role === 'primary' && !isMultiTrackAudio" class="text-[10px] text-primary font-medium shrink-0">{{
-                      t('book.detail.details.primary')
-                    }}</span>
-                  </button>
-                </PopoverContent>
-              </Popover>
-            </div>
-            <button
-              v-else
-              class="flex flex-1 items-center justify-center gap-2 h-9 rounded-md bg-primary text-primary-foreground text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
-              :disabled="!primaryFile"
-              @click="openBook"
-            >
-              <Headphones v-if="isPrimaryAudio" class="size-4" />
-              <BookOpen v-else class="size-4" />
-              {{ isPrimaryAudio ? t('book.detail.details.listen') : t('book.detail.details.read') }}
-            </button>
-
-            <Tooltip>
-              <TooltipTrigger as-child>
-                <button
-                  class="flex items-center justify-center h-9 w-12 shrink-0 rounded-md border border-input bg-background hover:bg-muted transition-colors disabled:opacity-50"
-                  :disabled="!primaryFile"
-                  :aria-label="t('book.detail.details.peek')"
-                  @click="peekBook"
-                >
-                  <Eye class="size-4" />
-                </button>
-              </TooltipTrigger>
-              <TooltipContent>{{ t('book.detail.details.peek') }}</TooltipContent>
-            </Tooltip>
-          </div>
-
-          <AddToQueue :book-id="book.id" />
-          <M4bExportButton v-if="hasAudioFile && hasPermission('library_download') && !isDemoRestrictedAccount" :key="book.id" :book-id="book.id" />
-          <div class="flex gap-2">
-            <div v-if="hasPermission('library_download')" class="flex-1">
-              <BookDownloadButton :files="book.files" :book-id="book.id" :format-priority="book.formatPriority" />
-            </div>
-            <button
-              class="flex flex-1 items-center justify-center h-9 rounded-md border border-input bg-background text-sm hover:bg-muted transition-colors"
-              @click="addToCollectionOpen = true"
-            >
-              <Library class="size-3.5" />
-            </button>
-            <button
-              v-if="hasPermission('email_send')"
-              class="flex flex-1 items-center justify-center h-9 rounded-md border border-input bg-background text-sm hover:bg-muted transition-colors"
-              :aria-label="t('book.detail.details.sendViaEmail')"
-              @click="handleSendFromMenu"
-            >
-              <Send class="size-3.5" />
-            </button>
-            <Popover
-              v-if="canManageReadingState || canEditMetadata || canMergeBook || canLinkBook || canUnlinkBook || canDeleteBook"
-              v-model:open="moreMenuOpen"
-            >
-              <PopoverTrigger as-child>
-                <button
-                  class="flex flex-1 items-center justify-center h-9 rounded-md border border-border bg-background text-foreground hover:bg-muted transition-colors"
-                  :aria-label="t('book.detail.details.moreActions')"
-                >
-                  <MoreVertical class="size-3.5" aria-hidden="true" />
-                </button>
-              </PopoverTrigger>
-              <PopoverContent class="w-max min-w-44 max-w-[min(18rem,calc(100vw-2rem))] p-1" align="end">
-                <button
-                  v-if="canManageReadingState"
-                  class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm text-foreground hover:bg-muted transition-colors"
-                  @click="handleOpenResetReadingState"
-                >
-                  <RotateCcw class="size-3.5 shrink-0" />
-                  Reset reading state
-                </button>
-                <button
-                  v-if="canEditMetadata"
-                  class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm hover:bg-muted transition-colors"
-                  :disabled="book?.libraryReadOnly"
-                  :title="book?.libraryReadOnly ? t('library.readOnly.reason') : undefined"
-                  @click="handleMoveFromMenu"
-                >
-                  <FolderInput class="size-3.5 shrink-0" />
-                  {{ t('book.move.action') }}
-                </button>
-                <button
-                  v-if="canMergeBook"
-                  class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm text-foreground hover:bg-muted transition-colors"
-                  data-testid="detail-merge-book"
-                  :disabled="book?.libraryReadOnly"
-                  :title="book?.libraryReadOnly ? t('library.readOnly.reason') : undefined"
-                  @click="handleMergeFromMenu"
-                >
-                  <Combine class="size-3.5 shrink-0" aria-hidden="true" />
-                  {{ t('book.merge.detailAction') }}
-                </button>
-                <button
-                  v-if="canLinkBook"
-                  class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm text-foreground hover:bg-muted transition-colors"
-                  data-testid="detail-link-book"
-                  @click="handleLinkFromMenu"
-                >
-                  <Link2 class="size-3.5 shrink-0" aria-hidden="true" />
-                  {{ t('book.editions.addAction') }}
-                </button>
-                <button
-                  v-if="canMakeMainBook"
-                  class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm text-foreground hover:bg-muted transition-colors disabled:opacity-50"
-                  :disabled="linkActions.pending.value"
-                  data-testid="detail-make-main-book"
-                  @click="handleMakeMainFromMenu"
-                >
-                  <Crown class="size-3.5 shrink-0" aria-hidden="true" />
-                  {{ t('book.editions.makeMain') }}
-                </button>
-                <button
-                  v-if="canUnlinkBook"
-                  class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm text-foreground hover:bg-muted transition-colors disabled:opacity-50"
-                  :disabled="linkActions.pending.value"
-                  data-testid="detail-unlink-book"
-                  @click="handleUnlinkFromMenu"
-                >
-                  <Unlink class="size-3.5 shrink-0" aria-hidden="true" />
-                  {{ t('book.editions.remove') }}
-                </button>
-                <button
-                  v-if="canDeleteBook"
-                  class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm text-destructive hover:bg-destructive/10 transition-colors"
-                  @click="handleDeleteFromMenu"
-                >
-                  <Trash2 class="size-3.5 shrink-0" />
-                  Delete book
-                </button>
-              </PopoverContent>
-            </Popover>
-          </div>
-        </div>
-
-        <KoreaderResetHoldNotice v-if="resetHeldDevices.length > 0" class="mt-2" :held="resetHeldDevices" :release="releaseResetHold" />
-        <Tooltip v-if="koboAnomaly">
-          <TooltipTrigger as-child>
-            <div class="mt-2 flex items-center gap-1.5 cursor-help" tabindex="0">
-              <TriangleAlert class="size-3 text-amber-500 shrink-0" />
-              <p class="text-[11px] text-amber-500">{{ koboAnomaly.label }}</p>
-            </div>
-          </TooltipTrigger>
-          <TooltipContent>{{ koboAnomaly.tooltip }}</TooltipContent>
-        </Tooltip>
-      </div>
-      <BookClubDrawer :book-id="book.id" />
     </div>
-
-    <!-- Main column -->
     <div
-      class="flex min-w-0 flex-col gap-2.5 @min-[46rem]/book-detail:col-start-2 @min-[46rem]/book-detail:row-start-1 @min-[46rem]/book-detail:min-h-0 @min-[46rem]/book-detail:self-start @min-[46rem]/book-detail:overflow-y-auto"
+      class="contents @min-[46rem]/book-detail:col-start-2 @min-[46rem]/book-detail:row-span-2 @min-[46rem]/book-detail:row-start-1 @min-[46rem]/book-detail:flex @min-[46rem]/book-detail:min-w-0 @min-[46rem]/book-detail:flex-col @min-[46rem]/book-detail:gap-5"
     >
-      <div class="hidden @min-[46rem]/book-detail:block">
-        <h1 class="-mt-1 font-serif text-[clamp(1.875rem,3vw,2.625rem)] leading-tight font-semibold tracking-tight wrap-anywhere">
-          {{ book.title ?? t('book.detail.details.untitled') }}
-        </h1>
-        <p v-if="book.subtitle" class="text-base text-muted-foreground mt-1 leading-snug">{{ book.subtitle }}</p>
-        <EditionStrip v-if="editions.length > 1" :editions="editions" class="mt-2" @show-all="handleShowAllEditions" />
-
-        <div class="flex items-baseline flex-wrap gap-x-2 gap-y-1 mt-3">
-          <p v-if="authorLinks.length" class="text-sm">
-            <span class="text-muted-foreground">{{ t('book.detail.details.by') }}</span>
-            <span class="ml-1 font-medium text-foreground">
-              <template v-for="(author, index) in authorLinks" :key="`${author.id}-${index}`">
-                <RouterLink
-                  :to="{ name: 'author-detail', params: { id: author.id } }"
-                  class="hover:text-primary hover:underline underline-offset-2 transition-colors"
-                  >{{ author.name }}</RouterLink><span v-if="index < authorLinks.length - 1">, </span>
-              </template>
-            </span>
-          </p>
-          <p v-if="narratorLine" class="text-sm">
-            <span class="text-muted-foreground">{{ t('book.detail.details.narratedBy') }}</span>
-            <span class="ml-1 font-medium text-foreground">{{ narratorLine }}</span>
-          </p>
-          <template v-if="seriesLinks.length">
-            <span class="text-muted-foreground text-xs">·</span>
-            <span class="inline-flex flex-wrap items-center gap-1">
-              <template v-for="series in seriesLinks" :key="series.key">
-                <RouterLink
-                  v-if="series.seriesId != null"
-                  :to="{ name: 'series-detail', params: { seriesId: series.seriesId } }"
-                  class="text-xs px-2 py-0.5 rounded-xs bg-muted text-muted-foreground hover:bg-muted/80 hover:text-foreground transition-colors"
-                  >{{ series.label }}</RouterLink
-                >
-                <span v-else class="text-xs px-2 py-0.5 rounded-xs bg-muted text-muted-foreground">{{ series.label }}</span>
-              </template>
-            </span>
+      <div class="min-w-0 self-center wrap-anywhere @min-[46rem]/book-detail:self-stretch">
+        <div
+          v-if="seriesLinks.length"
+          class="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold uppercase tracking-[0.12em] text-primary"
+        >
+          <template v-for="series in seriesLinks" :key="series.key">
+            <RouterLink
+              v-if="series.seriesId != null"
+              :to="{ name: 'series-detail', params: { seriesId: series.seriesId } }"
+              class="hover:underline underline-offset-4"
+              >{{ series.label }}</RouterLink
+            >
+            <span v-else>{{ series.label }}</span>
           </template>
         </div>
-
-        <div class="mt-3 flex flex-wrap items-center gap-x-1 gap-y-1.5">
+        <h1 class="font-serif text-[clamp(1.55rem,5cqi,3.6rem)] leading-[1.06] font-semibold tracking-tight text-balance">
+          {{ book.title ?? t('book.detail.details.untitled') }}
+        </h1>
+        <p v-if="book.subtitle" class="mt-1 text-sm leading-snug text-muted-foreground sm:text-lg">{{ book.subtitle }}</p>
+        <div class="mt-2 flex flex-wrap items-baseline gap-x-5 gap-y-1 text-sm sm:text-lg">
+          <p v-if="authorLinks.length" class="font-medium">
+            <template v-for="(author, index) in authorLinks" :key="author.id">
+              <RouterLink :to="{ name: 'author-detail', params: { id: author.id } }" class="hover:text-primary hover:underline underline-offset-4">{{
+                author.name
+              }}</RouterLink><span v-if="index < authorLinks.length - 1">, </span>
+            </template>
+          </p>
+          <p v-if="narratorLine" class="text-sm text-muted-foreground">{{ t('book.detail.details.narratedBy') }} {{ narratorLine }}</p>
+        </div>
+        <div data-test="rating-row" class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1">
           <div class="flex items-center gap-1">
             <PersonalRatingStars :rating="localRating" :interactive="!isRatingLocked" :disabled="isSavingRating" :size="18" @rate="setRating" />
             <span v-if="localRating !== null" class="text-xs tabular-nums text-muted-foreground">{{ formatNumber(localRating) }}</span>
@@ -1813,12 +1412,12 @@ watch(
             </Tooltip>
           </template>
 
-          <div class="w-px h-3.5 bg-border mx-1.5" />
+          <div class="mx-1.5 hidden h-3.5 w-px bg-border sm:block" />
 
           <DropdownMenu>
             <DropdownMenuTrigger as-child>
-              <button class="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors">
-                <component :is="STATUS_ICONS[localReadStatus ?? 'unread']" class="size-3.5" :class="STATUS_COLORS[localReadStatus ?? 'unread']" />
+              <button class="flex min-h-8 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors">
+                <component :is="STATUS_ICONS[localReadStatus ?? 'unread']" class="size-3.5 text-primary" />
                 {{ readStatusLabel(localReadStatus ?? 'unread') }}
                 <ChevronDown class="size-3 opacity-60" />
               </button>
@@ -1831,533 +1430,666 @@ watch(
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <HeroReadingProgress v-if="heroProgress !== null" :percentage="heroProgress" class="ms-2" />
         </div>
       </div>
-
-      <!-- Format badges + provider links -->
-      <div v-if="formatEntries.length || providerLinks.length || unlinkedCommunityBadges.length" class="flex flex-wrap items-center gap-2">
-        <BookFormatChip
-          v-for="entry in formatEntries"
-          :key="entry.key"
-          :format-key="entry.key"
-          :primary="entry.primary"
-          class="rounded-xs px-2 py-0.5 text-[10px] tracking-wider"
+      <div class="col-span-full min-w-0 space-y-2">
+        <BookResumeActions
+          v-if="book.status !== 'missing'"
+          :key="book.id"
+          :book-id="book.id"
+          :entries="formatEntries"
+          :positions="fileProgressById"
+          :audio="audiobookProgress"
         />
-        <ReadAloudInviteChip v-if="readAloudInvite" @create="handleCreateReadAloud" />
-        <Popover v-if="showReadAloudSync">
-          <PopoverTrigger as-child>
-            <button
-              type="button"
-              data-test="read-aloud-sync-trigger"
-              class="inline-flex h-6 items-center overflow-hidden rounded-md border border-border text-[11px] font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              :aria-label="readAloudSyncChipAria"
-              :title="readAloudSyncChipAria"
-            >
-              <span class="flex size-6 items-center justify-center">
-                <ReadAloudSyncMeter :aligned="readAloudSyncAligned" :muted="readAloudSync.state === 'disabled'" />
-              </span>
-              <span class="flex h-full items-center gap-1.5 border-l border-border/60 bg-background/50 pl-1.5 pr-1">
-                {{ readAloudSyncChipLabel }}
-                <span v-if="readAloudSyncNeedsAttention" data-test="read-aloud-sync-attention" class="size-1.5 shrink-0 rounded-full bg-warning" />
-                <ChevronDown class="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
-              </span>
-            </button>
-          </PopoverTrigger>
-          <PopoverContent align="start" class="w-80 max-w-[calc(100vw-2rem)] p-3">
-            <div data-test="read-aloud-sync">
-              <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
-                <p class="text-xs font-semibold text-foreground">{{ t('book.detail.details.readAloudSync.title') }}</p>
-                <span class="text-[11px] text-muted-foreground">{{ readAloudSyncStatus }}</span>
-              </div>
-              <p class="mt-1 text-xs text-muted-foreground">
-                {{ offersReadAloudInSync ? t('book.detail.details.readAloudSync.noneYet') : readAloudSyncDescription }}
-              </p>
-              <p v-if="readAloudSyncAudiobookNote" data-test="read-aloud-sync-audiobook-note" class="mt-1 text-xs text-muted-foreground">
-                {{ readAloudSyncAudiobookNote }}
-              </p>
-              <p v-if="readAloudSyncError" class="mt-1 text-xs text-destructive" role="status" aria-live="polite">
-                {{ readAloudSyncError }}
-              </p>
-              <div class="mt-3 flex justify-end">
-                <button
-                  v-if="offersReadAloudInSync"
-                  type="button"
-                  data-test="read-aloud-sync-create"
-                  class="inline-flex items-center gap-1.5 rounded-md border border-primary/60 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  @click="handleCreateReadAloud"
-                >
-                  <ReadAloudSparkles class="size-3.5 text-primary" />
-                  {{ t('book.detail.files.readAloud.action') }}
-                </button>
-                <button
-                  v-else
-                  type="button"
-                  data-test="read-aloud-sync-toggle"
-                  class="rounded-md border border-input px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
-                  :disabled="readAloudSyncSaving"
-                  @click="handleToggleReadAloudSync"
-                >
-                  {{ readAloudSyncToggleLabel }}
-                </button>
-              </div>
-            </div>
-          </PopoverContent>
-        </Popover>
-        <div v-if="providerLinks.length || unlinkedCommunityBadges.length" class="flex items-center flex-wrap gap-2 w-full sm:w-auto sm:shrink-0">
-          <div class="hidden sm:block w-px h-3.5 bg-border" />
-          <a
-            v-for="link in providerLinks"
-            :key="link.key"
-            :href="link.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            :title="communityRatingByProvider[link.key]?.tooltip ?? t('book.detail.details.openIn', { provider: link.label })"
-            class="inline-flex h-6 items-center overflow-hidden rounded-md border transition-colors hover:bg-muted/60"
-            :style="providerLinkStyle(link.key)"
-          >
-            <span class="flex size-6 items-center justify-center">
-              <img
-                v-if="link.iconUrl && !providerIconErrors[link.key]"
-                :src="link.iconUrl"
-                :alt="link.label"
-                class="size-3.5 rounded-[2px] object-contain"
-                loading="lazy"
-                @error="providerIconErrors[link.key] = true"
-              />
-              <span v-else class="text-[8px] font-bold leading-none text-foreground">{{ link.fallback }}</span>
-            </span>
-            <span
-              v-if="communityRatingByProvider[link.key]"
-              class="flex h-full items-center border-l border-border/60 bg-background/50 px-1.5 text-[11px] font-semibold tabular-nums text-foreground"
-            >
-              {{ communityRatingByProvider[link.key]?.score }}
-            </span>
-          </a>
-          <span
-            v-for="badge in unlinkedCommunityBadges"
-            :key="badge.key"
-            :title="badge.tooltip"
-            class="inline-flex h-6 items-center overflow-hidden rounded-md border"
-            :style="providerLinkStyle(badge.key)"
-          >
-            <span class="flex size-6 items-center justify-center">
-              <img
-                v-if="!providerIconErrors[badge.key]"
-                :src="badge.iconUrl ?? undefined"
-                :alt="badge.label"
-                class="size-3.5 rounded-[2px] object-contain"
-                loading="lazy"
-                @error="providerIconErrors[badge.key] = true"
-              />
-              <span v-else class="text-[8px] font-bold leading-none text-foreground">{{ badge.fallback }}</span>
-            </span>
-            <span
-              class="flex h-full items-center border-l border-border/60 bg-background/50 px-1.5 text-[11px] font-semibold tabular-nums text-foreground"
-            >
-              {{ badge.score }}
-            </span>
-          </span>
-        </div>
+        <EditionStrip v-if="editions.length > 1" :editions="editions" layout="scroll" @show-all="handleShowAllEditions" />
+        <BookClubDrawer :book-id="book.id" inline />
       </div>
-
-      <!-- Genres + Tags -->
-      <div v-if="book.genres.length || book.tags.length" class="space-y-1">
-        <div v-if="book.genres.length" class="relative">
-          <div data-test="genre-row" class="-m-1 flex min-w-0 items-center gap-1.5 overflow-hidden p-1 whitespace-nowrap">
-            <BookTaxonomyPill
-              v-for="(genre, index) in displayedGenres"
-              :key="`${genre}-${index}`"
-              data-test="visible-genre"
-              kind="genre"
-              :name="genre"
-              :id="genreIds.get(genre)"
-            />
-            <Popover v-if="genreHiddenCount > 0" v-model:open="hiddenGenresOpen">
-              <PopoverTrigger as-child>
-                <button
-                  type="button"
-                  data-test="genre-overflow-trigger"
-                  class="shrink-0 whitespace-nowrap rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-                  :aria-label="t('book.detail.details.moreCount', { count: genreHiddenCount })"
-                >
-                  +{{ genreHiddenCount }}
-                </button>
-              </PopoverTrigger>
-              <PopoverContent align="start" class="w-80 max-w-[calc(100vw-2rem)] p-3">
-                <div data-test="hidden-genres" class="flex flex-wrap gap-1.5">
-                  <BookTaxonomyPill
-                    v-for="(genre, index) in hiddenGenres"
-                    :key="`hidden-${genre}-${index}`"
-                    kind="genre"
-                    :name="genre"
-                    :id="genreIds.get(genre)"
-                    @navigate="closeHiddenGenres"
-                  />
-                </div>
-              </PopoverContent>
-            </Popover>
-          </div>
-          <div
-            ref="genreMeasureContainer"
-            aria-hidden="true"
-            class="pointer-events-none invisible absolute left-0 top-0 -z-10 flex w-full items-center gap-1.5 overflow-hidden whitespace-nowrap"
-          >
-            <BookTaxonomyPill
-              v-for="(genre, index) in book.genres"
-              :key="`measure-${genre}-${index}`"
-              data-genre-pill="true"
-              kind="genre"
-              :name="genre"
-            />
-            <button
-              type="button"
-              tabindex="-1"
-              data-genre-more-measure="true"
-              class="shrink-0 whitespace-nowrap rounded-md border border-border px-2 py-0.5 text-[11px] font-medium"
-            >
-              +{{ book.genres.length }}
-            </button>
-          </div>
-        </div>
-
-        <div v-if="book.tags.length" class="flex flex-wrap gap-1.5">
-          <BookTaxonomyPill v-for="tag in book.tags" :key="tag" kind="tag" :name="tag" :id="tagIds.get(tag)" />
-        </div>
-      </div>
-
-      <section class="@container/review-summary rounded-xl border border-border bg-card px-4 py-3.5">
-        <div>
-          <div class="flex items-baseline gap-3">
-            <p class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-              {{ t('book.detail.details.synopsis') }}
-            </p>
-            <button
-              v-if="book.description"
-              type="button"
-              class="ml-auto shrink-0 text-[11px] font-semibold text-primary transition-colors hover:underline"
-              :aria-controls="`book-${book.id}-synopsis`"
-              :aria-expanded="descriptionExpanded"
-              @click="toggleDescription"
-            >
-              {{ descriptionExpanded ? t('book.detail.details.showLess') : t('book.detail.details.showMore') }}
-            </button>
-          </div>
-          <div
-            v-if="book.description"
-            :id="`book-${book.id}-synopsis`"
-            data-test="synopsis-copy"
-            class="description-content mt-2 text-sm leading-relaxed text-foreground"
-            :class="{ 'synopsis-copy--clamped': !descriptionExpanded }"
-            v-html="safeDescription"
-          />
-          <p v-else class="mt-2 text-sm italic text-muted-foreground">{{ t('book.detail.details.noDescription') }}</p>
-        </div>
+      <div class="col-span-full min-w-0 space-y-4 border-t border-border pt-4">
         <div
-          class="mt-2.5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 border-t border-border pt-2 @min-[24rem]/review-summary:grid-cols-[auto_minmax(0,1fr)_auto]"
-          data-test="review-summary"
+          v-if="formatEntries.length || providerLinks.length || unlinkedCommunityBadges.length || book.tags.length || book.genres.length"
+          class="flex flex-wrap items-center gap-2"
         >
-          <p class="col-span-full text-[10px] font-semibold tracking-wider text-muted-foreground uppercase @min-[24rem]/review-summary:col-span-1">
-            {{ t('book.detail.details.yourReview') }}
-          </p>
-          <p dir="auto" class="line-clamp-2 min-w-0 text-start text-[11px] leading-snug break-words text-muted-foreground">
-            {{ hasPersonalNote ? personalNotePreview : t('book.detail.details.reviewNotWritten') }}
-          </p>
-          <Popover :open="personalReviewOpen" @update:open="handlePersonalReviewOpenChange">
+          <BookFormatChip
+            v-for="entry in formatEntries"
+            :key="entry.key"
+            :format-key="entry.key"
+            :primary="entry.primary"
+            class="rounded-full px-2.5 py-1 text-[11px] tracking-wider"
+          />
+          <ReadAloudInviteChip v-if="readAloudInvite" @create="handleCreateReadAloud" />
+          <Popover v-if="showReadAloudSync">
             <PopoverTrigger as-child>
               <button
                 type="button"
-                class="inline-flex min-h-7 items-center gap-1 justify-self-end rounded-sm text-[11px] font-semibold whitespace-nowrap text-primary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:min-h-11"
-                data-test="review-open"
+                data-test="read-aloud-sync-trigger"
+                class="inline-flex h-6 items-center overflow-hidden rounded-md border border-border text-[11px] font-semibold text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                :aria-label="readAloudSyncChipAria"
+                :title="readAloudSyncChipAria"
               >
-                <Pencil v-if="!hasPersonalNote" class="size-3 shrink-0" aria-hidden="true" />
-                {{ hasPersonalNote ? t('book.detail.details.personalReview.read') : t('book.detail.details.writeReview') }}
+                <span class="flex size-6 items-center justify-center">
+                  <ReadAloudSyncMeter :aligned="readAloudSyncAligned" :muted="readAloudSync.state === 'disabled'" />
+                </span>
+                <span class="flex h-full items-center gap-1.5 border-l border-border/60 bg-background/50 pl-1.5 pr-1">
+                  {{ readAloudSyncChipLabel }}
+                  <span v-if="readAloudSyncNeedsAttention" data-test="read-aloud-sync-attention" class="size-1.5 shrink-0 rounded-full bg-warning" />
+                  <ChevronDown class="size-3 shrink-0 text-muted-foreground" aria-hidden="true" />
+                </span>
               </button>
             </PopoverTrigger>
-            <PopoverContent
-              class="w-[22rem] max-w-[calc(100vw-2rem)] p-4"
-              align="end"
-              role="dialog"
-              :aria-labelledby="personalReviewHeadingId"
-              data-test="review-popover"
+            <PopoverContent align="start" class="w-80 max-w-[calc(100vw-2rem)] p-3">
+              <div data-test="read-aloud-sync">
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <p class="text-xs font-semibold text-foreground">{{ t('book.detail.details.readAloudSync.title') }}</p>
+                  <span class="text-[11px] text-muted-foreground">{{ readAloudSyncStatus }}</span>
+                </div>
+                <p class="mt-1 text-xs text-muted-foreground">
+                  {{ offersReadAloudInSync ? t('book.detail.details.readAloudSync.noneYet') : readAloudSyncDescription }}
+                </p>
+                <p v-if="readAloudSyncAudiobookNote" data-test="read-aloud-sync-audiobook-note" class="mt-1 text-xs text-muted-foreground">
+                  {{ readAloudSyncAudiobookNote }}
+                </p>
+                <p v-if="readAloudSyncError" class="mt-1 text-xs text-destructive" role="status" aria-live="polite">
+                  {{ readAloudSyncError }}
+                </p>
+                <div class="mt-3 flex justify-end">
+                  <button
+                    v-if="offersReadAloudInSync"
+                    type="button"
+                    data-test="read-aloud-sync-create"
+                    class="inline-flex items-center gap-1.5 rounded-md border border-primary/60 bg-primary/10 px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:bg-primary/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    @click="handleCreateReadAloud"
+                  >
+                    <ReadAloudSparkles class="size-3.5 text-primary" />
+                    {{ t('book.detail.files.readAloud.action') }}
+                  </button>
+                  <button
+                    v-else
+                    type="button"
+                    data-test="read-aloud-sync-toggle"
+                    class="rounded-md border border-input px-2.5 py-1 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                    :disabled="readAloudSyncSaving"
+                    @click="handleToggleReadAloudSync"
+                  >
+                    {{ readAloudSyncToggleLabel }}
+                  </button>
+                </div>
+              </div>
+            </PopoverContent>
+          </Popover>
+          <div v-if="providerLinks.length || unlinkedCommunityBadges.length" class="flex items-center flex-wrap gap-2 w-full sm:w-auto sm:shrink-0">
+            <div class="hidden sm:block w-px h-3.5 bg-border" />
+            <a
+              v-for="link in providerLinks"
+              :key="link.key"
+              :href="link.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              :title="communityRatingByProvider[link.key]?.tooltip ?? t('book.detail.details.openIn', { provider: link.label })"
+              class="inline-flex h-6 items-center overflow-hidden rounded-md border transition-colors hover:bg-muted/60"
+              :style="providerLinkStyle(link.key)"
             >
-              <h2 :id="personalReviewHeadingId" class="mb-2 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
-                {{ t('book.detail.details.personalReview.title') }}
-              </h2>
-              <template v-if="personalReviewOpen && personalNoteEditing">
-                <textarea
-                  ref="personalReviewEditor"
-                  v-model="personalNoteDraft"
-                  class="min-h-28 max-h-[min(18rem,50vh)] w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-base leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary sm:text-sm"
-                  rows="5"
-                  dir="auto"
-                  :aria-labelledby="personalReviewHeadingId"
-                  :maxlength="PERSONAL_NOTE_MAX_LENGTH"
-                  :placeholder="t('book.detail.details.personalReview.placeholder')"
+              <span class="flex size-6 items-center justify-center">
+                <img
+                  v-if="link.iconUrl && !providerIconErrors[link.key]"
+                  :src="link.iconUrl"
+                  :alt="link.label"
+                  class="size-3.5 rounded-[2px] object-contain"
+                  loading="lazy"
+                  @error="providerIconErrors[link.key] = true"
                 />
-                <div class="mt-2 flex items-center justify-between gap-2">
-                  <p class="text-[11px] tabular-nums text-muted-foreground">
-                    {{ formatNumber(personalNoteCharCount) }}/{{ formatNumber(PERSONAL_NOTE_MAX_LENGTH) }}
+                <span v-else class="text-[8px] font-bold leading-none text-foreground">{{ link.fallback }}</span>
+              </span>
+              <span
+                v-if="communityRatingByProvider[link.key]"
+                class="flex h-full items-center border-l border-border/60 bg-background/50 px-1.5 text-[11px] font-semibold tabular-nums text-foreground"
+              >
+                {{ communityRatingByProvider[link.key]?.score }}
+              </span>
+            </a>
+            <span
+              v-for="badge in unlinkedCommunityBadges"
+              :key="badge.key"
+              :title="badge.tooltip"
+              class="inline-flex h-6 items-center overflow-hidden rounded-md border"
+              :style="providerLinkStyle(badge.key)"
+            >
+              <span class="flex size-6 items-center justify-center">
+                <img
+                  v-if="!providerIconErrors[badge.key]"
+                  :src="badge.iconUrl ?? undefined"
+                  :alt="badge.label"
+                  class="size-3.5 rounded-[2px] object-contain"
+                  loading="lazy"
+                  @error="providerIconErrors[badge.key] = true"
+                />
+                <span v-else class="text-[8px] font-bold leading-none text-foreground">{{ badge.fallback }}</span>
+              </span>
+              <span
+                class="flex h-full items-center border-l border-border/60 bg-background/50 px-1.5 text-[11px] font-semibold tabular-nums text-foreground"
+              >
+                {{ badge.score }}
+              </span>
+            </span>
+          </div>
+          <div v-if="book.genres.length" class="relative min-w-0 basis-full">
+            <div data-test="genre-row" class="-m-1 flex min-w-0 items-center gap-1.5 overflow-hidden p-1 whitespace-nowrap">
+              <BookTaxonomyPill
+                v-for="(genre, index) in displayedGenres"
+                :key="`${genre}-${index}`"
+                data-test="visible-genre"
+                kind="genre"
+                :name="genre"
+                :id="genreIds.get(genre)"
+              />
+              <Popover v-if="genreHiddenCount > 0" v-model:open="hiddenGenresOpen">
+                <PopoverTrigger as-child>
+                  <button
+                    type="button"
+                    data-test="genre-overflow-trigger"
+                    class="shrink-0 whitespace-nowrap rounded-md border border-border px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+                    :aria-label="t('book.detail.details.moreCount', { count: genreHiddenCount })"
+                  >
+                    +{{ genreHiddenCount }}
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent align="start" class="w-80 max-w-[calc(100vw-2rem)] p-3">
+                  <div data-test="hidden-genres" class="flex flex-wrap gap-1.5">
+                    <BookTaxonomyPill
+                      v-for="(genre, index) in hiddenGenres"
+                      :key="`hidden-${genre}-${index}`"
+                      kind="genre"
+                      :name="genre"
+                      :id="genreIds.get(genre)"
+                      @navigate="closeHiddenGenres"
+                    />
+                  </div>
+                </PopoverContent>
+              </Popover>
+            </div>
+            <div
+              ref="genreMeasureContainer"
+              aria-hidden="true"
+              class="pointer-events-none invisible absolute left-0 top-0 -z-10 flex w-full items-center gap-1.5 overflow-hidden whitespace-nowrap"
+            >
+              <BookTaxonomyPill
+                v-for="(genre, index) in book.genres"
+                :key="`measure-${genre}-${index}`"
+                data-genre-pill="true"
+                kind="genre"
+                :name="genre"
+              />
+              <button
+                type="button"
+                tabindex="-1"
+                data-genre-more-measure="true"
+                class="shrink-0 whitespace-nowrap rounded-md border border-border px-2 py-0.5 text-[11px] font-medium"
+              >
+                +{{ book.genres.length }}
+              </button>
+            </div>
+          </div>
+
+          <div v-if="book.tags.length" class="flex min-w-0 flex-wrap gap-1.5">
+            <BookTaxonomyPill v-for="tag in book.tags" :key="tag" kind="tag" :name="tag" :id="tagIds.get(tag)" />
+          </div>
+        </div>
+
+        <section class="@container/review-summary max-w-[72ch]">
+          <div>
+            <div class="flex items-baseline gap-3">
+              <p class="font-serif text-2xl font-semibold">
+                {{ t('book.detail.details.synopsis') }}
+              </p>
+              <button
+                v-if="descriptionExpanded || canExpand"
+                type="button"
+                class="ml-auto shrink-0 text-sm font-medium text-primary transition-colors hover:underline"
+                :aria-controls="`book-${book.id}-synopsis`"
+                :aria-expanded="descriptionExpanded"
+                @click="toggleDescription"
+              >
+                {{ descriptionExpanded ? t('book.detail.details.showLess') : t('book.detail.details.showMore') }}
+              </button>
+            </div>
+            <div
+              v-if="book.description"
+              :id="`book-${book.id}-synopsis`"
+              ref="synopsis"
+              data-test="synopsis-copy"
+              class="description-content mt-2 wrap-anywhere text-[15px] leading-relaxed text-foreground sm:text-base sm:leading-7"
+              :class="{ 'synopsis-copy--clamped': !descriptionExpanded }"
+              v-html="safeDescription"
+            />
+            <p v-else class="mt-2 text-sm italic text-muted-foreground">{{ t('book.detail.details.noDescription') }}</p>
+          </div>
+          <div
+            class="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2.5 gap-y-1 border-t border-border pt-2 @min-[24rem]/review-summary:grid-cols-[auto_minmax(0,1fr)_auto]"
+            data-test="review-summary"
+          >
+            <p class="col-span-full text-[10px] font-semibold tracking-wider text-muted-foreground uppercase @min-[24rem]/review-summary:col-span-1">
+              {{ t('book.detail.details.yourReview') }}
+            </p>
+            <p dir="auto" class="line-clamp-2 min-w-0 text-start text-[11px] leading-snug break-words text-muted-foreground">
+              {{ hasPersonalNote ? personalNotePreview : t('book.detail.details.reviewNotWritten') }}
+            </p>
+            <Popover :open="personalReviewOpen" @update:open="handlePersonalReviewOpenChange">
+              <PopoverTrigger as-child>
+                <button
+                  type="button"
+                  class="inline-flex min-h-7 items-center gap-1 justify-self-end rounded-sm text-[11px] font-semibold whitespace-nowrap text-primary underline-offset-2 hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none pointer-coarse:min-h-11"
+                  data-test="review-open"
+                >
+                  <Pencil v-if="!hasPersonalNote" class="size-3 shrink-0" aria-hidden="true" />
+                  {{ hasPersonalNote ? t('book.detail.details.personalReview.read') : t('book.detail.details.writeReview') }}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                class="w-[22rem] max-w-[calc(100vw-2rem)] p-4"
+                align="end"
+                role="dialog"
+                :aria-labelledby="personalReviewHeadingId"
+                data-test="review-popover"
+              >
+                <h2 :id="personalReviewHeadingId" class="mb-2 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  {{ t('book.detail.details.personalReview.title') }}
+                </h2>
+                <template v-if="personalReviewOpen && personalNoteEditing">
+                  <textarea
+                    ref="personalReviewEditor"
+                    v-model="personalNoteDraft"
+                    class="min-h-28 max-h-[min(18rem,50vh)] w-full resize-y rounded-md border border-input bg-background px-3 py-2 text-base leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary sm:text-sm"
+                    rows="5"
+                    dir="auto"
+                    :aria-labelledby="personalReviewHeadingId"
+                    :maxlength="PERSONAL_NOTE_MAX_LENGTH"
+                    :placeholder="t('book.detail.details.personalReview.placeholder')"
+                  />
+                  <div class="mt-2 flex items-center justify-between gap-2">
+                    <p class="text-[11px] tabular-nums text-muted-foreground">
+                      {{ formatNumber(personalNoteCharCount) }}/{{ formatNumber(PERSONAL_NOTE_MAX_LENGTH) }}
+                    </p>
+                    <div class="flex items-center gap-1.5">
+                      <Tooltip>
+                        <TooltipTrigger as-child>
+                          <button
+                            type="button"
+                            class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-input text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                            :aria-label="t('book.detail.details.personalReview.clearAria')"
+                            :disabled="!canClearPersonalNoteDraft || personalNoteSaving"
+                            @click="clearPersonalNoteDraft"
+                          >
+                            <Trash2 class="size-3.5" aria-hidden="true" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>{{ t('book.detail.details.personalReview.clearAria') }}</TooltipContent>
+                      </Tooltip>
+                      <button
+                        type="button"
+                        class="h-8 rounded-md border border-input px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
+                        :disabled="personalNoteSaving"
+                        @click="handleCancelPersonalReview"
+                      >
+                        {{ t('common.cancel') }}
+                      </button>
+                      <button
+                        type="button"
+                        class="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
+                        :disabled="!canSavePersonalNote"
+                        data-test="review-save"
+                        @click="savePersonalNote"
+                      >
+                        <Check class="size-3.5" aria-hidden="true" />
+                        {{ personalNoteSaving ? t('book.detail.details.saving') : t('common.save') }}
+                      </button>
+                    </div>
+                  </div>
+                  <p v-if="personalNoteError" class="mt-2 text-xs text-destructive" role="alert">
+                    {{ t('book.detail.details.personalReview.saveFailed') }}
                   </p>
-                  <div class="flex items-center gap-1.5">
-                    <Tooltip>
-                      <TooltipTrigger as-child>
-                        <button
-                          type="button"
-                          class="inline-flex h-8 w-8 items-center justify-center rounded-md border border-input text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                          :aria-label="t('book.detail.details.personalReview.clearAria')"
-                          :disabled="!canClearPersonalNoteDraft || personalNoteSaving"
-                          @click="clearPersonalNoteDraft"
-                        >
-                          <Trash2 class="size-3.5" aria-hidden="true" />
-                        </button>
-                      </TooltipTrigger>
-                      <TooltipContent>{{ t('book.detail.details.personalReview.clearAria') }}</TooltipContent>
-                    </Tooltip>
+                </template>
+                <template v-else-if="personalReviewOpen">
+                  <p
+                    dir="auto"
+                    class="max-h-[min(22rem,55vh)] overflow-y-auto text-[13.5px] leading-relaxed break-words whitespace-pre-wrap text-foreground"
+                    data-test="review-text"
+                  >
+                    {{ personalNotePreview }}
+                  </p>
+                  <div class="mt-3 flex items-center gap-2">
+                    <p v-if="personalNoteUpdatedLabel" class="text-[11px] text-muted-foreground">
+                      {{ t('book.detail.details.personalReview.updated', { date: personalNoteUpdatedLabel }) }}
+                    </p>
                     <button
+                      ref="personalReviewEditButton"
                       type="button"
-                      class="h-8 rounded-md border border-input px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-50"
-                      :disabled="personalNoteSaving"
-                      @click="handleCancelPersonalReview"
+                      class="ms-auto inline-flex h-8 items-center gap-1.5 rounded-md border border-input px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      data-test="review-edit"
+                      @click="handleEditPersonalReview"
                     >
-                      {{ t('common.cancel') }}
-                    </button>
-                    <button
-                      type="button"
-                      class="inline-flex h-8 items-center gap-1.5 rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50"
-                      :disabled="!canSavePersonalNote"
-                      data-test="review-save"
-                      @click="savePersonalNote"
-                    >
-                      <Check class="size-3.5" aria-hidden="true" />
-                      {{ personalNoteSaving ? t('book.detail.details.saving') : t('common.save') }}
+                      <Pencil class="size-3.5" aria-hidden="true" />
+                      {{ t('book.detail.details.personalReview.edit') }}
                     </button>
                   </div>
-                </div>
-                <p v-if="personalNoteError" class="mt-2 text-xs text-destructive" role="alert">
-                  {{ t('book.detail.details.personalReview.saveFailed') }}
-                </p>
-              </template>
-              <template v-else-if="personalReviewOpen">
-                <p
-                  dir="auto"
-                  class="max-h-[min(22rem,55vh)] overflow-y-auto text-[13.5px] leading-relaxed break-words whitespace-pre-wrap text-foreground"
-                  data-test="review-text"
-                >
-                  {{ personalNotePreview }}
-                </p>
-                <div class="mt-3 flex items-center gap-2">
-                  <p v-if="personalNoteUpdatedLabel" class="text-[11px] text-muted-foreground">
-                    {{ t('book.detail.details.personalReview.updated', { date: personalNoteUpdatedLabel }) }}
-                  </p>
-                  <button
-                    ref="personalReviewEditButton"
-                    type="button"
-                    class="ms-auto inline-flex h-8 items-center gap-1.5 rounded-md border border-input px-3 text-xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-                    data-test="review-edit"
-                    @click="handleEditPersonalReview"
-                  >
-                    <Pencil class="size-3.5" aria-hidden="true" />
-                    {{ t('book.detail.details.personalReview.edit') }}
-                  </button>
-                </div>
-              </template>
-            </PopoverContent>
-          </Popover>
-        </div>
-      </section>
-
-      <BookReadingActivityCard
-        :book-id="book.id"
-        :stats="readingStats"
-        :loading="readingLogLoading"
-        :status="localReadStatus"
-        :dates="savedReadingDates"
-        :max-date="todayDateInput"
-        :save-dates="saveReadingDates"
-      />
-    </div>
-
-    <!-- Detail rail -->
-    <div
-      class="flex min-w-0 flex-col gap-3 @min-[46rem]/book-detail:col-start-3 @min-[46rem]/book-detail:row-start-1 @min-[46rem]/book-detail:min-h-0 @min-[46rem]/book-detail:self-start @min-[46rem]/book-detail:overflow-y-auto"
-    >
-      <section
-        class="flex min-h-0 flex-col rounded-xl border border-border bg-card px-4 pt-3 pb-2"
-        :aria-label="t('book.detail.details.detailsHeading')"
-      >
-        <div class="mb-1 flex items-center justify-between gap-3">
-          <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-            {{ t('book.detail.details.detailsHeading') }}
-          </h3>
-          <Popover v-if="book.metadataScore !== null" v-model:open="scoreBreakdownOpen">
-            <PopoverTrigger as-child>
-              <MetadataScoreBadge :score="book.metadataScore" class="-me-1.5" />
-            </PopoverTrigger>
-            <PopoverContent class="w-72 p-4" align="end">
-              <p class="mb-3 text-sm font-semibold">{{ t('book.detail.details.metadataScore') }}</p>
-              <MetadataScoreBreakdown :book="book" :weights="scoreWeights" @edit-metadata="handleEditMetadataFromScore" />
-            </PopoverContent>
-          </Popover>
-        </div>
-
-        <dl class="flex min-h-0 flex-1 flex-col overflow-y-auto">
-          <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
-            <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.publisher') }}</dt>
-            <template v-if="book.publisher">
-              <Tooltip>
-                <TooltipTrigger as-child>
-                  <dd class="truncate text-[13px] font-medium cursor-default">{{ book.publisher }}</dd>
-                </TooltipTrigger>
-                <TooltipContent>{{ book.publisher }}</TooltipContent>
-              </Tooltip>
-            </template>
-            <dd v-else class="truncate text-[13px] font-medium">-</dd>
+                </template>
+              </PopoverContent>
+            </Popover>
           </div>
-          <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
-            <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.published') }}</dt>
-            <dd class="truncate text-[13px] font-medium">
-              {{ book.publishedDate ? formatDisplayDate(book.publishedDate) : book.publishedYear || '-' }}
-            </dd>
-          </div>
-          <div
-            v-if="showFirstPublished"
-            class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0"
-            data-testid="details-first-published"
-          >
-            <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.firstPublished') }}</dt>
-            <dd class="truncate text-[13px] font-medium">{{ book.originalPublishedYear }}</dd>
-          </div>
-          <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
-            <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.language') }}</dt>
-            <dd class="truncate text-[13px] font-medium capitalize">{{ book.language || '-' }}</dd>
-          </div>
-          <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
-            <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.pages') }}</dt>
-            <dd class="truncate text-[13px] font-medium">{{ book.pageCount || '-' }}</dd>
-          </div>
-          <div
-            v-if="book.audioMetadata?.durationSeconds != null"
-            class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0"
-          >
-            <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.duration') }}</dt>
-            <dd class="truncate text-[13px] font-medium">{{ formatDuration(book.audioMetadata.durationSeconds) }}</dd>
-          </div>
-          <div
-            v-if="book.audioMetadata?.durationSeconds != null"
-            class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0"
-          >
-            <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.edition') }}</dt>
-            <dd class="truncate text-[13px] font-medium">
-              {{ book.audioMetadata.abridged ? t('book.detail.details.abridged') : t('book.detail.details.unabridged') }}
-            </dd>
-          </div>
-          <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
-            <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.isbn') }}</dt>
-            <dd v-if="book.isbn13 || book.isbn10" class="truncate text-right text-[13px] font-medium font-mono">
-              <div v-if="book.isbn13">{{ book.isbn13 }}</div>
-              <div v-if="book.isbn10" :class="book.isbn13 ? 'text-xs text-muted-foreground' : ''">{{ book.isbn10 }}</div>
-            </dd>
-            <dd v-else class="truncate text-[13px] font-medium">-</dd>
-          </div>
-          <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
-            <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.library') }}</dt>
-            <dd class="truncate text-[13px] font-medium">{{ book.libraryName || '-' }}</dd>
-          </div>
-          <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
-            <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.added') }}</dt>
-            <template v-if="editingAddedDate">
-              <dd class="mt-1">
-                <div class="flex items-center gap-1.5">
-                  <input
-                    ref="addedDateInput"
-                    v-model="draftAddedDate"
-                    type="date"
-                    required
-                    :max="todayDateInput"
-                    :aria-label="t('book.detail.details.added')"
-                    :aria-invalid="addedDateError ? 'true' : undefined"
-                    :aria-describedby="addedDateError ? 'added-date-error' : undefined"
-                    class="w-full rounded-xs border border-input bg-background px-2 py-1 text-xs text-foreground"
-                    @input="clearAddedDateError"
-                  />
-                  <button
-                    class="h-6 rounded-xs bg-primary px-2 text-[10px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
-                    :disabled="!canSaveAddedDate"
-                    @click="saveAddedDate"
-                  >
-                    {{ savingAddedDate ? t('book.detail.details.saving') : t('common.save') }}
-                  </button>
-                  <button
-                    class="inline-flex h-6 w-6 items-center justify-center rounded-xs border border-destructive/30 text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
-                    :title="t('book.detail.details.cancelDateAddedEdit')"
-                    :aria-label="t('book.detail.details.cancelDateAddedEdit')"
-                    :disabled="savingAddedDate"
-                    @click="cancelAddedDateEdit"
-                  >
-                    <X class="size-3" />
-                  </button>
-                </div>
-                <p v-if="addedDateError" id="added-date-error" role="alert" class="mt-1 text-[10px] text-destructive">{{ addedDateError }}</p>
-              </dd>
-            </template>
-            <dd v-else class="flex items-center gap-1.5">
-              <Tooltip>
-                <TooltipTrigger as-child>
-                  <span class="truncate text-[13px] font-medium cursor-default">{{ formatDate(book.addedAt) }}</span>
-                </TooltipTrigger>
-                <TooltipContent>{{ formatAddedDateTime(book.addedAt) }}</TooltipContent>
-              </Tooltip>
-              <button
-                v-if="canEditMetadata"
-                ref="addedDateEditButton"
-                class="p-0.5 rounded-xs text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
-                :title="t('book.detail.details.editDateAdded')"
-                :aria-label="t('book.detail.details.editDateAdded')"
-                :disabled="editingAddedDate || savingAddedDate || savingReadingDates"
-                @click="startEditingAddedDate"
-              >
-                <Pencil class="size-3" />
-              </button>
-            </dd>
-          </div>
-          <HardcoverBookSyncGridItem :book-id="book.id" />
-          <StorygraphBookSyncGridItem :book-id="book.id" />
-        </dl>
-      </section>
-
-      <BookEditionsCard :book="book" :progress="editionProgress" :resetting-file-ids="resettingFileIds" @reset-progress="handleEditionReset">
-        <template #missing>
-          <BookMissingFormatRequest :book="book" />
-        </template>
-      </BookEditionsCard>
-
-      <StoryGuideCard :book-id="book.id" :book-title="book.title" />
-
-      <div v-if="filledCustomMetadata.length > 0" class="mt-6 pt-5 border-t border-border">
-        <p class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">{{ t('book.detail.details.customMetadata') }}</p>
-        <dl class="grid gap-3 sm:grid-cols-2">
-          <div v-for="field in filledCustomMetadata" :key="field.fieldId" class="min-w-0">
-            <dt class="text-[10px] uppercase tracking-wider font-medium text-muted-foreground">{{ field.label }}</dt>
-            <dd class="mt-1 text-sm text-foreground break-words">
-              <a
-                v-if="field.type === 'url' && typeof field.value === 'string'"
-                :href="field.value"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-primary hover:underline"
-              >
-                {{ field.value }}
-              </a>
-              <span v-else>{{ formatCustomMetadataValue(field) }}</span>
-            </dd>
-          </div>
-        </dl>
+        </section>
       </div>
     </div>
+    <div
+      data-test="cover-actions"
+      class="col-span-full min-w-0 @min-[46rem]/book-detail:col-span-1 @min-[46rem]/book-detail:col-start-1 @min-[46rem]/book-detail:row-start-2"
+    >
+      <div class="flex items-center gap-1.5 rounded-full border border-border bg-card/60 px-1 py-0.5">
+        <AddToQueue :book-id="book.id" compact />
+        <div
+          v-if="hasPermission('library_download')"
+          class="flex-1 [&>button]:h-11 [&>button]:rounded-full [&>button]:border-0 [&>button]:bg-transparent [&>button:hover]:bg-muted"
+        >
+          <BookDownloadButton :files="book.files" :book-id="book.id" :format-priority="book.formatPriority" />
+        </div>
+        <button
+          class="flex flex-1 items-center justify-center min-h-11 min-w-10 rounded-full hover:bg-muted transition-colors"
+          :aria-label="t('book.actions.addToCollection')"
+          :title="t('book.actions.addToCollection')"
+          @click="openCollection"
+        >
+          <Library class="size-4" />
+        </button>
+        <button
+          v-if="hasPermission('email_send')"
+          class="flex flex-1 items-center justify-center min-h-11 min-w-10 rounded-full hover:bg-muted transition-colors"
+          :aria-label="t('book.detail.details.sendViaEmail')"
+          @click="handleSendFromMenu"
+        >
+          <Send class="size-4" />
+        </button>
+        <Popover
+          v-if="canManageReadingState || canEditMetadata || canMergeBook || canLinkBook || canUnlinkBook || canDeleteBook"
+          v-model:open="moreMenuOpen"
+        >
+          <PopoverTrigger as-child>
+            <button
+              class="flex flex-1 items-center justify-center min-h-11 min-w-10 rounded-full hover:bg-muted transition-colors"
+              :aria-label="t('book.detail.details.moreActions')"
+            >
+              <MoreVertical class="size-3.5" aria-hidden="true" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent class="w-max min-w-44 max-w-[min(18rem,calc(100vw-2rem))] p-1" align="end">
+            <button
+              v-if="canManageReadingState"
+              class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm text-foreground hover:bg-muted transition-colors"
+              @click="handleOpenResetReadingState"
+            >
+              <RotateCcw class="size-3.5 shrink-0" />
+              Reset reading state
+            </button>
+            <button
+              v-if="canEditMetadata"
+              class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm hover:bg-muted transition-colors"
+              :disabled="book?.libraryReadOnly"
+              :title="book?.libraryReadOnly ? t('library.readOnly.reason') : undefined"
+              @click="handleMoveFromMenu"
+            >
+              <FolderInput class="size-3.5 shrink-0" />
+              {{ t('book.move.action') }}
+            </button>
+            <button
+              v-if="canMergeBook"
+              class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm text-foreground hover:bg-muted transition-colors"
+              data-testid="detail-merge-book"
+              :disabled="book?.libraryReadOnly"
+              :title="book?.libraryReadOnly ? t('library.readOnly.reason') : undefined"
+              @click="handleMergeFromMenu"
+            >
+              <Combine class="size-3.5 shrink-0" aria-hidden="true" />
+              {{ t('book.merge.detailAction') }}
+            </button>
+            <button
+              v-if="canLinkBook"
+              class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm text-foreground hover:bg-muted transition-colors"
+              data-testid="detail-link-book"
+              @click="handleLinkFromMenu"
+            >
+              <Link2 class="size-3.5 shrink-0" aria-hidden="true" />
+              {{ t('book.editions.addAction') }}
+            </button>
+            <button
+              v-if="canMakeMainBook"
+              class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm text-foreground hover:bg-muted transition-colors disabled:opacity-50"
+              :disabled="linkActions.pending.value"
+              data-testid="detail-make-main-book"
+              @click="handleMakeMainFromMenu"
+            >
+              <Crown class="size-3.5 shrink-0" aria-hidden="true" />
+              {{ t('book.editions.makeMain') }}
+            </button>
+            <button
+              v-if="canUnlinkBook"
+              class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm text-foreground hover:bg-muted transition-colors disabled:opacity-50"
+              :disabled="linkActions.pending.value"
+              data-testid="detail-unlink-book"
+              @click="handleUnlinkFromMenu"
+            >
+              <Unlink class="size-3.5 shrink-0" aria-hidden="true" />
+              {{ t('book.editions.remove') }}
+            </button>
+            <button
+              v-if="canDeleteBook"
+              class="flex w-full items-center gap-2 px-2 py-1.5 text-start rounded-xs text-sm text-destructive hover:bg-destructive/10 transition-colors"
+              @click="handleDeleteFromMenu"
+            >
+              <Trash2 class="size-3.5 shrink-0" />
+              Delete book
+            </button>
+          </PopoverContent>
+        </Popover>
+      </div>
 
-    <!-- Discovery shelf -->
-    <div data-test="discovery-shelf" class="min-w-0 @min-[46rem]/book-detail:col-span-3 @min-[46rem]/book-detail:row-start-2">
+      <KoreaderResetHoldNotice v-if="resetHeldDevices.length > 0" class="mt-2" :held="resetHeldDevices" :release="releaseResetHold" />
+      <Tooltip v-if="koboAnomaly">
+        <TooltipTrigger as-child>
+          <div class="mt-2 flex items-center gap-1.5 cursor-help" tabindex="0">
+            <TriangleAlert class="size-3 text-warning shrink-0" />
+            <p class="text-[11px] text-warning">{{ koboAnomaly.label }}</p>
+          </div>
+        </TooltipTrigger>
+        <TooltipContent>{{ koboAnomaly.tooltip }}</TooltipContent>
+      </Tooltip>
+    </div>
+    <div
+      class="col-span-full mt-3 grid min-w-0 items-start gap-5 border-t border-border pt-6 @min-[46rem]/book-detail:grid-cols-2 @min-[46rem]/book-detail:gap-x-10"
+    >
+      <div class="grid min-w-0 gap-4">
+        <BookReadingActivityCard
+          :book-id="book.id"
+          :stats="readingStats ?? null"
+          :has-position="editionProgress.some((row) => row.percentage > 0)"
+          :loading="readingLogLoading"
+          :status="localReadStatus"
+          :dates="savedReadingDates"
+          :max-date="todayDateInput"
+          :save-dates="saveReadingDates"
+        />
+        <BookEditionsCard :book="book" :progress="editionProgress" :resetting-file-ids="resettingFileIds" @reset-progress="handleEditionReset">
+          <template #missing>
+            <BookMissingFormatRequest :book="book" />
+          </template>
+        </BookEditionsCard>
+
+        <StoryGuideCard :book-id="book.id" :book-title="book.title" />
+        <M4bExportButton v-if="hasAudioFile && hasPermission('library_download') && !isDemoRestrictedAccount" :key="book.id" :book-id="book.id" />
+      </div>
+      <div class="grid min-w-0 gap-4">
+        <section
+          class="flex min-h-0 flex-col rounded-xl border border-border bg-card px-4 pt-3 pb-2"
+          :aria-label="t('book.detail.details.detailsHeading')"
+        >
+          <div class="mb-1 flex items-center justify-between gap-3">
+            <h3 class="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+              {{ t('book.detail.details.detailsHeading') }}
+            </h3>
+            <Popover v-if="book.metadataScore !== null" v-model:open="scoreBreakdownOpen">
+              <PopoverTrigger as-child>
+                <MetadataScoreBadge :score="book.metadataScore" class="-me-1.5" />
+              </PopoverTrigger>
+              <PopoverContent class="w-72 p-4" align="end">
+                <p class="mb-3 text-sm font-semibold">{{ t('book.detail.details.metadataScore') }}</p>
+                <MetadataScoreBreakdown :book="book" :weights="scoreWeights" @edit-metadata="handleEditMetadataFromScore" />
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          <dl class="flex min-h-0 flex-1 flex-col overflow-y-auto">
+            <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
+              <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.publisher') }}</dt>
+              <template v-if="book.publisher">
+                <Tooltip>
+                  <TooltipTrigger as-child>
+                    <dd class="truncate text-[13px] font-medium cursor-default">{{ book.publisher }}</dd>
+                  </TooltipTrigger>
+                  <TooltipContent>{{ book.publisher }}</TooltipContent>
+                </Tooltip>
+              </template>
+              <dd v-else class="truncate text-[13px] font-medium">-</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
+              <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.published') }}</dt>
+              <dd class="truncate text-[13px] font-medium">
+                {{ book.publishedDate ? formatDisplayDate(book.publishedDate) : book.publishedYear || '-' }}
+              </dd>
+            </div>
+            <div
+              v-if="showFirstPublished"
+              class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0"
+              data-testid="details-first-published"
+            >
+              <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.firstPublished') }}</dt>
+              <dd class="truncate text-[13px] font-medium">{{ book.originalPublishedYear }}</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
+              <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.language') }}</dt>
+              <dd class="truncate text-[13px] font-medium capitalize">{{ book.language || '-' }}</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
+              <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.pages') }}</dt>
+              <dd class="truncate text-[13px] font-medium">{{ book.pageCount || '-' }}</dd>
+            </div>
+            <div
+              v-if="book.audioMetadata?.durationSeconds != null"
+              class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0"
+            >
+              <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.duration') }}</dt>
+              <dd class="truncate text-[13px] font-medium">{{ formatDuration(book.audioMetadata.durationSeconds) }}</dd>
+            </div>
+            <div
+              v-if="book.audioMetadata?.durationSeconds != null"
+              class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0"
+            >
+              <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.edition') }}</dt>
+              <dd class="truncate text-[13px] font-medium">
+                {{ book.audioMetadata.abridged ? t('book.detail.details.abridged') : t('book.detail.details.unabridged') }}
+              </dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
+              <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.isbn') }}</dt>
+              <dd v-if="book.isbn13 || book.isbn10" class="truncate text-right text-[13px] font-medium font-mono">
+                <div v-if="book.isbn13">{{ book.isbn13 }}</div>
+                <div v-if="book.isbn10" :class="book.isbn13 ? 'text-xs text-muted-foreground' : ''">{{ book.isbn10 }}</div>
+              </dd>
+              <dd v-else class="truncate text-[13px] font-medium">-</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
+              <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.library') }}</dt>
+              <dd class="truncate text-[13px] font-medium">{{ book.libraryName || '-' }}</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-3 border-b border-border py-[6px] last:border-b-0">
+              <dt class="shrink-0 text-[11px] font-medium text-muted-foreground">{{ t('book.detail.details.added') }}</dt>
+              <template v-if="editingAddedDate">
+                <dd class="mt-1">
+                  <div class="flex items-center gap-1.5">
+                    <input
+                      ref="addedDateInput"
+                      v-model="draftAddedDate"
+                      type="date"
+                      required
+                      :max="todayDateInput"
+                      :aria-label="t('book.detail.details.added')"
+                      :aria-invalid="addedDateError ? 'true' : undefined"
+                      :aria-describedby="addedDateError ? 'added-date-error' : undefined"
+                      class="w-full rounded-xs border border-input bg-background px-2 py-1 text-xs text-foreground"
+                      @input="clearAddedDateError"
+                    />
+                    <button
+                      class="h-6 rounded-xs bg-primary px-2 text-[10px] font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+                      :disabled="!canSaveAddedDate"
+                      @click="saveAddedDate"
+                    >
+                      {{ savingAddedDate ? t('book.detail.details.saving') : t('common.save') }}
+                    </button>
+                    <button
+                      class="inline-flex h-6 w-6 items-center justify-center rounded-xs border border-destructive/30 text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
+                      :title="t('book.detail.details.cancelDateAddedEdit')"
+                      :aria-label="t('book.detail.details.cancelDateAddedEdit')"
+                      :disabled="savingAddedDate"
+                      @click="cancelAddedDateEdit"
+                    >
+                      <X class="size-3" />
+                    </button>
+                  </div>
+                  <p v-if="addedDateError" id="added-date-error" role="alert" class="mt-1 text-[10px] text-destructive">{{ addedDateError }}</p>
+                </dd>
+              </template>
+              <dd v-else class="flex items-center gap-1.5">
+                <Tooltip>
+                  <TooltipTrigger as-child>
+                    <span class="truncate text-[13px] font-medium cursor-default">{{ formatDate(book.addedAt) }}</span>
+                  </TooltipTrigger>
+                  <TooltipContent>{{ formatAddedDateTime(book.addedAt) }}</TooltipContent>
+                </Tooltip>
+                <button
+                  v-if="canEditMetadata"
+                  ref="addedDateEditButton"
+                  class="p-0.5 rounded-xs text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
+                  :title="t('book.detail.details.editDateAdded')"
+                  :aria-label="t('book.detail.details.editDateAdded')"
+                  :disabled="editingAddedDate || savingAddedDate || savingReadingDates"
+                  @click="startEditingAddedDate"
+                >
+                  <Pencil class="size-3" />
+                </button>
+              </dd>
+            </div>
+            <HardcoverBookSyncGridItem :book-id="book.id" />
+            <StorygraphBookSyncGridItem :book-id="book.id" />
+          </dl>
+        </section>
+
+        <div v-if="filledCustomMetadata.length > 0" class="mt-6 pt-5 border-t border-border">
+          <p class="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">{{ t('book.detail.details.customMetadata') }}</p>
+          <dl class="grid gap-3 sm:grid-cols-2">
+            <div v-for="field in filledCustomMetadata" :key="field.fieldId" class="min-w-0">
+              <dt class="text-[10px] uppercase tracking-wider font-medium text-muted-foreground">{{ field.label }}</dt>
+              <dd class="mt-1 text-sm text-foreground break-words">
+                <a
+                  v-if="field.type === 'url' && typeof field.value === 'string'"
+                  :href="field.value"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-primary hover:underline"
+                >
+                  {{ field.value }}
+                </a>
+                <span v-else>{{ formatCustomMetadataValue(field) }}</span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+    <div data-test="discovery-shelf" class="col-span-full min-w-0">
       <DiscoverRow
         ref="discoverRow"
         class="h-full"
@@ -2382,8 +2114,8 @@ watch(
     :open="addToCollectionOpen"
     :selection-payload="{ bookIds: [book.id] }"
     :selected-count="1"
-    @update:open="addToCollectionOpen = $event"
-    @done="void loadSupplemental()"
+    @update:open="updateCollectionOpen"
+    @done="loadSupplemental"
   />
 
   <SendBookDialog

@@ -40,7 +40,7 @@ const {
   location,
 } = useDiscover()
 const { queued, message, busy: saving, failed: queueFailed, change, refresh: reloadQueue } = useQueue()
-useRefreshOnBookChanges(refresh, false, true)
+useRefreshOnBookChanges(refresh, false, 'all')
 
 const compact = useMediaQuery('(max-width: 959px)')
 const tagButton = ref<HTMLButtonElement>()

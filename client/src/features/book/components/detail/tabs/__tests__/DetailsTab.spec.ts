@@ -298,17 +298,14 @@ describe('DetailsTab cover surface', () => {
     expect(slot.classList).not.toContain('@min-[46rem]/book-detail:items-center')
   })
 
-  it('keeps wide-layout actions immediately after the cover instead of at the bottom of the column', async () => {
-    const wrapper = mountDetails(makeBook())
+  it('places secondary tools below the desktop cover and after the title and synopsis for keyboard users', async () => {
+    const wrapper = mountDetails(makeBook({ description: 'Synopsis text' }))
     await flushPromises()
-
-    const column = wrapper.get<HTMLElement>('[data-test="cover-column"]')
-    const actions = wrapper.get<HTMLElement>('[data-test="cover-actions"]')
-    const coverRow = column.element.firstElementChild as HTMLElement
-
-    expect(actions.element.parentElement).toBe(column.element)
-    expect(coverRow.nextElementSibling).toBe(actions.element)
-    expect(coverRow.classList).not.toContain('@min-[46rem]/book-detail:flex-1')
+    const tools = wrapper.get('[data-test="cover-actions"]')
+    const synopsis = wrapper.get('[data-test="synopsis-copy"]')
+    expect(synopsis.element.compareDocumentPosition(tools.element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(tools.classes()).toContain('@min-[46rem]/book-detail:col-start-1')
+    expect(tools.classes()).toContain('@min-[46rem]/book-detail:row-start-2')
   })
 
   it('lets the discovery shelf follow the natural height of the detail content', async () => {
@@ -343,6 +340,34 @@ describe('DetailsTab cover surface', () => {
     expect(synopsis.element.classList).toContain('synopsis-copy--clamped')
     await wrapper.get(`[aria-controls="book-${wrapper.props('book').id}-synopsis"]`).trigger('click')
     expect(synopsis.element.classList).not.toContain('synopsis-copy--clamped')
+  })
+
+  it('keeps ebook progress when an untouched audiobook returns 204', async () => {
+    const original = mocks.api.getMockImplementation()!
+    const noPosition = new Response(null, { status: 204 })
+    const parse = vi.spyOn(noPosition, 'json')
+    mocks.api.mockImplementation(async (input, init) => {
+      if (String(input).includes('/playback-state')) return noPosition
+      if (String(input).includes('/reading-progress')) return response({ items: [{ fileId: 101, percentage: 42 }] })
+      return original(input, init)
+    })
+    const book = makeBook()
+    book.files.push({ ...book.files[0]!, id: 102, format: 'm4b', role: 'content' })
+    const wrapper = mountDetails(book)
+    await flushPromises()
+    expect(parse).not.toHaveBeenCalled()
+    const actions = wrapper.getComponent({ name: 'BookResumeActions' })
+    expect(actions.props('positions')[101].percentage).toBe(42)
+    expect(actions.props('audio')).toBeNull()
+    expect(wrapper.getComponent({ name: 'BookEditionsCard' }).props('progress')).toEqual([
+      { key: 'epub', percentage: 42, finished: false, resetFileId: 101 },
+    ])
+  })
+
+  it('withholds reader links for a missing book', async () => {
+    const wrapper = mountDetails(makeBook({ status: 'missing' }))
+    await flushPromises()
+    expect(wrapper.findComponent({ name: 'BookResumeActions' }).exists()).toBe(false)
   })
 
   it('forces spine overlay off for audiobook details covers', async () => {
@@ -388,10 +413,8 @@ describe('DetailsTab cover surface', () => {
 
     const authorLinks = wrapper.findAllComponents(RouterLinkStub).filter((link) => link.text() === 'Author One' || link.text() === 'Author Two')
 
-    expect(authorLinks).toHaveLength(4)
+    expect(authorLinks).toHaveLength(2)
     expect(authorLinks.map((link) => link.props('to'))).toEqual([
-      { name: 'author-detail', params: { id: 41 } },
-      { name: 'author-detail', params: { id: 42 } },
       { name: 'author-detail', params: { id: 41 } },
       { name: 'author-detail', params: { id: 42 } },
     ])
@@ -494,15 +517,14 @@ describe('DetailsTab cover surface', () => {
     await flushPromises()
 
     const layout = wrapper.get<HTMLElement>('[data-test="details-layout"]')
-    const columns = [...layout.element.children].slice(0, 3)
-    for (const column of columns) expect(column.classList).toContain('@min-[46rem]/book-detail:self-start')
+    expect(layout.classes()).toContain('@min-[46rem]/book-detail:items-start')
 
     const activityCard = wrapper.getComponent(BookReadingActivityCard)
     expect(activityCard.classes().some((className) => className.includes('flex-1'))).toBe(false)
     expect(activityCard.classes().some((className) => className.includes('min-h-0'))).toBe(false)
   })
 
-  it('places Story Guide in the rail right after Formats at every width, mounted once', async () => {
+  it('mounts Story Guide once after Formats at every width', async () => {
     const wrapper = mountDetails(makeBook())
     await flushPromises()
 
@@ -651,8 +673,9 @@ describe('DetailsTab cover surface', () => {
     ]
     const seriesLinks = wrapper.findAllComponents(RouterLinkStub).filter((link) => expectedLinks.some((expected) => expected.text === link.text()))
 
-    expect(seriesLinks).toHaveLength(6)
-    expect(seriesLinks.map((link) => ({ text: link.text(), to: link.props('to') }))).toEqual([...expectedLinks, ...expectedLinks])
+    expect(wrapper.findAll('h1')).toHaveLength(1)
+    expect(seriesLinks).toHaveLength(3)
+    expect(seriesLinks.map((link) => ({ text: link.text(), to: link.props('to') }))).toEqual(expectedLinks)
   })
 
   it('falls back to primary series fields when memberships are absent', async () => {
@@ -667,11 +690,8 @@ describe('DetailsTab cover surface', () => {
 
     const seriesLinks = wrapper.findAllComponents(RouterLinkStub).filter((link) => link.text() === 'Mistborn Era 2 #4')
 
-    expect(seriesLinks).toHaveLength(2)
-    expect(seriesLinks.map((link) => link.props('to'))).toEqual([
-      { name: 'series-detail', params: { seriesId: 20 } },
-      { name: 'series-detail', params: { seriesId: 20 } },
-    ])
+    expect(seriesLinks).toHaveLength(1)
+    expect(seriesLinks[0]!.props('to')).toEqual({ name: 'series-detail', params: { seriesId: 20 } })
   })
 
   it('renders community rating badges with score and tooltip per provider', async () => {
@@ -696,15 +716,15 @@ describe('DetailsTab cover surface', () => {
     expect(tooltips.some((t) => t.includes('4.3 / 5') && t.includes('12,345'))).toBe(true)
   })
 
-  it('adds no CAWPILE chip and leaves the phone hero as it was while the setting is off', async () => {
+  it('keeps the star rating when CAWPILE is off', async () => {
     const wrapper = mountDetails(makeBook({ rating: 4 }))
     await flushPromises()
 
     expect(wrapper.findAllComponents(CawpileRatingControl)).toHaveLength(0)
-    expect(wrapper.find('[data-test="compact-rating-row"]').exists()).toBe(false)
+    expect(wrapper.get('[data-test="rating-row"]').findComponent({ name: 'PersonalRatingStars' }).exists()).toBe(true)
   })
 
-  it('puts the chip beside the stars, adds the phone rating row, and saves through the book route', async () => {
+  it('puts the chip beside the stars on all screen sizes and saves through the book route', async () => {
     mocks.user.value.settings.cawpileRatings = true
     const cawpile = { variant: 'fiction' as const, scores: { c: 9, a: 8, w: 9, p: 7, i: 8, l: 8, e: 10 }, score: 8.4 }
     const saved = makeBook({ rating: 4, cawpile })
@@ -714,10 +734,10 @@ describe('DetailsTab cover surface', () => {
     const wrapper = mountDetails(makeBook({ rating: 2, cawpile: null }))
     await flushPromises()
 
-    const row = wrapper.get('[data-test="compact-rating-row"]')
+    const row = wrapper.get('[data-test="rating-row"]')
     expect(row.findComponent({ name: 'PersonalRatingStars' }).exists()).toBe(true)
     const controls = wrapper.findAllComponents(CawpileRatingControl)
-    expect(controls).toHaveLength(2)
+    expect(controls).toHaveLength(1)
     expect(controls[0]!.props()).toMatchObject({ cawpile: null, stars: 2, readonly: false })
 
     await expect(controls[0]!.props('persist')({ variant: 'fiction', scores: cawpile.scores })).resolves.toBe(true)

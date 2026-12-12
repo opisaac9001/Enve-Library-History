@@ -309,7 +309,7 @@ describe('linking from the detail page', () => {
     expect(items.unlink.exists()).toBe(true)
     expect(items.makeMain.exists()).toBe(true)
     const strips = wrapper.findAllComponents({ name: 'EditionStrip' })
-    expect(strips).toHaveLength(2)
+    expect(strips).toHaveLength(1)
     const editions = strips[0]!.props('editions') as Array<{ summary: { bookId: number }; current: boolean }>
     expect(editions.map((entry) => [entry.summary.bookId, entry.current])).toEqual([
       [linked.linkedBooks[0]!.bookId, false],

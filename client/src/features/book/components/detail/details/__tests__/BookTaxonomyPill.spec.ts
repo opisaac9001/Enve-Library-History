@@ -13,7 +13,7 @@ describe('BookTaxonomyPill', () => {
     const link = wrapper.getComponent(RouterLinkStub)
     expect(link.props('to')).toEqual({ name: 'genre-detail', params: { id: 31 } })
     expect(link.text()).toBe('Fantasy')
-    expect(link.classes()).toEqual(expect.arrayContaining(['book-taxonomy-pill', 'is-link', 'chip-genre']))
+    expect(link.classes()).toEqual(expect.arrayContaining(['rounded-full', 'bg-muted', 'focus-visible:ring-2']))
   })
 
   it('prefixes a tag with # and links it to the tag page', () => {
@@ -22,7 +22,7 @@ describe('BookTaxonomyPill', () => {
     const link = wrapper.getComponent(RouterLinkStub)
     expect(link.props('to')).toEqual({ name: 'tag-detail', params: { id: 4 } })
     expect(link.text()).toBe('#favorites')
-    expect(link.classes()).toEqual(expect.arrayContaining(['chip-tag', 'border']))
+    expect(link.classes()).toEqual(expect.arrayContaining(['rounded-full', 'text-primary', 'focus-visible:ring-2']))
   })
 
   it('stays plain text without an id', () => {
@@ -30,7 +30,7 @@ describe('BookTaxonomyPill', () => {
 
     expect(wrapper.findComponent(RouterLinkStub).exists()).toBe(false)
     expect(wrapper.element.tagName).toBe('SPAN')
-    expect(wrapper.classes()).not.toContain('is-link')
+    expect(wrapper.classes()).not.toContain('hover:underline')
   })
 
   it('tells its container when it is followed, so a popover holding it can close', async () => {

@@ -18,9 +18,9 @@ const tintVars = computed(() => coverTintVars(props.coverTint))
 </script>
 
 <template>
-  <div :class="['mx-auto flex h-full max-w-[90rem] flex-col overflow-hidden', coverTint ? 'book-detail-cover-tint' : '']" :style="tintVars">
+  <div :class="['mx-auto flex h-full w-full max-w-[78rem] flex-col overflow-hidden', coverTint ? 'book-detail-cover-tint' : '']" :style="tintVars">
     <BookDetailHeader :book-id="bookId" :can-edit-metadata="canEditMetadata" :has-chapters="hasChapters" :parent-library="parentLibrary" />
-    <main class="flex-1 overflow-y-auto overflow-x-hidden px-2 py-5 sm:p-6 sm:pt-8">
+    <main class="flex-1 overflow-y-auto overflow-x-hidden px-2 py-5 sm:px-6 sm:py-8 lg:py-10">
       <slot />
     </main>
   </div>

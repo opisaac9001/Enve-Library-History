@@ -102,7 +102,16 @@ watch(
   },
 )
 
-const { onBookMissing, onBookRestored, onBookMoved, onBookTransferred, onBookProgressChanged, onBookMerged, onBookLinksChanged } = useBookEvents()
+const {
+  onBookMissing,
+  onBookRestored,
+  onBookMoved,
+  onBookTransferred,
+  onBookStatusChanged,
+  onBookProgressChanged,
+  onBookMerged,
+  onBookLinksChanged,
+} = useBookEvents()
 onBookMissing((bookIds) => {
   if (detail.value && bookIds.includes(detail.value.id)) {
     detail.value = { ...detail.value, status: 'missing' }
@@ -117,9 +126,18 @@ onBookMoved((bookIds) => {
 onBookTransferred((event) => {
   if (detail.value && event.bookIds.includes(detail.value.id)) fetch(detail.value.id)
 })
-onBookProgressChanged((event) => {
-  if (event.bookId === bookId.value) fetch(event.bookId)
+let deferredRefresh: number | null = null
+function refreshReadingState(id: number) {
+  if (id !== bookId.value) return
+  if (tab.value === 'edit') deferredRefresh = id
+  else void fetch(id)
+}
+watch([bookId, tab], ([id, current]) => {
+  if (deferredRefresh === id && current !== 'edit') void fetch(id)
+  deferredRefresh = null
 })
+onBookStatusChanged(refreshReadingState)
+onBookProgressChanged((event) => refreshReadingState(event.bookId))
 
 /** A merged-away id lives on as the kept book: replace the URL so Back does not return to a dead page (E8). */
 let pendingMergeRedirect: number | null = null

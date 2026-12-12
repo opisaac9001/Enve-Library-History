@@ -97,6 +97,19 @@ describe('useAudioQueue media error recovery', () => {
     mocks.refresh.mockReset()
   })
 
+  it('uses the paused offset when the first gesture resets the media element', () => {
+    const queue = useAudioQueue(7, [file], vi.fn())
+    queue.goToAsset(file.assetId, 54)
+    const media = mocks.howls[0]!
+    media.emitLoad()
+    media.seek(0)
+    queue.seek(queue.position() + 30)
+    expect(queue.position()).toBe(84)
+    queue.play()
+    media.seek(89)
+    expect(queue.position()).toBe(89)
+  })
+
   it('keeps a continuous session through a track change until the last track ends', () => {
     const queue = useAudioQueue(7, [file, { ...file, assetId: 'next' }], () => {})
     queue.goToAsset(file.assetId)

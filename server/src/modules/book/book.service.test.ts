@@ -25,7 +25,12 @@ import { extractCbzMetadata, extractCbrMetadata, extractCb7Metadata } from '../m
 import { parseFb2File } from '../metadata/lib/fb2-parser';
 import { parseMobiFile } from '../metadata/lib/mobi-parser';
 import { parsePdfFile } from '../metadata/lib/pdf-parser';
-import { ACHIEVEMENT_EVENT_BOOK_HARDCOVER_EDITION_CHANGED, ACHIEVEMENT_EVENT_BOOK_RATING_CHANGED } from '../achievement/achievement-events.service';
+import {
+  ACHIEVEMENT_EVENT_BOOK_HARDCOVER_EDITION_CHANGED,
+  ACHIEVEMENT_EVENT_BOOK_RATING_CHANGED,
+  LISTENING_CHANGED_EVENT,
+  READING_POSITION_CHANGED_EVENT,
+} from '../achievement/achievement-events.service';
 import { UpdateBookMetadataDto } from './dto/update-book-metadata.dto';
 import { BulkEditFieldsDto } from './dto/bulk-edit-metadata.dto';
 import { BookQueryBuilder } from './book-query-builder.service';
@@ -3632,6 +3637,43 @@ describe('BookService', () => {
   });
 
   describe('saveProgress - book changes', () => {
+    it.each([
+      ['turning a page', true, 41, true],
+      ['rewinding', true, 33, true],
+      ['replaying the same save', true, 40, false],
+      ['a superseded device write', false, 39, false],
+    ])('limits position updates for %s to the owning account', async (_label, saved, percentage, sends) => {
+      const { service, bookRepo, libraryService, bookChanges, achievementEvents } = makeService();
+      const user = makeUser();
+      bookRepo.findFileById.mockResolvedValue({ id: 7, bookId: 10, libraryId: 1, absolutePath: '/books/a.pdf', format: 'pdf' });
+      bookRepo.findProgress.mockResolvedValue({ percentage: 40 });
+      bookRepo.upsertProgress.mockResolvedValue(saved);
+      libraryService.findOne = vi.fn().mockResolvedValue({ readingThreshold: 1, markAsFinishedPercentComplete: 99 });
+
+      await service.saveProgress(user.id, 7, { percentage }, user);
+
+      expect(bookChanges.notify).not.toHaveBeenCalled();
+      expect(achievementEvents.emit.mock.calls).toEqual(sends ? [[READING_POSITION_CHANGED_EVENT, { userId: user.id }]] : []);
+    });
+
+    it('waits for linked listening and narration positions before notifying the reader', async () => {
+      const sync = {
+        syncFromEbookProgress: vi.fn().mockResolvedValue(true),
+        advanceNarrationToText: vi.fn().mockResolvedValue(true),
+      };
+      const { service, bookRepo, libraryService, achievementEvents } = makeService({ audiobookEbookProgressSync: sync });
+      const user = makeUser();
+      bookRepo.findFileById.mockResolvedValue({ id: 7, bookId: 10, libraryId: 1, absolutePath: '/books/a.epub', format: 'epub' });
+      bookRepo.findProgress.mockResolvedValue({ percentage: 40 });
+      libraryService.findOne = vi.fn().mockResolvedValue({ readingThreshold: 1, markAsFinishedPercentComplete: 99 });
+
+      await service.saveProgress(user.id, 7, { percentage: 41 }, user);
+
+      expect(achievementEvents.emit.mock.calls).toEqual([[LISTENING_CHANGED_EVENT, { userId: user.id }]]);
+      expect(sync.syncFromEbookProgress).toHaveBeenCalledBefore(achievementEvents.emit);
+      expect(sync.advanceNarrationToText).toHaveBeenCalledBefore(achievementEvents.emit);
+    });
+
     it.each([
       ['the first page', null, 2, true],
       ['a page turn', 40, 41, false],

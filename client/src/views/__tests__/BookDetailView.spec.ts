@@ -12,6 +12,7 @@ const mockState = vi.hoisted(() => ({
   mergedInto: null as unknown as { value: number | null },
   libraries: null as unknown as { value: { id: number; accessLevel: string }[] },
   fetch: vi.fn<(bookId: number) => void>(),
+  statusChangedCallback: null as ((bookId: number) => void) | null,
   progressChangedCallback: null as ((event: BookProgressChangedEvent) => void) | null,
   mergedCallback: null as ((event: BookMergedEvent) => void) | null,
   linksChangedCallback: null as ((event: BookLinksChangedEvent) => void) | null,
@@ -44,6 +45,10 @@ vi.mock('@/features/book/composables/useBookEvents', () => ({
     onBookRestored: () => undefined,
     onBookMoved: () => undefined,
     onBookTransferred: () => undefined,
+    onBookStatusChanged: (callback: (bookId: number) => void) => {
+      mockState.statusChangedCallback = callback
+      return () => undefined
+    },
     onBookProgressChanged: (callback: (event: BookProgressChangedEvent) => void) => {
       mockState.progressChangedCallback = callback
       return () => undefined
@@ -191,6 +196,7 @@ describe('BookDetailView', () => {
     mockState.notFound = ref(false)
     mockState.mergedInto = ref(null)
     mockState.fetch.mockReset()
+    mockState.statusChangedCallback = null
     mockState.progressChangedCallback = null
     mockState.mergedCallback = null
     mockState.linksChangedCallback = null
@@ -309,6 +315,23 @@ describe('BookDetailView', () => {
     mockState.progressChangedCallback?.({ bookId: 217, progress: 61.02, source: 'koreader' })
     expect(mockState.fetch).toHaveBeenCalledExactlyOnceWith(217)
   })
+  it('refreshes status for the open book and preserves an in-progress metadata edit', async () => {
+    mount(BookDetailView, { global: { stubs: defaultStubs } })
+    mockState.fetch.mockClear()
+    mockState.statusChangedCallback?.(105)
+    expect(mockState.fetch).not.toHaveBeenCalled()
+    mockState.statusChangedCallback?.(217)
+    expect(mockState.fetch).toHaveBeenCalledExactlyOnceWith(217)
+    mockState.route.query.tab = 'edit'
+    await nextTick()
+    mockState.fetch.mockClear()
+    mockState.statusChangedCallback?.(217)
+    expect(mockState.fetch).not.toHaveBeenCalled()
+    mockState.route.query.tab = 'details'
+    await nextTick()
+    expect(mockState.fetch).toHaveBeenCalledExactlyOnceWith(217)
+  })
+
   const defaultStubs = {
     BookDetailLayout: { template: '<div><slot /></div>' },
     DetailsTab: DetailsTabStub,

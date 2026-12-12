@@ -23,9 +23,12 @@ import type {
 } from '@bookorbit/types';
 import {
   ACHIEVEMENT_EVENT_BOOK_PROGRESS_CHANGED,
+  ACHIEVEMENT_EVENT_BOOK_STATUS_CHANGED,
   LISTENING_CHANGED_EVENT,
+  READING_POSITION_CHANGED_EVENT,
   AchievementEventsService,
   type BookProgressChangedPayload,
+  type BookStatusChangedPayload,
 } from '../achievement/achievement-events.service';
 import { ScanJobStore } from './scan-job-store.service';
 import { ScannerRepository } from './scanner.repository';
@@ -42,6 +45,12 @@ export class ScanGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
   private readonly clientOrigin: string;
   private readonly handleBookProgressChanged = (payload: BookProgressChangedPayload): void => {
     this.emitBookProgressChanged(payload);
+  };
+  private readonly handleBookStatusChanged = ({ userId, bookId }: BookStatusChangedPayload): void => {
+    this.server?.to(`user:${userId}`).emit('book:status-changed', bookId);
+  };
+  private readonly handleReadingChanged = ({ userId }: { userId: number }): void => {
+    this.server?.to(`user:${userId}`).emit('reading:changed');
   };
   private readonly handleListeningChanged = ({ userId }: { userId: number }): void => {
     this.server?.to(`user:${userId}`).emit('listening:changed');
@@ -65,12 +74,16 @@ export class ScanGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
   onModuleInit(): void {
     this.achievementEvents.on(ACHIEVEMENT_EVENT_BOOK_PROGRESS_CHANGED, this.handleBookProgressChanged);
+    this.achievementEvents.on(ACHIEVEMENT_EVENT_BOOK_STATUS_CHANGED, this.handleBookStatusChanged);
+    this.achievementEvents.on(READING_POSITION_CHANGED_EVENT, this.handleReadingChanged);
     this.achievementEvents.on(LISTENING_CHANGED_EVENT, this.handleListeningChanged);
     this.coverEvents?.on(BOOK_COVER_CHANGED, this.handleCoverChanged);
   }
 
   onModuleDestroy(): void {
     this.achievementEvents.removeListener(ACHIEVEMENT_EVENT_BOOK_PROGRESS_CHANGED, this.handleBookProgressChanged);
+    this.achievementEvents.removeListener(ACHIEVEMENT_EVENT_BOOK_STATUS_CHANGED, this.handleBookStatusChanged);
+    this.achievementEvents.removeListener(READING_POSITION_CHANGED_EVENT, this.handleReadingChanged);
     this.achievementEvents.removeListener(LISTENING_CHANGED_EVENT, this.handleListeningChanged);
     this.coverEvents?.removeListener(BOOK_COVER_CHANGED, this.handleCoverChanged);
   }

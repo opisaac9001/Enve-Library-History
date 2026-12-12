@@ -1,4 +1,4 @@
-import { DOMWrapper, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
+import { DOMWrapper, RouterLinkStub, enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 
 enableAutoUnmount(afterEach)
@@ -62,7 +62,7 @@ vi.mock('@/features/book/lib/book-cover', () => ({
 
 const globalStubs = {
   stubs: {
-    RouterLink: true,
+    RouterLink: RouterLinkStub,
     Tooltip: { template: '<div><slot /></div>' },
     TooltipTrigger: { template: '<div><slot /></div>' },
     TooltipContent: { template: '<div><slot /></div>' },
@@ -179,13 +179,13 @@ function progressList(rows: FlatProgressRow[]) {
 }
 
 describe('DetailsTab - missing state', () => {
-  it('renders the amber warning banner', () => {
+  it('announces missing files and keeps playback unavailable', () => {
     const wrapper = mount(DetailsTab, {
       props: { book: makeBook({ status: 'missing' }) },
       global: globalStubs,
     })
-    const banner = wrapper.find('[class*="border-amber-500"]')
-    expect(banner.exists()).toBe(true)
+    expect(wrapper.get('[role="alert"]').text()).toContain('Files not found')
+    expect(wrapper.find('[data-test="resume-read"]').exists()).toBe(false)
   })
 
   it('shows "Files not found" heading in the banner', () => {
@@ -234,7 +234,7 @@ describe('DetailsTab - present state', () => {
       props: { book: makeBook({ status: 'present' }) },
       global: globalStubs,
     })
-    expect(wrapper.find('[class*="border-amber-500"]').exists()).toBe(false)
+    expect(wrapper.find('[role="alert"]').exists()).toBe(false)
     expect(wrapper.text()).not.toContain('Files not found')
   })
 
@@ -631,7 +631,7 @@ describe('DetailsTab - present state', () => {
   })
 })
 
-describe('DetailsTab - metadata score and hero progress', () => {
+describe('DetailsTab - metadata score and saved positions', () => {
   const EPUB_FILE = {
     id: 101,
     format: 'epub',
@@ -669,44 +669,19 @@ describe('DetailsTab - metadata score and hero progress', () => {
     expect(wrapper.find('button[aria-label^="Metadata score"]').exists()).toBe(false)
   })
 
-  it('shows the part-read progress beside the reading status', async () => {
-    serveProgress(42)
-
+  it.each([
+    ['reading', 42],
+    ['read', 42],
+    ['reading', 100],
+  ] as const)('keeps the actual file position on Read when status is %s and progress is %i%%', async (status, percentage) => {
+    serveProgress(percentage)
     const wrapper = mount(DetailsTab, {
-      props: { book: makeBook({ files: [EPUB_FILE], readStatus: readStatus('reading') }) },
+      props: { book: makeBook({ files: [EPUB_FILE], readStatus: readStatus(status) }) },
       global: globalStubs,
     })
     await flushPromises()
 
-    const meters = wrapper.findAll('[data-test="hero-progress"]')
-    expect(meters.length).toBeGreaterThan(0)
-    for (const meter of meters) {
-      expect(meter.text()).toBe('42%42% read')
-      expect(meter.get('.sr-only').text()).toBe('42% read')
-    }
-  })
-
-  it('shows no hero progress once the book is marked read', async () => {
-    serveProgress(42)
-
-    const wrapper = mount(DetailsTab, {
-      props: { book: makeBook({ files: [EPUB_FILE], readStatus: readStatus('read') }) },
-      global: globalStubs,
-    })
-    await flushPromises()
-
-    expect(wrapper.find('[data-test="hero-progress"]').exists()).toBe(false)
-  })
-
-  it('shows no hero progress for a finished edition', async () => {
-    serveProgress(100)
-
-    const wrapper = mount(DetailsTab, {
-      props: { book: makeBook({ files: [EPUB_FILE], readStatus: readStatus('reading') }) },
-      global: globalStubs,
-    })
-    await flushPromises()
-
-    expect(wrapper.find('[data-test="hero-progress"]').exists()).toBe(false)
+    expect(wrapper.get('[data-test="resume-read"]').text()).toContain(percentage + '%')
+    expect(wrapper.find('[data-test="resume-listen"]').exists()).toBe(false)
   })
 })

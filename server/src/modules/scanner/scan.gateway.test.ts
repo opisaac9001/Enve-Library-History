@@ -4,8 +4,10 @@ import { LibraryScopeService } from '../../common/library-scope/library-scope.se
 
 import {
   ACHIEVEMENT_EVENT_BOOK_PROGRESS_CHANGED,
+  ACHIEVEMENT_EVENT_BOOK_STATUS_CHANGED,
   AchievementEventsService,
   LISTENING_CHANGED_EVENT,
+  READING_POSITION_CHANGED_EVENT,
 } from '../achievement/achievement-events.service';
 import { ScanGateway } from './scan.gateway';
 import { AuthenticatorService } from '../auth/authenticator.service';
@@ -244,16 +246,32 @@ describe('book progress events', () => {
     expect(emit.mock.calls).toEqual([['queue:changed']]);
   });
 
-  it('notifies only the listener and sends no book or position data', () => {
+  it.each([
+    [LISTENING_CHANGED_EVENT, 'listening:changed'],
+    [READING_POSITION_CHANGED_EVENT, 'reading:changed'],
+  ])('sends %s only to its owner without book or position data', (event, message) => {
     const { gateway, achievementEvents } = makeGateway();
     const { server, to, emit } = mockServer();
     gateway.server = server as never;
     gateway.onModuleInit();
-    achievementEvents.emit(LISTENING_CHANGED_EVENT, { userId: 42 });
+    achievementEvents.emit(event, { userId: 42 });
     gateway.onModuleDestroy();
-    achievementEvents.emit(LISTENING_CHANGED_EVENT, { userId: 8 });
+    achievementEvents.emit(event, { userId: 8 });
     expect(to.mock.calls).toEqual([['user:42']]);
-    expect(emit.mock.calls).toEqual([['listening:changed']]);
+    expect(emit.mock.calls).toEqual([[message]]);
+  });
+
+  it('sends only the changed book ID to the reader when status changes', () => {
+    const { gateway, achievementEvents } = makeGateway();
+    const { server, to, emit } = mockServer();
+    gateway.server = server as never;
+    gateway.onModuleInit();
+    const change = { userId: 42, bookId: 17, previousStatus: 'reading', newStatus: 'read' };
+    achievementEvents.emit(ACHIEVEMENT_EVENT_BOOK_STATUS_CHANGED, change);
+    gateway.onModuleDestroy();
+    achievementEvents.emit(ACHIEVEMENT_EVENT_BOOK_STATUS_CHANGED, change);
+    expect(to.mock.calls).toEqual([['user:42']]);
+    expect(emit.mock.calls).toEqual([['book:status-changed', 17]]);
   });
 
   it('forwards progress changes only to the affected user room and removes its listener on destroy', () => {

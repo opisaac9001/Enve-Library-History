@@ -231,7 +231,7 @@ function handleOpenResetReadingState() {
 async function handleResetReadingState() {
   const result = await resetReadingState()
   if (!result) return
-  await reload()
+  await Promise.all([reload(), vitalsRef.value?.reloadProgress()])
   await reloadAttempts()
   loadResetHolds()
   emit('saved', { ...props.book, readStatus: result.readStatus })
@@ -245,7 +245,7 @@ async function handleSaveAttempt(draft: ReadingAttemptDraft, attemptId: number |
 async function handleStartReread(resetProgress: boolean) {
   const readStatus = await startReread(resetProgress)
   if (!readStatus) return
-  await reload()
+  await Promise.all([reload(), resetProgress ? vitalsRef.value?.reloadProgress() : undefined])
   loadResetHolds()
   emit('saved', { ...props.book, readStatus })
 }

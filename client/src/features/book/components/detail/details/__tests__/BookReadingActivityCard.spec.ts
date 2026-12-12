@@ -68,6 +68,13 @@ describe('BookReadingActivityCard', () => {
     expect(wrapper.find('[data-test="reading-figures"]').exists()).toBe(false)
   })
 
+  it('recognizes a saved position without inventing a session percentage', () => {
+    const wrapper = mountCard({ stats: null, hasPosition: true })
+    expect(wrapper.get('[data-test="reading-headline"]').text()).toBe('Reading')
+    expect(wrapper.find('[data-test="reading-bar"]').exists()).toBe(false)
+    expect(wrapper.find('[data-test="reading-big-value"]').exists()).toBe(false)
+  })
+
   it('links to the Reading Log tab of the same book', () => {
     const wrapper = mountCard()
 

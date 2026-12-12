@@ -22,6 +22,14 @@ On [Hearth](screenshots/ReadingRoom.png), choose a book under **Also reading** t
 
 Open **Appearance** on Hearth to adjust the palette, brightness and artwork for missing covers. The examples here use Parchment with Vista artwork. A book with cover art keeps its own image.
 
+## Open a book
+
+The [book page](screenshots/Book.png) keeps **Read**, **Listen** and **Read along** in the same order as your positions change. The highlighted button is the most recently used format that’s still in progress. If there are multiple text editions, use the format menu to choose another copy. The audiobook player treats the tracks as one recording. **Listen again** starts a finished recording at the beginning.
+
+Use **Peek** for a preview. Choose a tag to find related titles, open **My notebook** for private notes or choose **Read with a club** to nominate a title. On [narrow screens](screenshots/BookPhone.png), open the **Details** menu above the cover for Files, Reading Log, Highlights and any other tabs available to you.
+
+To clear just one saved position, find the format under **Formats**, select its reset arrow and confirm. If you have enabled linked progress for a narrated edition, check that book’s sync settings before testing the formats independently.
+
 ## Check sync between devices
 
 Use two devices with the same account. Choose a book with both an EPUB and an audiobook. Keep a second full recording in its own folder so it does not appear as an extra track.

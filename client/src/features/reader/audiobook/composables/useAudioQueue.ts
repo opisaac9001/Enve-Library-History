@@ -220,7 +220,8 @@ export function useAudioQueue(bookId: number, files: AudioFile[], onFileEnd: (as
   }
 
   function position(): number {
-    if (loadError.value || recoveryPending || pendingSeek !== null) return currentPosition.value
+    // Unlocking HTML audio on the first gesture can reset a paused element to zero.
+    if (!isPlaying.value || loadError.value || recoveryPending || pendingSeek !== null) return currentPosition.value
     const h = currentHowl()
     if (!h) return currentPosition.value
     const p = h.seek()

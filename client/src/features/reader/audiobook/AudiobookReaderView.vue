@@ -333,12 +333,19 @@ function togglePlay() {
   }
 }
 
+function saveSeek() {
+  if (!trackingEnabled.value) return
+  const asset = audioFiles.value[currentFileIndex.value]
+  if (asset) progress.update(asset.assetId, currentPosition.value)
+}
+
 function skip(seconds: number) {
   if (!queue) return
   const position = queue.position()
   if (audioFiles.value.some((file) => !file.durationMs)) {
     queue.seek(position + seconds)
     currentPosition.value = queue.currentPosition.value
+    saveSeek()
     return
   }
   currentPosition.value = position
@@ -381,22 +388,22 @@ function spawnSkipBubble(btnEl: HTMLButtonElement | null, label: string) {
 }
 
 function prevTrack() {
-  if (!queue) return
+  if (!queue || queue.currentIndex.value === 0) return
   const wasPlaying = queue.playRequested.value
-  progress.flush()
   queue.prevFile()
   if (wasPlaying) queue.play()
   syncRefs()
+  saveSeek()
   if (isPlaying.value) session.onActivity()
 }
 
 function nextTrack() {
-  if (!queue) return
+  if (!queue || queue.currentIndex.value >= audioFiles.value.length - 1) return
   const wasPlaying = queue.playRequested.value
-  progress.flush()
   queue.nextFile()
   if (wasPlaying) queue.play()
   syncRefs()
+  saveSeek()
   if (isPlaying.value) session.onActivity()
 }
 
@@ -439,6 +446,7 @@ function seekToAbsoluteSeconds(absoluteSecs: number, closeSheet = false) {
   }
   currentPosition.value = posInFile
   currentFileIndex.value = fileIndex
+  saveSeek()
   if (closeSheet) showChapters.value = false
   if (isPlaying.value) session.onActivity()
 }
@@ -639,11 +647,8 @@ async function startTrackedReading() {
   delete query.mode
   await router.replace({ name: 'reader', params: route.params, query })
   await nextTick()
-  const assetId = audioFiles.value[currentFileIndex.value]?.assetId
-  if (assetId) {
-    progress.update(assetId, currentPosition.value)
-    progress.flush()
-  }
+  saveSeek()
+  progress.flush()
   if (isPlaying.value) session.onActivity()
 }
 
@@ -864,7 +869,7 @@ async function loadReader() {
       <div class="relative z-10 flex flex-col h-full text-white">
         <!-- Header -->
         <div class="flex items-center gap-2 px-3 py-3 shrink-0">
-          <button class="p-2 rounded-full hover:bg-white/10 transition-colors" @click="router.back">
+          <button class="p-2 rounded-full hover:bg-white/10 transition-colors" :aria-label="t('reader.header.goBack')" @click="router.back">
             <ChevronLeft class="w-5 h-5" />
           </button>
           <div class="flex-1 min-w-0 px-1">
@@ -1005,15 +1010,16 @@ async function loadReader() {
               class="w-10 h-10 flex items-center justify-center rounded-full transition-colors"
               :class="currentFileIndex === 0 ? 'opacity-25 cursor-not-allowed' : 'hover:bg-white/10'"
               :disabled="currentFileIndex === 0"
+              :aria-label="t('reader.audiobook.previousTrack')"
               @click="prevTrack"
             >
               <ChevronLeft class="w-6 h-6" />
             </button>
 
-            <!-- Skip back with seconds overlay -->
             <button
               ref="skipBackBtnRef"
               class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors"
+              :aria-label="t('reader.audiobook.skipBackSeconds', { count: settings.skipBackSeconds.value })"
               @click="skipBack"
             >
               <span class="relative inline-flex items-center justify-center w-7 h-7">
@@ -1022,11 +1028,11 @@ async function loadReader() {
               </span>
             </button>
 
-            <!-- Play / Pause with pulse ring -->
             <div class="relative w-16 h-16 flex items-center justify-center shrink-0">
               <div v-if="isPlaying" class="absolute inset-0 rounded-full bg-white/20 play-pulse-ring pointer-events-none" />
               <button
                 class="relative w-16 h-16 rounded-full bg-white text-black flex items-center justify-center shadow-2xl hover:scale-105 active:scale-95 transition-transform duration-150 z-10"
+                :aria-label="showPause ? t('reader.audiobook.pause') : t('reader.audiobook.play')"
                 @click="togglePlay"
               >
                 <Pause v-if="showPause" class="w-6 h-6" />
@@ -1034,10 +1040,10 @@ async function loadReader() {
               </button>
             </div>
 
-            <!-- Skip forward with seconds overlay -->
             <button
               ref="skipForwardBtnRef"
               class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-white/10 transition-colors"
+              :aria-label="t('reader.audiobook.skipForwardSeconds', { count: settings.skipForwardSeconds.value })"
               @click="skipForward"
             >
               <span class="relative inline-flex items-center justify-center w-7 h-7">
@@ -1046,11 +1052,11 @@ async function loadReader() {
               </span>
             </button>
 
-            <!-- Next track -->
             <button
               class="w-10 h-10 flex items-center justify-center rounded-full transition-colors"
               :class="currentFileIndex >= audioFiles.length - 1 ? 'opacity-25 cursor-not-allowed' : 'hover:bg-white/10'"
               :disabled="currentFileIndex >= audioFiles.length - 1"
+              :aria-label="t('reader.audiobook.nextTrack')"
               @click="nextTrack"
             >
               <ChevronRight class="w-6 h-6" />

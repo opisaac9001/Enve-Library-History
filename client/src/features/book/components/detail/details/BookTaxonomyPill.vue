@@ -16,7 +16,7 @@ const emit = defineEmits<{ navigate: [] }>()
 
 const to = computed(() => (props.id ? { name: props.kind === 'tag' ? 'tag-detail' : 'genre-detail', params: { id: props.id } } : null))
 const label = computed(() => (props.kind === 'tag' ? `#${props.name}` : props.name))
-const chipClass = computed(() => (props.kind === 'tag' ? 'chip-tag border' : 'chip-genre'))
+const chipClass = computed(() => (props.kind === 'tag' ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'))
 
 function handleClick() {
   emit('navigate')
@@ -24,58 +24,15 @@ function handleClick() {
 </script>
 
 <template>
-  <RouterLink v-if="to" :to="to" class="book-taxonomy-pill is-link" :class="chipClass" @click="handleClick">{{ label }}</RouterLink>
-  <span v-else class="book-taxonomy-pill" :class="chipClass">{{ label }}</span>
+  <RouterLink
+    v-if="to"
+    :to="to"
+    class="inline-flex min-h-7 max-w-full shrink-0 items-center rounded-full px-3 text-xs font-medium wrap-anywhere hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+    :class="chipClass"
+    @click="handleClick"
+    >{{ label }}</RouterLink
+  >
+  <span v-else class="inline-flex min-h-7 max-w-full shrink-0 items-center rounded-full px-3 text-xs font-medium wrap-anywhere" :class="chipClass">{{
+    label
+  }}</span>
 </template>
-
-<style scoped>
-.book-taxonomy-pill {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  border-radius: var(--radius-md);
-  padding: 2px 8px;
-  font-size: 11px;
-  font-weight: 500;
-  white-space: nowrap;
-}
-
-.is-link {
-  transition:
-    background-color 0.12s,
-    box-shadow 0.12s,
-    border-color 0.12s;
-}
-
-.is-link.chip-genre:hover {
-  background-color: color-mix(in oklch, var(--chip-genre-fg) 24%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--chip-genre-fg) 55%, transparent);
-}
-
-.is-link.chip-tag:hover {
-  background-color: color-mix(in oklch, var(--chip-tag-fg) 24%, transparent);
-  border-color: color-mix(in oklch, var(--chip-tag-fg) 55%, transparent);
-}
-
-.is-link:focus-visible {
-  outline: 2px solid var(--ring);
-  outline-offset: 2px;
-}
-
-.is-link:active {
-  transform: translateY(0.5px);
-}
-
-@media (max-width: 767px) {
-  .book-taxonomy-pill {
-    min-height: 26px;
-    padding-inline: 10px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .is-link {
-    transition: none;
-  }
-}
-</style>

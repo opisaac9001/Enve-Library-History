@@ -222,6 +222,17 @@ describe('onBookTransferred', () => {
   })
 })
 
+describe('onBookStatusChanged', () => {
+  it('forwards the affected book ID until the view unsubscribes', () => {
+    const cb = vi.fn<(id: number) => void>()
+    const stop = useBookEvents().onBookStatusChanged(cb)
+    mockSocket.emit('book:status-changed', 17)
+    stop()
+    mockSocket.emit('book:status-changed', 28)
+    expect(cb).toHaveBeenCalledExactlyOnceWith(17)
+  })
+})
+
 describe('onBookProgressChanged', () => {
   it('fires the callback with the progress event and supports cleanup', () => {
     const { onBookProgressChanged } = useBookEvents()
@@ -284,16 +295,19 @@ it('refreshes only the private queue on queue updates and releases its subscript
   stopCounts()
 })
 
-describe('onListeningChanged', () => {
-  it('refreshes listening views without reloading all library counts and stops on cleanup', () => {
+describe.each([
+  ['listening:changed', 'onListeningChanged'],
+  ['reading:changed', 'onReadingChanged'],
+] as const)('%s', (message, subscribe) => {
+  it('refreshes positions without reloading library counts and stops on cleanup', () => {
     const events = useBookEvents()
     const refresh = vi.fn<() => void>()
     const counts = vi.fn<() => void>()
-    const stop = events.onListeningChanged(refresh)
+    const stop = events[subscribe](refresh)
     const stopCounts = events.onBooksChanged(counts)
-    mockSocket.emit('listening:changed')
+    mockSocket.emit(message)
     stop()
-    mockSocket.emit('listening:changed')
+    mockSocket.emit(message)
     expect(refresh).toHaveBeenCalledOnce()
     expect(counts).not.toHaveBeenCalled()
     stopCounts()

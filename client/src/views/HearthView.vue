@@ -23,7 +23,7 @@ const { t } = useI18n()
 const { placeholderCoverStyle } = useDisplaySettings()
 const { openLegalNotices } = useLegalNotices()
 const { query, term, books, added, busy, error, agenda, agendaFailed, goal, refresh, refreshAll } = useHearth()
-useRefreshOnBookChanges(refresh, false, true)
+useRefreshOnBookChanges(refresh, false, 'all')
 const palette = ref(document.documentElement.dataset.hearth ?? 'parchment')
 const here = window.location.origin
 const newToLibrary = computed(() => !term.value && !busy.value && !books.value.length && added.value.length > 0)

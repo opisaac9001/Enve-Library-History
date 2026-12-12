@@ -3,10 +3,9 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Check, ChevronDown, Clock, Minus, Plus, TrendingDown, TrendingUp } from '@lucide/vue'
 import type { BookDetail, BookReadingSessionStats, ReadStatus, UserBookStatus } from '@bookorbit/types'
-import { isAudioFormat, READ_STATUSES } from '@bookorbit/types'
+import { READ_STATUSES } from '@bookorbit/types'
 import { bookFormatEntries, formatKeyName } from '@/features/book/lib/book-formats'
-import { api } from '@/lib/api'
-import { fetchBookProgress } from '@/lib/reading-progress'
+import { useBookPositions } from '@/features/book/composables/useBookPositions'
 import { formatDate, formatNumber, formatRelativeFromNow } from '@/i18n/formatters'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { STATUS_COLORS, STATUS_ICONS, useBookStatus } from '@/features/book/composables/useBookStatus'
@@ -179,50 +178,17 @@ function handleFinishedCancel() {
   cancelDateEdit('finishedAt')
 }
 
-const readerProgress = ref(0)
-const progressLoaded = ref(false)
-
-/** `silent` keeps the current figure on screen while it is reread, so the ring does not blank. */
-async function loadProgress(silent = false) {
-  if (!silent) progressLoaded.value = false
-  const bookId = props.book.id
-  const hasAudio = props.book.files.some((file) => file.format != null && isAudioFormat(file.format))
-  try {
-    const [progressRows, audioRes] = await Promise.all([
-      fetchBookProgress(bookId).catch(() => null),
-      hasAudio ? api(`/api/v1/audiobooks/${bookId}/playback-state`).catch(() => null) : Promise.resolve(null),
-    ])
-    if (bookId !== props.book.id) return
-
-    let max = 0
-    for (const row of progressRows ?? []) {
-      if (Number.isFinite(row.percentage)) max = Math.max(max, row.percentage)
-    }
-    if (audioRes?.ok) {
-      const data = (await audioRes.json()) as { percentage?: number } | null
-      if (data && Number.isFinite(data.percentage)) max = Math.max(max, data.percentage!)
-    }
-    readerProgress.value = Math.min(100, Math.max(0, max))
-  } catch {
-    readerProgress.value = 0
-  } finally {
-    progressLoaded.value = true
-  }
-}
-
-watch(
-  () => props.book.id,
-  () => loadProgress(),
-  { immediate: true },
+const { files, audio, loaded: progressLoaded, refresh } = useBookPositions(() => props.book)
+const readerProgress = computed(() =>
+  Math.min(
+    100,
+    Math.max(0, audio.value?.percentage ?? 0, ...Object.values(files.value).map((row) => Math.max(row.percentage, row.narrationPercentage ?? 0))),
+  ),
 )
 
-// The stored position can move without the book changing, such as a held KOReader position being
-// accepted, so the tab asks for a reread rather than this card watching for it.
-defineExpose({ reloadProgress: () => loadProgress(true) })
+defineExpose({ reloadProgress: refresh })
 
-// The stored reading position only moves when a reader or a synced device writes it, so a book
-// whose progress was only ever logged by hand has none. Sessions are the other observation of how
-// far the book got, combined the same way as the ebook and audio positions.
+// A manual session can be the only record of progress.
 const loggedProgress = computed(() => {
   const value = props.stats?.latestEndProgress
   if (value == null || !Number.isFinite(value)) return 0

@@ -17,6 +17,8 @@ const ARTWORK_URL = 'blob:audio-artwork'
 
 const mocks = vi.hoisted(() => ({
   api: vi.fn<(input: string) => Promise<{ ok: boolean; json: () => Promise<unknown> }>>(),
+  save: vi.fn<(assetId: string, positionSeconds: number) => void>(),
+  position: vi.fn<() => number>(),
   goToAsset: vi.fn<(assetId: string, positionSeconds: number) => void>(),
   coverUrl: vi.fn<CoverUrl>(),
   createCoverFillArtworkUrl: vi.fn<(src: string, size?: number) => Promise<string | null>>(),
@@ -55,7 +57,7 @@ vi.mock('../composables/useAudioProgress', () => ({
     syncDelayed: ref(false),
     retry: vi.fn<() => void>(),
     load: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
-    update: vi.fn<(assetId: string, positionSeconds: number) => void>(),
+    update: mocks.save,
     flush: vi.fn<() => void>(),
   }),
 }))
@@ -70,7 +72,7 @@ vi.mock('../composables/useAudioQueue', () => ({
     play: vi.fn<() => void>(),
     pause: vi.fn<() => void>(),
     seek: vi.fn<(positionSeconds: number) => void>(),
-    position: vi.fn<() => number>().mockReturnValue(0),
+    position: mocks.position,
     setSpeed: vi.fn<(rate: number) => void>(),
     setVolume: vi.fn<(volume: number) => void>(),
     goToAsset: mocks.goToAsset,
@@ -247,9 +249,9 @@ function backgroundImageUrls(wrapper: VueWrapper): string[] {
 
 let wrapper: VueWrapper | null = null
 
-async function mountView() {
+async function mountView(peekMode = false) {
   wrapper = mount(AudiobookReaderView, {
-    props: { bookId: BOOK_ID, fileId: FILE_ID },
+    props: { bookId: BOOK_ID, fileId: FILE_ID, peekMode },
     global: { stubs: { BookCoverPlaceholder: true } },
   })
   await flushPromises()
@@ -259,6 +261,7 @@ async function mountView() {
 describe('AudiobookReaderView', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    mocks.position.mockReturnValue(0)
     activeQueueLoadError = null
     mocks.createCoverFillArtworkUrl.mockResolvedValue(ARTWORK_URL)
     vi.stubGlobal(
@@ -282,6 +285,22 @@ describe('AudiobookReaderView', () => {
     serve(bookDetail(), manifest)
     await mountView()
     expect(mocks.goToAsset).toHaveBeenCalledWith('asset-1', 0)
+  })
+
+  it('saves an explicit seek while paused and leaves the initial position alone', async () => {
+    serve(bookDetail())
+    mocks.position.mockReturnValue(54)
+    const view = await mountView()
+    expect(mocks.save).not.toHaveBeenCalled()
+    await view.get('[aria-label="reader.audiobook.skipForwardSeconds"]').trigger('click')
+    expect(mocks.save).toHaveBeenCalledWith('asset-1', 84)
+  })
+
+  it('does not save a paused seek in peek mode', async () => {
+    serve(bookDetail())
+    const view = await mountView(true)
+    await view.get('[aria-label="reader.audiobook.skipForwardSeconds"]').trigger('click')
+    expect(mocks.save).not.toHaveBeenCalled()
   })
 
   it('draws the cover and backdrop from the audio slot, versioned by coverVersion', async () => {

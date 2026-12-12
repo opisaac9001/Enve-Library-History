@@ -517,7 +517,7 @@ describe('ReadingLogTab', () => {
           return Promise.resolve(jsonResponse({ items: held.length ? [] : [{ fileId: 17, percentage: 26.67 }] }))
         return routeApi({ sessions: [makeSession({ source: 'koreader' })], koreader: () => makeKoreaderProgress({ heldByReset: held }) })(input)
       })
-      const wrapper = mountTab()
+      const wrapper = mountTab(makeBook({ files: [makeBookFile({ id: 17 })] }))
       await flushPromises()
       mocks.api.mockClear()
 

@@ -14,6 +14,7 @@ import { getSocket } from '@/features/scanner/composables/useScanProgress'
 
 type BookIdsCallback = (bookIds: number[]) => void
 type BookTransferredCallback = (event: BookTransferredEvent) => void
+type BookStatusChangedCallback = (bookId: number) => void
 type BookProgressChangedCallback = (event: BookProgressChangedEvent) => void
 type BookMergedCallback = (event: BookMergedEvent) => void
 type BookMergeJobCallback = (event: BookMergeJobEvent) => void
@@ -24,12 +25,14 @@ const missingCallbacks = new Set<BookIdsCallback>()
 const restoredCallbacks = new Set<BookIdsCallback>()
 const movedCallbacks = new Set<BookIdsCallback>()
 const transferredCallbacks = new Set<BookTransferredCallback>()
+const statusChangedCallbacks = new Set<BookStatusChangedCallback>()
 const progressChangedCallbacks = new Set<BookProgressChangedCallback>()
 const mergedCallbacks = new Set<BookMergedCallback>()
 const mergeProgressCallbacks = new Set<BookMergeJobCallback>()
 const mergeFinishedCallbacks = new Set<BookMergeJobCallback>()
 const linksChangedCallbacks = new Set<BookLinksChangedCallback>()
 const queueCallbacks = new Set<BooksChangedCallback>()
+const readingCallbacks = new Set<BooksChangedCallback>()
 const listeningCallbacks = new Set<BooksChangedCallback>()
 const booksChangedCallbacks = new Set<BooksChangedCallback>()
 
@@ -102,6 +105,10 @@ function ensureInitialized() {
     for (const cb of transferredCallbacks) cb(event)
   })
 
+  socket.on('book:status-changed', (bookId: number) => {
+    for (const cb of statusChangedCallbacks) cb(bookId)
+  })
+
   socket.on('book:progress-changed', (event: BookProgressChangedEvent) => {
     for (const cb of progressChangedCallbacks) cb(event)
   })
@@ -124,6 +131,9 @@ function ensureInitialized() {
 
   socket.on('queue:changed', () => {
     for (const cb of queueCallbacks) cb()
+  })
+  socket.on('reading:changed', () => {
+    for (const cb of readingCallbacks) cb()
   })
   socket.on('listening:changed', () => {
     for (const cb of listeningCallbacks) cb()
@@ -169,6 +179,10 @@ export function useBookEvents() {
     return registerCallback(transferredCallbacks, cb)
   }
 
+  function onBookStatusChanged(cb: BookStatusChangedCallback): () => void {
+    return registerCallback(statusChangedCallbacks, cb)
+  }
+
   function onBookProgressChanged(cb: BookProgressChangedCallback): () => void {
     return registerCallback(progressChangedCallbacks, cb)
   }
@@ -199,6 +213,10 @@ export function useBookEvents() {
     return registerCallback(booksChangedCallbacks, cb)
   }
 
+  function onReadingChanged(cb: BooksChangedCallback): () => void {
+    return registerCallback(readingCallbacks, cb)
+  }
+
   function onListeningChanged(cb: BooksChangedCallback): () => void {
     return registerCallback(listeningCallbacks, cb)
   }
@@ -209,11 +227,13 @@ export function useBookEvents() {
 
   return {
     onQueueChanged,
+    onReadingChanged,
     onListeningChanged,
     onBookMissing,
     onBookRestored,
     onBookMoved,
     onBookTransferred,
+    onBookStatusChanged,
     onBookProgressChanged,
     onBookMerged,
     onBookMergeProgress,

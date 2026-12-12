@@ -7,7 +7,7 @@ import EditionCard from '@/features/discovery/EditionCard.vue'
 import { useQueue } from '@/features/discovery/useQueue'
 
 const { books, busy, loading, failed, message, change, move, refresh } = useQueue()
-useRefreshOnBookChanges(refresh, false, true)
+useRefreshOnBookChanges(refresh, false, 'all')
 </script>
 
 <template>

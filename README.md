@@ -41,7 +41,11 @@ Save a book to [**Up next**](enve/screenshots/UpNextPhone.png) and move it to th
 
 ### Read and listen at your own pace
 
-Select a title under **Also reading** to bring it to the front. One book can hold two places. Choose **Read** to return to your page or **Listen** to resume the audio track. The cover opens the full book page. [See the phone layout](enve/screenshots/ReadingRoomPhone.png) or [connect Enve Book Player](#connect-enve-book-player).
+[![The Glass Tide with separate Read and Listen buttons, club nominations, notes and tags](enve/screenshots/Book.png)](enve/screenshots/Book.png)
+
+Select a title under **Also reading** on Hearth, then open its cover. On the book page, **Read** returns to your page and **Listen** resumes the recording. Each button shows its own progress. In this example, you can pick up the ebook at 42% while the audiobook stays at 27%.
+
+Choose **Peek** to sample the book without moving your place. Open **My notebook** to keep a private note or **Read with a club** to nominate the book for your group. [See the phone layout](enve/screenshots/BookPhone.png) or [connect Enve Book Player](#connect-enve-book-player).
 
 For synchronized EPUBs, choose **Read along**, then **Play narration** or **Resume narration**. You can [restart a sentence](enve/screenshots/ReadAlongReplay.png) or move between passages while paused. [See narrated editions in Discover](enve/screenshots/ReadAlongProgress.png).
 

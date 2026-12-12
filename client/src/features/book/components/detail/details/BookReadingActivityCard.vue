@@ -15,6 +15,7 @@ const props = withDefaults(
     bookId: number
     stats: BookReadingSessionStats | null
     loading?: boolean
+    hasPosition?: boolean
     status?: ReadStatus | null
     /** Reading dates as YYYY-MM-DD keys in the reader's time zone; empty when not set. */
     dates?: ReadingDates
@@ -68,7 +69,10 @@ const lastReadLabel = computed(() => {
 })
 const latestProgress = computed(() => Math.min(100, Math.max(0, props.stats?.latestEndProgress ?? 0)))
 const finished = computed(() => props.status === 'read' || props.status === 'skimmed')
-const state = computed<'done' | 'reading' | 'none'>(() => (finished.value ? 'done' : hasActivity.value ? 'reading' : 'none'))
+const state = computed<'done' | 'reading' | 'none'>(() =>
+  finished.value ? 'done' : hasActivity.value || props.hasPosition || props.status === 'reading' || props.status === 'rereading' ? 'reading' : 'none',
+)
+const showProgress = computed(() => finished.value || hasActivity.value)
 const percentRead = computed(() => Math.round(latestProgress.value))
 
 const startedLabel = computed(() => shortDate(props.dates.startedAt))
@@ -339,7 +343,7 @@ async function submitDates() {
             </Popover>
           </p>
         </div>
-        <p v-if="state !== 'none'" class="shrink-0 text-end" data-test="reading-big">
+        <p v-if="showProgress" class="shrink-0 text-end" data-test="reading-big">
           <span
             class="block text-[22px] leading-none font-bold tracking-tight tabular-nums"
             :class="complete ? 'text-[var(--pill-success)]' : 'text-foreground'"
@@ -350,7 +354,7 @@ async function submitDates() {
         </p>
       </div>
 
-      <template v-if="state !== 'none'">
+      <template v-if="showProgress">
         <div class="mt-2 h-2 overflow-hidden rounded-full bg-muted" aria-hidden="true" data-test="reading-bar">
           <div class="h-full rounded-full" :class="complete ? 'bg-[var(--pill-success)]' : 'bg-primary'" :style="{ width: `${barValue}%` }" />
         </div>

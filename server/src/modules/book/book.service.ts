@@ -124,6 +124,8 @@ import {
   ACHIEVEMENT_EVENT_BOOK_HARDCOVER_EDITION_CHANGED,
   ACHIEVEMENT_EVENT_BOOK_RATING_CHANGED,
   AUDIOBOOK_PROGRESS_CHANGED_EVENT,
+  LISTENING_CHANGED_EVENT,
+  READING_POSITION_CHANGED_EVENT,
   AchievementEventsService,
 } from '../achievement/achievement-events.service';
 import { BookMetadataLockService } from '../book-metadata-lock/book-metadata-lock.service';
@@ -2823,10 +2825,7 @@ export class BookService {
       editedAt ? now : undefined,
     );
     if (saved === false) return 'superseded' as const;
-    if (progressStage(previous?.percentage) !== progressStage(text.percentage)) this.bookChanges?.notify({ userId });
-    // Everything downstream reads the position the file now holds, not the one the client sent.
-    // A narration write that did not move the text position must not move a Kobo bookmark, an
-    // audiobook position, or a read status either.
+    // Use the stored text position when narration trails the reader.
     if (
       (file.format === 'epub' || file.format === 'kepub') &&
       this.hasPermission(user, Permission.KoboSync) &&
@@ -2842,7 +2841,7 @@ export class BookService {
         dto.koboContentSourceProgressPercent ?? null,
       );
     }
-    await this.audiobookEbookProgressSync?.syncFromEbookProgress({
+    const linkedPositionChanged = await this.audiobookEbookProgressSync?.syncFromEbookProgress({
       userId,
       bookId: file.bookId,
       bookFileId: fileId,
@@ -2872,6 +2871,18 @@ export class BookService {
       timeZone: this.resolveUserTimeZone(user),
       strongRereadEvidence,
     });
+    const stageChanged = progressStage(previous?.percentage) !== progressStage(text.percentage);
+    if (stageChanged) this.bookChanges?.notify({ userId });
+    if (linkedPositionChanged) this.achievementEvents?.emit(LISTENING_CHANGED_EVENT, { userId });
+    else if (
+      !stageChanged &&
+      (dto.source === 'narration' ||
+        previous?.percentage !== text.percentage ||
+        (previous?.cfi ?? null) !== text.cfi ||
+        (previous?.pageNumber ?? null) !== text.pageNumber)
+    ) {
+      this.achievementEvents?.emit(READING_POSITION_CHANGED_EVENT, { userId });
+    }
   }
 
   async syncAudioProgressForExternalEbookProgress(
@@ -2889,7 +2900,7 @@ export class BookService {
       syncSiblingEpubs?: boolean;
     } = {},
   ): Promise<void> {
-    await this.audiobookEbookProgressSync?.syncFromEbookProgress({
+    const linkedPositionChanged = await this.audiobookEbookProgressSync?.syncFromEbookProgress({
       userId,
       bookId,
       bookFileId,
@@ -2911,6 +2922,7 @@ export class BookService {
       koreaderProgress: locators.koreaderProgress ?? null,
       sourceUpdatedAt: locators.sourceUpdatedAt,
     });
+    if (linkedPositionChanged) this.achievementEvents?.emit(LISTENING_CHANGED_EVENT, { userId });
   }
 
   async clearFileProgress(userId: number, fileId: number, user: RequestUser): Promise<void> {
