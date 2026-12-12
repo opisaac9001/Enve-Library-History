@@ -118,11 +118,11 @@ describe('API key authentication (e2e)', () => {
   }
 
   beforeAll(async () => {
-    ctx = await createE2EContext();
+    ctx = await createE2EContext({ isolateAppData: true });
   });
 
   afterAll(async () => {
-    await closeE2EContext(ctx);
+    if (ctx) await closeE2EContext(ctx);
   });
 
   describe('lifecycle', () => {

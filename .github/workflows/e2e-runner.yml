@@ -20,6 +20,10 @@ on:
         required: false
         type: number
         default: 45
+      verify-storage:
+        description: "Exercise file moves between volumes and large inode values on a disposable Linux runner"
+        type: boolean
+        default: false
       vitest-args:
         description: "Optional extra args forwarded to vitest (for shard/testNamePattern reruns)"
         required: false
@@ -74,6 +78,16 @@ jobs:
         if: inputs.suite-id == 'djvu-reader' || inputs.suite-id == 'all'
         run: sudo apt-get update && sudo apt-get install -y djvulibre-bin util-linux
 
+      - name: Mount test libraries
+        if: inputs.verify-storage
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mergerfs
+          mkdir -p "$RUNNER_TEMP"/{destination,disk-a,disk-b,pool}
+          sudo mount -t tmpfs -o "size=2G,uid=$(id -u),gid=$(id -g)" tmpfs "$RUNNER_TEMP/destination"
+          mergerfs -o inodecalc=path-hash "$RUNNER_TEMP/disk-a:$RUNNER_TEMP/disk-b" "$RUNNER_TEMP/pool"
+          echo "E2E_SECOND_DEVICE_PATH=$RUNNER_TEMP/destination" >> "$GITHUB_ENV"
+
       - name: Run e2e suite
         shell: bash
         run: |
@@ -82,6 +96,18 @@ jobs:
           else
             pnpm run e2e:run -- ${{ inputs.suite-id }}
           fi
+
+      - name: Scan files with large inodes
+        if: inputs.verify-storage
+        run: |
+          pnpm run e2e:db:prepare
+          MERGERFS_TEST_ROOT="$RUNNER_TEMP/pool" pnpm --filter server exec vitest run --config vitest.config.e2e.ts test/mergerfs-inode.e2e-spec.ts --reporter=default --reporter=junit --outputFile.junit=../test-results/server/mergerfs-inode-e2e-junit.xml
+
+      - name: Unmount test libraries
+        if: always() && inputs.verify-storage
+        run: |
+          if mountpoint -q "$RUNNER_TEMP/pool"; then sudo umount "$RUNNER_TEMP/pool"; fi
+          if mountpoint -q "$RUNNER_TEMP/destination"; then sudo umount "$RUNNER_TEMP/destination"; fi
 
       - name: Publish test report annotations
         if: always()

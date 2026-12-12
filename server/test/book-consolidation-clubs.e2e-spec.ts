@@ -12,7 +12,7 @@ describe('Club picks during book consolidation', { timeout: 90_000 }, () => {
   let readerId: number;
 
   beforeAll(async () => {
-    ctx = await createE2EContext();
+    ctx = await createE2EContext({ isolateAppData: true });
     service = ctx.app.get(BookConsolidationService);
     const [owner, reader] = await ctx.db
       .insert(users)
@@ -23,7 +23,7 @@ describe('Club picks during book consolidation', { timeout: 90_000 }, () => {
   });
 
   afterAll(async () => {
-    await closeE2EContext(ctx);
+    if (ctx) await closeE2EContext(ctx);
   });
 
   async function setup(names: string[]) {

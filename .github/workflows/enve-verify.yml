@@ -42,6 +42,7 @@ jobs:
       matrix:
         suite:
           [
+            book-merge,
             migration-booklore,
             migration-audiobookshelf,
             migration-calibre-web-automated,
@@ -62,3 +63,4 @@ jobs:
       check-name: Enve Library - ${{ matrix.suite }}
       artifact-name: enve-${{ matrix.suite }}
       job-timeout-minutes: 70
+      verify-storage: ${{ matrix.suite == 'book-merge' }}

@@ -288,6 +288,24 @@ async function ensureRealProgressSchemas(service: CalibreWebAutomatedService): P
 
 async function stopCalibreWebAutomatedContainer(service: CalibreWebAutomatedService): Promise<void> {
   await runCommand('docker', ['stop', '-t', '20', service.containerName]);
+  if (process.platform !== 'linux') return;
+  // The image creates some SQLite files as root even when PUID is set.
+  await runCommand('docker', [
+    'run',
+    '--rm',
+    '--network',
+    'none',
+    '--volumes-from',
+    service.containerName,
+    '--entrypoint',
+    'chown',
+    service.image,
+    '-Rh',
+    `${process.getuid!()}:${process.getgid!()}`,
+    '/config',
+    '/calibre-library',
+    '/cwa-book-ingest',
+  ]);
 }
 
 async function removeCalibreWebAutomatedContainer(service: CalibreWebAutomatedService, captureLogs: boolean, fixtureRoot?: string): Promise<void> {

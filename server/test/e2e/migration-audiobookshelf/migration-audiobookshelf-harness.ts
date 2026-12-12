@@ -281,6 +281,8 @@ async function startAudiobookshelfContainer(paths: {
   await runCommand('docker', [
     'run',
     '--rm',
+    '--user',
+    `${process.getuid?.() ?? 1000}:${process.getgid?.() ?? 1000}`,
     '-d',
     '--name',
     containerName,
