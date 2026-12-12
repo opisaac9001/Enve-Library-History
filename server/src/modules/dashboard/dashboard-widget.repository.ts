@@ -212,7 +212,27 @@ export class DashboardWidgetRepository {
       sql<Date>`coalesce(greatest(${latestText.lastReadAt}, ${audiobookProgress.updatedAt}), ${userBookStatus.updatedAt})`.mapWith(
         userBookStatus.updatedAt,
       );
+    const activeText = and(
+      gt(latestText.percentage, 0),
+      gte(latestText.percentage, libraries.readingThreshold),
+      lt(latestText.percentage, libraries.markAsFinishedPercentComplete),
+    );
+    const activeAudio = and(
+      gt(audiobookProgress.percentage, 0),
+      gte(audiobookProgress.percentage, libraries.readingThreshold),
+      lt(audiobookProgress.percentage, libraries.markAsFinishedPercentComplete),
+    );
+    // Auto status follows the last format touched, even if the other format is still in progress.
+    const activeCompanion = and(
+      eq(userBookStatus.source, 'auto'),
+      inArray(userBookStatus.status, ['read', 'unread']),
+      isNotNull(latestText.fileId),
+      isNotNull(audiobookProgress.bookId),
+      or(activeText, activeAudio),
+    );
     const mergedProgress = sql<number>`case
+      when ${activeText} and not (${activeAudio}) then ${latestText.percentage}
+      when ${activeAudio} and not (${activeText}) then ${audiobookProgress.percentage}
       when ${audiobookProgress.updatedAt} > ${latestText.lastReadAt} or ${latestText.lastReadAt} is null
         then coalesce(${audiobookProgress.percentage}, 0)
       else ${latestText.percentage} end`;
@@ -240,7 +260,7 @@ export class DashboardWidgetRepository {
       .where(
         and(
           eq(userBookStatus.userId, userId),
-          inArray(userBookStatus.status, ['reading', 'rereading']),
+          or(inArray(userBookStatus.status, ['reading', 'rereading']), activeCompanion),
           inArray(books.libraryId, accessibleLibraryIds),
           eq(books.status, 'present'),
           or(

@@ -22,6 +22,7 @@ Use two devices with the same account. Choose a book with both an EPUB and an au
 2. Move back a few pages on the second device and close it. Open the book on the first device. The newer position should win even though it is earlier in the book.
 3. Play the audiobook, pause midway through a chapter and resume it on the other device. Open the ebook and check that the passage is unchanged.
 4. For a test book, clear only the reading position. Refresh the other device and reopen the book. It should start on the first page while the audiobook still resumes where you paused.
+5. Read a few pages, then finish listening. Refresh Hearth. The ebook should still open to your passage. If you manually mark the entire book as read, it leaves Continue reading.
 
 If a position does not move, check that server sync is enabled for the current profile. Confirm the account and edition match, allow any pending offline updates to finish and reopen the book. A refresh leaves an active reader alone. For custom clients, see [position and conflict handling](PLAYER_API.md#resets-and-offline-changes).
 

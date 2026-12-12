@@ -99,6 +99,13 @@ The starter requires a clean Git checkout so the source link identifies the vers
 
 **[Apple App Store](https://apps.apple.com/us/app/enve-book-player/id6757518773) · [Google Play](https://play.google.com/store/apps/details?id=com.enve.app) · [GitHub releases](https://github.com/opisaac9001/Enve-Book-Player/releases) · [Player guides](https://envemedia.com/docs/)**
 
+<p align="center">
+  <a href="enve/screenshots/PlayeriOS.png"><img width="235" src="enve/screenshots/PlayeriOS.png" alt="Enve Book Player on iPhone showing the library in list view"></a>
+  &nbsp;&nbsp;
+  <a href="enve/screenshots/PlayerAndroid.png"><img width="230" src="enve/screenshots/PlayerAndroid.png" alt="Enve Book Player on Android showing the same books and positions in grid view"></a>
+</p>
+<p align="center"><em>The same library on iPhone and Android. Wild Letters is at 40% on both.</em></p>
+
 1. Configure a reverse proxy on the host and set `ENVE_URL` in `.env` to the HTTPS address your phone can reach. Run `./enve/start` again.
 2. Open that address in the phone’s browser. A loopback address such as `127.0.0.1` points to the phone itself.
 3. In a compatible Enve Book Player build, open **Add Source** and choose **Enve Library**. Enter the address from step 2, including any path prefix. Sign in with your library account or choose [Single Sign-On](enve/PLAYER_API.md#single-sign-on) if your administrator has enabled it.
@@ -106,7 +113,7 @@ The starter requires a clean Git checkout so the source link identifies the vers
 
 The direct connection requires a player build that lists **Enve Library**. Store releases can lag behind the source. See the [player API and troubleshooting guide](enve/PLAYER_API.md) for discovery, sign-in, resume and playback.
 
-Reading and listening keep separate places. If one device has been offline, let it sync before clearing a position elsewhere. [Check a round trip between two devices](enve/GUIDE.md#check-sync-between-devices).
+You can finish listening and keep reading from the same page. Hearth keeps the unfinished format in view. If one device has been offline, let it sync before clearing a position elsewhere. [Check a round trip between two devices](enve/GUIDE.md#check-sync-between-devices).
 
 Use the web app for the integrated clubs. The standalone mobile club connection uses a separate API.
 

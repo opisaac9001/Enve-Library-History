@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import { BookRepository } from '../src/modules/book/book.repository';
 import type { EnveHearth } from '@bookorbit/types';
 import { audiobookProgress, bookFiles, bookMetadata, books, koreaderProgressResets, readingProgress, userBookStatus } from '../src/db/schema';
@@ -79,6 +79,37 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
     expect(await home(await createUserAndLogin(ctx))).toEqual([]);
     await ctx.db.update(bookFiles).set({ durationSeconds: null }).where(eq(bookFiles.id, firstTrack.bookFileId));
     expect((await home(owner))?.[0]?.audioPosition).toMatchObject({ globalPositionMs: null, totalDurationMs: null });
+  });
+
+  it('keeps the companion available after an automatic finish or rewind but respects manual status', async () => {
+    const library = await createLibraryWithFolder(ctx, { mode: 'book_per_folder' });
+    const epub = await createEpubFixture(library.folderPath, 'North/North.epub', { title: 'North' });
+    const audio = await writeFixtureFile(library.folderPath, 'North/North.m4b', Buffer.alloc(512));
+    await triggerAndWaitForLibraryScan(ctx, library.libraryId);
+    const { bookId, bookFileId } = await locateBookByAbsolutePath(ctx, epub);
+    const track = await locateBookByAbsolutePath(ctx, audio);
+    const reader = await createUserAndLogin(ctx);
+    const userId = reader.userId;
+    await grantLibraryAccess(ctx, userId, library.libraryId, 'viewer');
+    const status = and(eq(userBookStatus.bookId, bookId), eq(userBookStatus.userId, userId));
+    const textRow = and(eq(readingProgress.bookFileId, bookFileId), eq(readingProgress.userId, userId));
+    const audioRow = and(eq(audiobookProgress.bookId, bookId), eq(audiobookProgress.userId, userId));
+    await ctx.db.insert(userBookStatus).values({ bookId, userId, status: 'read', source: 'auto' });
+    await ctx.db.insert(readingProgress).values({ userId, bookFileId, percentage: 60 });
+    await ctx.db.insert(audiobookProgress).values({ userId, bookId, currentFileId: track.bookFileId, percentage: 100, positionSeconds: 18 });
+    expect(await home(reader)).toMatchObject([{ bookId, progress: 60, positions: [{ percentage: 60 }], audioPosition: { percentage: 100 } }]);
+    await ctx.db.update(userBookStatus).set({ source: 'manual' }).where(status);
+    expect(await home(reader)).toEqual([]);
+    await ctx.db.update(userBookStatus).set({ source: 'auto' }).where(status);
+    await ctx.db.update(readingProgress).set({ percentage: 100 }).where(textRow);
+    expect(await home(reader)).toEqual([]);
+    await ctx.db.update(audiobookProgress).set({ percentage: 40, positionSeconds: 7.2 }).where(audioRow);
+    expect(await home(reader)).toMatchObject([{ progress: 40, positions: [{ percentage: 100 }], audioPosition: { percentage: 40 } }]);
+    await ctx.db.update(userBookStatus).set({ status: 'unread' }).where(status);
+    await ctx.db.update(readingProgress).set({ percentage: 0 }).where(textRow);
+    expect(await home(reader)).toMatchObject([{ progress: 40, positions: [{ percentage: 0 }], audioPosition: { percentage: 40 } }]);
+    await ctx.db.update(userBookStatus).set({ source: 'manual' }).where(status);
+    expect(await home(reader)).toEqual([]);
   });
 
   it('only reports a playback reset covering all current tracks for the requesting listener', async () => {

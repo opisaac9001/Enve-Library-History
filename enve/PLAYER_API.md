@@ -60,6 +60,8 @@ Manage integrated clubs in the library web app. The standalone Enve Book Club mo
 
 ### Resets and offline changes
 
+A dated position at 0% or 100% can be a real page or track position. Apply it to that format even if the app hides it from Continue reading. For example, an audiobook at 100% and an EPUB at 60% still have two saved places. Use the individual positions for sync and the card percentage for display. A manual book status takes precedence over automatic shelf placement.
+
 On refresh, read `currentlyReading.resets` from the Hearth response even when `books` is empty. The server lists up to 100 recent resets for visible books, newest first. Match the signed-in account, `bookId`, `kind` and `fileIds`. A text event identifies one file. An audio event covers the whole track list. Apply `resetAt` only if the device has no newer or pending edit. An unlisted book may simply be older, filtered or in another library. Fetch the individual position on open.
 
 Keep an offline edit’s original time and file ID. Retrying with the current time can undo a rewind made on a different device. Only remove the pending change after the server accepts it or confirms that it was superseded. A newer local edit takes priority over an older request still in flight.
