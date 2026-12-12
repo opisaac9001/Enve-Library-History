@@ -1,4 +1,4 @@
-import { inArray, sql } from 'drizzle-orm';
+import { inArray } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { books, bookFiles } from '../src/db/schema/books';
@@ -15,9 +15,6 @@ import {
   type ScannerE2EContext,
 } from './e2e/scanner/scanner-harness';
 
-// Issue 1094: two libraries whose folders point at the same filesystem path.
-//   Library "Global" -> /biblioteca/user1
-//   Library "User1"  -> /biblioteca/user1
 const BOOK_ONE = 'Ready Player One/Ready Player One.epub';
 const BOOK_TWO = 'Ready Player Two/Ready Player Two.epub';
 
@@ -67,19 +64,14 @@ describe('issue 1094 - overlapping library paths', () => {
     }));
   };
 
-  const label = (row: BookRow) =>
-    `library=${(row.libraryId === globalLibraryId ? 'Global' : 'User1').padEnd(6)} book=${String(row.id).padEnd(2)} ` +
-    `folder="${row.folderPath.split('/').pop()}" status=${row.status} ownFiles=${row.fileCount} ` +
-    `primaryFileId=${row.primaryFileId ?? 'null'} thatFileBelongsToBook=${row.primaryFileOwnedBy ?? 'null'} ` +
-    `readable=${row.fileCount > 0 ? 'yes' : 'NO'}`;
-
   beforeAll(async () => {
     ctx = await createScannerE2EContext();
     tree = await createFixtureTree([file(BOOK_ONE), file(BOOK_TWO)], 'issue-1094-');
 
-    // Both libraries are given the exact same root path, as described in the report.
     ({ libraryId: globalLibraryId } = await seedLibrary(ctx.db, { rootPath: tree.rootPath, mode: 'book_per_folder', name: 'Global' }));
     ({ libraryId: userLibraryId } = await seedLibrary(ctx.db, { rootPath: tree.rootPath, mode: 'book_per_folder', name: 'User1' }));
+    await scan(globalLibraryId);
+    await scan(userLibraryId);
   }, 120_000);
 
   afterAll(async () => {
@@ -87,64 +79,27 @@ describe('issue 1094 - overlapping library paths', () => {
     if (ctx) await closeScannerE2EContext(ctx);
   });
 
-  it('creates a second, file-less book record for every physical book', async () => {
-    await scan(globalLibraryId);
-    await scan(userLibraryId);
-
+  it('keeps one readable record for each file under the first root', async () => {
     const rows = await loadBooks();
-    console.log('\n--- after scanning Global, then User1 ---');
-    for (const row of rows) console.log('  ' + label(row));
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      expect(row).toMatchObject({ libraryId: globalLibraryId, fileCount: 1, status: 'present', primaryFileOwnedBy: row.id });
+    }
+    await assertNoIntegrityViolations(ctx.db);
+  });
 
-    // Two physical files on disk.
-    const [{ count: fileRowCount }] = await ctx.db.select({ count: sql<number>`count(*)::int` }).from(bookFiles);
-    console.log(`  book_files rows in the whole database: ${fileRowCount}`);
-
-    expect(rows).toHaveLength(4); // 4 book records for 2 physical books
-    expect(fileRowCount).toBe(2);
-
-    const readable = rows.filter((r) => r.fileCount > 0);
-    const fileLess = rows.filter((r) => r.fileCount === 0);
-    expect(readable).toHaveLength(2);
-    expect(fileLess).toHaveLength(2);
-
-    // The file-less records are not hidden: they stay 'present' and are served like any other book.
-    expect(fileLess.every((r) => r.status === 'present')).toBe(true);
-
-    // The last library to scan takes the files off the first one.
-    expect(readable.every((r) => r.libraryId === userLibraryId)).toBe(true);
-    expect(fileLess.every((r) => r.libraryId === globalLibraryId)).toBe(true);
-
-    // Worse than the report describes: the stripped books keep a primary_file_id pointing at a
-    // file row that now belongs to a different book in a different library.
-    expect(fileLess.every((r) => r.primaryFileId != null && r.primaryFileOwnedBy !== r.id)).toBe(true);
-
-    // BookOrbit's own integrity checker classifies exactly this as a violation.
-    await expect(assertNoIntegrityViolations(ctx.db)).rejects.toThrow(/invalidPrimaryFileRef/);
-  }, 120_000);
-
-  it('reassigns the files again on a forced full rescan of the other library', async () => {
+  it('leaves file ownership and book IDs unchanged through forced rescans of both roots', async () => {
     const scanner = ctx.app.get(ScannerService);
-
-    const { jobId } = await scanner.startScan(globalLibraryId, 'manual', true);
-    await waitForScanCompletion(ctx.db, jobId);
-    const afterGlobal = await loadBooks();
-    console.log('\n--- after a FORCED full rescan of Global ---');
-    for (const row of afterGlobal) console.log('  ' + label(row));
-    expect(afterGlobal.filter((r) => r.fileCount > 0).every((r) => r.libraryId === globalLibraryId)).toBe(true);
-    expect(afterGlobal.filter((r) => r.fileCount === 0).every((r) => r.libraryId === userLibraryId)).toBe(true);
-
-    const { jobId: userJobId } = await scanner.startScan(userLibraryId, 'manual', true);
-    await waitForScanCompletion(ctx.db, userJobId);
-    const afterUser = await loadBooks();
-    console.log('\n--- after a FORCED full rescan of User1 ---');
-    for (const row of afterUser) console.log('  ' + label(row));
-    expect(afterUser.filter((r) => r.fileCount > 0).every((r) => r.libraryId === userLibraryId)).toBe(true);
-
-    // Whichever library scanned last owns the files, so reordering libraries is not a workaround.
-    await expect(assertNoIntegrityViolations(ctx.db)).rejects.toThrow(/invalidPrimaryFileRef/);
+    const before = await loadBooks();
+    for (const library of [userLibraryId, globalLibraryId, userLibraryId]) {
+      const { jobId } = await scanner.startScan(library, 'manual', true);
+      await waitForScanCompletion(ctx.db, jobId);
+      expect(await loadBooks()).toEqual(before);
+      await assertNoIntegrityViolations(ctx.db);
+    }
   }, 120_000);
 
-  it('counts and lists every duplicate in the series view', async () => {
+  it('counts each readable book once in the series view', async () => {
     const rows = await loadBooks();
 
     const [series] = await ctx.db
@@ -152,8 +107,6 @@ describe('issue 1094 - overlapping library paths', () => {
       .values({ name: 'Ready Player', normalizedName: 'ready player', expectedBookCount: 2 })
       .returning();
 
-    // Metadata extraction is mocked out in the e2e harness, so series membership is written
-    // directly - exactly the rows a real scan of these two books would produce.
     await ctx.db.insert(bookSeriesMemberships).values(
       rows.map((row) => ({
         bookId: row.id,
@@ -167,45 +120,32 @@ describe('issue 1094 - overlapping library paths', () => {
       url: '/api/v1/series',
       headers: { authorization: `Bearer ${ctx.adminToken}` },
     });
-    const list = listResponse.json();
-    const entry = list.items.find((s: { id: number }) => s.id === series.id);
-    console.log('\n--- GET /api/v1/series ---');
-    console.log(`  name="${entry.name}" bookCount=${entry.bookCount} expectedBookCount=${entry.expectedBookCount}`);
+    expect(listResponse.statusCode).toBe(200);
+    const entry = listResponse.json().items.find((item: { id: number }) => item.id === series.id);
+    expect(entry).toMatchObject({ bookCount: 2, expectedBookCount: 2 });
 
     const booksResponse = await ctx.app.inject({
       method: 'GET',
       url: `/api/v1/series/${series.id}/books`,
       headers: { authorization: `Bearer ${ctx.adminToken}` },
     });
+    expect(booksResponse.statusCode).toBe(200);
     const seriesBooks = booksResponse.json();
-    console.log(`\n--- GET /api/v1/series/${series.id}/books ---`);
-    for (const b of seriesBooks.items) {
-      console.log(`  #${b.seriesIndex} "${b.title}" bookId=${b.id} files=${b.files.length} readable=${b.files.length > 0 ? 'yes' : 'NO'}`);
-    }
+    expect(seriesBooks.items).toHaveLength(2);
+    expect(seriesBooks.seriesInfo.bookCount).toBe(2);
+    expect(seriesBooks.items.map((book: { files: unknown[] }) => book.files.length)).toEqual([1, 1]);
+  });
 
-    // The series claims 4 books; only 2 files exist on disk.
-    expect(entry.bookCount).toBe(4);
-    expect(entry.expectedBookCount).toBe(2);
-    expect(seriesBooks.items).toHaveLength(4);
-    expect(seriesBooks.items.filter((b: { files: unknown[] }) => b.files.length === 0)).toHaveLength(2);
-    expect(seriesBooks.seriesInfo.bookCount).toBe(4);
-  }, 120_000);
-
-  it('shows the duplicates in the plain Books view too, not only in series views', async () => {
+  it('keeps the library query free of duplicates and orphaned records', async () => {
     const response = await ctx.app.inject({
       method: 'POST',
       url: '/api/v1/books/query',
       headers: { authorization: `Bearer ${ctx.adminToken}` },
       payload: { page: 0, size: 50 },
     });
+    expect(response.statusCode).toBe(201);
     const body = response.json();
-    console.log('\n--- POST /api/v1/books/query (all accessible libraries) ---');
-    console.log(`  status=${response.statusCode} total=${body.total}`);
-    for (const b of body.items ?? []) {
-      console.log(`  bookId=${b.id} "${b.title}" files=${b.files.length} readable=${b.files.length > 0 ? 'yes' : 'NO'}`);
-    }
-
-    expect(body.total).toBe(4);
-    expect(body.items.filter((b: { files: unknown[] }) => b.files.length === 0)).toHaveLength(2);
-  }, 120_000);
+    expect(body.total).toBe(2);
+    expect(body.items.map((book: { files: unknown[] }) => book.files.length)).toEqual([1, 1]);
+  });
 });

@@ -747,6 +747,67 @@ describe('Auth recovery and OIDC logout hardening (e2e)', () => {
     });
   });
 
+  it('rotates a native OIDC session after a long provider code and rejects the consumed state', async () => {
+    const user = await createUser(context.db);
+    const [provider] = await context.db
+      .insert(schema.oidcProviders)
+      .values({
+        slug: 'native-library-test',
+        displayName: 'Library sign-in',
+        issuerUri: defaultDiscoveryDoc().issuer,
+        clientId: 'library',
+        enabled: true,
+        autoProvision: { enabled: false, allowLocalLinking: true, defaultPermissionNames: [] },
+      })
+      .returning();
+    const client = context.app.get(OidcTokenClientService);
+    const exchange = vi.spyOn(client, 'exchangeCode').mockResolvedValue({ accessToken: 'test-access-token', idToken: 'test-id-token' });
+    const info = vi.spyOn(client, 'fetchUserInfo').mockResolvedValue({});
+    const validate = vi.spyOn(context.app.get(OidcTokenValidatorService), 'validateIdToken').mockResolvedValue({
+      sub: randomUUID(),
+      preferred_username: user.username,
+    });
+    try {
+      const state = await context.app.inject({ method: 'POST', url: `/api/v1/auth/oidc/${provider.slug}/state` });
+      expect(state.statusCode).toBe(200);
+      const payload = {
+        state: state.json().state,
+        code: 'C'.repeat(4480),
+        codeVerifier: 'V'.repeat(64),
+        redirectUri: context.app.get(ConfigService).getOrThrow<string>('app.nativeRedirectUri'),
+        nonce: randomUUID(),
+        clientKind: 'native',
+        deviceLabel: 'Enve Book Player',
+      };
+      const callback = () => context.app.inject({ method: 'POST', url: '/api/v1/auth/oidc/callback', payload });
+      const response = await callback();
+      expect(response.statusCode).toBe(200);
+      expect(getSetCookieLines(response.headers)).toEqual([]);
+      expect(response.json().mode).toBe('login');
+      expect(exchange).toHaveBeenCalledWith(
+        expect.objectContaining({ code: payload.code, codeVerifier: payload.codeVerifier, redirectUri: payload.redirectUri }),
+      );
+      expect(validate).toHaveBeenCalledWith('test-id-token', expect.objectContaining({ nonce: payload.nonce }));
+      expect((await callback()).statusCode).toBe(401);
+      expect(exchange).toHaveBeenCalledTimes(1);
+      const first = response.json<NativeCredentials>();
+      const rotated = await context.app.inject({ method: 'POST', url: '/api/v1/auth/refresh', payload: { refreshToken: first.refreshToken } });
+      expect(rotated.statusCode).toBe(200);
+      const session = rotated.json<NativeCredentials>();
+      expect(session.refreshToken).not.toBe(first.refreshToken);
+      const me = () => context.app.inject({ method: 'GET', url: '/api/v1/auth/me', headers: { authorization: `Bearer ${session.accessToken}` } });
+      expect((await me()).json().id).toBe(user.userId);
+      const logout = await context.app.inject({ method: 'POST', url: '/api/v1/auth/logout', payload: { refreshToken: session.refreshToken } });
+      expect(logout.statusCode).toBe(200);
+      expect((await me()).statusCode).toBe(401);
+    } finally {
+      exchange.mockRestore();
+      info.mockRestore();
+      validate.mockRestore();
+      await context.db.delete(schema.oidcProviders).where(eq(schema.oidcProviders.id, provider.id));
+    }
+  });
+
   it('requires an exact username for OIDC local auto-linking', async () => {
     const user = await createUser(context.db, { username: `Oidc_Local-${randomUUID()}` });
     const [provider] = await context.db

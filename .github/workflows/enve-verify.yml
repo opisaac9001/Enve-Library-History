@@ -1,0 +1,64 @@
+name: Enve Library verification
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Fresh install and restart
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Start the documented stack
+        run: |
+          ./enve/setup
+          ./enve/start
+      - name: Check the web app, discovery and private routes
+        run: |
+          check_library() {
+            curl --silent --show-error --fail --retry 10 --retry-connrefused --retry-delay 2 http://127.0.0.1:3000/api/v1/enve |
+              jq -e '.product == "Enve Library" and .apiVersion == 1 and (.features | index("native-sessions") != null)'
+            curl -fsS http://127.0.0.1:3000/ | grep -i 'Enve Library' > /dev/null
+            test "$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/api/v1/enve/hearth)" = 401
+          }
+          check_library
+          docker compose restart library
+          docker compose up -d --wait --wait-timeout 240
+          check_library
+      - name: Remove test containers and volumes
+        if: always()
+        run: if [ -f .env ]; then docker compose down -v; fi
+
+  migrations:
+    name: Import and reader compatibility
+    strategy:
+      fail-fast: false
+      matrix:
+        suite:
+          [
+            migration-booklore,
+            migration-audiobookshelf,
+            migration-calibre-web-automated,
+            enve-hearth,
+            reading-progress-reset,
+            library-clubs,
+            book-consolidation-audio,
+            book-consolidation-clubs,
+            audiobook-stream,
+            overlap-repro,
+          ]
+    permissions:
+      contents: read
+      checks: write
+    uses: ./.github/workflows/e2e-runner.yml
+    with:
+      suite-id: ${{ matrix.suite }}
+      check-name: Enve Library - ${{ matrix.suite }}
+      artifact-name: enve-${{ matrix.suite }}
+      job-timeout-minutes: 70
