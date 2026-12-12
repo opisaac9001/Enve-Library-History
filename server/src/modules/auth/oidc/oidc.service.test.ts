@@ -1,11 +1,12 @@
-import { BadRequestException, Logger, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Logger, UnauthorizedException, ValidationPipe } from '@nestjs/common';
 import { OidcErrorCode, Permission } from '@bookorbit/types';
 
+import { OidcCallbackDto } from '../dto/oidc-callback.dto';
 import { OidcService } from './oidc.service';
 
 const APP_URL = 'http://localhost:6263';
 const VALID_REDIRECT_URI = `${APP_URL}/oauth2-callback`;
-const NATIVE_REDIRECT_URI = 'bookorbit://oauth2-callback';
+const NATIVE_REDIRECT_URI = 'com.enve.library://oauth2-callback';
 
 const PROVIDER = {
   id: 1,
@@ -119,6 +120,7 @@ function makeService() {
     stateService,
     auditEvents,
     discovery,
+    tokenClient,
     tokenValidator,
     identityRepo,
     groupMapping,
@@ -193,16 +195,20 @@ describe('OidcService', () => {
       );
     });
 
-    it('accepts the native redirect URI so iOS can complete the flow', async () => {
-      const { service, identityRepo, userService, authService } = makeService();
+    it.each(['iOS', 'Android'])('accepts a long authorization code for the Enve %s callback', async (deviceLabel) => {
+      const { service, identityRepo, userService, authService, tokenClient } = makeService();
       const user = { id: 5, username: 'u1', active: true, permissions: [] };
       identityRepo.findByProviderAndSubject.mockResolvedValue({ userId: 5 });
       userService.findById.mockResolvedValue(user);
-      authService.issueTokensForUser.mockResolvedValue({ accessToken: 'at', user });
+      authService.issueTokensForUser.mockResolvedValue({ accessToken: 'at', refreshToken: 'rt', user });
 
-      const callback = { ...BASE_CALLBACK, redirectUri: NATIVE_REDIRECT_URI, clientKind: 'native' as const, deviceLabel: 'iOS' };
+      const code = 'c'.repeat(3000);
+      const callback = { ...BASE_CALLBACK, code, redirectUri: NATIVE_REDIRECT_URI, clientKind: 'native' as const, deviceLabel };
+      const pipe = new ValidationPipe({ transform: true, whitelist: true, forbidNonWhitelisted: true });
+      const dto = await pipe.transform(callback, { type: 'body', metatype: OidcCallbackDto });
       const reply = {} as never;
-      const result = await service.handleCallback(callback, reply);
+      const result = await service.handleCallback(dto, reply);
+      expect(tokenClient.exchangeCode).toHaveBeenCalledWith(expect.objectContaining({ code, redirectUri: NATIVE_REDIRECT_URI }));
       expect(authService.issueTokensForUser).toHaveBeenCalledWith(
         5,
         reply,
@@ -211,7 +217,7 @@ describe('OidcService', () => {
         expect.objectContaining({ providerId: expect.any(Number), oidcIssuer: expect.any(String), oidcSubject: expect.any(String) }),
       );
 
-      expect(result).toMatchObject({ mode: 'login', accessToken: 'at' });
+      expect(result).toMatchObject({ mode: 'login', accessToken: 'at', refreshToken: 'rt' });
     });
 
     it('rejects a private-use scheme that is not the configured native redirect URI', async () => {

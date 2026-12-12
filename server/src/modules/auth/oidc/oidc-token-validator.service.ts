@@ -32,9 +32,9 @@ export class OidcTokenValidatorService {
   }
 
   async validateIdToken(idToken: string, opts: { issuer: string; clientId: string; nonce: string; jwksUri: string }) {
-    const jwks = this.getJwks(opts.jwksUri);
+    const startedAt = Date.now();
     try {
-      const { payload } = await jwtVerify(idToken, jwks, {
+      const { payload } = await jwtVerify(idToken, this.getJwks(opts.jwksUri), {
         issuer: opts.issuer,
         audience: opts.clientId,
         clockTolerance: this.clockTolerance,
@@ -47,29 +47,27 @@ export class OidcTokenValidatorService {
       return payload;
     } catch (err) {
       if (err instanceof UnauthorizedException) throw err;
-      const errorClass = err instanceof Error ? err.name : 'UnknownError';
-      const errorMessage = err instanceof Error ? err.message : 'unknown error';
-      this.logger.warn(`[auth.oidc_id_token_validate] [fail] errorClass=${errorClass} error="${errorMessage}" - ID token validation failed`);
+      this.logger.warn(
+        `[auth.oidc_id_token_validate] [fail] durationMs=${Date.now() - startedAt} errorClass=UnauthorizedException error="ID token verification failed" - OIDC sign-in refused`,
+      );
       throw new UnauthorizedException('Invalid ID token');
     }
   }
 
   async validateLogoutToken(logoutToken: string, opts: { issuer: string; clientId: string; jwksUri: string }) {
-    const jwks = this.getJwks(opts.jwksUri);
+    const startedAt = Date.now();
     try {
-      const { payload } = await jwtVerify(logoutToken, jwks, {
+      const { payload } = await jwtVerify(logoutToken, this.getJwks(opts.jwksUri), {
         issuer: opts.issuer,
         audience: opts.clientId,
         clockTolerance: this.clockTolerance,
       });
 
-      // Logout tokens must have the backchannel-logout event
       const events = payload['events'] as Record<string, unknown> | undefined;
       if (!events?.['http://schemas.openid.net/event/backchannel-logout']) {
         throw new UnauthorizedException('Not a valid logout token');
       }
 
-      // Logout tokens must not have a nonce
       if (payload.nonce) {
         throw new UnauthorizedException('Logout token must not have nonce');
       }
@@ -77,9 +75,9 @@ export class OidcTokenValidatorService {
       return payload;
     } catch (err) {
       if (err instanceof UnauthorizedException) throw err;
-      const errorClass = err instanceof Error ? err.name : 'UnknownError';
-      const errorMessage = err instanceof Error ? err.message : 'unknown error';
-      this.logger.warn(`[auth.oidc_logout_token_validate] [fail] errorClass=${errorClass} error="${errorMessage}" - logout token validation failed`);
+      this.logger.warn(
+        `[auth.oidc_logout_token_validate] [fail] durationMs=${Date.now() - startedAt} errorClass=UnauthorizedException error="logout token verification failed" - OIDC logout refused`,
+      );
       throw new UnauthorizedException('Invalid logout token');
     }
   }

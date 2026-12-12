@@ -6,10 +6,7 @@ export const appConfig = registerAs('app', () => ({
   nodeEnv: process.env.NODE_ENV ?? 'development',
   host: process.env.HOST?.trim() || '0.0.0.0',
   appUrl: process.env.APP_URL ?? DEV_CLIENT_ORIGIN,
-  // Private-use scheme the iOS app registers with ASWebAuthenticationSession. Compiled into the
-  // client binary, so it is the same for every provider on every deployment; configurable only so
-  // a rebranded fork can change it.
-  nativeRedirectUri: process.env.NATIVE_REDIRECT_URI?.trim() || 'bookorbit://oauth2-callback',
+  nativeRedirectUri: process.env.NATIVE_REDIRECT_URI?.trim() || 'com.enve.library://oauth2-callback',
   version: process.env.APP_VERSION ?? 'Local build',
   githubReleasesRepo: process.env.GITHUB_RELEASES_REPO?.trim() || 'opisaac9001/Enve-Library',
   githubReleasesToken: process.env.GITHUB_RELEASES_TOKEN?.trim() || undefined,

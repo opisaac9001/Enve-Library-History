@@ -9,6 +9,7 @@ function resetEnv(): void {
   delete process.env.NODE_ENV;
   delete process.env.HOST;
   delete process.env.APP_URL;
+  delete process.env.NATIVE_REDIRECT_URI;
   delete process.env.APP_VERSION;
   delete process.env.OIDC_ALLOW_LOCAL_ISSUERS;
   delete process.env.SWAGGER_ENABLED;
@@ -50,7 +51,7 @@ describe('config', () => {
       nodeEnv: 'development',
       host: '0.0.0.0',
       appUrl: 'http://localhost:6263',
-      nativeRedirectUri: 'bookorbit://oauth2-callback',
+      nativeRedirectUri: 'com.enve.library://oauth2-callback',
       version: 'Local build',
       githubReleasesRepo: 'opisaac9001/Enve-Library',
       githubReleasesToken: undefined,
@@ -73,7 +74,7 @@ describe('config', () => {
     process.env.KOREADER_PLUGIN_PATH = '/opt/koreader/bookorbit.koplugin';
     process.env.GITHUB_RELEASES_REPO = 'acme/app';
     process.env.GITHUB_RELEASES_TOKEN = 'ghp_example';
-    process.env.NATIVE_REDIRECT_URI = 'myfork://oauth2-callback';
+    process.env.NATIVE_REDIRECT_URI = '  myfork://oauth2-callback  ';
     process.env.METADATA_PROVIDER_DIRECTORY_URL = ' OFF ';
 
     expect(appConfig()).toEqual({
@@ -90,6 +91,11 @@ describe('config', () => {
       koboCloudscraperPython: '/opt/bookorbit-python/bin/python',
       koreaderPluginSourcePath: '/opt/koreader/bookorbit.koplugin',
     });
+  });
+
+  it('uses the Enve callback when the native redirect override is blank', () => {
+    process.env.NATIVE_REDIRECT_URI = '  ';
+    expect(appConfig().nativeRedirectUri).toBe('com.enve.library://oauth2-callback');
   });
 
   it.each(['', '   '])('preserves wildcard binding for blank HOST %j', (host) => {

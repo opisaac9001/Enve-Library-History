@@ -1,4 +1,4 @@
-import { UnauthorizedException } from '@nestjs/common';
+import { Logger, UnauthorizedException } from '@nestjs/common';
 
 import { OidcTokenValidatorService } from './oidc-token-validator.service';
 
@@ -29,6 +29,24 @@ describe('OidcTokenValidatorService', () => {
     service = new OidcTokenValidatorService({ get: vi.fn().mockReturnValue(undefined) } as never);
     vi.clearAllMocks();
     (createRemoteJWKSet as vi.Mock).mockReturnValue('mocked-jwks');
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each(['id', 'logout'])('keeps provider error details out of %s token diagnostics', async (kind) => {
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const failure = Object.assign(new Error('private-response\nmore details'), { name: 'private-provider-error' });
+    vi.mocked(jwtVerify).mockRejectedValueOnce(failure);
+    const result =
+      kind === 'id'
+        ? service.validateIdToken('private-token', VALIDATE_ID_TOKEN_OPTS)
+        : service.validateLogoutToken('private-token', VALIDATE_LOGOUT_TOKEN_OPTS);
+
+    await expect(result).rejects.toThrow(kind === 'id' ? 'Invalid ID token' : 'Invalid logout token');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining(`[auth.oidc_${kind}_token_validate] [fail]`));
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('private-');
   });
 
   describe('validateIdToken', () => {

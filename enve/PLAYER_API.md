@@ -16,6 +16,15 @@ All paths below start at the library address plus `/api/v1`. The server handles 
 
 Use the final server URL. If the probe redirects or returns an HTML login page, check the proxy address and access rules. A 401 after token renewal requires a new login. A 403 can indicate insufficient permission. Never put passwords or refresh tokens in URLs, screenshots or logs.
 
+### Single sign-on
+
+For sign-in through the system browser, register `com.enve.library://oauth2-callback` with the identity provider alongside the web callback. Use the exact spelling without a trailing slash. The server setting `NATIVE_REDIRECT_URI` overrides this value for custom app builds. Leave it unset for Enve Book Player.
+
+1. Check `GET /auth/login-options` and select an enabled provider from `oidcProviders`.
+2. Request `POST /auth/oidc/{slug}/state`. Open the returned authorization endpoint with that state, a fresh nonce, the provider’s client ID and scopes, the registered redirect URI, response type `code` and an S256 PKCE challenge.
+3. Match the callback URI and the single-use state before accepting a code. Send `code`, `codeVerifier`, `redirectUri`, `nonce`, `state`, `clientKind` set to `native` and a device label to `POST /auth/oidc/callback`. Use the bare callback URI in this request. Only a response with mode `login` and both tokens establishes a session.
+4. Confirm the account with `GET /auth/me`. Renew and revoke the session with the same JSON endpoints as password sign-in. App sessions use no browser cookies.
+
 ### Resume on another device
 
 Use the same account, book and file. Keep separate positions for ebooks, narration and audiobook tracks. A title can have multiple editions with different chapter layouts. The small Hearth response is for resuming recent activity. Fetch the selected file’s progress when opening a book outside that list.
