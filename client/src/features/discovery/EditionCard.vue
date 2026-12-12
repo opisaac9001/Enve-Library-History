@@ -55,6 +55,7 @@ const badge = computed(() => {
           >{{ index ? ', ' : '' }}{{ name }}</RouterLink
         >
       </p>
+      <slot name="tags" />
       <p v-if="primary?.percentage != null" class="mt-1 text-xs tabular-nums text-muted-foreground min-[441px]:hidden">
         {{ Math.round(primary.percentage) }}% {{ primary.label === 'Listen' ? 'listened' : primary.label === 'Read along' ? 'narrated' : 'read' }}
       </p>

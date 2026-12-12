@@ -1,19 +1,19 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { AUDIO_FORMAT_LIST, type EnveDiscovery, type EnveDiscoveryMode } from '@bookorbit/types';
-import { and, desc, eq, exists, inArray, or, sql, type SQL } from 'drizzle-orm';
+import { AUDIO_FORMAT_LIST, type EnveDiscovery, type EnveDiscoveryMode, type EnveDiscoveryTags } from '@bookorbit/types';
+import { and, asc, count, desc, eq, exists, inArray, notInArray, or, sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 import { LibraryScopeService } from '../../common/library-scope/library-scope.service';
 import { visibleIdsOrAllForPlace } from '../../common/library-visibility/library-visibility';
 import type { RequestUser } from '../../common/types/request-user';
-import { accentInsensitiveIlike, buildSearchPattern } from '../../common/utils/accent-insensitive-search.utils';
+import { accentInsensitiveExactMatchRank, accentInsensitiveIlike, buildSearchPattern } from '../../common/utils/accent-insensitive-search.utils';
 import { buildContentFilterClauses } from '../../common/utils/content-filter-sql.utils';
 import { loadEnveEditions } from '../../common/utils/enve-editions';
 import { READABLE_FORMATS } from '../../common/utils/resume-modes';
 import { DB } from '../../db';
 import type * as schema from '../../db/schema';
-import { authors, bookAuthors, bookFiles, bookMetadata, bookNarrators, books, narrators } from '../../db/schema';
-import type { DiscoverDto } from './dto/discover.dto';
+import { authors, bookAuthors, bookFiles, bookMetadata, bookNarrators, books, bookTags, narrators, tags } from '../../db/schema';
+import type { DiscoverDto, DiscoverTagsDto } from './dto/discover.dto';
 
 const format = sql<string>`lower(${bookFiles.format})`;
 const audio = inArray(format, AUDIO_FORMAT_LIST);
@@ -26,27 +26,79 @@ export class DiscoveryService {
     private readonly libraryScope: LibraryScopeService,
   ) {}
 
-  async discover(user: RequestUser, { mode, q, maxMinutes, offset, limit }: DiscoverDto): Promise<EnveDiscovery> {
-    const libraryIds = await visibleIdsOrAllForPlace(this.libraryScope, user, 'shelves');
-    if (libraryIds?.length === 0) return { books: [], hasMore: false };
-    const visibility = user.isSuperuser ? [] : buildContentFilterClauses(user.contentFilters, this.db);
+  async discover(user: RequestUser, options: DiscoverDto): Promise<EnveDiscovery> {
+    const { limit, offset, tagIds } = options;
+    const visibility = await this.visibility(user);
+    const [rows, selectedTags] = await Promise.all([
+      this.db
+        .select({ id: books.id })
+        .from(books)
+        .where(this.conditions(visibility, options))
+        .orderBy(desc(books.addedAt), desc(books.id))
+        .limit(limit + 1)
+        .offset(offset),
+      tagIds.length
+        ? this.db
+            .select({ id: tags.id, name: tags.name })
+            .from(tags)
+            .where(
+              and(
+                inArray(tags.id, tagIds),
+                exists(
+                  this.db
+                    .select({ id: books.id })
+                    .from(books)
+                    .innerJoin(bookTags, eq(bookTags.bookId, books.id))
+                    .where(and(eq(bookTags.tagId, tags.id), ...visibility, this.matchesMode('all'))),
+                ),
+              ),
+            )
+            .orderBy(asc(tags.name), asc(tags.id))
+        : undefined,
+    ]);
+    const ids = rows.slice(0, limit).map((row) => row.id);
+    return { books: await loadEnveEditions(this.db, user.id, ids), hasMore: rows.length > limit, ...(selectedTags && { selectedTags }) };
+  }
+
+  async searchTags(user: RequestUser, options: DiscoverTagsDto): Promise<EnveDiscoveryTags> {
+    const { limit, offset, tagIds, tagQuery } = options;
+    const visibility = await this.visibility(user);
+    const bookCount = count(bookTags.bookId);
     const rows = await this.db
-      .select({ id: books.id })
-      .from(books)
+      .select({ id: tags.id, name: tags.name, bookCount })
+      .from(tags)
+      .innerJoin(bookTags, eq(bookTags.tagId, tags.id))
+      .innerJoin(books, eq(books.id, bookTags.bookId))
       .where(
         and(
-          eq(books.status, 'present'),
-          libraryIds ? inArray(books.libraryId, libraryIds) : undefined,
-          ...visibility,
-          this.matchesMode(mode, maxMinutes),
-          q ? this.matchesSearch(q) : undefined,
+          this.conditions(visibility, options),
+          tagIds.length ? notInArray(tags.id, tagIds) : undefined,
+          tagQuery ? accentInsensitiveIlike(tags.name, buildSearchPattern(tagQuery)) : undefined,
         ),
       )
-      .orderBy(desc(books.addedAt), desc(books.id))
+      .groupBy(tags.id, tags.name)
+      .orderBy(...(tagQuery ? [accentInsensitiveExactMatchRank(tags.name, tagQuery)] : []), desc(bookCount), asc(tags.name), asc(tags.id))
       .limit(limit + 1)
       .offset(offset);
-    const ids = rows.slice(0, limit).map((row) => row.id);
-    return { books: await loadEnveEditions(this.db, user.id, ids), hasMore: rows.length > limit };
+    return { tags: rows.slice(0, limit), hasMore: rows.length > limit };
+  }
+
+  private async visibility(user: RequestUser) {
+    const ids = await visibleIdsOrAllForPlace(this.libraryScope, user, 'shelves');
+    return [
+      eq(books.status, 'present'),
+      ids ? inArray(books.libraryId, ids) : undefined,
+      ...(user.isSuperuser ? [] : buildContentFilterClauses(user.contentFilters, this.db)),
+    ];
+  }
+
+  private conditions(visibility: (SQL | undefined)[], { mode, q, maxMinutes, tagIds }: DiscoverDto) {
+    return and(
+      ...visibility,
+      this.matchesMode(mode, maxMinutes),
+      q ? this.matchesSearch(q) : undefined,
+      ...tagIds.map((id) => inArray(books.id, this.db.select({ id: bookTags.bookId }).from(bookTags).where(eq(bookTags.tagId, id)))),
+    );
   }
 
   private matchesMode(mode: EnveDiscoveryMode, maxMinutes?: number) {
@@ -92,6 +144,11 @@ export class DiscoveryService {
       .from(bookNarrators)
       .innerJoin(narrators, eq(narrators.id, bookNarrators.narratorId))
       .where(accentInsensitiveIlike(narrators.name, pattern));
-    return inArray(books.id, metadata.unionAll(writtenBy).unionAll(narratedBy));
+    const tagged = this.db
+      .select({ id: bookTags.bookId })
+      .from(bookTags)
+      .innerJoin(tags, eq(tags.id, bookTags.tagId))
+      .where(accentInsensitiveIlike(tags.name, pattern));
+    return inArray(books.id, metadata.unionAll(writtenBy).unionAll(narratedBy).unionAll(tagged));
   }
 }

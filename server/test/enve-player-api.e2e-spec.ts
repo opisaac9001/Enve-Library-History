@@ -25,14 +25,14 @@ describe('Enve player API', { timeout: 90000 }, () => {
   it('publishes relative paths with matching HTTP handlers for every advertised operation', async () => {
     const probe = await ctx.app.inject({ method: 'GET', url: '/api/v1/enve' });
     expect(probe.json().features).toEqual(
-      expect.arrayContaining(['player-api-v1', 'position-batch-v1', 'player-statistics-v1', 'bookmark-notes-v1']),
+      expect.arrayContaining(['player-api-v1', 'position-batch-v1', 'player-statistics-v1', 'bookmark-notes-v1', 'tag-search-v1']),
     );
     const response = await ctx.app.inject({ method: 'GET', url: '/api/v1/enve/endpoints' });
     expect(response.statusCode).toBe(200);
     const { apiVersion, basePath, limits, routes } = response.json<typeof ENVE_PLAYER_API>();
     expect(apiVersion).toBe(1);
     expect(basePath).toBe('api/v1/');
-    expect(limits).toEqual({ positionBatch: ENVE_POSITION_BATCH_LIMIT, readingProgressWrites: 25, catalogOffset: 1_000_000 });
+    expect(limits).toEqual({ discoveryTags: 10, positionBatch: ENVE_POSITION_BATCH_LIMIT, readingProgressWrites: 25, catalogOffset: 1_000_000 });
     const router = ctx.app.getHttpAdapter().getInstance();
     const missing: string[] = [];
     for (const method of Object.keys(routes) as (keyof typeof routes)[]) {
@@ -60,6 +60,7 @@ describe('Enve player API', { timeout: 90000 }, () => {
         ].map((name) => 'user-statistics/' + name),
         'audiobooks/{bookId}/assets/{assetId}/content',
         'clubs/{id}/reads/{pickId}/posts',
+        'enve/discover/tags',
         'books/files/{fileId}/download',
       ]),
     );

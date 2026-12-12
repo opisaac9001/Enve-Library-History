@@ -76,6 +76,7 @@ export class SearchService {
         { field: 'series', text: book.seriesName, weight: 0.7 },
         ...(book.seriesMemberships ?? []).map((membership) => ({ field: 'series' as const, text: membership.seriesName, weight: 0.7 })),
         ...book.narrators.map((text) => ({ field: 'narrator' as const, text, weight: 0.5 })),
+        ...book.tags.map((text) => ({ field: 'tag' as const, text, weight: 0.45 })),
       ],
       book,
     );
@@ -95,9 +96,10 @@ export class SearchService {
 }
 
 function hitFromCandidates<T>(query: string, candidates: MatchCandidate[], item: T): GlobalSearchHit<T> {
+  const normalizedQuery = normalize(query);
   const best = candidates
     .filter((candidate): candidate is MatchCandidate & { text: string } => Boolean(candidate.text))
-    .map((candidate) => ({ candidate, score: textScore(candidate.text, query) * candidate.weight }))
+    .map((candidate) => ({ candidate, score: textScore(candidate.text, normalizedQuery) * candidate.weight }))
     .sort((a, b) => b.score - a.score)[0]?.candidate;
 
   return {
@@ -107,19 +109,20 @@ function hitFromCandidates<T>(query: string, candidates: MatchCandidate[], item:
   };
 }
 
-function textScore(value: string, query: string): number {
+function textScore(value: string, normalizedQuery: string): number {
   const normalizedValue = normalize(value);
-  const normalizedQuery = normalize(query);
   if (normalizedValue === normalizedQuery) return 1;
   if (normalizedValue.startsWith(normalizedQuery)) return 0.85;
   if (normalizedValue.includes(normalizedQuery)) return 0.65;
-  return trigramSimilarity(normalizedValue, normalizedQuery) * 0.4;
+  // A fuzzy title must score below even a partial tag match.
+  return trigramSimilarity(normalizedValue, normalizedQuery) * 0.25;
 }
 
 function normalize(value: string): string {
   return value
     .normalize('NFD')
     .replace(/\p{Diacritic}/gu, '')
+    .replace(/\s+/g, ' ')
     .toLocaleLowerCase()
     .trim();
 }

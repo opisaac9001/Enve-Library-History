@@ -12,6 +12,7 @@ import AuthorPortrait from '@/features/author/components/AuthorPortrait.vue'
 import BookCoverImage from '@/features/book/components/BookCoverImage.vue'
 import BookFormatChip from '@/features/book/components/BookFormatChip.vue'
 import { cardEditionCount } from '@/features/book/lib/book-editions'
+import { matchingTag } from '@/features/book/lib/matching-tag'
 import { bookFormatEntries } from '@/features/book/lib/book-formats'
 import BookUploadModal from '@/features/library/components/BookUploadModal.vue'
 import { useOpenInNewTab } from '@/composables/useOpenInNewTab'
@@ -215,7 +216,10 @@ function closeUpload() {
 
 function bookSubtitle(item: PaletteItem) {
   if (item.kind !== 'book' && item.kind !== 'reading') return ''
-  return item.book.authors.join(', ')
+  const authors = item.book.authors.join(', ')
+  const tag = item.kind === 'book' && matchingTag(item.book.tags, query.value)
+  if (!tag) return authors
+  return [tag.startsWith('#') ? tag : '#' + tag, authors].filter(Boolean).join(' · ')
 }
 
 function seriesCoverVersion(item: PaletteItem) {

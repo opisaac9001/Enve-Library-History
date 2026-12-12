@@ -10,10 +10,12 @@ import {
   bookFiles,
   bookMetadata,
   bookNarrators,
+  bookTags,
   books,
   libraries,
   narrators,
   readingProgress,
+  tags,
 } from '../../db/schema';
 import { orderAudiobookTracks } from './audiobook-chapters.utils';
 import { READABLE_FORMATS, resolveResumeModes } from './resume-modes';
@@ -37,6 +39,11 @@ export async function loadEnveEditions(db: NodePgDatabase<typeof schema>, userId
           select ${narrators.name} from ${bookNarrators} join ${narrators} on ${narrators.id} = ${bookNarrators.narratorId}
           where ${bookNarrators.bookId} = ${books.id} order by ${bookNarrators.displayOrder}, ${narrators.id}
         )`,
+        tags: sql<EnveDiscoveryBook['tags']>`coalesce((
+          select json_agg(json_build_object('id', ${tags.id}, 'name', ${tags.name}) order by ${tags.name}, ${tags.id})
+          from ${bookTags} join ${tags} on ${tags.id} = ${bookTags.tagId}
+          where ${bookTags.bookId} = ${books.id}
+        ), '[]'::json)`,
         primaryFileId: books.primaryFileId,
         formatPriority: libraries.formatPriority,
         currentFileId: audiobookProgress.currentFileId,
@@ -91,6 +98,7 @@ export async function loadEnveEditions(db: NodePgDatabase<typeof schema>, userId
     );
     editions.push({
       id,
+      tags: book.tags,
       title: book.title || 'Untitled',
       authors: book.authors,
       narrators: book.narrators,

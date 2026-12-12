@@ -75,7 +75,7 @@ function clearSearch() {
           maxlength="500"
           class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
           aria-label="Search books"
-          placeholder="Title, author or series"
+          placeholder="Title, author, series or tag"
           @keydown.esc="clearSearch"
         />
         <button v-if="query" type="button" aria-label="Clear search" @click="clearSearch"><X :size="18" /></button>

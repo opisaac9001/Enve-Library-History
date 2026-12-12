@@ -127,7 +127,15 @@ Daily and weekday charts split sessions at local midnight. Peak hours and genres
 
 Check for `discover-v1` and `queue-v1` in `GET /enve`. Use a signed-in user session for these requests. Both reads are private and return `Cache-Control: private, no-store`.
 
-`GET /enve/discover?mode=listen&maxMinutes=30&limit=18&offset=0` returns `{ books, hasMore }`, newest additions first. Omit `mode` for all supported books, or use `all`, `read`, `listen`, `paired` or `read-along`. Search titles, series, authors and narrators with `q` (up to 200 characters). The default page size is 24 and the maximum is 50. Offset is zero-based. When provided, `maxMinutes` (1 to 10080) requires a standalone recording with a known duration for every track.
+`GET /enve/discover?mode=listen&maxMinutes=30&limit=18&offset=0` returns `{ books, hasMore }`, newest additions first. Omit `mode` for all supported books, or use `all`, `read`, `listen`, `paired` or `read-along`. Search titles, series, authors, narrators and tags with `q` (up to 200 characters). The default page size is 24 and the maximum is 50. Offset is zero-based. When provided, `maxMinutes` (1 to 10080) requires a standalone recording with a known duration for every track.
+
+When `GET /enve` lists `tag-search-v1`, each Discover and Up next book includes a `tags` array of `{ id, name }` objects. Keep tag IDs local to the connected server.
+
+1. Request `GET /enve/discover/tags?mode=listen&maxMinutes=120&tagQuery=coast`. The response includes `tags` and `hasMore`. Each tag has an `id`, `name` and `bookCount`. Omit `tagQuery` to browse. An exact match comes first, then the most common tags. Use the same page limits as Discover.
+2. Pass the current book filters (`q`, `mode`, `maxMinutes` and repeated `tagIds`) to both endpoints. Only the suggestions endpoint accepts `tagQuery` (up to 200 characters). It searches tag names within those results, skips selected tags and counts only books visible to this reader. Name searches ignore case and accents. The characters `%` and `_` are literal.
+3. Request `GET /enve/discover?mode=listen&maxMinutes=120&tagIds=7&tagIds=9` to require both tags. Reset `offset` when changing filters. Send distinct positive integers, up to `limits.discoveryTags` (10). With a tag filter, `selectedTags` supplies visible labels even if the combination matches no books. Missing or inaccessible IDs return no books and no label for that ID. Let the reader remove the filter.
+
+The same tag text can also match books through `GET /books/search`, `POST /books/query`, `POST /libraries/{libraryId}/books` and `GET /search`. The last endpoint returns `matchedField: "tag"` and the original name in `matchedText` when a tag is the best match.
 
 The [edition contract](../packages/types/src/discovery.ts) gives each book an `id`, optional file choices and independent percentages. Preserve a known zero. Open `readFileId` with `readFileFormat`, `audioFile.id` with `audioFile.format`, or `readAlongFileId` as a narrated EPUB. The latter requires actual media overlays. Use `readPercentage`, `audioPercentage` or `narrationPercentage` for the corresponding action. `durationSeconds` covers the full standalone recording. A null duration means no reliable total is available.
 

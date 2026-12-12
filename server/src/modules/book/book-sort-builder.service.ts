@@ -13,10 +13,13 @@ import {
   bookSeries,
   bookSeriesMemberships,
   books,
+  bookTags,
   collectionBooks,
   narrators,
+  tags,
   userBookRatings,
 } from '../../db/schema';
+import { normalizeMetadataText } from '../../common/utils/metadata-text-normalize.utils';
 import { seriesIndexOrderBy } from '../../common/utils/series-index-sql.utils';
 
 export type BookSortContext = {
@@ -112,7 +115,7 @@ export class BookSortBuilder {
 
     switch (field) {
       case 'relevance': {
-        const q = context?.query?.trim();
+        const q = normalizeMetadataText(context?.query);
         if (!q) throw new BadRequestException('relevance sort requires a non-empty search query');
         result.push(sql`${this.buildRelevanceScore(q)} ${sql.raw(D)}`);
         result.push(sql`${bookMetadata.title} ASC NULLS LAST`);
@@ -230,8 +233,14 @@ export class BookSortBuilder {
       INNER JOIN ${narrators} ON ${narrators.id} = ${bookNarrators.narratorId}
       WHERE ${bookNarrators.bookId} = ${books.id}
     ), 0)`;
+    const tag = sql`COALESCE((
+      SELECT max(${searchTextScore(tags.name, query, 450, 390, 310, 180)})
+      FROM ${bookTags}
+      INNER JOIN ${tags} ON ${tags.id} = ${bookTags.tagId}
+      WHERE ${bookTags.bookId} = ${books.id}
+    ), 0)`;
 
-    return sql`GREATEST(${title}, ${author}, ${legacySeries}, ${series}, ${narrator})`;
+    return sql`GREATEST(${title}, ${author}, ${legacySeries}, ${series}, ${narrator}, ${tag})`;
   }
 }
 
@@ -240,8 +249,8 @@ function searchTextScore(value: AnyColumn | SQL, query: string, exact: number, p
   const normalizedQuery = sql`lower(public.bookorbit_unaccent(${query}))`;
   return sql`CASE
     WHEN ${normalizedValue} = ${normalizedQuery} THEN ${exact}
-    WHEN ${normalizedValue} LIKE ${normalizedQuery} || '%' THEN ${prefix}
-    WHEN ${normalizedValue} LIKE '%' || ${normalizedQuery} || '%' THEN ${contains}
+    WHEN starts_with(${normalizedValue}, ${normalizedQuery}) THEN ${prefix}
+    WHEN strpos(${normalizedValue}, ${normalizedQuery}) > 0 THEN ${contains}
     ELSE similarity(${normalizedValue}, ${normalizedQuery}) * ${fuzzy}
   END`;
 }

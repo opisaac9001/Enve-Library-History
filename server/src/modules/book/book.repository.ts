@@ -34,7 +34,7 @@ import { ratingColumns } from '../../common/utils/rating.utils';
 import { cawpileColumns, cawpileFromColumns, cawpileSelection, cawpileSetSql, type CawpileInput } from '../../common/utils/cawpile.utils';
 import { rankFileRowsByBook } from '../../common/utils/primary-file-selection.utils';
 import type { PatternSeriesMembership } from '../../common/utils/pattern-tokens.utils';
-import { accentInsensitiveIlike } from '../../common/utils/accent-insensitive-search.utils';
+import { accentInsensitiveIlike, buildSearchPattern } from '../../common/utils/accent-insensitive-search.utils';
 import { advanceIsoTimestamp } from '../../common/utils/iso-timestamp.utils';
 import { parsePgTimestamptz } from '../../common/utils/pg-timestamp.utils';
 import { scanStateInvalidationPaths } from '../../common/utils/scan-state-paths.utils';
@@ -2176,7 +2176,7 @@ export class BookRepository {
   async searchAcrossLibraries(libraryIds: number[], q: string, limit: number, contentFilters?: ContentFilterRules) {
     if (libraryIds.length === 0) return [];
 
-    const pattern = '%' + q + '%';
+    const pattern = buildSearchPattern(q);
 
     const matchedAuthors = this.db
       .selectDistinct({ bookId: bookAuthors.bookId })
@@ -2191,6 +2191,13 @@ export class BookRepository {
       .innerJoin(bookSeries, eq(bookSeries.id, bookSeriesMemberships.seriesId))
       .where(accentInsensitiveIlike(bookSeries.name, pattern))
       .as('matched_series');
+
+    const matchedTags = this.db
+      .selectDistinct({ bookId: bookTags.bookId })
+      .from(bookTags)
+      .innerJoin(tags, eq(tags.id, bookTags.tagId))
+      .where(accentInsensitiveIlike(tags.name, pattern))
+      .as('matched_tags');
 
     const contentFilterClauses = contentFilters ? buildContentFilterClauses(contentFilters, this.db) : [];
 
@@ -2209,6 +2216,7 @@ export class BookRepository {
       .innerJoin(libraries, eq(libraries.id, books.libraryId))
       .leftJoin(matchedAuthors, eq(matchedAuthors.bookId, books.id))
       .leftJoin(matchedSeries, eq(matchedSeries.bookId, books.id))
+      .leftJoin(matchedTags, eq(matchedTags.bookId, books.id))
       .where(
         and(
           inArray(books.libraryId, libraryIds),
@@ -2219,6 +2227,7 @@ export class BookRepository {
             accentInsensitiveIlike(bookMetadata.seriesName, pattern),
             isNotNull(matchedAuthors.bookId),
             isNotNull(matchedSeries.bookId),
+            isNotNull(matchedTags.bookId),
           ),
           ...contentFilterClauses,
         ),

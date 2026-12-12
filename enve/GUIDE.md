@@ -30,6 +30,10 @@ If a position does not move, check that server sync is enabled for the current p
 
 Open **Discover** from Hearth or the sidebar. Search across the libraries that appear on your shelves. Select a narrator’s name to find other books that match it. The filters and current page are part of the address, so you can bookmark a search.
 
+Search for a tag in Hearth, Discover, the catalog or quick search. You can type `cafe` to match **Café**. To narrow the results to a specific tag, open [**Tags** in Discover](screenshots/Tags.png) or select a tag on a book. Type a few letters and press Enter to choose the first suggestion. Press Escape to close the picker.
+
+Select up to ten tags together. Each book must have every selected tag. For example, choose **Listen**, set a two-hour limit and select **Mystery**. The number beside **Coastal** now counts only coastal mysteries you can finish in two hours. Remove any selected tag with its × or use **Clear tags** to keep just your search and format filters. If a bookmarked tag is unavailable, remove it to see results.
+
 | Choose           | What you can open                                                        |
 | ---------------- | ------------------------------------------------------------------------ |
 | **Read**         | A book the built-in reader can open, including comics and PDFs           |

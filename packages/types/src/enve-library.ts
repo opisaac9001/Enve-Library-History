@@ -11,6 +11,7 @@ export const ENVE_FEATURES = [
   "listening-v1",
   "m4b-export",
   "discover-v1",
+  "tag-search-v1",
   "queue-v1",
   "player-api-v1",
   "position-batch-v1",

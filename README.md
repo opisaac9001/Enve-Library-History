@@ -31,7 +31,9 @@ Start a novel on the train, pick up the audiobook on the way home and meet your 
 
 [![Discover with ebooks, standalone audio and narrated EPUBs on the same shelf](enve/screenshots/Discover.png)](enve/screenshots/Discover.png)
 
-Open **Discover** to search for a title, series, author or narrator. For a short trip, choose **Listen** and set a maximum length. **Text + audio** finds books with a separate recording. **Read along** finds EPUBs that highlight each passage as you listen.
+Open **Discover** to search for a title, series, author, narrator or tag. For a short trip, choose **Listen** and set a maximum length. **Text + audio** finds books with a separate recording. **Read along** finds EPUBs that highlight each passage as you listen.
+
+Choose [**Tags**](enve/screenshots/Tags.png) or tap a tag on a book. Combine **Coastal** and **Mystery** to find books with both tags. The numbers beside the remaining tags show how many books you’ll get if you add one more. [See tag search on a phone](enve/screenshots/TagsPhone.png).
 
 Save a book to [**Up next**](enve/screenshots/UpNextPhone.png) and move it to the top when you're ready. Your list is private and updates across open browsers. [See how to use Discover and Up next](enve/GUIDE.md#discover-and-up-next).
 

@@ -1,10 +1,11 @@
+import { ENVE_DISCOVERY_TAG_LIMIT } from "./discovery";
 import { READING_PROGRESS_MAX_WRITES } from "./reading-progress";
 import { ENVE_LIBRARY, ENVE_POSITION_BATCH_LIMIT } from "./enve-library";
 
 export const ENVE_PLAYER_API = {
   apiVersion: ENVE_LIBRARY.apiVersion,
   basePath: "api/v1/",
-  limits: { positionBatch: ENVE_POSITION_BATCH_LIMIT, readingProgressWrites: READING_PROGRESS_MAX_WRITES },
+  limits: { discoveryTags: ENVE_DISCOVERY_TAG_LIMIT, positionBatch: ENVE_POSITION_BATCH_LIMIT, readingProgressWrites: READING_PROGRESS_MAX_WRITES },
   routes: {
     GET: [
       "achievements",
@@ -64,6 +65,7 @@ export const ENVE_PLAYER_API = {
       "dashboard/widgets/year-projection",
       "enve",
       "enve/discover",
+      "enve/discover/tags",
       "enve/endpoints",
       "enve/hearth",
       "enve/listening",

@@ -186,9 +186,20 @@ export class BookQueryBuilder {
       .from(bookNarrators)
       .innerJoin(narrators, eq(bookNarrators.narratorId, narrators.id))
       .where(and(accentInsensitiveIlike(narrators.name, pattern), useTrigramSearch ? undefined : eq(bookNarrators.bookId, books.id)));
+    const tagMatches = this.db
+      .select({ bookId: bookTags.bookId })
+      .from(bookTags)
+      .innerJoin(tags, eq(bookTags.tagId, tags.id))
+      .where(and(accentInsensitiveIlike(tags.name, pattern), useTrigramSearch ? undefined : eq(bookTags.bookId, books.id)));
 
     if (!useTrigramSearch) {
-      return or(...metadataPredicates, sql`exists (${authorMatches})`, sql`exists (${seriesMatches})`, sql`exists (${narratorMatches})`)!;
+      return or(
+        ...metadataPredicates,
+        sql`exists (${authorMatches})`,
+        sql`exists (${seriesMatches})`,
+        sql`exists (${narratorMatches})`,
+        sql`exists (${tagMatches})`,
+      )!;
     }
 
     // Keeping the metadata predicates together lets Postgres combine their indexes or start from the library for broad matches.
@@ -198,7 +209,10 @@ export class BookQueryBuilder {
       .from(bookMetadata)
       .innerJoin(scopedBooks, eq(scopedBooks.id, bookMetadata.bookId))
       .where(and(inArray(scopedBooks.libraryId, libraryIds), or(...metadataPredicates)));
-    return inArray(books.id, sql`(${metadataMatches} union all ${authorMatches} union all ${seriesMatches} union all ${narratorMatches})`);
+    return inArray(
+      books.id,
+      sql`(${metadataMatches} union all ${authorMatches} union all ${seriesMatches} union all ${narratorMatches} union all ${tagMatches})`,
+    );
   }
 
   buildOrderBy(sort: SortSpec[], userId?: number, customFieldTypes?: CustomMetadataFieldTypeMap, context?: BookSortContext): SQL[] {

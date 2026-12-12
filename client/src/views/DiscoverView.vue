@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { BookOpen, Check, Compass, Headphones, Layers, ListOrdered, ListPlus, Search, Speech, X } from '@lucide/vue'
-import { ENVE_DISCOVERY_MODES } from '@bookorbit/types'
+import { ref } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
+import { BookOpen, Check, Compass, Headphones, Layers, ListOrdered, ListPlus, Search, Speech, Tags, X } from '@lucide/vue'
+import { ENVE_DISCOVERY_MODES, ENVE_DISCOVERY_TAG_LIMIT } from '@bookorbit/types'
 import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
 import { useRefreshOnBookChanges } from '@/features/book/composables/useRefreshOnBookChanges'
 import { durations, useDiscover } from '@/features/discovery/useDiscover'
 import { useQueue } from '@/features/discovery/useQueue'
 import EditionCard from '@/features/discovery/EditionCard.vue'
+import EditionTags from '@/features/discovery/EditionTags.vue'
+import TagPicker from '@/features/discovery/TagPicker.vue'
 
 const filters = {
   all: { label: 'All books', icon: Layers },
@@ -14,9 +18,47 @@ const filters = {
   paired: { label: 'Text + audio', icon: BookOpen },
   'read-along': { label: 'Read along', icon: Speech },
 }
-const { data, query, mode, minutes, timed, page, busy, failed, refresh, changeDuration, clearSearch, submit, location } = useDiscover()
+const {
+  data,
+  user,
+  tagIds,
+  selectedTags,
+  filterQuery,
+  toggleTag,
+  clearTags,
+  query,
+  mode,
+  minutes,
+  timed,
+  page,
+  busy,
+  failed,
+  refresh,
+  changeDuration,
+  clearSearch,
+  submit,
+  location,
+} = useDiscover()
 const { queued, message, busy: saving, failed: queueFailed, change, refresh: reloadQueue } = useQueue()
 useRefreshOnBookChanges(refresh, false, true)
+
+const compact = useMediaQuery('(max-width: 959px)')
+const tagButton = ref<HTMLButtonElement>()
+const showTags = ref(false)
+
+function togglePicker() {
+  showTags.value = !showTags.value
+}
+
+function closePicker() {
+  showTags.value = false
+  tagButton.value?.focus()
+}
+
+function addTag(id: number) {
+  if (tagIds.value.length + 1 === ENVE_DISCOVERY_TAG_LIMIT) closePicker()
+  toggleTag(id)
+}
 </script>
 
 <template>
@@ -43,11 +85,22 @@ useRefreshOnBookChanges(refresh, false, true)
             type="text"
             class="min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
             aria-label="Search your library"
-            placeholder="Title, author, series or narrator"
+            :placeholder="compact ? 'Books or tags' : 'Title, author, series, narrator or tag'"
             @keydown.esc="clearSearch"
           />
           <button v-if="query" type="button" aria-label="Clear search" @click="clearSearch"><X :size="18" /></button>
         </label>
+        <button
+          ref="tagButton"
+          type="button"
+          :aria-expanded="showTags"
+          :aria-controls="showTags ? 'discover-tags' : undefined"
+          class="inline-flex min-h-12 items-center gap-2 rounded-full border px-4 text-sm font-semibold"
+          :class="showTags || tagIds.length ? 'border-primary/50 bg-primary/10 text-primary' : 'border-input bg-card hover:bg-accent'"
+          @click="togglePicker"
+        >
+          <Tags :size="16" aria-hidden="true" />Tags <span v-if="tagIds.length" class="tabular-nums">{{ tagIds.length }}</span>
+        </button>
         <select
           v-if="timed"
           :value="minutes ?? 0"
@@ -74,6 +127,26 @@ useRefreshOnBookChanges(refresh, false, true)
       <p v-if="mode === 'paired'" class="text-sm text-muted-foreground">A readable edition and a separate audiobook. Each saves its own place.</p>
       <p v-if="mode === 'read-along'" class="text-sm text-muted-foreground">Follow highlighted text in time with the narrator.</p>
     </form>
+    <div v-if="tagIds.length" role="group" aria-label="Selected tags" class="flex flex-wrap items-center gap-2 text-sm">
+      <span v-if="tagIds.length > 1" class="text-muted-foreground">Match all</span>
+      <button
+        v-for="tag in selectedTags"
+        :key="tag.id"
+        type="button"
+        class="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-primary/10 px-3 font-semibold text-primary hover:bg-primary/15"
+        @click="toggleTag(tag.id)"
+      >
+        <span class="sr-only">Remove </span><span class="wrap-anywhere">{{ tag.name ?? (data ? 'Unavailable tag' : 'Tag ' + tag.id) }}</span>
+        <X :size="14" class="shrink-0" aria-hidden="true" />
+      </button>
+      <button v-if="tagIds.length > 1" type="button" class="min-h-11 px-2 font-semibold text-primary hover:underline" @click="clearTags">
+        Clear tags
+      </button>
+    </div>
+    <p v-if="showTags && tagIds.length >= ENVE_DISCOVERY_TAG_LIMIT" id="discover-tags" role="status" class="text-sm text-muted-foreground">
+      You can filter by up to {{ ENVE_DISCOVERY_TAG_LIMIT }} tags. Remove one to add another.
+    </p>
+    <TagPicker v-else-if="showTags && user" id="discover-tags" :key="user.id" :filters="filterQuery" @select="addTag" @dismiss="closePicker" />
     <p v-if="queueFailed" role="alert">Up next is unavailable. <button class="text-primary underline" @click="reloadQueue">Retry</button></p>
     <p v-else-if="message" role="alert">{{ message }}</p>
     <p v-if="failed" role="alert">Your library could not load. <button class="text-primary underline" @click="refresh">Try again</button></p>
@@ -81,6 +154,9 @@ useRefreshOnBookChanges(refresh, false, true)
     <template v-if="data">
       <div v-if="data.books.length" class="grid grid-cols-1 gap-4 lg:grid-cols-2" :aria-busy="busy">
         <EditionCard v-for="book in data.books" :key="book.id" :book="book" :mode="mode">
+          <template #tags>
+            <EditionTags :query="query" :tags="book.tags" :selected="tagIds" @toggle="toggleTag" />
+          </template>
           <template #save>
             <button
               type="button"
@@ -99,7 +175,8 @@ useRefreshOnBookChanges(refresh, false, true)
       </div>
       <div v-else class="rounded-2xl border border-border bg-card p-6" role="status">
         <h2 class="font-serif text-2xl font-semibold">No matching books</h2>
-        <p v-if="mode === 'read-along'" class="mt-2 text-sm text-muted-foreground">
+        <p v-if="selectedTags.some((tag) => !tag.name)" class="mt-2 text-sm text-muted-foreground">Remove unavailable tags to see results.</p>
+        <p v-else-if="mode === 'read-along'" class="mt-2 text-sm text-muted-foreground">
           Read along needs an EPUB with synchronized narration. Look in Text + audio for books you can read or listen to separately.
         </p>
         <RouterLink to="/discover" class="mt-2 inline-flex min-h-11 items-center font-semibold text-primary">Show all books</RouterLink>

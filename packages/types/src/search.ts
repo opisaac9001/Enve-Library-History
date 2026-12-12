@@ -2,7 +2,7 @@ import type { AuthorSummary } from "./author";
 import type { BookCard } from "./book";
 import type { SeriesSummary } from "./series";
 
-export type GlobalSearchMatchField = "title" | "author" | "series" | "narrator" | "name";
+export type GlobalSearchMatchField = "title" | "author" | "series" | "narrator" | "tag" | "name";
 
 export type GlobalSearchHit<T> = {
   item: T;

@@ -25,6 +25,7 @@ describe('SearchService', () => {
       authors: ['Frank Herbert'],
       seriesName: 'Dune',
       narrators: ['Simon Vance'],
+      tags: ['Dune'],
       seriesMemberships: [],
     };
     const author = { id: 2, name: 'Frank Herbert', bookCount: 8 };
@@ -61,6 +62,18 @@ describe('SearchService', () => {
     expect(seriesService.findAll).toHaveBeenCalledWith(user, expect.objectContaining({ libraryId: 11, size: 3 }));
   });
 
+  it('prefers a normalized partial tag match over a fuzzy title', async () => {
+    const { service, bookService, authorsService, seriesService } = createService();
+    const book = { id: 1, title: 'Épopée spa', authors: [], narrators: [], tags: ['Classics', 'Une épopée spatiale'] };
+    bookService.globalQuery.mockResolvedValue({ items: [book], total: 1 });
+    authorsService.findAll.mockResolvedValue({ items: [], total: 0 });
+    seriesService.findAll.mockResolvedValue({ items: [], total: 0 });
+
+    const result = await service.search(user, { q: 'EPOPEE    spat' });
+
+    expect(result.books.items).toMatchObject([{ matchedField: 'tag', matchedText: 'Une épopée spatiale' }]);
+  });
+
   it('identifies narrator-only book matches', async () => {
     const { service, bookService, authorsService, seriesService } = createService();
     const book = {
@@ -69,6 +82,7 @@ describe('SearchService', () => {
       authors: ['J. R. R. Tolkien'],
       seriesName: null,
       narrators: ['Andy Serkis'],
+      tags: [],
       seriesMemberships: [],
     };
     bookService.globalQuery.mockResolvedValue({ items: [book], total: 1, page: 0, size: 5 });

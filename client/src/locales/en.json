@@ -13281,11 +13281,11 @@
       "displayDescription": "Adjust cover size, grid spacing, and view display options.",
       "columnVisibilityHint": "Use the column visibility panel in the table header to show or hide columns.",
       "columnVisibilityMobileHint": "Column visibility can be managed from the table header.",
-      "searchPlaceholder": "Search title, author, series, narrator...",
+      "searchPlaceholder": "Search title, author, series, narrator or tag…",
       "clearSearch": "Clear search",
       "closeSearch": "Close search",
       "mobileSearch": {
-        "description": "Search items by title, author, series, or narrator.",
+        "description": "Search items by title, author, series, narrator or tag.",
         "done": "Done"
       },
       "mobileMenu": {
@@ -18761,7 +18761,7 @@
       "exportMetadata": "Export metadata",
       "showControlsAria": "Show library controls",
       "export": "Export",
-      "searchPlaceholder": "Search title, author, series, narrator...",
+      "searchPlaceholder": "Search title, author, series, narrator or tag…",
       "allBooksLoaded": "All {count} books loaded"
     },
     "notFound": {
@@ -19647,8 +19647,8 @@
   },
   "commandPalette": {
     "title": "Search",
-    "description": "Search books, authors, series and settings, jump to a place, or run an action.",
-    "placeholder": "Search books, authors, series, or go to…",
+    "description": "Search books, authors, series, tags and settings, jump to a place, or run an action.",
+    "placeholder": "Search books, authors, series, tags, or go to…",
     "dockPlaceholder": "Search Library Dock filenames…",
     "dockPrompt": "Enter at least two characters to find a file.",
     "dockFiles": "Matching files",

@@ -15,6 +15,7 @@ const mixed: EnveDiscoveryBook = {
   id: 1,
   title: 'The Crossing',
   hasCover: false,
+  tags: [],
   authors: [],
   narrators: [],
   seriesName: null,
