@@ -292,6 +292,7 @@ export function useReaderState() {
     if (!renderer) return
     const s = state.value
     const rendererFlow = options.flow ?? s.flow
+    renderer.setAttribute('page-color', activeMode.value.bg)
     renderer.setAttribute('max-column-count', String(s.maxColumnCount))
     renderer.setAttribute('gap', `${s.gap * 100}%`)
     renderer.setAttribute('max-inline-size', `${s.maxInlineSize}px`)

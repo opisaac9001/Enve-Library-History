@@ -377,7 +377,10 @@ export class View extends HTMLElement {
     }
 
     this.isFixedLayout = this.book.rendition?.layout === 'pre-paginated'
-    if (this.isFixedLayout) {
+    if (this.rendererFactory) {
+      this.renderer = this.rendererFactory()
+      this.renderer.addEventListener('error', (e) => this.#emit('error', e.detail))
+    } else if (this.isFixedLayout) {
       await import('./fixed-layout.js')
       this.renderer = document.createElement('foliate-fxl')
     } else {
@@ -420,6 +423,11 @@ export class View extends HTMLElement {
         }
       })
     }
+  }
+
+  destroy() {
+    this.close()
+    this.book?.destroy?.()
   }
 
   close() {

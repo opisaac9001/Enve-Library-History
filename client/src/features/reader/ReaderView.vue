@@ -69,6 +69,11 @@ const router = useRouter()
 const { coverUrl } = useCoverVersions()
 const bookId = Number(route.params.bookId)
 const fileId = Number(route.params.fileId)
+function openClassicReader() {
+  const target = new URL(location.href)
+  target.searchParams.set('engine', 'classic')
+  location.assign(target)
+}
 const fileFormat = (route.query.format as string) || 'epub'
 const bookMeta = useReaderPageTitle(bookId)
 const normalizedFileFormat = fileFormat.toLowerCase()
@@ -395,8 +400,18 @@ function showResumeNarrationHighlight(doc: Document) {
   resumeNarrationHighlight = { el, cls }
 }
 
+function showReadingControls(event: MouseEvent) {
+  const doc = event.currentTarget as Document
+  const frame = doc.defaultView?.frameElement
+  if (!frame) return
+  const y = frame.getBoundingClientRect().top + event.clientY
+  if (y < 64) visibility.showHeader()
+  else if (y > window.innerHeight - 64) visibility.showFooter()
+}
+
 function onChapterLoadHandler(doc: Document, viewEl: HTMLElement) {
   currentChapterDoc = doc
+  if (viewEl.dataset.engine === 'readium') doc.addEventListener('mousemove', showReadingControls)
   setFoliateSource(doc, viewEl)
   if (getMediaOverlay()) {
     injectMediaOverlayHighlightCss(doc, getMediaActiveClass())
@@ -1423,6 +1438,13 @@ onUnmounted(() => {
             {{ t('reader.failedToLoadBook') }}
           </p>
           <p class="text-xs text-muted-foreground">{{ error }}</p>
+          <button
+            v-if="normalizedFileFormat === 'epub' && route.query.engine !== 'classic'"
+            class="mt-4 min-h-11 rounded-full border border-input px-4 text-sm"
+            @click="openClassicReader"
+          >
+            Open with classic reader
+          </button>
         </div>
       </div>
 

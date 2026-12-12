@@ -790,6 +790,11 @@ class Loader {
       mediaType === 'font/woff2'
     )
   }
+  #chapterBlobs = new Map()
+  async chapterBlob(item) {
+    await this.loadItem(item)
+    return this.#chapterBlobs.get(item.href)
+  }
   async createURL(href, data, type, parent) {
     if (!data) return ''
     const detail = { data, type }
@@ -798,7 +803,9 @@ class Loader {
     this.eventTarget.dispatchEvent(event)
     const newData = await event.detail.data
     const newType = await event.detail.type
-    const url = URL.createObjectURL(new Blob([newData], { type: newType }))
+    const blob = new Blob([newData], { type: newType })
+    if (newType === MIME.HTML || newType === MIME.XHTML) this.#chapterBlobs.set(href, blob)
+    const url = URL.createObjectURL(blob)
     this.#cache.set(href, url)
     this.#refCount.set(href, 1)
     if (parent) {
@@ -826,6 +833,7 @@ class Loader {
       //console.log(`unloading ${href}`)
       URL.revokeObjectURL(this.#cache.get(href))
       this.#cache.delete(href)
+      this.#chapterBlobs.delete(href)
       this.#refCount.delete(href)
       // unref children
       const childList = this.#children.get(href)
@@ -1058,6 +1066,7 @@ class Loader {
     this.unref(item?.href)
   }
   destroy() {
+    this.#chapterBlobs.clear()
     for (const url of this.#cache.values()) URL.revokeObjectURL(url)
   }
 }
@@ -1139,6 +1148,7 @@ ${doc.querySelector('parsererror').innerText}`)
         return {
           id: item.href,
           load: () => this.#loader.loadItem(item),
+          chapterBlob: () => this.#loader.chapterBlob(item),
           unload: () => this.#loader.unloadItem(item),
           createDocument: () => this.loadDocument(item),
           size: this.getSize(item.href),

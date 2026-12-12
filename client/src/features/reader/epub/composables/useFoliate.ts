@@ -171,6 +171,7 @@ export function useFoliate(
       await loadScript()
 
       const view = document.createElement('foliate-view') as HTMLElement & {
+        rendererFactory?: () => HTMLElement
         renderer: FoliateRenderer
         open: (file: File) => Promise<void>
         goTo: (target: string | number) => Promise<unknown>
@@ -279,6 +280,14 @@ export function useFoliate(
         shouldRestoreByFraction = isFixedLayoutBook(book)
         isFixedLayout.value = shouldRestoreByFraction
         if (!shouldRestoreByFraction) scalePublisherFontSizes(book)
+        if (!shouldRestoreByFraction && new URLSearchParams(location.search).get('engine') !== 'classic') {
+          const { canUseReadium } = await import('../readium/publication')
+          if (canUseReadium(book)) {
+            const { createRenderer } = await import('../readium/renderer')
+            view.rendererFactory = createRenderer
+            view.dataset.engine = 'readium'
+          }
+        }
         await view.open(book as never)
       } else {
         const mimeType = format === 'pdf' ? 'application/pdf' : 'application/zip'
@@ -325,7 +334,8 @@ export function useFoliate(
         didNavigate = await navigateTo(options.mediaOverlaySectionIndex)
       }
       if (!didNavigate) {
-        await view.goTo(0).catch(() => {})
+        const opened = await navigateTo(0)
+        if (!opened && view.rendererFactory) throw new Error('Readium could not open this book.')
       }
       initialNavigationPending = false
       loading.value = false

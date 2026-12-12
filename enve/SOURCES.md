@@ -22,6 +22,10 @@ This is a modified version of BookOrbit and is not an official BookOrbit release
 
 Copyright 2026 Isaac Lamb. Based on revision `3e5a99c18788bce3f5a85ae732e6082f651fae5d`. See [LICENSE](../book-club/LICENSE), [NOTICE](../book-club/NOTICE.md) and [third-party notices](../book-club/THIRD_PARTY_NOTICES.md).
 
+## Readium
+
+The web reader uses the Readium TypeScript Toolkit with Navigator 2.19.1 and Shared 2.11.0. The [navigator patch](../patches/@readium__navigator@2.19.1.patch) removes frame script injection and disables scripting in the reflowable EPUB sandbox. The existing Foliate components provide EPUB parsing, asset streaming, CFI support, annotations and the classic renderer. [Readium and related notices](../client/public/readium-notices.txt) are also available from the app’s legal notices.
+
 ## Corresponding source
 
 Use the source link in the running service to find its build revision. Operators distributing modified builds must offer their users the matching source, including build files and modifications. Publish your changes and adjust source URLs to your repository if you maintain a downstream fork. Retain the licenses and notices when redistributing the code.

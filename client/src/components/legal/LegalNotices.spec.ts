@@ -41,6 +41,7 @@ describe('LegalNotices', () => {
     const links = wrapper.findAll('a')
     expect(links.map((link) => link.attributes('href'))).toEqual([
       'https://github.com/opisaac9001/Enve-Library/blob/main/grimmory/NOTICE',
+      '/readium-notices.txt',
       'https://github.com/bookorbit/bookorbit',
       `https://github.com/opisaac9001/Enve-Library/tree/${import.meta.env.VITE_SOURCE_REVISION || 'main'}`,
       'https://github.com/opisaac9001/Enve-Library/blob/main/LICENSE',

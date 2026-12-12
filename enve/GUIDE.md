@@ -14,6 +14,12 @@ Use Library Dock for incoming files. Keep any managed import destinations separa
 
 One Enve Library login covers books, progress, personal shelves and clubs. Create regular accounts for daily reading, then assign library permissions. Club hosts can invite existing users. Joining a club never expands a user’s catalog permissions. Do not share administrator credentials.
 
+## EPUB reader
+
+Reflowable EPUBs open in Readium by default. Choose **Reader settings** to switch between pages and scrolling, change text size or pick a page color. Press Escape to show the controls, T for contents or B to toggle a bookmark. Select text to highlight it. Your reading position, bookmarks and annotations still use EPUB CFIs, so the change requires no conversion of saved marks.
+
+The classic renderer still handles fixed-layout EPUBs, EPUBs with synchronized audio and older ebook formats. PDF, comics and audiobooks keep their dedicated viewers. For a reflowable book that fails to open, choose **Open with classic reader**. You can also append `?engine=classic` to a reader URL, or `&engine=classic` if the address already contains a query. This switch applies to that URL only.
+
 ## Magic shelves
 
 On Hearth, choose a preset to create a private smart scope. To bring over a Magic Shelf, expand **Import shelf rules** and paste a filter group or an exported object containing `filterJson`. For example, this group finds titles containing Atlas.

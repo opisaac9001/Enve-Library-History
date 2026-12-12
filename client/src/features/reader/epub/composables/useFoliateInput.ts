@@ -142,7 +142,7 @@ export function useFoliateInput(
         // Scrolled flow scrolls the iframe along with its container, so the content stays
         // under the finger and deltaY collapses to roughly zero. Any sideways drift while
         // scrolling would then read as a swipe and turn the page.
-        if (isScrolledFlow()) return
+        if (isScrolledFlow() || doc.defaultView?.frameElement?.classList?.contains('readium-navigator-iframe')) return
         if (isNavigating) return
         if (!canProceedNavigation()) return
         isNavigating = true
@@ -162,6 +162,10 @@ export function useFoliateInput(
         if (!iframe) return
         const iframeRect = iframe.getBoundingClientRect()
         const viewportX = iframeRect.left + touch.clientX
+        if (iframe.classList?.contains('readium-navigator-iframe')) {
+          handleTap(viewportX, iframeRect.top + touch.clientY)
+          return
+        }
         window.postMessage(
           {
             type: 'foliate-click',
@@ -214,6 +218,10 @@ export function useFoliateInput(
         const rect = iframe.getBoundingClientRect()
         const viewportX = rect.left + e.clientX
         const viewportY = rect.top + e.clientY
+        if (iframe.classList?.contains('readium-navigator-iframe')) {
+          handleTap(viewportX, viewportY)
+          return
+        }
         window.postMessage(
           {
             type: 'foliate-click',
@@ -240,6 +248,10 @@ export function useFoliateInput(
   function handleWindowMessage(e: MessageEvent) {
     if (e.origin !== window.location.origin) return
     if (e.data?.type !== 'foliate-click') return
+    handleTap(e.data.clientX, e.data.clientY)
+  }
+
+  function handleTap(clientX: number, clientY: number) {
     if (isTapNavigationSuppressed()) return
     const view = getViewEl()
     if (!view) return
@@ -250,7 +262,7 @@ export function useFoliateInput(
     const viewRect = view.getBoundingClientRect?.()
     if (!viewRect) return
 
-    const x = e.data.clientX - viewRect.left
+    const x = clientX - viewRect.left
     const width = viewRect.width
 
     const leftThreshold = width * LEFT_ZONE
@@ -276,7 +288,7 @@ export function useFoliateInput(
       if (isNavigating) return
 
       const isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0
-      const y = e.data.clientY
+      const y = clientY
       const height = window.innerHeight
 
       if (!isMobile && (y < 64 || y > height - 64)) {

@@ -52,6 +52,11 @@ const ADDITIONAL_TERMS_URL = `https://github.com/opisaac9001/Enve-Library/blob/m
             >
             · Copyright 2026 The Grimmory Contributors. Includes work by BookLore and its contributors, copyright 2024–2026.
           </p>
+          <p>
+            <a href="/readium-notices.txt" target="_blank" rel="noopener noreferrer" class="font-medium text-primary hover:underline"
+              >Readium and reader component licenses</a
+            >
+          </p>
           <p class="font-medium">Enve Library · Modified December 11, 2026</p>
           <p>This is a modified version of BookOrbit and is not an official BookOrbit release.</p>
           <a

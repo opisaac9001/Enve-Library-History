@@ -210,6 +210,7 @@ overrides:
   zod@>=4.0.0 <4.6.6: ^4.6.7
 
 patchedDependencies:
+  '@readium/navigator@2.19.1': 1dfb2d29a45bae746199a2d862b7a3179492cbc8176a91af4ff5df1bba115985
   '@storyteller/ghost-story@0.3.5': 91a1ebe59a4b361b5132765b589a803d2a9de1dff815f4f40ec7c1079d4df4e2
 
 importers:
@@ -273,6 +274,12 @@ importers:
       '@lucide/vue':
         specifier: 1.89.0
         version: 1.89.0(vue@3.5.47(typescript@6.0.3))
+      '@readium/navigator':
+        specifier: 2.19.1
+        version: 2.19.1(patch_hash=1dfb2d29a45bae746199a2d862b7a3179492cbc8176a91af4ff5df1bba115985)(typescript@6.0.3)
+      '@readium/shared':
+        specifier: 2.11.0
+        version: 2.11.0
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
@@ -3454,12 +3461,32 @@ packages:
   '@quansync/fs@1.1.0':
     resolution: {integrity: sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg==}
 
+  '@readium/decorator@1.4.6':
+    resolution: {integrity: sha512-L0eBA3MH8WpJTvH+RD9pHWVmmoPNCp5lc+qLsV6jIUqtPuTxjbH3KloI7TDmPGqOvWBXqRNlg2prRa+ulcw2ew==}
+    engines: {node: '>=24'}
+
+  '@readium/guided-navigation@1.7.0':
+    resolution: {integrity: sha512-wmFSXUp1DBGTFVEls2NrOj4ikMvgQM0flr6uzYMm5EtTS4OnKqG5bsgM7YIR+OBXNRCCrTOfcruBEYtK7F/DrA==}
+    engines: {node: '>=24'}
+
   '@readium/helpers@1.3.0':
     resolution: {integrity: sha512-AHVIKPSyRUBCe5FPAnDuA/SO2ZOkGvHhmycZTdBUbMtQK6xlgRLh04pDCl4YBxnlfnxeAglp06JLRw/ldTLU7Q==}
     engines: {node: '>=24'}
 
-  '@readium/shared@2.10.0':
-    resolution: {integrity: sha512-D0ykouU4ovKohaztUATCQVRQey8XrlgcBO/30I0479ki7JsTw/yQU+L7GEr0nw1HC+szC8nnl584mqlVwjrpTQ==}
+  '@readium/navigator-html-injectables@2.11.3':
+    resolution: {integrity: sha512-ExUFCkYDlKcVBga4GTALA9b47QFGs+2bF85g11beqIqr4TMle71rwMvpWzZ5xM2igC64WhWMVKhz3ikL2fv97A==}
+    engines: {node: '>=24'}
+
+  '@readium/navigator@2.19.1':
+    resolution: {integrity: sha512-PpGUucKNAZeqbtYFQ6OIHq5J3gvLJ7I9vl3fSWMU1iJoyqKv6MMkasH+rLhuEVtZKlcpvhee9UEapBbEjofBxQ==}
+    engines: {node: '>=24'}
+
+  '@readium/shared@2.11.0':
+    resolution: {integrity: sha512-Ptlg/O6yFfRDWhzh91Io3fr76iV9kk41cS6I2PkeurAWnA00nCdYyxLbK6tGu02R9Vd6oL36iDe0xL+nV5FBXA==}
+    engines: {node: '>=24'}
+
+  '@readium/speech@0.27.0':
+    resolution: {integrity: sha512-84ipb7Mmf1P6leFcZSU4BsxosUTUJCjylfV1XNy3bdR1CETcvquHNGRizDsXsJ5Ns8P4MKt6tSY88n4CO6T9vw==}
     engines: {node: '>=24'}
 
   '@robingenz/zli@0.2.0':
@@ -5552,6 +5579,9 @@ packages:
   css-select@5.2.2:
     resolution: {integrity: sha512-TizTzUddG/xYLA3NXodFM0fSbNizXjOKhqiQQwvhlspadZokn1KDy0NZFS0wuEubIYAV5/c1/lAr0TaaFXEXzw==}
 
+  css-selector-generator@3.9.5:
+    resolution: {integrity: sha512-jtKMdYX8rY7wPPaC+hv+prZnZGYfyLHBx4bLJMrY0qbp6SUx0sXw2TaXxCJ/4fe3uck4oOoI7oBLu4YyibLuxQ==}
+
   css-what@6.2.2:
     resolution: {integrity: sha512-u/O3vwbptzhMs3L1fQE82ZSLHQQfto5gyZzwteVIEyeaY5Fc7R4dapF/BvRoSYFeqfBk4m0V1Vafq5Pjv25wvA==}
     engines: {node: '>= 6'}
@@ -6566,6 +6596,14 @@ packages:
     resolution: {integrity: sha512-5gs5ytaNjBrh5Ow3zrvdUUY+0VxIuWVL4i9irt6friV+BqdCfmV11CQTWMiBYWHbXhco+J1kHfTOUkePhCDvMA==}
     engines: {node: '>=18'}
     hasBin: true
+
+  i18next@26.7.2:
+    resolution: {integrity: sha512-RsOY3BeaCDdkk52NeJSFAXELQ2rQXBO/tOub6L8ue2ICPfR/FRDWDOfEDg4xMPd1SqO5goVYQ6i72qWEUB/PPw==}
+    peerDependencies:
+      typescript: ^5 || ^6 || ^7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   ico-endec@0.1.6:
     resolution: {integrity: sha512-ZdLU38ZoED3g1j3iEyzcQj+wAkY2xfWNkymszfJPoxucIUhK7NayQ+/C4Kv0nDFMIsbtbEHldv3V8PU494/ueQ==}
@@ -12496,13 +12534,51 @@ snapshots:
     dependencies:
       quansync: 1.0.0
 
+  '@readium/decorator@1.4.6':
+    dependencies:
+      '@readium/navigator-html-injectables': 2.11.3
+      '@readium/shared': 2.11.0
+
+  '@readium/guided-navigation@1.7.0':
+    dependencies:
+      '@readium/helpers': 1.3.0
+      '@readium/shared': 2.11.0
+      css-selector-generator: 3.9.5
+
   '@readium/helpers@1.3.0':
     dependencies:
       user-agent-data-types: 0.4.3
 
-  '@readium/shared@2.10.0':
+  '@readium/navigator-html-injectables@2.11.3':
+    dependencies:
+      '@readium/guided-navigation': 1.7.0
+      '@readium/helpers': 1.3.0
+      '@readium/shared': 2.11.0
+
+  '@readium/navigator@2.19.1(patch_hash=1dfb2d29a45bae746199a2d862b7a3179492cbc8176a91af4ff5df1bba115985)(typescript@6.0.3)':
+    dependencies:
+      '@readium/decorator': 1.4.6
+      '@readium/guided-navigation': 1.7.0
+      '@readium/helpers': 1.3.0
+      '@readium/navigator-html-injectables': 2.11.3
+      '@readium/shared': 2.11.0
+      '@readium/speech': 0.27.0(typescript@6.0.3)
+    transitivePeerDependencies:
+      - typescript
+
+  '@readium/shared@2.11.0':
     dependencies:
       '@readium/helpers': 1.3.0
+
+  '@readium/speech@0.27.0(typescript@6.0.3)':
+    dependencies:
+      '@readium/decorator': 1.4.6
+      '@readium/guided-navigation': 1.7.0
+      '@readium/helpers': 1.3.0
+      '@readium/shared': 2.11.0
+      i18next: 26.7.2(typescript@6.0.3)
+    transitivePeerDependencies:
+      - typescript
 
   '@robingenz/zli@0.2.0(zod@4.6.7)':
     dependencies:
@@ -12872,7 +12948,7 @@ snapshots:
       '@esfx/async-semaphore': 1.0.0
       '@optique/core': 1.4.0
       '@optique/run': 1.4.0
-      '@readium/shared': 2.10.0
+      '@readium/shared': 2.11.0
       '@storyteller/alignment-reports': 0.1.0
       '@storyteller/audiobooks': 0.7.2
       '@storyteller/epub': 1.1.2
@@ -14760,6 +14836,8 @@ snapshots:
       domutils: 3.2.2
       nth-check: 2.1.1
 
+  css-selector-generator@3.9.5: {}
+
   css-what@6.2.2: {}
 
   csstype@3.2.4: {}
@@ -15893,6 +15971,10 @@ snapshots:
       ms: 2.1.3
 
   husky@9.1.7: {}
+
+  i18next@26.7.2(typescript@6.0.3):
+    optionalDependencies:
+      typescript: 6.0.3
 
   ico-endec@0.1.6: {}
 

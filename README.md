@@ -11,6 +11,7 @@ One self-hosted library for ebooks, audiobooks, comics and reading groups. Sign 
 - **Hearth** brings together Continue Reading, Recently Added and search. Choose Parchment, Classic, OLED, E-ink or a custom appearance.
 - **Magic shelves** update as your library changes. Start with the next unread volume in each series, books in progress, unread audiobooks new unread arrivals, current club reads or past picks. You can also [import shelf rules](enve/GUIDE.md#magic-shelves).
 - **Book Clubs** use the same accounts, catalog and reading positions. Nominate a book, vote, set a finish date and schedule a meeting. Discussions open at the start, quarter, halfway, three-quarter and finish checkpoints.
+- **Readium** opens reflowable EPUBs in the web reader. Your saved locations, bookmarks and highlights keep their existing format. See [reader compatibility](enve/GUIDE.md#epub-reader).
 - **Reader access** works with ordinary authenticated sessions. No vendor app signature is required. Account permissions and API key restrictions still apply.
 
 | Private club                                                                             | Discussion in the EPUB reader                                             |
@@ -18,6 +19,12 @@ One self-hosted library for ebooks, audiobooks, comics and reading groups. Sign 
 | ![Club with an active book, reading progress and checkpoints](enve/screenshots/Club.png) | ![Discussing a book from the reader sidebar](enve/screenshots/Reader.png) |
 
 [Meeting](enve/screenshots/Meeting.png) · [Phone RSVP](enve/screenshots/MeetingPhone.png) · [Past reads](enve/screenshots/Archive.png) · [Light mode](enve/screenshots/Parchment.png) · [Phone layout](enve/screenshots/Mobile.png) · [Mobile club](enve/screenshots/ClubPhone.png) · [Rule preview](enve/screenshots/Import.png) · [Saved shelf](enve/screenshots/Shelf.png)
+
+## Reading in Enve Library
+
+![Readium displaying an EPUB with the Enve reader settings open](enve/screenshots/EnveReaderSettings.png)
+
+[Desktop reader](enve/screenshots/EnveReading.png) · [Phone reader](enve/screenshots/EnveReadingPhone.png) · [Reader credits](client/public/readium-notices.txt)
 
 ## Quick start
 
