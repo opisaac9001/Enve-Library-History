@@ -13,10 +13,13 @@ describe('Hearth', () => {
   it('discards an old account response and recovers an unavailable section on retry', async () => {
     let first = true
     let agendaFailed = true
-    const waiting = Promise.withResolvers<void>()
+    let release!: () => void
+    const waiting = new Promise<void>((resolve) => {
+      release = resolve
+    })
     api.mockImplementation(async (path: string, options: RequestInit) => {
       const id = user.value.id
-      if (first) await waiting.promise
+      if (first) await waiting
       const book = { id, title: 'Book ' + id, authors: [], formats: ['epub'] }
       if (path === '/api/v1/enve/hearth') {
         return Response.json({ currentlyReading: { books: [] }, readingGoal: { year: 2026, completedBooks: id }, agenda: agendaFailed ? null : [] })
@@ -41,7 +44,7 @@ describe('Hearth', () => {
       await flushPromises()
       expect(hearth.agendaFailed.value).toBe(true)
       expect(hearth.goal.value?.completedBooks).toBe(2)
-      waiting.resolve()
+      release()
       await flushPromises()
       expect(hearth.goal.value?.completedBooks).toBe(2)
       expect(hearth.added.value.map((book) => book.id)).toEqual([2])
