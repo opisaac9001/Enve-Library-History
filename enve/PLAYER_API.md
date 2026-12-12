@@ -1,0 +1,50 @@
+# Connect Enve Book Player
+
+Open the server address in the phone’s browser first. Use a trusted HTTPS address that reaches the library. In a player build with **Enve Library** in **Add Source**, enter that same address and your library username and password. Include a reverse proxy prefix such as `/books` once. Leave off `/api/v1` and any query string. You can keep existing sources connected.
+
+### Discovery and sessions
+
+All paths below start at the library address plus `/api/v1`. The server handles the entire session. It does not require another provider account, a vendor signature or a client ID.
+
+| Request              | How to use it                                                                                                                                                                                                                                        |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /enve`          | Probe without credentials. Check `product` equals `Enve Library` and `apiVersion` equals `1`. Read `features` before enabling optional tools.                                                                                                        |
+| `POST /auth/login`   | Send JSON with `username`, `password`, `clientKind` set to `native` and a descriptive `deviceLabel`. Store the returned token pair in the device’s secure storage.                                                                                   |
+| `POST /auth/refresh` | Send `refreshToken` as JSON. Rotate both tokens together. Serialize refreshes for the same account.                                                                                                                                                  |
+| `POST /auth/logout`  | Revoke this device’s session with its current `refreshToken`. Remove local credentials when disconnecting.                                                                                                                                           |
+| `GET /enve/hearth`   | Send the access token in the Authorization header using the Bearer scheme. This private response combines up to ten current books, the reader’s annual goal and their club agenda. A failed section is null. Empty lists mean the request succeeded. |
+
+Use the final server URL. If the probe redirects or returns an HTML login page, check the proxy address and access rules. A 401 after token renewal requires a new login. A 403 can indicate insufficient permission. Never put passwords or refresh tokens in URLs, screenshots or logs.
+
+### Resume on another device
+
+Use the same account, book and file. Keep separate positions for ebooks, narration and audiobook tracks. A title can have multiple editions with different chapter layouts. The small Hearth response is for resuming recent activity. Fetch the selected file’s progress when opening a book outside that list.
+
+| Request                                       | Contract                                                                                                                                                                                                                                                                                                                        |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /reading-progress?bookId=42`             | Get per-file positions, or use `fileId` alone for one file. Text includes the CFI or page and the last edit time.                                                                                                                                                                                                               |
+| `PUT /reading-progress`                       | Send a `writes` array with distinct file IDs, position kind, percentage from 0 to 100 and the original edit time. Use the returned position when the result is `superseded`.                                                                                                                                                    |
+| `GET /audiobooks/42/manifest`                 | Get the ordered assets, durations in milliseconds, chapters and manifest revision.                                                                                                                                                                                                                                              |
+| `GET /audiobooks/42/assets/{assetId}/content` | Stream or resume with a single byte range. A partial response is 206. A range starting beyond the file returns 416.                                                                                                                                                                                                             |
+| `GET /audiobooks/42/playback-state`           | Restore the current asset, offset and revision. A book with no saved state starts at the beginning.                                                                                                                                                                                                                             |
+| `PUT /audiobooks/42/playback-state`           | Send `assetId`, track-relative `positionMs`, ISO timestamp `capturedAt`, a UUID `operationId`, `baseRevision` (initially 0) and `manifestRevision`. Reuse the operation ID on a transport retry. On 409 read the latest position before resolving the conflict. On 412 reload the manifest and check the asset before retrying. |
+
+For example, a text position for file 7 looks like this.
+
+```json
+{
+  "writes": [
+    {
+      "fileId": 7,
+      "kind": "text",
+      "percentage": 42.5,
+      "editedAt": "2026-12-12T09:00:00.000Z",
+      "text": { "cfi": "epubcfi(/6/4!/4/2:1)" }
+    }
+  ]
+}
+```
+
+Hearth reports `audioPosition.globalPositionMs` only when the durations preceding the current track are known. Keep the track-relative position if this is null. Never use a different edition’s CFI or write the initial page while restoring progress.
+
+Manage integrated clubs in the library web app. The standalone Enve Book Club mobile connection uses its own API. See the [library guide](GUIDE.md) for setup and imports.

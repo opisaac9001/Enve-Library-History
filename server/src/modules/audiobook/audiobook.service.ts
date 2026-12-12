@@ -14,7 +14,7 @@ import {
 } from '@bookorbit/types';
 
 import type { RequestUser } from '../../common/types/request-user';
-import { orderAudiobookTracks } from '../../common/utils/audiobook-chapters.utils';
+import { audiobookAssetId, orderAudiobookTracks } from '../../common/utils/audiobook-chapters.utils';
 import type { BookmarkRow } from '../../db/schema';
 import { AchievementEventsService, AUDIOBOOK_PROGRESS_CHANGED_EVENT } from '../achievement/achievement-events.service';
 import { AudiobookChaptersService } from '../audiobook-chapters/audiobook-chapters.service';
@@ -77,7 +77,7 @@ export class AudiobookService {
     const file = context.files.find((candidate) => candidate.id === row.currentFileId);
     if (!file) return null;
     return {
-      assetId: this.assetId(file.publicId),
+      assetId: audiobookAssetId(file.publicId),
       positionMs: Math.max(0, Math.round(row.positionSeconds * 1000)),
       percentage: row.percentage,
       completed: row.percentage >= 100,
@@ -98,7 +98,7 @@ export class AudiobookService {
       }
       manifestRevision = context.manifest.revision;
     }
-    const fileIndex = context.files.findIndex((file) => this.assetId(file.publicId) === dto.assetId);
+    const fileIndex = context.files.findIndex((file) => audiobookAssetId(file.publicId) === dto.assetId);
     if (fileIndex < 0) throw new BadRequestException('assetId does not belong to this audiobook');
 
     const previous = await this.repo.findPlaybackState(user.id, bookId);
@@ -243,7 +243,7 @@ export class AudiobookService {
     if (files.length === 0 || !current) throw new NotFoundException('Book has no audiobook assets');
     const { revision, positionsKey } = current;
     const assets = files.map<AudiobookManifestAsset>((file, sequence) => ({
-      assetId: this.assetId(file.publicId),
+      assetId: audiobookAssetId(file.publicId),
       fileId: file.id,
       sequence,
       format: file.format!,
@@ -329,10 +329,6 @@ export class AudiobookService {
       createdAt: row.createdAt.toISOString(),
       updatedAt: row.updatedAt.toISOString(),
     };
-  }
-
-  private assetId(publicId: string): string {
-    return `aud_${publicId}`;
   }
 
   private publicIdFromAssetId(assetId: string): string {

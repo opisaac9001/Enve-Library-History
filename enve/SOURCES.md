@@ -30,6 +30,10 @@ The web reader uses the Readium TypeScript Toolkit with Navigator 2.19.1 and Sha
 
 Enve Library reads the [Markdown notebook export](../grimmory/frontend/src/app/features/notebook/components/notebook/notebook.component.ts) and [Book Club journal export](../book-club/src/journal.mjs). The [importer](../client/src/features/notebook/transfer/) converts selected entries into the signed-in reader’s private journal. The [server](../server/src/modules/book-journal/) checks book access and recognizes repeat imports within that account. Readers can also [import yearly goals](../client/src/features/reading-goals/) separately from Book Club exports. Hearth, the dashboard, history and statistics use the library’s own reading records.
 
+## Enve Book Player
+
+[Native sessions and Hearth](PLAYER_API.md) extend the library API with first-party discovery, resume positions, yearly goals and club meetings. The [web app](../client/src/features/hearth/) and mobile clients share the same per-user library. Audio streaming supports byte ranges for seeking and resuming downloads.
+
 ## Corresponding source
 
 Use the source link in the running service to find its build revision. Operators distributing modified builds must offer their users the matching source, including build files and modifications. Publish your changes and adjust source URLs to your repository if you maintain a downstream fork. Retain the licenses and notices when redistributing the code.

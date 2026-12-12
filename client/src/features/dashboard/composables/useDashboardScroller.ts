@@ -76,17 +76,20 @@ export function useDashboardScroller(type: ScrollerType, limit = 20, smartScopeI
   const loading = ref(true)
   const error = ref(false)
 
+  let generation = 0
   async function load() {
+    const current = ++generation
     loading.value = true
     error.value = false
     try {
       const result = await requestScroller(type, limit, smartScopeId)
+      if (current !== generation) return
       books.value = result.books
       error.value = result.failed
     } catch {
-      error.value = true
+      if (current === generation) error.value = true
     } finally {
-      loading.value = false
+      if (current === generation) loading.value = false
     }
   }
 

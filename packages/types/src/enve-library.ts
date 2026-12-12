@@ -1,0 +1,38 @@
+import type { ClubAgenda } from "./club";
+import type { CurrentlyReadingBook, ReadingGoalWidgetData } from "./dashboard";
+
+export const ENVE_LIBRARY = { product: "Enve Library", apiVersion: 1 } as const;
+export const ENVE_FEATURES = ["native-sessions", "hearth-v1", "clubs", "book-journal", "yearly-reading-goals"] as const;
+
+export interface EnveFilePosition {
+  fileId: number;
+  percentage: number;
+  cfi: string | null;
+  pageNumber: number | null;
+  positionSeconds: number | null;
+  mediaOverlaySectionIndex: number | null;
+  mediaOverlayFragment: string | null;
+  narrationUpdatedAt: string | null;
+  narrationPercentage: number | null;
+  updatedAt: string;
+  textUpdatedAt: string | null;
+}
+
+export interface EnveResumeBook extends CurrentlyReadingBook {
+  positions: EnveFilePosition[];
+  audioPosition: {
+    currentFileId: number;
+    assetId: string;
+    globalPositionMs: number | null;
+    positionSeconds: number;
+    percentage: number;
+    updatedAt: string;
+    revision: number;
+  } | null;
+}
+
+export interface EnveHearth {
+  currentlyReading: { books: EnveResumeBook[] } | null;
+  readingGoal: ReadingGoalWidgetData | null;
+  agenda: ClubAgenda[] | null;
+}

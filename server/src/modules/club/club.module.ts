@@ -9,6 +9,7 @@ import { ClubReadingService } from './club-reading.service';
 
 @Module({
   imports: [BookModule],
+  exports: [ClubHistoryService],
   controllers: [ClubController],
   providers: [ClubHistoryService, ClubMeetingService, ClubAccessService, ClubService, ClubReadingService],
 })

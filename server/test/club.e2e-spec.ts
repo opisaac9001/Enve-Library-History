@@ -160,7 +160,9 @@ describe('Native library clubs', { timeout: 90000 }, () => {
     await send(host, room + '/meeting', plan, 409);
     const meetingId = (await read(reader)).meeting.id;
     expect(await send(reader, 'clubs/agenda')).toMatchObject([{ name: 'Evening crew', bookId, startsAt: plan.startsAt, checkpoint: 75 }]);
+    expect((await send(reader, 'enve/hearth')).agenda).toEqual(await send(reader, 'clubs/agenda'));
     for (const account of [guest, outsider]) {
+      expect((await send(account, 'enve/hearth')).agenda).toEqual([]);
       expect(await send(account, 'clubs/agenda')).toEqual([]);
       await send(account, room + '/attend', { pickId, meetingId, attending: true }, 404);
       await send(account, room + '/checkpoint', { pickId, checkpoint: 75 }, 404);

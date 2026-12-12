@@ -1,35 +1,11 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
 import { ArrowUpRight, Users } from '@lucide/vue'
 import type { ClubAgenda } from '@bookorbit/types'
-import { useAuth } from '@/features/auth/composables/useAuth'
-import { api } from '@/lib/api'
 import BookCoverArtwork from '@/features/book/components/BookCoverArtwork.vue'
 import { useCoverVersions } from '@/features/book/composables/useCoverVersions'
 import { meetingTime } from './meeting'
-const { user } = useAuth()
+defineProps<{ items: ClubAgenda[]; failed: boolean }>()
 const { coverUrl } = useCoverVersions()
-const items = ref<ClubAgenda[]>([])
-const failed = ref(false)
-watch(
-  () => user.value?.id,
-  async (id, _, cleanup) => {
-    items.value = []
-    failed.value = false
-    if (!id) return
-    const controller = new AbortController()
-    cleanup(() => controller.abort())
-    try {
-      const res = await api('/api/v1/clubs/agenda', { signal: controller.signal, cache: 'no-store' })
-      if (!res.ok) throw new Error()
-      const agenda: ClubAgenda[] = await res.json()
-      if (!controller.signal.aborted) items.value = agenda
-    } catch {
-      if (!controller.signal.aborted) failed.value = true
-    }
-  },
-  { immediate: true },
-)
 </script>
 <template>
   <section v-if="items.length" class="min-w-0 space-y-3">

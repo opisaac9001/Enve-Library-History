@@ -95,7 +95,10 @@ The starter requires a clean Git checkout so the source link identifies the vers
 
 1. Configure a reverse proxy on the host and set `ENVE_URL` in `.env` to the HTTPS address your phone can reach. Run `./enve/start` again.
 2. Open that address in the phone’s browser. A loopback address such as `127.0.0.1` points to the phone itself.
-3. In Enve Book Player, choose the **BookOrbit** provider, the connection name used by current clients. Enter your Enve Library address and sign in with your library account.
+3. In a compatible Enve Book Player build, open **Add Source** and choose **Enve Library**. Enter the address from step 2, including any path prefix. Sign in with your local library account.
+4. Open a book, turn a page or listen for a few seconds, then close the reader or pause. Refresh on a second device signed into the same account and open the same edition.
+
+The direct connection requires a player build that lists **Enve Library**. Store releases can lag behind the source. See the [player API and troubleshooting guide](enve/PLAYER_API.md) for discovery, sign-in, resume and playback.
 
 Use the web app for the integrated clubs. The standalone mobile club connection uses a separate API.
 

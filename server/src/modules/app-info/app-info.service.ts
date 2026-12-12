@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger, OnApplicationBootstrap } from '@nestjs/common';
 import { ConfigService, type ConfigType } from '@nestjs/config';
 
-import { SERVER_FEATURES, type AppInfoResponse } from '@bookorbit/types';
+import { ENVE_LIBRARY, SERVER_FEATURES, type AppInfoResponse } from '@bookorbit/types';
 
 import { readBoundedText } from '../../common/utils/bounded-response';
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
@@ -55,6 +55,7 @@ export class AppInfoService implements OnApplicationBootstrap {
 
     return {
       ...(instanceId ? { instanceId } : {}),
+      enveLibrary: ENVE_LIBRARY,
       version,
       updateAvailable: this.updateAvailable,
       latestVersion: this.latestVersion,

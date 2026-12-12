@@ -4,6 +4,7 @@ import { closeE2EContext, createE2EContext, type E2EContext } from './e2e/app-ha
 const TIMEOUT = 120_000;
 const ID = '0b6c1f0e-8d3a-4c43-9f0f-2a5f2f1d7c11';
 const SESSION_ROUTES: Array<[method: string, path: string]> = [
+  ['GET', '/enve/hearth'],
   ['GET', '/notebook/entries'],
   ['GET', '/notebook/overview'],
   ['GET', '/notebook/books'],
@@ -128,6 +129,19 @@ describe('Third-party sessions (e2e)', { timeout: TIMEOUT }, () => {
     const response = await send(method, path);
     expect(response.statusCode).toBe(404);
     expect(response.json<{ message: string }>().message).toBe(`Cannot ${method} /api/v1${path}`);
+  });
+
+  it('advertises a public protocol without revealing account data and keeps Hearth private', async () => {
+    const response = await send('GET', '/enve', {});
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toEqual({ product: 'Enve Library', apiVersion: 1, features: expect.arrayContaining(['native-sessions', 'hearth-v1']) });
+    expect(response.headers['set-cookie']).toBeUndefined();
+    expect((await send('GET', '/app-info')).json().enveLibrary).toEqual({ product: 'Enve Library', apiVersion: 1 });
+    expect((await send('GET', '/enve/hearth', {})).statusCode).toBe(401);
+    const home = await send('GET', '/enve/hearth');
+    expect(home.statusCode).toBe(200);
+    expect(home.headers['cache-control']).toContain('no-store');
+    expect(home.json()).toMatchObject({ currentlyReading: { books: [] }, readingGoal: { completedBooks: 0 }, agenda: [] });
   });
 
   it('accepts a normal user session from a third-party reader', async () => {

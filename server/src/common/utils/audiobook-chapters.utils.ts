@@ -81,6 +81,10 @@ export function sameAudiobookChapters(left: readonly AudiobookChapter[] | null, 
   );
 }
 
+export function audiobookAssetId(publicId: string): string {
+  return `aud_${publicId}`;
+}
+
 /** A book's audio tracks in playback order, as the manifest lists them. */
 export function orderAudiobookTracks<T extends { format: string | null; sortOrder?: number | null; absolutePath: string }>(rows: readonly T[]): T[] {
   return rows.filter((row) => row.format !== null && isAudioFormat(row.format)).sort(compareAudioTracks);

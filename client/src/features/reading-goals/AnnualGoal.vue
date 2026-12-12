@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, nextTick, ref } from 'vue'
 import { ArrowUpRight, ChevronDown, Target } from '@lucide/vue'
-import { validReadingGoal } from '@bookorbit/types'
-import { useReadingGoalWidget } from '@/features/dashboard/composables/useReadingGoalWidget'
+import { validReadingGoal, type ReadingGoalWidgetData } from '@bookorbit/types'
 import { useAnnualGoals } from './useAnnualGoals'
 
-const { data, refresh } = useReadingGoalWidget()
+const { data } = defineProps<{ data: ReadingGoalWidgetData }>()
+const emit = defineEmits<{ refresh: [] }>()
 const { goals, fallback, saving, error, save } = useAnnualGoals()
 const editing = ref(false)
 const editor = ref<HTMLFormElement>()
@@ -13,12 +13,11 @@ const confirmation = ref('')
 const year = ref(0)
 const target = ref<number | string>('')
 const years = computed(() => {
-  if (!data.value) return []
-  const current = data.value.year
+  const current = data.year
   return [...new Set([current + 1, current, current - 1, ...Object.keys(goals.value).map(Number)])].sort((a, b) => b - a)
 })
-const goal = computed(() => data.value && (goals.value[data.value.year] ?? fallback.value))
-const remaining = computed(() => Math.max(0, (goal.value ?? 0) - (data.value?.completedBooks ?? 0)))
+const goal = computed(() => goals.value[data.year] ?? fallback.value)
+const remaining = computed(() => Math.max(0, (goal.value ?? 0) - data.completedBooks))
 const button = 'min-h-11 rounded-full border border-input px-4 text-sm font-medium hover:bg-accent disabled:opacity-50'
 function populate() {
   target.value = goals.value[year.value] ?? fallback.value ?? ''
@@ -27,8 +26,8 @@ function populate() {
 async function toggle() {
   confirmation.value = ''
   editing.value = !editing.value
-  if (editing.value && data.value) {
-    year.value = data.value.year
+  if (editing.value) {
+    year.value = data.year
     populate()
     await nextTick()
     const form = editor.value
@@ -42,7 +41,7 @@ async function update(value: number | null) {
         ? 'Removed the individual goal for ' + year.value + '.'
         : 'Saved ' + value + (value === 1 ? ' book' : ' books') + ' for ' + year.value + '.'
     editing.value = false
-    await refresh()
+    emit('refresh')
   }
 }
 function submit() {
@@ -53,7 +52,7 @@ function reset() {
 }
 </script>
 <template>
-  <section v-if="data" class="hearth-card space-y-4 rounded-2xl border border-border bg-card p-4 sm:px-6" aria-label="Reading goals">
+  <section class="hearth-card space-y-4 rounded-2xl border border-border bg-card p-4 sm:px-6" aria-label="Reading goals">
     <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
       <div class="flex flex-1 items-center gap-3">
         <Target class="shrink-0 text-primary" :size="24" />

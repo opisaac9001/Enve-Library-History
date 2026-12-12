@@ -3,6 +3,7 @@ import { annualReadingTarget, DEFAULT_LOCALE, type Locale } from '@bookorbit/typ
 
 import type {
   CurrentlyReadingWidgetData,
+  EnveResumeBook,
   DashboardWidgetBatchResponse,
   DashboardWidgetBatchResult,
   DiversityScoreWidgetData,
@@ -196,6 +197,13 @@ export class DashboardWidgetService implements OnModuleInit, OnModuleDestroy {
       return this.widgetRepo.getCurrentlyReadingBooks(user.id, accessibleLibraryIds, contentFilters);
     });
     return { ...data, books: await this.withCoverVersions(data.books) };
+  }
+
+  async getResumeBooks(user: RequestUser): Promise<{ books: EnveResumeBook[] }> {
+    const libraries = await this.getLibraryIds(user, 'shelves');
+    this.readingAttemptEvents.flushPendingChanges(user.id);
+    const { books } = await this.widgetRepo.getCurrentlyReadingBooks(user.id, libraries, this.getContentFilters(user));
+    return { books: await this.widgetRepo.withResumePositions(user.id, await this.withCoverVersions(books)) };
   }
 
   async getReadingStreak(user: RequestUser): Promise<ReadingStreakWidgetData> {

@@ -14,7 +14,7 @@ import { useLegalNotices } from '@/components/legal/useLegalNotices'
 const { user } = useAuth()
 const theme = useThemeStore()
 const { openLegalNotices } = useLegalNotices()
-const { query, term, books, added, busy, error } = useHearth()
+const { query, term, books, added, busy, error, agenda, agendaFailed, goal, refresh, refreshAll } = useHearth()
 const palette = ref(document.documentElement.dataset.hearth ?? 'parchment')
 const here = window.location.origin
 const dock = [
@@ -79,12 +79,16 @@ function clearSearch() {
         <button v-if="query" type="button" aria-label="Clear search" @click="clearSearch"><X :size="18" /></button>
       </label>
     </div>
-    <p v-if="error" role="alert">Some Enve Library books could not load. Refresh to try again.</p>
+    <p v-if="error && term" role="alert">Search failed. Check your connection and try again.</p>
+    <p v-else-if="!term && (error || agendaFailed)" role="alert">
+      Some library data could not load.
+      <button class="min-h-11 px-2 font-medium text-primary hover:underline" @click="refreshAll">Try again</button>
+    </p>
     <HearthShelf :books="books" :title="term ? 'Search results' : 'Continue reading'" />
     <p v-if="busy" role="status" class="text-sm text-muted-foreground">Loading books…</p>
     <p v-else-if="term && !books.length && !error" role="status">No matches in your library.</p>
-    <AnnualGoal v-if="!term && user" :key="user.id" />
-    <ClubAgenda v-if="!term" />
+    <AnnualGoal v-if="!term && user && goal" :key="user.id" :data="goal" @refresh="refresh" />
+    <ClubAgenda v-if="!term" :items="agenda" :failed="agendaFailed" />
     <HearthShelf v-if="!term" :books="added" title="Recently added" compact />
     <div
       v-if="!term && !busy && !books.length && !added.length && !error"
@@ -103,7 +107,7 @@ function clearSearch() {
     <details class="rounded-xl border border-border bg-card p-4 text-sm">
       <summary class="cursor-pointer font-semibold">Connect Enve Book Player</summary>
       <p class="mt-3 text-muted-foreground">
-        Use your library account and a server address your phone can reach. See the
+        Choose <strong>Enve Library</strong> in Add Source, enter a server address your phone can reach and sign in. See the
         <a
           class="font-medium text-primary hover:underline"
           href="https://github.com/opisaac9001/Enve-Library#connect-enve-book-player"
@@ -111,7 +115,7 @@ function clearSearch() {
           rel="noopener noreferrer"
           >connection guide</a
         >
-        for the provider to select in Enve Book Player.
+        for compatible app versions and setup help.
       </p>
       <p class="mt-2 break-all font-medium">{{ here }}</p>
       <div class="mt-3 flex flex-wrap gap-x-5 gap-y-3 font-medium text-primary">

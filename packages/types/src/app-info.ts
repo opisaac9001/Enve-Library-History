@@ -204,11 +204,13 @@ export const SERVER_FEATURES = [
   "journal-import",
   "journal-filter",
   "yearly-reading-goals",
+  "hearth-v1",
 ] as const;
 
 export type ServerFeature = (typeof SERVER_FEATURES)[number];
 
 export interface AppInfoResponse {
+  enveLibrary?: typeof import("./enve-library").ENVE_LIBRARY;
   /** Stable installation identity, absent on older servers. */
   instanceId?: string;
   version: string;

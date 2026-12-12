@@ -1,0 +1,27 @@
+import { Controller, Get, Header } from '@nestjs/common';
+import { ENVE_FEATURES, ENVE_LIBRARY, type EnveHearth } from '@bookorbit/types';
+
+import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorator';
+import { CurrentUser } from '../../common/decorators/current-user.decorator';
+import { Public } from '../../common/decorators/public.decorator';
+import type { RequestUser } from '../../common/types/request-user';
+import { EnveService } from './enve.service';
+
+@Controller('enve')
+export class EnveController {
+  constructor(private readonly service: EnveService) {}
+
+  @Get()
+  @Public()
+  @Header('Cache-Control', 'no-store')
+  discover() {
+    return { ...ENVE_LIBRARY, features: ENVE_FEATURES };
+  }
+
+  @Get('hearth')
+  @InteractiveOnly()
+  @Header('Cache-Control', 'private, no-store')
+  hearth(@CurrentUser() user: RequestUser): Promise<EnveHearth> {
+    return this.service.hearth(user);
+  }
+}

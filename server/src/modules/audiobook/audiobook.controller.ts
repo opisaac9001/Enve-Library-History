@@ -14,6 +14,7 @@ import {
   Put,
   Res,
 } from '@nestjs/common';
+import { RouteConfig } from '@nestjs/platform-fastify';
 import { createReadStream } from 'node:fs';
 import { basename } from 'node:path';
 
@@ -23,6 +24,7 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ResolvesMergedBook } from '../../common/decorators/resolves-merged-book.decorator';
 import type { RequestUser } from '../../common/types/request-user';
 import { contentDispositionHeader } from '../../common/utils/content-disposition.utils';
+import { parseSingleByteRange } from '../../common/utils/file-range.utils';
 import { AudiobookService } from './audiobook.service';
 import { CreateAudiobookBookmarkDto } from './dto/create-audiobook-bookmark.dto';
 import { PutAudiobookPlaybackStateDto } from './dto/put-audiobook-playback-state.dto';
@@ -49,6 +51,7 @@ export class AudiobookController {
 
   @ResolvesMergedBook({ params: ['bookId'] })
   @Get(':bookId/assets/:assetId/content')
+  @RouteConfig({ compress: false })
   async serveAsset(
     @Param('bookId', ParseIntPipe) bookId: number,
     @Param('assetId') assetId: string,
@@ -60,24 +63,22 @@ export class AudiobookController {
     const size = asset.sizeBytes;
     const mimeType = AUDIO_MIME_TYPES[asset.format.toLowerCase()] ?? 'application/octet-stream';
     reply.header('Accept-Ranges', 'bytes');
+    reply.header('Cache-Control', 'private, no-cache');
     reply.header('Content-Disposition', contentDispositionHeader('inline', basename(asset.absolutePath), 'audiobook'));
     reply.type(mimeType);
 
-    if (rangeHeader) {
-      const match = /bytes=(\d+)-(\d*)/.exec(rangeHeader);
-      if (match) {
-        const start = Number.parseInt(match[1]!, 10);
-        const end = match[2] ? Number.parseInt(match[2], 10) : size - 1;
-        if (start >= size || end < start || end >= size) {
-          reply.status(416).header('Content-Range', `bytes */${size}`).send();
-          return;
-        }
-        reply.status(206);
-        reply.header('Content-Range', `bytes ${start}-${end}/${size}`);
-        reply.header('Content-Length', end - start + 1);
-        reply.send(createReadStream(asset.absolutePath, { start, end }));
-        return;
-      }
+    const range = rangeHeader ? parseSingleByteRange(rangeHeader, size) : null;
+    if (range?.kind === 'unsatisfiable') {
+      reply.status(416).header('Content-Range', `bytes */${size}`).send();
+      return;
+    }
+    if (range?.kind === 'partial') {
+      const { start, end } = range;
+      reply.status(206);
+      reply.header('Content-Range', `bytes ${start}-${end}/${size}`);
+      reply.header('Content-Length', end - start + 1);
+      reply.send(createReadStream(asset.absolutePath, { start, end }));
+      return;
     }
 
     reply.header('Content-Length', size);

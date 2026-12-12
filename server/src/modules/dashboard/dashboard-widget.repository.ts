@@ -7,6 +7,7 @@ import type {
   ContentFilterRules,
   CurrentlyReadingBook,
   CurrentlyReadingWidgetData,
+  EnveResumeBook,
   HighlightOfTheDayWidgetData,
   LibraryOverviewWidgetData,
   LongWaitWidgetData,
@@ -14,6 +15,7 @@ import type {
   ReadingStreakWidgetData,
 } from '@bookorbit/types';
 
+import { audiobookAssetId, orderAudiobookTracks } from '../../common/utils/audiobook-chapters.utils';
 import { DB } from '../../db';
 import { workKeySql } from '../../db/book-work-key';
 import * as schema from '../../db/schema';
@@ -274,6 +276,98 @@ export class DashboardWidgetRepository {
     }));
 
     return { books: result };
+  }
+
+  async withResumePositions(userId: number, current: CurrentlyReadingBook[]): Promise<EnveResumeBook[]> {
+    if (!current.length) return [];
+    const fileIds = new Set(current.flatMap((book) => [book.readFileId, book.readAlongFileId, book.fileId]).filter((id): id is number => id != null));
+    const audio = audiobookProgress;
+    const text = readingProgress;
+    const [pages, tracks] = await Promise.all([
+      this.db
+        .select({
+          bookId: bookFiles.bookId,
+          fileId: text.bookFileId,
+          percentage: text.percentage,
+          cfi: text.cfi,
+          pageNumber: text.pageNumber,
+          updatedAt: text.updatedAt,
+          textUpdatedAt: text.textUpdatedAt,
+          positionSeconds: text.positionSeconds,
+          mediaOverlaySectionIndex: text.mediaOverlaySectionIndex,
+          mediaOverlayFragment: text.mediaOverlayFragment,
+          narrationUpdatedAt: text.narrationUpdatedAt,
+          narrationPercentage: text.narrationPercentage,
+        })
+        .from(text)
+        .innerJoin(bookFiles, eq(bookFiles.id, text.bookFileId))
+        .where(and(eq(text.userId, userId), inArray(text.bookFileId, [...fileIds]), eq(bookFiles.role, 'content')))
+        .orderBy(asc(text.bookFileId)),
+      this.db
+        .select({
+          bookId: audio.bookId,
+          currentFileId: audio.currentFileId,
+          positionSeconds: audio.positionSeconds,
+          percentage: audio.percentage,
+          updatedAt: audio.capturedAt,
+          revision: audio.revision,
+          trackId: bookFiles.id,
+          publicId: bookFiles.publicId,
+          durationSeconds: bookFiles.durationSeconds,
+          sortOrder: bookFiles.sortOrder,
+          format: bookFiles.format,
+          absolutePath: bookFiles.absolutePath,
+        })
+        .from(audio)
+        .innerJoin(bookFiles, eq(bookFiles.bookId, audio.bookId))
+        .where(
+          and(
+            eq(audio.userId, userId),
+            inArray(
+              audio.bookId,
+              current.map((b) => b.bookId),
+            ),
+          ),
+        ),
+    ]);
+    const positions = new Map<number, EnveResumeBook['positions']>();
+    for (const { bookId, updatedAt, textUpdatedAt, narrationUpdatedAt, ...entry } of pages) {
+      const list = positions.get(bookId) ?? [];
+      list.push({
+        ...entry,
+        updatedAt: updatedAt.toISOString(),
+        textUpdatedAt: textUpdatedAt?.toISOString() ?? null,
+        narrationUpdatedAt: narrationUpdatedAt?.toISOString() ?? null,
+      });
+      positions.set(bookId, list);
+    }
+    const audioByBook = new Map<number, EnveResumeBook['audioPosition']>();
+    const tracksByBook = new Map<number, typeof tracks>();
+    for (const track of tracks) {
+      const list = tracksByBook.get(track.bookId) ?? [];
+      list.push(track);
+      tracksByBook.set(track.bookId, list);
+    }
+    for (const [bookId, group] of tracksByBook) {
+      let elapsed: number | null = 0;
+      for (const track of orderAudiobookTracks(group)) {
+        if (track.trackId === track.currentFileId) {
+          audioByBook.set(bookId, {
+            currentFileId: track.currentFileId,
+            assetId: audiobookAssetId(track.publicId),
+            positionSeconds: track.positionSeconds,
+            percentage: track.percentage,
+            updatedAt: track.updatedAt.toISOString(),
+            revision: track.revision,
+            globalPositionMs: elapsed === null ? null : elapsed + Math.round(track.positionSeconds * 1000),
+          });
+          break;
+        }
+        if (elapsed !== null && track.durationSeconds && track.durationSeconds > 0) elapsed += Math.round(track.durationSeconds * 1000);
+        else elapsed = null;
+      }
+    }
+    return current.map((book) => ({ ...book, positions: positions.get(book.bookId) ?? [], audioPosition: audioByBook.get(book.bookId) ?? null }));
   }
 
   async getReadingStreak(

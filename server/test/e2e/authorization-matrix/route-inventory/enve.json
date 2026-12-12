@@ -1,0 +1,28 @@
+[
+  {
+    "file": "server/src/modules/enve/enve.controller.ts",
+    "className": "EnveController",
+    "methodName": "discover",
+    "httpMethod": "GET",
+    "path": "/enve",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": true,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "public"
+  },
+  {
+    "file": "server/src/modules/enve/enve.controller.ts",
+    "className": "EnveController",
+    "methodName": "hearth",
+    "httpMethod": "GET",
+    "path": "/enve/hearth",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  }
+]
