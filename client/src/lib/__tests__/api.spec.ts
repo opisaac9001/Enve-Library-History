@@ -136,7 +136,7 @@ describe('api wrapper', () => {
       [1, 8],
       [2, 8],
     ])('never replays a rejected write with a different subject or session (%i, %i)', async (sub, sid) => {
-      const failure = vi.fn()
+      const failure = vi.fn<() => void>()
       setOnAuthFailure(failure)
       setAccessToken(signedToken(600))
       const fetchMock = vi
@@ -165,7 +165,7 @@ describe('api wrapper', () => {
       const current = delayedResponse()
       const fetchMock = vi.fn<typeof fetch>().mockReturnValueOnce(old.promise).mockReturnValueOnce(current.promise)
       globalThis.fetch = fetchMock
-      const failure = vi.fn()
+      const failure = vi.fn<() => void>()
       setOnAuthFailure(failure)
       setAccessToken(signedToken(600))
       const stale = refreshAccessToken()
