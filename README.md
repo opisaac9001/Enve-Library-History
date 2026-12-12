@@ -27,11 +27,21 @@ Start a novel on the train, pick up the audiobook on the way home and meet your 
 | [![Hearth in Parchment with cover artwork and a search bar](enve/screenshots/Parchment.png)](enve/screenshots/Parchment.png)                                          | [![A saved Magic Shelf in the library](enve/screenshots/Shelf.png)](enve/screenshots/Shelf.png)                                                                                                              |
 | **Hearth** brings current books, club dates and new arrivals together. Search by title, author or series. Choose Parchment, Classic, OLED, E-ink or a custom palette. | **Magic shelves** update as you read. Track the next unread volume in each series, new arrivals, unread audiobooks or your club’s current and past picks. [Import shelf rules](enve/GUIDE.md#magic-shelves). |
 
+### Find a book for the time you have
+
+[![Discover with ebooks, standalone audio and narrated EPUBs on the same shelf](enve/screenshots/Discover.png)](enve/screenshots/Discover.png)
+
+Open **Discover** to search for a title, series, author or narrator. For a short trip, choose **Listen** and set a maximum length. **Text + audio** finds books with a separate recording. **Read along** finds EPUBs that highlight each passage as you listen.
+
+Save a book to [**Up next**](enve/screenshots/UpNextPhone.png) and move it to the top when you're ready. Your list is private and updates across open browsers. [See how to use Discover and Up next](enve/GUIDE.md#discover-and-up-next).
+
 ### Read and listen at your own pace
 
 [![Hearth with separate Read and Listen buttons for Winter Atlas](enve/screenshots/Resume.png)](enve/screenshots/Resume.png)
 
 One book can hold two places. Choose **Read** to return to your page or **Listen** to resume the audio track. The cover opens the full book page. [See the phone layout](enve/screenshots/ResumePhone.png) or [connect Enve Book Player](#connect-enve-book-player).
+
+For synchronized EPUBs, choose **Read along**, then **Play narration** or **Resume narration**. You can [restart a sentence](enve/screenshots/ReadAlongReplay.png) or move between passages while paused. [See narrated editions in Discover](enve/screenshots/ReadAlongProgress.png).
 
 ### Find your place in an audiobook
 

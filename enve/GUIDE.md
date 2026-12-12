@@ -26,6 +26,23 @@ Use two devices with the same account. Choose a book with both an EPUB and an au
 
 If a position does not move, check that server sync is enabled for the current profile. Confirm the account and edition match, allow any pending offline updates to finish and reopen the book. A refresh leaves an active reader alone. For custom clients, see [position and conflict handling](PLAYER_API.md#resets-and-offline-changes).
 
+## Discover and Up next
+
+Open **Discover** from Hearth or the sidebar. Search across the libraries that appear on your shelves. Select a narrator’s name to find other books that match it. The filters and current page are part of the address, so you can bookmark a search.
+
+| Choose           | What you can open                                                        |
+| ---------------- | ------------------------------------------------------------------------ |
+| **Read**         | A book the built-in reader can open, including comics and PDFs           |
+| **Listen**       | A standalone audiobook, including multi-track recordings                 |
+| **Text + audio** | Both a readable book and a standalone audiobook, with separate positions |
+| **Read along**   | An EPUB with embedded narration timed to the text                        |
+
+For **Listen** and **Text + audio**, choose a maximum length to limit results by the whole recording at normal speed. Books with unknown track lengths appear under **Any length**. Use the arrow beside the main action to see other available formats and their saved positions.
+
+Select the list icon on a Discover card to add it to **Up next**. Use the check mark to remove it. You can also add books from Listen or a book’s Details tab. Open **Up next** to move a book up, down or straight to the top. Removing a book from the list leaves the files and your progress alone.
+
+Up next holds up to 100 books per reader. Your open browsers update when you change the list. Missing books and books you lose access to stay hidden. If you add a book when all 100 slots are occupied, the first unavailable entry makes room. When two editions merge, your list keeps the earlier spot.
+
 ## Audiobooks
 
 In the browser, [**Listen**](screenshots/ListenPhone.png) collects books in progress, titles marked **Want to read** and recent additions. The week chart uses recorded listening time split at midnight in your account’s time zone. A seek changes your position without adding the skipped minutes to the chart. For older libraries, the chart fills in as players upload listening sessions.
@@ -47,6 +64,12 @@ The server needs FFmpeg and writable temporary storage under its application dat
 Reflowable EPUBs open in Readium by default. Choose **Reader settings** to switch between pages and scrolling, change text size or pick a page color. Press Escape to show the controls, T for contents or B to toggle a bookmark. Select text to highlight it. Your reading position, bookmarks and annotations still use EPUB CFIs, so the change requires no conversion of saved marks.
 
 The classic renderer still handles fixed-layout EPUBs, EPUBs with synchronized audio and older ebook formats. PDF, comics and audiobooks keep their dedicated viewers. For a reflowable book that fails to open, choose **Open with classic reader**. You can also append `?engine=classic` to a reader URL, or `&engine=classic` if the address already contains a query. This switch applies to that URL only.
+
+### Read along
+
+Choose **Read along** from Discover or Hearth, then start or resume narration. The player highlights the current passage. Select **Show controls** and **Restart this sentence** to hear it again. If playback is paused, restarting or moving to the previous or next sentence leaves it paused. Press Play when you're ready.
+
+A narrated passage can span only part of a page. The page footer tracks the text, while the Read along action shows progress through the recording. An ordinary EPUB and MP3 together do not supply sentence timing.
 
 ## My notebook
 

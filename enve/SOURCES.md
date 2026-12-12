@@ -38,6 +38,12 @@ Enve Library reads the [Markdown notebook export](../grimmory/frontend/src/app/f
 
 Use the source link in the running service to find its build revision. Operators distributing modified builds must offer their users the matching source, including build files and modifications. Publish your changes and adjust source URLs to your repository if you maintain a downstream fork. Retain the licenses and notices when redistributing the code.
 
+## Discovery and reading lists
+
+The mixed catalog draws on [Silo Server](https://github.com/Silo-Server/silo-server/tree/a292b73f7e1c41de05daf660efd89fee2c1662e5). Up next draws on [Komga read lists](https://komga.org/docs/guides/readlists/) and [Audiobookshelf playlists](https://github.com/advplyr/audiobookshelf/blob/v2.38.0/server/controllers/PlaylistController.js). Enve stores each reader’s order in its own database.
+
+The synchronized EPUB controls draw on [Storyteller](https://gitlab.com/storyteller-platform/storyteller/-/tree/027b41cc5ddfbb644fb367c5c6759154a116c613) and [Silveran Reader](https://github.com/kyonifer/Silveran-Reader/tree/669a56903316fa51bf9c2850bdc89d9bbcac37dc). The links point to the reviewed revisions. The reader uses the EPUB’s own timed passages and audio.
+
 ## Audiobook design references
 
 The listening shelves, session reporting and single-file export draw on [Audiobookshelf 2.38.0](https://github.com/advplyr/audiobookshelf/releases/tag/v2.38.0) and its [server source at 282746f](https://github.com/advplyr/audiobookshelf/tree/282746f049991127e174c496463ad9bcd7a36674). These features run in Enve Library using its own media manifest, account permissions and PostgreSQL data. No Audiobookshelf service is required.

@@ -56,6 +56,23 @@ For example, a text position for file 7 looks like this.
 
 Use `readFileId` for the selected readable edition and `audioFile.id` to open the audiobook. A book may have an audio file and no saved listening position. The server supplies `audioPosition.totalDurationMs` when it knows the duration of every track. Hearth reports `audioPosition.globalPositionMs` only when the durations preceding the current track are known. Keep the track-relative position if this is null. Never use a different edition’s CFI or write the initial page while restoring progress.
 
+### Discover and Up next
+
+Check for `discover-v1` and `queue-v1` in `GET /enve`. Use a signed-in user session for these requests. Both reads are private and return `Cache-Control: private, no-store`.
+
+`GET /enve/discover?mode=listen&maxMinutes=30&limit=18&offset=0` returns `{ books, hasMore }`, newest additions first. Omit `mode` for all supported books, or use `all`, `read`, `listen`, `paired` or `read-along`. Search titles, series, authors and narrators with `q` (up to 200 characters). The default page size is 24 and the maximum is 50. Offset is zero-based. When provided, `maxMinutes` (1 to 10080) requires a standalone recording with a known duration for every track.
+
+The [edition contract](../packages/types/src/discovery.ts) gives each book an `id`, optional file choices and independent percentages. Preserve a known zero. Open `readFileId` with `readFileFormat`, `audioFile.id` with `audioFile.format`, or `readAlongFileId` as a narrated EPUB. The latter requires actual media overlays. Use `readPercentage`, `audioPercentage` or `narrationPercentage` for the corresponding action. `durationSeconds` covers the full standalone recording. A null duration means no reliable total is available.
+
+| Request                          | Behavior                                                                                          |
+| -------------------------------- | ------------------------------------------------------------------------------------------------- |
+| `GET /enve/queue`                | Returns `{ books }` in the reader’s chosen order using the same edition contract                  |
+| `PUT /enve/queue/{bookId}`       | Append with no body or `{}`. A repeat preserves the current position                              |
+| `PUT /enve/queue/{bookId}/order` | Send `{"beforeBookId": 12}` to move before book 12 or `{"beforeBookId": null}` to move to the end |
+| `DELETE /enve/queue/{bookId}`    | Remove from this reader’s list. Repeating the request is safe                                     |
+
+Writes return 204. On 404, refresh the list before offering another move. A 409 means all 100 slots hold accessible books. After a change, the authenticated `/scan` socket emits `queue:changed` to the owner without book data. Refresh on this event or reconnect. See [queue types](../packages/types/src/queue.ts).
+
 ### Book Clubs
 
 For servers advertising `clubs`, use the signed-in reader’s library session for all club requests. Keep each request and any cached results bound to the same profile, source and user. Drop them on account change. See the [club guide](GUIDE.md#book-club-connections) for mobile navigation and standalone data.
