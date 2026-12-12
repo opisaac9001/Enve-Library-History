@@ -1482,7 +1482,9 @@ watch(
 
         <!-- Compact identity, replaced by the full block in column two from 46rem -->
         <div class="min-w-0 flex-1 @min-[46rem]/book-detail:hidden">
-          <h1 class="text-lg font-bold leading-snug break-words sm:text-xl">{{ book.title ?? t('book.detail.details.untitled') }}</h1>
+          <h1 class="font-serif text-2xl leading-tight font-semibold tracking-tight wrap-anywhere sm:text-3xl">
+            {{ book.title ?? t('book.detail.details.untitled') }}
+          </h1>
           <p v-if="book.subtitle" class="mt-1 text-sm leading-snug text-muted-foreground break-words">{{ book.subtitle }}</p>
           <p v-if="authorLinks.length" class="mt-2 text-[13px] break-words">
             <span class="text-muted-foreground">{{ t('book.detail.details.by') }}</span>
@@ -1747,8 +1749,9 @@ watch(
       class="flex min-w-0 flex-col gap-2.5 @min-[46rem]/book-detail:col-start-2 @min-[46rem]/book-detail:row-start-1 @min-[46rem]/book-detail:min-h-0 @min-[46rem]/book-detail:self-start @min-[46rem]/book-detail:overflow-y-auto"
     >
       <div class="hidden @min-[46rem]/book-detail:block">
-        <!-- Identity block -->
-        <h1 class="-mt-1 text-2xl font-bold leading-tight">{{ book.title ?? t('book.detail.details.untitled') }}</h1>
+        <h1 class="-mt-1 font-serif text-[clamp(1.875rem,3vw,2.625rem)] leading-tight font-semibold tracking-tight wrap-anywhere">
+          {{ book.title ?? t('book.detail.details.untitled') }}
+        </h1>
         <p v-if="book.subtitle" class="text-base text-muted-foreground mt-1 leading-snug">{{ book.subtitle }}</p>
         <EditionStrip v-if="editions.length > 1" :editions="editions" class="mt-2" @show-all="handleShowAllEditions" />
 

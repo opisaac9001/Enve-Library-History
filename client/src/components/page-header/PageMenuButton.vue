@@ -21,7 +21,7 @@ function handleOpen() {
   <button
     v-if="sidebar"
     type="button"
-    class="relative grid shrink-0 place-items-center rounded-md text-foreground transition-colors hover:bg-(--shell-accent-wash) md:hidden"
+    class="relative grid shrink-0 place-items-center rounded-md text-foreground transition-colors hover:bg-(--shell-accent-wash) md:hidden group-data-[reading-room]/sidebar-wrapper:hidden"
     :aria-label="t('components.ui.sidebar.open')"
     :aria-describedby="needsYou > 0 ? descriptionId : undefined"
     @click="handleOpen"

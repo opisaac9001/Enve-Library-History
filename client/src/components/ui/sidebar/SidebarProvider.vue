@@ -2,7 +2,7 @@
 import type { HTMLAttributes, Ref } from 'vue'
 import { useEventListener, useMediaQuery, useVModel } from '@vueuse/core'
 import { TooltipProvider } from 'reka-ui'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { cn } from '@/lib/utils'
 import { useSidebarPrefs } from '@/composables/useSidebarPrefs'
 import { provideSidebarContext, SIDEBAR_KEYBOARD_SHORTCUT, SIDEBAR_WIDTH_ICON } from './utils'
@@ -12,6 +12,7 @@ const { readDeviceValue, writeDeviceValue } = useSidebarPrefs()
 
 const props = withDefaults(
   defineProps<{
+    drawer?: boolean
     defaultOpen?: boolean
     open?: boolean
     class?: HTMLAttributes['class']
@@ -26,8 +27,12 @@ const emits = defineEmits<{
   'update:open': [open: boolean]
 }>()
 
-const isMobile = useMediaQuery('(max-width: 768px)')
+const narrow = useMediaQuery('(width < 48rem)')
+const isMobile = computed(() => props.drawer || narrow.value)
 const openMobile = ref(false)
+watch([isMobile, () => props.drawer], () => {
+  openMobile.value = false
+})
 
 const open = useVModel(props, 'open', emits, {
   defaultValue: props.defaultOpen ?? !readDeviceValue<boolean>('collapsed', false),
@@ -35,7 +40,7 @@ const open = useVModel(props, 'open', emits, {
 }) as Ref<boolean>
 
 function setOpen(value: boolean) {
-  open.value = value // emits('update:open', value)
+  open.value = value
   writeDeviceValue('collapsed', !open.value)
 }
 
@@ -43,7 +48,6 @@ function setOpenMobile(value: boolean) {
   openMobile.value = value
 }
 
-// Helper to toggle the sidebar.
 function toggleSidebar() {
   return isMobile.value ? setOpenMobile(!openMobile.value) : setOpen(!open.value)
 }
@@ -55,8 +59,6 @@ useEventListener('keydown', (event: KeyboardEvent) => {
   }
 })
 
-// We add a state so that we can do data-state="expanded" or "collapsed".
-// This makes it easier to style the sidebar with Tailwind classes.
 const state = computed(() => (open.value ? 'expanded' : 'collapsed'))
 const { widthPx, setWidth, minWidthPx, maxWidthPx } = useSidebarWidth()
 const desktopSidebarWidth = computed(() => `${widthPx.value}px`)

@@ -21,7 +21,7 @@ const SidebarStateProbe = defineComponent({
   setup() {
     return useSidebar()
   },
-  template: '<button type="button" :data-state="state" @click="toggleSidebar">Toggle</button>',
+  template: '<button type="button" :data-state="state" :data-drawer="openMobile" @click="toggleSidebar">Toggle</button>',
 })
 
 describe('SidebarProvider', () => {
@@ -54,6 +54,25 @@ describe('SidebarProvider', () => {
     await trigger.trigger('click')
     expect(trigger.attributes('data-state')).toBe('expanded')
     expect(writeDeviceValue).toHaveBeenLastCalledWith('collapsed', false)
+  })
+
+  it('opens the reading room drawer without changing the desktop sidebar preference', async () => {
+    readDeviceValue.mockReturnValue(true)
+    const wrapper = mount(SidebarProvider, {
+      props: { drawer: true },
+      slots: { default: SidebarStateProbe },
+      global: { stubs: { TooltipProvider: { template: '<div><slot /></div>' } } },
+    })
+    const trigger = wrapper.get('button')
+    await trigger.trigger('click')
+    expect(trigger.attributes('data-drawer')).toBe('true')
+    expect(trigger.attributes('data-state')).toBe('collapsed')
+    await wrapper.setProps({ drawer: false })
+    expect(trigger.attributes('data-drawer')).toBe('false')
+    await wrapper.setProps({ drawer: true })
+    expect(trigger.attributes('data-drawer')).toBe('false')
+    expect(writeDeviceValue).not.toHaveBeenCalled()
+    wrapper.unmount()
   })
 
   it('describes the action the sidebar trigger will perform', async () => {

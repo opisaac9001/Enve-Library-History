@@ -31,8 +31,8 @@ const remaining = computed(() => {
 
 <template>
   <article
-    class="hearth-card flex min-w-0 gap-4 rounded-2xl border border-border bg-card p-4"
-    :class="featured ? 'flex-col sm:flex-row sm:items-center sm:gap-6 sm:p-6' : 'items-start'"
+    class="flex min-w-0 gap-4"
+    :class="featured ? 'flex-col sm:flex-row sm:items-center sm:gap-8 sm:pr-4' : 'items-start border-t border-border pt-5'"
   >
     <RouterLink
       :to="'/book/' + book.bookId"
@@ -50,7 +50,7 @@ const remaining = computed(() => {
     </RouterLink>
     <div class="flex min-w-0 flex-1 flex-col gap-2">
       <p v-if="featured" class="text-xs font-semibold uppercase tracking-[.14em] text-primary">Continue listening</p>
-      <h3 class="line-clamp-2 font-serif leading-tight font-semibold" :class="featured ? 'text-3xl' : 'text-xl'">
+      <h3 class="line-clamp-2 font-serif leading-tight font-semibold" :class="featured ? 'text-3xl tracking-tight sm:text-4xl' : 'text-xl'">
         <RouterLink :to="'/book/' + book.bookId" class="hover:text-primary">{{ book.title }}</RouterLink>
       </h3>
       <div class="line-clamp-3 text-sm text-muted-foreground">

@@ -14,6 +14,14 @@ Use Library Dock for incoming files. Keep any managed import destinations separa
 
 One Enve Library login covers books, progress, personal shelves and clubs. Create regular accounts for daily reading, then assign library permissions. Club hosts can invite existing users. Joining a club never expands a user’s catalog permissions. Do not share administrator credentials.
 
+## Find your way around
+
+On the web, use the top bar or the [phone dock](screenshots/ReadingRoomPhone.png) to open Hearth, Discover, Listen, Clubs or Notebook. The button beside the logo opens the full sidebar, including libraries, collections, smart scopes and tools. Press **Ctrl+B** or **⌘B** to toggle it. Use **Ctrl+K** or **⌘K** for quick search. Dashboard and settings pages keep the desktop sidebar.
+
+On [Hearth](screenshots/ReadingRoom.png), choose a book under **Also reading** to see its available formats and saved positions. Choose **Read**, **Listen** or **Read along** to resume that version. Choose the cover or title for details. If you haven’t started a book, Hearth shows a new arrival. Use the arrows beside **Recently added** to browse the shelf.
+
+Open **Appearance** on Hearth to adjust the palette, brightness and artwork for missing covers. The examples here use Parchment with Vista artwork. A book with cover art keeps its own image.
+
 ## Check sync between devices
 
 Use two devices with the same account. Choose a book with both an EPUB and an audiobook. Keep a second full recording in its own folder so it does not appear as an extra track.
@@ -28,7 +36,7 @@ If a position does not move, check that server sync is enabled for the current p
 
 ## Discover and Up next
 
-Open **Discover** from Hearth or the sidebar. Search across the libraries that appear on your shelves. Select a narrator’s name to find other books that match it. The filters and current page are part of the address, so you can bookmark a search.
+Open **Discover** from the top bar, phone dock or sidebar. Search across the libraries that appear on your shelves. Select a narrator’s name to find other books that match it. The filters and current page are part of the address, so you can bookmark a search.
 
 Search for a tag in Hearth, Discover, the catalog or quick search. You can type `cafe` to match **Café**. To narrow the results to a specific tag, open [**Tags** in Discover](screenshots/Tags.png) or select a tag on a book. Type a few letters and press Enter to choose the first suggestion. Press Escape to close the picker.
 
@@ -77,7 +85,7 @@ A narrated passage can span only part of a page. The page footer tracks the text
 
 ## My notebook
 
-On Hearth or in the sidebar, choose **My notebook** to see your journal entries, highlights, bookmarks and reviews together. Search by phrase, author or title, or choose an entry type. Select a cover or title to open the book. **Manage highlights** opens the annotation tools.
+Choose **Notebook** in the reading room or **My notebook** in the sidebar to see your journal entries, highlights, bookmarks and reviews together. Search by phrase, author or title, or choose an entry type. Select a cover or title to open the book. **Manage highlights** opens the annotation tools.
 
 To write, choose **My notebook** on a book page, in the EPUB table of contents or beside a club discussion. Choose **New entry**, add an optional passage and a note, then **Save privately**. The entry belongs to your library account and book. It stays in your notebook if you leave the club. Switching back to the discussion never copies your note into a post. Save before closing the reader or refreshing the page. Unsent drafts live only in the current view.
 

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useMediaQuery } from '@vueuse/core'
-import { BookOpen, Check, Compass, Headphones, Layers, ListOrdered, ListPlus, Search, Speech, Tags, X } from '@lucide/vue'
+import { Check, ListOrdered, ListPlus, Search, Tags, X } from '@lucide/vue'
 import { ENVE_DISCOVERY_MODES, ENVE_DISCOVERY_TAG_LIMIT } from '@bookorbit/types'
-import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
+import LibraryTitle from '@/components/LibraryTitle.vue'
 import { useRefreshOnBookChanges } from '@/features/book/composables/useRefreshOnBookChanges'
 import { durations, useDiscover } from '@/features/discovery/useDiscover'
 import { useQueue } from '@/features/discovery/useQueue'
@@ -11,12 +11,12 @@ import EditionCard from '@/features/discovery/EditionCard.vue'
 import EditionTags from '@/features/discovery/EditionTags.vue'
 import TagPicker from '@/features/discovery/TagPicker.vue'
 
-const filters = {
-  all: { label: 'All books', icon: Layers },
-  read: { label: 'Read', icon: BookOpen },
-  listen: { label: 'Listen', icon: Headphones },
-  paired: { label: 'Text + audio', icon: BookOpen },
-  'read-along': { label: 'Read along', icon: Speech },
+const labels = {
+  all: 'All books',
+  read: 'Read',
+  listen: 'Listen',
+  paired: 'Text + audio',
+  'read-along': 'Read along',
 }
 const {
   data,
@@ -63,7 +63,7 @@ function addTag(id: number) {
 
 <template>
   <div class="mx-auto w-full max-w-6xl space-y-5 px-2 pb-16 sm:px-6 sm:pt-3">
-    <PageTitleRow title="Discover" :icon="Compass" eyebrow="Enve Library">
+    <LibraryTitle title="Discover">
       <template #actions>
         <RouterLink
           to="/up-next"
@@ -72,7 +72,7 @@ function addTag(id: number) {
           <ListOrdered :size="16" aria-hidden="true" />Up next <span v-if="queued.size" class="tabular-nums">{{ queued.size }}</span>
         </RouterLink>
       </template>
-    </PageTitleRow>
+    </LibraryTitle>
     <form class="space-y-3" role="search" @submit.prevent="submit">
       <div class="flex flex-wrap items-center gap-3">
         <label
@@ -112,16 +112,16 @@ function addTag(id: number) {
           <option v-for="time in durations" :key="time" :value="time">Up to {{ time < 60 ? time + ' min' : time / 60 + ' hr' }}</option>
         </select>
       </div>
-      <nav aria-label="Book formats" class="flex flex-wrap gap-2">
+      <nav aria-label="Book formats" class="flex items-stretch justify-between gap-x-1 border-b border-border sm:justify-start sm:gap-x-6">
         <RouterLink
           v-for="key in ENVE_DISCOVERY_MODES"
           :key="key"
           :to="location(key)"
           :aria-current="mode === key ? 'true' : undefined"
-          class="inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-semibold"
-          :class="mode === key ? 'border-primary/50 bg-primary/10 text-primary' : 'border-border bg-card hover:bg-accent'"
+          class="inline-flex min-h-11 items-center justify-center border-b-2 px-0.5 text-center text-[11px] leading-tight font-bold text-balance uppercase sm:text-[13px] sm:tracking-wider"
+          :class="mode === key ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'"
         >
-          <component :is="filters[key].icon" :size="16" aria-hidden="true" />{{ filters[key].label }}
+          {{ labels[key] }}
         </RouterLink>
       </nav>
       <p v-if="mode === 'paired'" class="text-sm text-muted-foreground">A readable edition and a separate audiobook. Each saves its own place.</p>
@@ -152,8 +152,12 @@ function addTag(id: number) {
     <p v-if="failed" role="alert">Your library could not load. <button class="text-primary underline" @click="refresh">Try again</button></p>
     <p v-else-if="busy && !data" role="status">Looking through your library…</p>
     <template v-if="data">
-      <div v-if="data.books.length" class="grid grid-cols-1 gap-4 lg:grid-cols-2" :aria-busy="busy">
-        <EditionCard v-for="book in data.books" :key="book.id" :book="book" :mode="mode">
+      <div
+        v-if="data.books.length"
+        class="grid grid-cols-1 gap-y-5 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4 xl:grid-cols-5"
+        :aria-busy="busy"
+      >
+        <EditionCard v-for="book in data.books" :key="book.id" :book="book" :mode="mode" layout="gallery">
           <template #tags>
             <EditionTags :query="query" :tags="book.tags" :selected="tagIds" @toggle="toggleTag" />
           </template>
@@ -173,7 +177,7 @@ function addTag(id: number) {
           </template>
         </EditionCard>
       </div>
-      <div v-else class="rounded-2xl border border-border bg-card p-6" role="status">
+      <div v-else class="mx-auto max-w-md py-10 text-center" role="status">
         <h2 class="font-serif text-2xl font-semibold">No matching books</h2>
         <p v-if="selectedTags.some((tag) => !tag.name)" class="mt-2 text-sm text-muted-foreground">Remove unavailable tags to see results.</p>
         <p v-else-if="mode === 'read-along'" class="mt-2 text-sm text-muted-foreground">

@@ -6,11 +6,6 @@ import AppIcon from '@/components/AppIcon.vue'
 import PageMenuButton from '@/components/page-header/PageMenuButton.vue'
 import { useCommandPalette } from '@/features/command-palette/composables/useCommandPalette'
 
-/**
- * The one title row every page opens with, sized to line up with the sidebar's logo row. On phones
- * the shell has no header, so the menu button takes the icon tile's place and a search button joins
- * the actions; routes that render this row set `meta.titleRow` so the fallback bar stays away.
- */
 withDefaults(
   defineProps<{
     eyebrow?: string
@@ -49,7 +44,7 @@ function handleSearch() {
   <div class="flex min-h-11 items-center gap-3 max-sm:flex-wrap max-sm:gap-y-2 sm:gap-3.5" data-testid="page-title-row">
     <PageMenuButton class="-ms-1 size-9" />
     <span
-      class="grid size-9 shrink-0 place-items-center rounded-[9px] border border-primary/30 bg-primary/12 text-primary max-md:hidden sm:size-11 sm:rounded-[10px]"
+      class="grid size-9 shrink-0 place-items-center rounded-[9px] border border-primary/30 bg-primary/12 text-primary max-md:hidden group-data-[reading-room]/sidebar-wrapper:hidden sm:size-11 sm:rounded-[10px]"
       aria-hidden="true"
     >
       <component :is="icon" v-if="icon && typeof icon !== 'string'" :size="20" aria-hidden="true" />
@@ -86,7 +81,7 @@ function handleSearch() {
     </template>
     <button
       type="button"
-      class="grid size-9 shrink-0 place-items-center rounded-md text-foreground transition-colors hover:bg-(--shell-accent-wash) md:hidden"
+      class="grid size-9 shrink-0 place-items-center rounded-md text-foreground transition-colors hover:bg-(--shell-accent-wash) md:hidden group-data-[reading-room]/sidebar-wrapper:hidden"
       :aria-label="t('common.search')"
       @click="handleSearch"
     >

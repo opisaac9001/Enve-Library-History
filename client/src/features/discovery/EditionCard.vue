@@ -8,8 +8,9 @@ import BookCoverArtwork from '@/features/book/components/BookCoverArtwork.vue'
 import { listeningTime } from '@/features/listening/useListening'
 import { editionActions } from './editions'
 
-const props = defineProps<{ book: EnveDiscoveryBook; mode?: EnveDiscoveryMode; rank?: number }>()
+const props = defineProps<{ book: EnveDiscoveryBook; mode?: EnveDiscoveryMode; rank?: number; layout?: 'row' | 'gallery' }>()
 const { coverUrl } = useCoverVersions()
+const gallery = computed(() => props.layout === 'gallery')
 const actions = computed(() => editionActions(props.book, props.mode ?? 'all'))
 const primary = computed(() => actions.value[0])
 const author = computed(() => props.book.authors.join(', '))
@@ -24,21 +25,25 @@ const badge = computed(() => {
 </script>
 
 <template>
-  <article class="hearth-card relative flex min-w-0 flex-wrap items-start gap-x-4 gap-y-3 rounded-2xl border border-border bg-card p-4 sm:p-5">
+  <article
+    class="relative flex min-w-0"
+    :class="gallery ? 'items-start gap-4 sm:flex-col sm:items-stretch sm:gap-0' : 'flex-wrap items-start gap-x-5 gap-y-3 py-5'"
+  >
     <RouterLink
       :to="'/book/' + book.id"
       tabindex="-1"
       aria-hidden="true"
-      class="hearth-cover relative block aspect-[2/3] w-[25%] max-w-28 overflow-hidden"
+      class="hearth-cover relative block aspect-[2/3] overflow-hidden"
+      :class="gallery ? 'w-20 shrink-0 min-[420px]:w-24 sm:w-full' : 'w-[25%] max-w-28'"
     >
       <BookCoverArtwork :src="coverUrl(book.id)" :has-cover="book.hasCover" :title="book.title" :author-line="author" :seed="'book' + book.id" />
     </RouterLink>
-    <div class="flex min-w-0 flex-1 flex-col self-stretch">
+    <div class="flex min-w-0 flex-1 flex-col" :class="gallery ? 'sm:pt-3' : 'self-stretch'">
       <div class="flex min-h-5 items-center gap-2 text-xs font-semibold text-primary">
         <span v-if="rank" class="rounded-md bg-primary/10 px-2 py-0.5 tabular-nums">{{ rank === 1 ? 'Next' : '#' + rank }}</span>
         <span class="line-clamp-1">{{ badge }}</span>
       </div>
-      <h2 class="mt-1 line-clamp-2 font-serif text-xl font-semibold leading-tight break-words">
+      <h2 class="mt-1 line-clamp-2 font-serif font-semibold leading-tight break-words" :class="gallery ? 'text-lg' : 'text-2xl'">
         <RouterLink :to="'/book/' + book.id" class="hover:text-primary">{{ book.title }}</RouterLink>
       </h2>
       <p v-if="author" class="mt-1 line-clamp-1 text-sm">{{ author }}</p>
@@ -56,10 +61,10 @@ const badge = computed(() => {
         >
       </p>
       <slot name="tags" />
-      <p v-if="primary?.percentage != null" class="mt-1 text-xs tabular-nums text-muted-foreground min-[441px]:hidden">
+      <p v-if="primary?.percentage != null" class="mt-1 text-xs tabular-nums text-muted-foreground" :class="!gallery && 'min-[441px]:hidden'">
         {{ Math.round(primary.percentage) }}% {{ primary.label === 'Listen' ? 'listened' : primary.label === 'Read along' ? 'narrated' : 'read' }}
       </p>
-      <div class="mt-auto flex flex-wrap items-center gap-1 pt-3">
+      <div class="mt-auto flex flex-wrap items-center gap-1" :class="gallery ? 'pt-2' : 'pt-3'">
         <div v-if="primary" class="inline-flex max-w-full items-stretch rounded-full bg-primary/10 font-semibold text-primary">
           <RouterLink
             :to="primary.to"
@@ -68,7 +73,9 @@ const badge = computed(() => {
           >
             <component :is="primary.label === 'Read' ? BookOpen : primary.label === 'Listen' ? Headphones : Speech" :size="16" aria-hidden="true" />
             {{ primary.label }}
-            <span v-if="primary.percentage != null" class="text-xs tabular-nums max-[440px]:hidden">{{ Math.round(primary.percentage) }}%</span>
+            <span v-if="!gallery && primary.percentage != null" class="text-xs tabular-nums max-[440px]:hidden">
+              {{ Math.round(primary.percentage) }}%
+            </span>
           </RouterLink>
           <DropdownMenu v-if="actions.length > 1">
             <DropdownMenuTrigger as-child>

@@ -199,8 +199,8 @@ async function onLibrarySaved(library: Library) {
           </span>
         </RouterLink>
         <SidebarTrigger
-          v-if="!isMobile"
-          class="-me-1.5 size-7 shrink-0 rounded-md text-sidebar-foreground hover:bg-(--shell-accent-wash) group-data-[collapsible=icon]:me-0"
+          :class="isMobile ? 'size-11' : 'size-7'"
+          class="-me-1.5 shrink-0 rounded-md text-sidebar-foreground hover:bg-(--shell-accent-wash) group-data-[collapsible=icon]:me-0"
         />
       </div>
     </SidebarHeader>
@@ -365,6 +365,6 @@ async function onLibrarySaved(library: Library) {
     <SidebarDock v-else :is-rail="isRail" :is-mobile="isMobile" @navigate="handleNavigate" />
     <SidebarFooterBar v-if="!isSettingsRoute" :is-rail="isRail" @navigate="handleNavigate" />
 
-    <SidebarRail />
+    <SidebarRail v-if="!isMobile" />
   </Sidebar>
 </template>

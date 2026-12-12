@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar'
 import AppSidebar from '@/components/AppSidebar.vue'
+import LibraryNavigation from '@/components/LibraryNavigation.vue'
 import MobileShellBar from '@/components/MobileShellBar.vue'
 import CommandPalette from '@/features/command-palette/components/CommandPalette.vue'
 import BookMetadataFetchWidget from '@/features/book-metadata-fetch/components/BookMetadataFetchWidget.vue'
@@ -18,6 +19,31 @@ useShellServices()
 
 const shellGlow = ref<HTMLElement | null>(null)
 useShellGlowAnchor(shellGlow)
+
+const readingPages = new Set([
+  'hearth',
+  'discover',
+  'listening',
+  'up-next',
+  'notebook',
+  'clubs',
+  'book-detail',
+  'libraries',
+  'library',
+  'smart-scopes',
+  'smartScope',
+  'collections',
+  'collection',
+  'authors',
+  'author-detail',
+  'series',
+  'series-detail',
+  'genres',
+  'genre-detail',
+  'tags',
+  'tag-detail',
+])
+const reading = computed(() => readingPages.has(String(route.name)))
 
 const BOOK_ROUTE_NAMES = new Set(['book-detail'])
 
@@ -59,17 +85,18 @@ const viewKey = computed(() => {
 </script>
 
 <template>
-  <SidebarProvider class="app-shell min-h-svh" :class="themeStore.appliedBackgroundClass">
+  <SidebarProvider :drawer="reading" :data-reading-room="reading || undefined" class="app-shell min-h-svh" :class="themeStore.appliedBackgroundClass">
     <AppSidebar />
-    <SidebarInset class="app-shell-inset flex flex-col h-svh overflow-hidden relative bg-transparent pb-(--shell-gap)">
+    <SidebarInset
+      class="app-shell-inset flex flex-col h-svh min-w-0 overflow-hidden relative bg-transparent"
+      :class="{ 'pb-(--shell-gap)': !reading }"
+    >
       <div ref="shellGlow" aria-hidden="true" class="shell-glow" />
-      <!-- No global header: the sidebar holds the shell controls. Phones get a slim bar only on
-           pages that do not open with their own title row. -->
-      <MobileShellBar />
-
-      <!-- Independent View Area: every page scrolls here, without a document-level scrollbar. -->
+      <LibraryNavigation v-if="reading" />
+      <MobileShellBar v-else />
       <div
-        class="app-shell-scroll ps-(--shell-content-gutter) pe-(--shell-gap) pt-(--shell-gap) flex-1 overflow-y-auto overflow-x-hidden relative scroll-smooth bg-transparent"
+        class="app-shell-scroll min-h-0 flex-1 overflow-y-auto overflow-x-hidden relative motion-safe:scroll-smooth bg-transparent"
+        :class="reading ? 'px-3 pt-3 sm:pt-5' : 'ps-(--shell-content-gutter) pe-(--shell-gap) pt-(--shell-gap)'"
       >
         <router-view v-slot="{ Component }">
           <Transition name="page" mode="out-in">
@@ -84,7 +111,3 @@ const viewKey = computed(() => {
     <CommandPalette />
   </SidebarProvider>
 </template>
-
-<style scoped>
-/* No more masks or negative margins. Clean, stable layout. */
-</style>

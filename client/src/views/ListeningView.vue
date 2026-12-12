@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { Compass, Headphones, RefreshCw } from '@lucide/vue'
+import { Compass, RefreshCw } from '@lucide/vue'
 import { useRefreshOnBookChanges } from '@/features/book/composables/useRefreshOnBookChanges'
-import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
+import LibraryTitle from '@/components/LibraryTitle.vue'
 import ListeningCard from '@/features/listening/ListeningCard.vue'
 import ListeningWeek from '@/features/listening/ListeningWeek.vue'
 import { useListening } from '@/features/listening/useListening'
@@ -10,8 +10,8 @@ useRefreshOnBookChanges(refresh, false, true)
 </script>
 <template>
   <div class="mx-auto w-full max-w-6xl space-y-6 px-2 pb-16 sm:px-6 sm:pt-3">
-    <PageTitleRow title="Listen" :icon="Headphones" eyebrow="Enve Library">
-      <template #inline>
+    <LibraryTitle title="Listen">
+      <template #actions>
         <RouterLink
           to="/discover?mode=listen"
           class="mr-2 inline-flex min-h-11 items-center gap-2 rounded-full bg-card border border-border px-4 text-sm font-semibold text-primary hover:bg-accent"
@@ -28,13 +28,13 @@ useRefreshOnBookChanges(refresh, false, true)
           <RefreshCw class="size-4" :class="busy ? 'motion-safe:animate-spin' : ''" />
         </button>
       </template>
-    </PageTitleRow>
+    </LibraryTitle>
     <p v-if="failed" role="alert">
       Your listening shelves could not load. <button class="text-primary underline" @click="refresh">Try again</button>
     </p>
     <p v-else-if="busy && !data" role="status">Loading audiobooks…</p>
     <template v-if="data">
-      <div class="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)]">
+      <div class="grid gap-6 pb-4 lg:grid-cols-[minmax(0,2fr)_minmax(17rem,1fr)]">
         <ListeningCard v-if="data.listening[0]" :book="data.listening[0]" featured />
         <section v-else class="flex flex-col items-start justify-center gap-3 rounded-2xl border border-border bg-card p-6">
           <h2 class="font-serif text-2xl font-semibold">{{ data.recent.length ? 'Find your next listen' : 'Your audiobook shelf' }}</h2>
@@ -57,7 +57,7 @@ useRefreshOnBookChanges(refresh, false, true)
       >
         <section v-if="section.items.length">
           <h2 class="mb-3 font-serif text-2xl font-semibold">{{ section.title }}</h2>
-          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-x-10">
             <ListeningCard v-for="book in section.items" :key="book.bookId" :book="book" />
           </div>
         </section>

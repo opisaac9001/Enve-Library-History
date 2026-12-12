@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { defineAsyncComponent, ref, watch } from 'vue'
-import { NotebookPen } from '@lucide/vue'
-import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
+import LibraryTitle from '@/components/LibraryTitle.vue'
 import PrivateNotebook from '@/features/notebook/PrivateNotebook.vue'
 import { useAuth } from '@/features/auth/composables/useAuth'
 const JournalTransfer = defineAsyncComponent(() => import('@/features/notebook/transfer/JournalTransfer.vue'))
@@ -17,7 +16,7 @@ watch(() => user.value?.id, close, { flush: 'sync' })
 </script>
 <template>
   <div class="mx-auto w-full max-w-3xl space-y-5 px-2 pb-24 sm:px-6 sm:pt-3">
-    <PageTitleRow title="My notebook" :icon="NotebookPen" eyebrow="Enve Library" />
+    <LibraryTitle title="My notebook" />
     <JournalTransfer v-if="transferring && user" :key="user.id" :account-id="user.id" @close="close" />
     <PrivateNotebook v-else @transfer="begin" />
   </div>

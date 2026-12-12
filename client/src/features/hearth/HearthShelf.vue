@@ -1,69 +1,85 @@
 <script setup lang="ts">
-import { BookOpen, Headphones, Speech } from '@lucide/vue'
+import { ref, watch } from 'vue'
+import { useResizeObserver, useScroll } from '@vueuse/core'
+import { ChevronLeft, ChevronRight, Users } from '@lucide/vue'
 import HearthCover from './HearthCover.vue'
 import type { ShelfBook } from './catalog'
 
-defineProps<{ books: ShelfBook[]; title: string; compact?: boolean }>()
+const props = defineProps<{ books: ShelfBook[]; title: string; compact?: boolean }>()
+const shelf = ref<HTMLElement>()
+const { arrivedState, measure } = useScroll(shelf, { offset: { left: 2, right: 2 } })
+useResizeObserver(shelf, measure)
+watch(() => props.books, measure, { flush: 'post' })
+
+function turn(direction: number) {
+  const row = shelf.value
+  const first = row?.firstElementChild
+  if (!row || !first) return
+  const gap = parseFloat(getComputedStyle(row).columnGap)
+  const step = first.getBoundingClientRect().width + gap
+  const visible = Math.max(1, Math.floor((row.clientWidth + gap) / step))
+  row.scrollBy({ left: direction * visible * step })
+}
+
+function previous() {
+  turn(-1)
+}
+
+function next() {
+  turn(1)
+}
 </script>
 
 <template>
-  <section v-if="books.length" class="min-w-0">
-    <h2 class="mb-3 font-serif text-[22px] font-semibold">{{ title }}</h2>
-    <div class="hearth-ledge flex snap-x gap-4 overflow-x-auto overscroll-x-contain px-1 pt-1 pb-3" tabindex="0" :aria-label="title">
-      <div
-        v-for="book in books"
-        :key="book.id"
-        class="shrink-0 snap-start"
-        :class="compact ? 'w-32 sm:w-40 xl:w-[calc((100%_-_5rem)/6)]' : 'w-[min(94%,25rem)] xl:w-[calc((100%_-_2rem)/3)]'"
-      >
-        <article :class="compact ? 'relative' : 'hearth-card relative flex gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-[18px]'">
-          <HearthCover :book="book" :class="compact ? 'w-full' : 'w-[36%] self-center'" />
-          <div class="flex min-w-0 flex-1 flex-col gap-1" :class="compact ? 'mt-3' : 'py-1'">
-            <span v-if="!compact" class="text-[11px] font-semibold uppercase tracking-widest text-primary">{{ book.formats.join(' · ') }}</span>
-            <h3 class="mt-1 line-clamp-2 font-serif leading-tight font-semibold" :class="compact ? 'text-base' : 'text-xl sm:text-[22px]'">
-              <RouterLink
-                :to="'/book/' + book.id"
-                class="hover:text-primary after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-primary"
-                >{{ book.title }}</RouterLink
-              >
-            </h3>
-            <p class="mt-1 line-clamp-2 text-[13px] text-muted-foreground">{{ book.byline }}</p>
-            <div v-if="!compact && book.actions?.length" class="mt-auto grid gap-2 pt-3">
-              <RouterLink
-                v-for="action in book.actions"
-                :key="action.label"
-                :to="{
-                  name: 'reader',
-                  params: { bookId: book.id, fileId: action.fileId },
-                  query: { format: action.format, readAlong: action.label === 'Read along' ? '1' : undefined },
-                }"
-                :aria-label="action.label + ' ' + book.title + (action.percentage == null ? '' : ', ' + Math.round(action.percentage) + '%')"
-                class="relative flex min-h-11 min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-primary/25 bg-primary/5 px-3 text-sm font-semibold hover:bg-primary/15 focus-visible:outline-primary"
-              >
-                <component
-                  :is="action.label === 'Read' ? BookOpen : action.label === 'Listen' ? Headphones : Speech"
-                  :size="16"
-                  class="shrink-0 text-primary"
-                  aria-hidden="true"
-                />
-                {{ action.label }}
-                <template v-if="action.percentage != null">
-                  <span class="ml-auto text-xs tabular-nums">{{ Math.round(action.percentage) }}%</span>
-                  <span class="absolute bottom-0 left-0 h-0.5 bg-primary" :style="{ width: action.percentage + '%' }" />
-                </template>
-              </RouterLink>
-            </div>
-            <span v-else-if="!compact" class="mt-auto inline-flex min-h-11 items-center pt-3 text-sm font-semibold text-primary">Open book</span>
-          </div>
-        </article>
-        <RouterLink
-          v-if="!compact"
-          :to="{ name: 'clubs', query: { book: book.id } }"
-          class="inline-flex min-h-10 items-center px-3 text-sm font-medium text-primary hover:underline"
-          :aria-label="'Read with a club · ' + book.title"
-          >Read with a club</RouterLink
+  <section v-if="books.length" class="min-w-0" :aria-label="title">
+    <div class="mb-4 flex items-center justify-between gap-2">
+      <h2 class="font-serif text-[1.625rem] font-semibold tracking-tight sm:text-[1.875rem]">{{ title }}</h2>
+      <div v-if="compact && !(arrivedState.left && arrivedState.right)" class="flex gap-1">
+        <button
+          type="button"
+          aria-label="Previous books"
+          class="grid size-11 place-items-center rounded-full hover:bg-card disabled:opacity-35"
+          :disabled="arrivedState.left"
+          @click="previous"
         >
+          <ChevronLeft :size="20" />
+        </button>
+        <button
+          type="button"
+          aria-label="Next books"
+          class="grid size-11 place-items-center rounded-full hover:bg-card disabled:opacity-35"
+          :disabled="arrivedState.right"
+          @click="next"
+        >
+          <ChevronRight :size="20" />
+        </button>
       </div>
+    </div>
+    <div
+      ref="shelf"
+      class="grid gap-5 px-1 pt-1 pb-3 lg:gap-7"
+      :class="
+        compact
+          ? 'snap-x scroll-px-1 auto-cols-[35%] grid-flow-col overflow-x-auto overscroll-x-contain [scrollbar-width:none] motion-safe:scroll-smooth sm:auto-cols-[calc((100%_-_3.75rem)/4)] lg:auto-cols-[calc((100%_-_8.75rem)/6)]'
+          : 'grid-cols-2 sm:grid-cols-4 lg:grid-cols-6'
+      "
+    >
+      <article v-for="book in books" :key="book.id" class="min-w-0 snap-start">
+        <RouterLink :to="'/book/' + book.id" class="group block hover:text-primary">
+          <HearthCover :book="book" class="w-full motion-safe:transition-transform motion-safe:group-hover:-translate-y-1" />
+          <h3 class="mt-4 line-clamp-2 font-serif text-base leading-tight font-semibold wrap-anywhere sm:text-lg">{{ book.title }}</h3>
+          <p v-if="book.byline" class="mt-1 line-clamp-2 text-[13px] text-muted-foreground">{{ book.byline }}</p>
+        </RouterLink>
+        <template v-if="!compact">
+          <p class="mt-2 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase">{{ book.formats.join(' · ') }}</p>
+          <RouterLink
+            :to="{ name: 'clubs', query: { book: book.id } }"
+            :aria-label="'Read with a club · ' + book.title"
+            class="inline-flex min-h-11 items-center gap-1.5 text-[13px] font-medium text-primary hover:underline"
+            ><Users :size="15" aria-hidden="true" />Read with a club</RouterLink
+          >
+        </template>
+      </article>
     </div>
   </section>
 </template>

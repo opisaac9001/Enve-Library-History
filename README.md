@@ -14,7 +14,7 @@
   <a href="https://buymeacoffee.com/envebookplayer"><strong>☕ Buy me a coffee</strong></a>
 </p>
 
-![Hearth in dark mode with books in progress, a club meeting and new arrivals](enve/screenshots/Agenda.png)
+[![Enve Library in dark mode with separate reading and listening positions for The Glass Tide](enve/screenshots/ReadingRoom.png)](enve/screenshots/ReadingRoom.png)
 
 Start a novel on the train, pick up the audiobook on the way home and meet your club at chapter ten. Enve Library keeps the files on your server. Each reader gets their own account, shelves, notes and separate reading and listening positions.
 
@@ -22,14 +22,16 @@ Start a novel on the train, pick up the audiobook on the way home and meet your 
 
 ## Take a tour
 
-| Find your next book                                                                                                                                                   | Make a shelf of your own                                                                                                                                                                                     |
-| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| [![Hearth in Parchment with cover artwork and a search bar](enve/screenshots/Parchment.png)](enve/screenshots/Parchment.png)                                          | [![A saved Magic Shelf in the library](enve/screenshots/Shelf.png)](enve/screenshots/Shelf.png)                                                                                                              |
-| **Hearth** brings current books, club dates and new arrivals together. Search by title, author or series. Choose Parchment, Classic, OLED, E-ink or a custom palette. | **Magic shelves** update as you read. Track the next unread volume in each series, new arrivals, unread audiobooks or your club’s current and past picks. [Import shelf rules](enve/GUIDE.md#magic-shelves). |
+Move between **Hearth**, **Discover**, **Listen**, **Clubs** and **Notebook** from the top of the page or the [dock on your phone](enve/screenshots/ReadingRoomPhone.png). Open the menu beside the Enve logo to browse collections, manage your library or change settings.
+
+| Find your next book                                                                                                                                          | Make a shelf of your own                                                                                                                                                                                     |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [![Hearth in Parchment with cover artwork and a search bar](enve/screenshots/Parchment.png)](enve/screenshots/Parchment.png)                                 | [![A saved Magic Shelf in the library](enve/screenshots/Shelf.png)](enve/screenshots/Shelf.png)                                                                                                              |
+| **Hearth** brings current books, new arrivals, goals and club dates together. Choose **Appearance** to change the palette or the artwork for missing covers. | **Magic shelves** update as you read. Track the next unread volume in each series, new arrivals, unread audiobooks or your club’s current and past picks. [Import shelf rules](enve/GUIDE.md#magic-shelves). |
 
 ### Find a book for the time you have
 
-[![Discover with ebooks, standalone audio and narrated EPUBs on the same shelf](enve/screenshots/Discover.png)](enve/screenshots/Discover.png)
+[![Discover with a gallery of covers, format filters and searchable tags](enve/screenshots/Discover.png)](enve/screenshots/Discover.png)
 
 Open **Discover** to search for a title, series, author, narrator or tag. For a short trip, choose **Listen** and set a maximum length. **Text + audio** finds books with a separate recording. **Read along** finds EPUBs that highlight each passage as you listen.
 
@@ -39,15 +41,13 @@ Save a book to [**Up next**](enve/screenshots/UpNextPhone.png) and move it to th
 
 ### Read and listen at your own pace
 
-[![Hearth with separate Read and Listen buttons for Winter Atlas](enve/screenshots/Resume.png)](enve/screenshots/Resume.png)
-
-One book can hold two places. Choose **Read** to return to your page or **Listen** to resume the audio track. The cover opens the full book page. [See the phone layout](enve/screenshots/ResumePhone.png) or [connect Enve Book Player](#connect-enve-book-player).
+Select a title under **Also reading** to bring it to the front. One book can hold two places. Choose **Read** to return to your page or **Listen** to resume the audio track. The cover opens the full book page. [See the phone layout](enve/screenshots/ReadingRoomPhone.png) or [connect Enve Book Player](#connect-enve-book-player).
 
 For synchronized EPUBs, choose **Read along**, then **Play narration** or **Resume narration**. You can [restart a sentence](enve/screenshots/ReadAlongReplay.png) or move between passages while paused. [See narrated editions in Discover](enve/screenshots/ReadAlongProgress.png).
 
 ### Find your place in an audiobook
 
-[![Listen with Winter Atlas paused in chapter two, time remaining and a week of listening](enve/screenshots/Listen.png)](enve/screenshots/Listen.png)
+[![Listen with Honey Season paused in The orchard, time remaining and a week of listening](enve/screenshots/Listen.png)](enve/screenshots/Listen.png)
 
 Open **Listen** to see your current chapter, who’s narrating and how much time is left. Hearth and Listen update as your devices sync. **Resume** goes straight to your saved spot. **Replay** takes you back up to 30 seconds in the chapter, even across track boundaries. [See Listen on a phone](enve/screenshots/ListenPhone.png). For an offline copy, [export the recording as a single chaptered M4B](enve/GUIDE.md#audiobooks).
 
@@ -162,7 +162,7 @@ Hosting duties can change hands without losing the discussion. [Transfer hosting
 Your progress stays private. Club posts share your display name, message and selected checkpoint with eligible readers. [Read about privacy and access](enve/GUIDE.md#book-club-connections).
 
 <p align="center">
-  <a href="enve/screenshots/Mobile.png"><img src="enve/screenshots/Mobile.png" width="30%" alt="Hearth on a phone"></a>
+  <a href="enve/screenshots/ReadingRoomPhone.png"><img src="enve/screenshots/ReadingRoomPhone.png" width="30%" alt="Hearth on a phone"></a>
   <a href="enve/screenshots/EnveReadingPhone.png"><img src="enve/screenshots/EnveReadingPhone.png" width="30%" alt="An EPUB on a phone"></a>
   <a href="enve/screenshots/MeetingPhone.png"><img src="enve/screenshots/MeetingPhone.png" width="30%" alt="A club meeting on a phone"></a>
 </p>

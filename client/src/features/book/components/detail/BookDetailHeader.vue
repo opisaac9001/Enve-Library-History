@@ -34,13 +34,13 @@ async function navigateToBook(id: number) {
 
 <template>
   <div
-    class="flex items-stretch border-b shrink-0 h-10 md:h-9 px-3 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] md:px-3"
+    class="flex items-stretch border-b shrink-0 h-12 px-3 pl-[max(0.75rem,env(safe-area-inset-left))] pr-[max(0.75rem,env(safe-area-inset-right))] md:px-3"
   >
     <!-- Without a global header this band is the page's top edge, so it carries the way back up. -->
     <template v-if="parentLibrary">
       <RouterLink
         :to="{ name: 'library', params: { id: parentLibrary.id } }"
-        class="-ms-1.5 me-2 flex h-7 shrink-0 items-center gap-1 self-center rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:text-foreground"
+        class="-ms-1.5 me-2 flex h-11 min-w-11 shrink-0 justify-center items-center gap-1 self-center rounded-md px-2 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:text-foreground"
         :aria-label="t('book.detail.header.backToLibrary', { library: parentLibrary.name })"
       >
         <ChevronLeft :size="15" class="shrink-0 rtl:rotate-180" aria-hidden="true" />

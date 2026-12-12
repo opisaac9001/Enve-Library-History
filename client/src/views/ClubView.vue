@@ -4,8 +4,8 @@ import ClubMeetup from '@/features/club/ClubMeetup.vue'
 import ClubHostTransfer from '@/features/club/ClubHostTransfer.vue'
 import ClubArchive from '@/features/club/ClubArchive.vue'
 import ClubDiscussion from '@/features/club/ClubDiscussion.vue'
-import { Users, RefreshCw, BookOpen, Ticket } from '@lucide/vue'
-import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
+import { RefreshCw, BookOpen, Ticket } from '@lucide/vue'
+import LibraryTitle from '@/components/LibraryTitle.vue'
 import { useCoverVersions } from '@/features/book/composables/useCoverVersions'
 import BookCoverArtwork from '@/features/book/components/BookCoverArtwork.vue'
 import { useClubs } from '@/features/club/useClubs'
@@ -74,7 +74,7 @@ function dateLabel(date: string) {
 
 <template>
   <div class="mx-auto max-w-6xl space-y-5 px-2 pb-24 sm:px-6 sm:pt-3" :aria-busy="busy">
-    <PageTitleRow title="Book Clubs" eyebrow="Enve Library" :icon="Users" />
+    <LibraryTitle title="Book Clubs" />
     <div class="flex flex-wrap items-center gap-3">
       <select v-if="list.length" :value="room?.id" :disabled="busy" aria-label="Your clubs" :class="field" class="max-w-full" @change="changeClub">
         <option v-for="item in list" :key="item.id" :value="item.id">{{ item.name }}</option>

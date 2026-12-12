@@ -147,9 +147,7 @@ function go(item: SwitchItem) {
         :class="open ? 'bg-muted' : ''"
         :aria-label="t('components.browseHeader.switcher.open', { name: title })"
       >
-        <span class="truncate text-[19px] leading-[25px] font-bold tracking-[-0.015em] text-foreground sm:text-[22px] sm:leading-[27px]">{{
-          title
-        }}</span>
+        <span class="truncate font-serif text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-[32px]">{{ title }}</span>
         <ChevronDown
           :size="16"
           :stroke-width="2.25"
