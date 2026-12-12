@@ -3,11 +3,11 @@ import { defineComponent, ref } from 'vue'
 import { describe, expect, it, vi } from 'vitest'
 import { useHearth } from './useHearth'
 
-const { api } = vi.hoisted(() => ({ api: vi.fn() }))
+const { api } = vi.hoisted(() => ({ api: vi.fn<(path: string, options: RequestInit) => Promise<Response>>() }))
 const user = ref({ id: 1 })
 vi.mock('@/lib/api', () => ({ api, onAuthRecovered: () => () => {} }))
 vi.mock('@/features/auth/composables/useAuth', () => ({ useAuth: () => ({ user }) }))
-vi.mock('@/features/book/composables/useBookProgressRefresh', () => ({ useBookProgressRefresh: vi.fn() }))
+vi.mock('@/features/book/composables/useBookProgressRefresh', () => ({ useBookProgressRefresh: vi.fn<() => void>() }))
 
 describe('Hearth', () => {
   it('discards an old account response and recovers an unavailable section on retry', async () => {
