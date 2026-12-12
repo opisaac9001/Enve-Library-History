@@ -7,8 +7,8 @@ You need Docker with Compose 2.24 or newer, or Node 24 or newer. The service has
 Clone this repository, then run:
 
 ```sh
-git clone https://github.com/opisaac9001/Enve-Book-Club.git
-cd Enve-Book-Club
+git clone https://github.com/opisaac9001/Enve-Library.git
+cd Enve-Library/book-club
 cp config/compose.env.example .env  # optional configuration
 docker compose up --build -d
 docker compose exec book-club node src/homelab/setup.mjs --name "Your name" --username you
@@ -94,12 +94,12 @@ Existing file-based catalogs still work and appear as read-only connections in A
 
 For Node, point `BOOK_CLUB_CATALOG_CONFIG` at the local file and export the credential variables in the service's environment.
 
-| Plugin | Configuration | Capabilities |
-| --- | --- | --- |
-| OPDS | `type: "opds"`, URL of an OPDS 1 Atom or OPDS 2 JSON catalog | Navigate feeds, page through titles, and search when the catalog advertises search. Without a search endpoint, search filters the current feed page. [OPDS specifications](https://specs.opds.io/) |
-| Grimmory | `type: "grimmory"`, Grimmory base URL, `usernameEnv` and `passwordEnv` for a Grimmory OPDS user | Browse and search Grimmory's OPDS catalog. Enable OPDS in Grimmory and restrict the OPDS user's library permissions. [Grimmory OPDS setup](https://grimmory.org/docs/integration/opds/) |
-| Audiobookshelf | `type: "audiobookshelf"`, Audiobookshelf base URL, `libraryId` for a books library, and `tokenEnv` for an API key | Browse and search the configured library using the permissions of that key. [Audiobookshelf API keys](https://audiobookshelf.org/docs/documentation/server-management/api-keys/) |
-| HTTP plugin | `type: "book-club"`, the adapter endpoint URL and an optional bearer token or Basic credentials | Bring catalogs from another service using the [catalog adapter contract](../protocol/BOOK-CLUB.md). |
+| Plugin         | Configuration                                                                                                     | Capabilities                                                                                                                                                                                                         |
+| -------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OPDS           | `type: "opds"`, URL of an OPDS 1 Atom or OPDS 2 JSON catalog                                                      | Navigate feeds, page through titles, and search when the catalog advertises search. Without a search endpoint, search filters the current feed page. [OPDS specifications](https://specs.opds.io/)                   |
+| Grimmory       | `type: "grimmory"`, Grimmory base URL, `usernameEnv` and `passwordEnv` for a Grimmory OPDS user                   | Browse and search Grimmory's OPDS catalog. Enable OPDS in Grimmory and restrict the OPDS user's library permissions. [Grimmory OPDS setup](https://github.com/opisaac9001/Enve-Library/blob/main/enve/GUIDE.md#opds) |
+| Audiobookshelf | `type: "audiobookshelf"`, Audiobookshelf base URL, `libraryId` for a books library, and `tokenEnv` for an API key | Browse and search the configured library using the permissions of that key. [Audiobookshelf API keys](https://audiobookshelf.org/docs/documentation/server-management/api-keys/)                                     |
+| HTTP plugin    | `type: "book-club"`, the adapter endpoint URL and an optional bearer token or Basic credentials                   | Bring catalogs from another service using the [catalog adapter contract](../protocol/BOOK-CLUB.md).                                                                                                                  |
 
 Saved credentials are never returned to a browser. Administrators see the addresses and library choices for browser-managed connections and grant individual hosts access in **Admin**. File-configured connections expose only their id, name and type. A granted host browses that library's titles from a club they host and may nominate or import from it; members never see a library catalog, only the titles and copies shared into their clubs. Revoking a grant stops new browsing and imports and prevents an import that is still running from publishing; copies already shared stay until the host or an administrator removes them from the reading. Source credentials, media URLs, cover URLs, and upstream identifiers stay on the homelab side of the connection.
 

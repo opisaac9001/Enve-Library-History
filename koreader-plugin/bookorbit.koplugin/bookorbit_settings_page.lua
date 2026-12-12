@@ -467,6 +467,7 @@ local function aboutBody(page, w, embedded)
         }),
         space(nil, px(16)),
         MenuUI.group(w, {
+            MenuUI.row(iw, { icon = "file-text", label = _("Legal notices"), chevron = true, action = { kind = "legal" } }),
             MenuUI.row(iw, recheckRow(page)),
             MenuUI.row(iw, { icon = "file-text", label = _("Technical details"), sub = _("Everything the sync knows, for bug reports"), chevron = true, action = { kind = "diagnostics" } }),
         }),
@@ -897,6 +898,8 @@ local function onAction(page, action)
         plugin:applyUpdate(settings.update_latest_version)
     elseif kind == "recheck" then
         plugin:startPageSync(page, function() page:refresh() end, { full_recheck = true })
+    elseif kind == "legal" then
+        require("bookorbit_legal").show()
     elseif kind == "diagnostics" then
         plugin:showDiagnostics()
     elseif kind == "shortcut" then

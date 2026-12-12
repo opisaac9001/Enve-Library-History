@@ -8,8 +8,9 @@ const { t } = useI18n()
 const { open, closeLegalNotices, handleOpenChange } = useLegalNotices()
 
 const PROJECT_URL = 'https://github.com/bookorbit/bookorbit'
-const LICENSE_URL = `${PROJECT_URL}/blob/main/LICENSE`
-const ADDITIONAL_TERMS_URL = `${PROJECT_URL}/blob/main/ADDITIONAL_TERMS.md`
+const SOURCE_URL = `https://github.com/opisaac9001/Enve-Library/tree/${import.meta.env.VITE_SOURCE_REVISION || 'main'}`
+const LICENSE_URL = `https://github.com/opisaac9001/Enve-Library/blob/main/LICENSE`
+const ADDITIONAL_TERMS_URL = `https://github.com/opisaac9001/Enve-Library/blob/main/ADDITIONAL_TERMS.md`
 </script>
 
 <template>
@@ -40,13 +41,26 @@ const ADDITIONAL_TERMS_URL = `${PROJECT_URL}/blob/main/ADDITIONAL_TERMS.md`
         </div>
 
         <div class="mt-6 space-y-4 text-sm">
+          <p class="font-serif text-lg font-semibold">Powered by Grimmory and Bookorbit</p>
+          <p>
+            <a
+              class="underline"
+              href="https://github.com/opisaac9001/Enve-Library/blob/main/grimmory/NOTICE"
+              target="_blank"
+              rel="noopener noreferrer"
+              >Grimmory</a
+            >
+            · Copyright 2026 The Grimmory Contributors. Includes work by BookLore and its contributors, copyright 2024–2026.
+          </p>
+          <p class="font-medium">Enve Library · Modified December 11, 2026</p>
+          <p>This is a modified version of BookOrbit and is not an official BookOrbit release.</p>
           <a
             :href="PROJECT_URL"
             target="_blank"
             rel="noopener noreferrer"
             class="inline-flex items-center gap-1.5 font-semibold text-primary underline-offset-4 hover:underline focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
-            {{ t('components.legalNotices.poweredBy') }}
+            Powered by BookOrbit
             <ExternalLink :size="14" aria-hidden="true" />
           </a>
 
@@ -60,7 +74,7 @@ const ADDITIONAL_TERMS_URL = `${PROJECT_URL}/blob/main/ADDITIONAL_TERMS.md`
 
           <div class="grid gap-2 sm:grid-cols-3">
             <a
-              :href="PROJECT_URL"
+              :href="SOURCE_URL"
               target="_blank"
               rel="noopener noreferrer"
               class="inline-flex items-center justify-center gap-1.5 rounded-md border border-border px-3 py-2 font-medium text-foreground outline-hidden hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"

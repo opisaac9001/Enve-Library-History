@@ -146,7 +146,7 @@ export class BookCardComponent {
     const grimmory = this.grimmoryProgress();
     const parts: string[] = [];
     if (grimmory !== null) {
-      parts.push(`${grimmory}% (Grimmory)`);
+      parts.push(`${grimmory}% (Enve Library)`);
     }
     if (!this.isAudiobook()) {
       if (book.koreaderProgress?.percentage != null) {

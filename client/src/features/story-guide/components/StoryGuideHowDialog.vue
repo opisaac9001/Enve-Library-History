@@ -5,11 +5,9 @@ import { DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRo
 import { useI18n } from 'vue-i18n'
 import type { StoryGuideCounts } from '@bookorbit/types'
 
-import appStoreBadge from '@/assets/app-store-badge.svg'
 import entryArt from '@/assets/story-guide/story-guide-entry.svg'
 import skyArt from '@/assets/story-guide/story-guide-sky.svg'
 import { Button } from '@/components/ui/button'
-import { IOS_APP_STORE_URL } from '@/lib/app-links'
 import { STORY_GUIDE_COUNT_ICONS } from '../lib/story-guide-count-icons'
 import { storyGuideCountItems } from '../lib/story-guide-counts'
 
@@ -130,15 +128,6 @@ function handleCloseAutoFocus(event: Event) {
             <Button type="button" variant="outline" class="h-[42px] flex-1 sm:h-[34px] sm:flex-none" @click="handleClose">{{
               t('common.close')
             }}</Button>
-            <a
-              :href="IOS_APP_STORE_URL"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-block h-10 shrink-0 rounded-lg focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-              data-testid="story-guide-app-store"
-            >
-              <img :src="appStoreBadge" :alt="t('book.detail.storyGuide.howItWorks.appStore')" class="h-10 w-auto" />
-            </a>
           </div>
         </footer>
       </DialogContent>

@@ -124,6 +124,7 @@ export interface ReadingGoalWidgetData {
 }
 
 export interface CurrentlyReadingBook {
+  lastReadAt?: string;
   bookId: number;
   title: string | null;
   authors: string[];

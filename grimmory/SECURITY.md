@@ -5,7 +5,7 @@
 You can report security vulnerabilities through two channels:
 
 1. **GitHub Security Advisory**:
-   - Navigate to the [Security tab](https://github.com/grimmory-tools/grimmory/security) in our repository
+   - Navigate to the [Security tab](https://github.com/opisaac9001/Enve-Library/security) in our repository
    - Click on "Report a vulnerability"
    - Provide a detailed description of the vulnerability
 
@@ -38,7 +38,7 @@ Only the latest version of Grimmory is supported for security updates. We do not
 | Version | Supported          |
 | ------- | ------------------ |
 | Latest  | :white_check_mark: |
-| Older   | :x:               |
+| Older   | :x:                |
 
 **Please note:** Before reporting a security issue, ensure you are using the latest version of Grimmory. Security reports for older versions will not be accepted.
 

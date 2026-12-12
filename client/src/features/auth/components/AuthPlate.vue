@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import EnveMark from '@/components/EnveMark.vue'
 import PublicLegalNotices from '@/components/legal/PublicLegalNotices.vue'
 import { useEndpaper } from '../composables/useEndpaper'
 import AuthAppearanceToolbar from './AuthAppearanceToolbar.vue'
@@ -28,11 +29,11 @@ const { endpaper } = useEndpaper()
           <p
             class="mt-3.5 font-serif text-[2.125rem] leading-10 font-medium italic tracking-[-0.01em] text-foreground sm:text-[2.5rem] sm:leading-[2.875rem]"
           >
-            Book<span class="text-primary"> Orbit</span>
+            Enve<span class="text-primary"> Library</span>
           </p>
-          <p class="mt-3.5 mb-3 flex items-center justify-center gap-2" aria-hidden="true">
+          <p class="mt-3.5 mb-3 flex items-center justify-center gap-2.5" aria-hidden="true">
             <span class="h-px w-[3.375rem] bg-(--plate-rule)" />
-            <span class="size-1.5 rotate-45 bg-primary" />
+            <EnveMark :size="18" class="text-primary" />
             <span class="h-px w-[3.375rem] bg-(--plate-rule)" />
           </p>
           <h1 id="auth-plate-heading" class="font-serif text-base leading-[1.375rem] font-normal italic text-muted-foreground">{{ heading }}</h1>

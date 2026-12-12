@@ -112,7 +112,7 @@
           "label": "Stil",
           "hint": "Appens övergripande utseende. Läge, accenter, hörn och bakgrund behåller sina inställningar.",
           "bookorbit": {
-            "label": "BookOrbit",
+            "label": "Enve Library",
             "description": "Tonade ytor, glasliknande paneler och rubriker med seriffer."
           },
           "nostalgia": {
@@ -917,8 +917,8 @@
       "test": {
         "connected": "Ansluten - {issuer}",
         "connectionFailed": "Anslutningen misslyckades",
-        "privateIssuerAddress": "Utfärdarens adress pekar på ett privat eller lokalt nätverk. Servern nekade därför anslutningen. Sätt OIDC_ALLOW_LOCAL_ISSUERS=true på BookOrbit-servern för att tillåta den.",
-        "tlsCertificateUntrusted": "BookOrbit kunde inte verifiera OIDC-leverantörens TLS-certifikat. Om leverantören använder en privat certifikatutfärdare monterar du dess CA-certifikat i PEM-format, anger sökvägen inuti containern i NODE_EXTRA_CA_CERTS och startar om BookOrbit.",
+        "privateIssuerAddress": "Utfärdarens adress pekar på ett privat eller lokalt nätverk. Servern nekade därför anslutningen. Sätt OIDC_ALLOW_LOCAL_ISSUERS=true på Enve Library-servern för att tillåta den.",
+        "tlsCertificateUntrusted": "Enve Library kunde inte verifiera OIDC-leverantörens TLS-certifikat. Om leverantören använder en privat certifikatutfärdare monterar du dess CA-certifikat i PEM-format, anger sökvägen inuti containern i NODE_EXTRA_CA_CERTS och startar om Enve Library.",
         "hide": "Dölj",
         "details": "Detaljer",
         "supported": "stöds",
@@ -1158,7 +1158,7 @@
         "targetUser": "Mål användare",
         "doNotImport": "Importera inte den här användaren",
         "noSourceUsersLoaded": "Inga källanvändare lästa ännu.",
-        "noActiveTargetUsers": "Inga aktiva målanvändare hittade. Skapa eller återaktivera en BookOrbit-användare innan mappning.",
+        "noActiveTargetUsers": "Inga aktiva målanvändare hittade. Skapa eller återaktivera en Enve Library-användare innan mappning.",
         "pathPrefixMappings": "Sökväg Prefix Mappings",
         "addMapping": "Lägg till mappning",
         "pathMappingsHelp1": "Sökvägsmappningar översätter källfilens sökvägar till målsökvägar så att böcker kan matchas efter filens plats. Till exempel, om ditt Booklore bibliotek lagrade filer under",
@@ -1501,7 +1501,7 @@
         "confirmReset": "Bekräfta återställning",
         "resetDialog": {
           "title": "Återställ alla vikter till standardvärdena?",
-          "description": "Alla 24 fält återgår till BookOrbits standardvikter. Ändringarna sparas först när du väljer Spara och räkna om poängen."
+          "description": "Alla 24 fält återgår till Enve Librarys standardvikter. Ändringarna sparas först när du väljer Spara och räkna om poängen."
         },
         "reset": "Reset",
         "recalculate": "Räkna om",
@@ -1693,7 +1693,7 @@
         }
       },
       "ai": {
-        "mobileAppsSubtitle": "Anslut en AI-leverantör för att använda Constellations och andra AI-funktioner i BookOrbits officiella appar för iOS och Android. Detta behövs bara om du använder apparna. Boktext skickas till den leverantör du väljer. Uppgifter om dina läsare skickas aldrig dit.",
+        "mobileAppsSubtitle": "Anslut en AI-leverantör för att använda Constellations och andra AI-funktioner i Enve Librarys officiella appar för iOS och Android. Detta behövs bara om du använder apparna. Boktext skickas till den leverantör du väljer. Uppgifter om dina läsare skickas aldrig dit.",
         "loading": "Läser in",
         "costBelow": "< {cost}",
         "apiTypes": {
@@ -2116,7 +2116,7 @@
             "gemini": "Google betecknar gränssnittet som en betaversion och avvisar API-nycklar utan begränsningar.",
             "openrouter": "OpenRouter ombeds bara använda leverantörer som stöder alla parametrar. En modell som saknar stöd för JSON-schema ger därför ett fel i stället för att svara med fritext.",
             "opencodezen": "Modellerna på gratisnivån är avsedda för OpenCode och ger felkod 403 i andra klienter. Välj en betalmodell eller OpenCode Go.",
-            "opencodego": "OpenCode Go kräver en prenumeration och en API-nyckel från OpenCode-konsolen. BookOrbit skickar automatiskt ett sessions-ID.",
+            "opencodego": "OpenCode Go kräver en prenumeration och en API-nyckel från OpenCode-konsolen. Enve Library skickar automatiskt ett sessions-ID.",
             "cliproxyapi": "Välj en klientnyckel från listan api-keys. Nyckeln för Management Center kan inte användas här. Modellistan omfattar alla inloggade konton.",
             "ollama": "Små lokala modeller ger inte alltid giltig JSON.",
             "lmstudio": "Enligt LM Studio har modeller med färre än 7 miljarder parametrar ofta svårt att följa ett JSON-schema.",
@@ -2700,7 +2700,7 @@
       },
       "providerDirectory": {
         "title": "Tillgängliga för installation",
-        "hint": "Varje tjänst körs i en egen liten container bredvid BookOrbit. Kopiera tjänstens Compose-definition till filen som startar BookOrbit, kör docker compose up -d och välj sedan Lägg till.",
+        "hint": "Varje tjänst körs i en egen liten container bredvid Enve Library. Kopiera tjänstens Compose-definition till filen som startar Enve Library, kör docker compose up -d och välj sedan Lägg till.",
         "updated": "Uppdaterad {time}",
         "bundled": "Listan som medföljer den här versionen",
         "loadFailed": "Listan över förinställda leverantörer kunde inte läsas in. Du kan ändå lägga till en leverantör med dess adress.",
@@ -2735,11 +2735,11 @@
         "title": "Vissa källor är inte längre inbyggda",
         "description": "Fältregler som anger dessa källor hoppar för tillfället över dem. Böckerna behåller sina befintliga identifierare och länkar.",
         "run": "{name} är nu en separat källtjänst. Kör {image} och lägg sedan till den under Externa leverantörer.",
-        "closed": "{name} har stängt tjänsten som BookOrbit använde. Den kan därför inte läggas till igen. Ta bort den ur dina fältregler."
+        "closed": "{name} har stängt tjänsten som Enve Library använde. Den kan därför inte läggas till igen. Ta bort den ur dina fältregler."
       },
       "externalProviders": {
         "title": "Externa källor",
-        "description": "Metadatatjänster som körs utanför BookOrbit, till exempel i en separat container eller hos en extern leverantör. Lägg till en tjänst med dess adress och aktivera den. Sedan finns den bland källorna i sökningen, bokinkorgen och fältreglerna.",
+        "description": "Metadatatjänster som körs utanför Enve Library, till exempel i en separat container eller hos en extern leverantör. Lägg till en tjänst med dess adress och aktivera den. Sedan finns den bland källorna i sökningen, bokinkorgen och fältreglerna.",
         "yourProviders": "Dina källor",
         "emptyWithDirectory": "Ingenting har lagts till ännu. Välj en förinställd leverantör nedan eller lägg till en via dess adress.",
         "add": "Lägg till leverantör",
@@ -2765,7 +2765,7 @@
         "authorizationUnreadableHint": "Det sparade autentiseringshuvudet gick inte att dekryptera. Därför hoppas källan över vid sökning. Ange huvudet på nytt.",
         "sheet": {
           "createTitle": "Lägg till extern källa",
-          "description": "En HTTP-tjänst som följer specifikationen book-metadata-provider. BookOrbit hämtar metadata från tjänsten. Leverantörens kod körs aldrig i BookOrbit.",
+          "description": "En HTTP-tjänst som följer specifikationen book-metadata-provider. Enve Library hämtar metadata från tjänsten. Leverantörens kod körs aldrig i Enve Library.",
           "identity": "Nyckel {key} · version {version}",
           "test": "Testa",
           "testing": "Testar...",
@@ -2784,7 +2784,7 @@
           "authorizationSaved": "Ett HTTP-huvud finns sparat. Ange ett nytt för att ersätta det.",
           "clearAuthorization": "Ta bort det sparade HTTP-huvudet",
           "allowPrivate": "Tillåt privat adress",
-          "allowPrivateHint": "Behövs för en leverantör i ditt eget nätverk eller i en container bredvid BookOrbit. Lämna avstängt för leverantörer på internet.",
+          "allowPrivateHint": "Behövs för en leverantör i ditt eget nätverk eller i en container bredvid Enve Library. Lämna avstängt för leverantörer på internet.",
           "timeout": "Tidsgräns (sekunder)",
           "timeoutHint": "Mellan {min} och {max} sekunder.",
           "privacy": "Leverantören får titel, författare och ISBN för de böcker som efterfrågas."
@@ -2796,7 +2796,7 @@
         },
         "errors": {
           "privateAddress": "Adressen tillhör ett privat nätverk. Aktivera Tillåt privat adress för att nå en leverantör i det nätverket.",
-          "unreachable": "BookOrbit kunde inte nå någon källa på den adressen.",
+          "unreachable": "Enve Library kunde inte nå någon källa på den adressen.",
           "unauthorized": "Källan avvisade HTTP-huvudet för autentisering.",
           "invalidInfo": "Adressen svarade men gav inga användbara uppgifter om källan.",
           "invalidUrl": "Ange leverantörens fullständiga http- eller https-adress utan inloggningsuppgifter.",
@@ -3231,7 +3231,7 @@
           "reorderFailed": "Det gick inte att spara den nya ordningen"
         },
         "empty": {
-          "body": "Skapa fält för sådant som BookOrbit saknar, till exempel var boken står i hyllan eller vem som har lånat den. Fälten visas när du redigerar metadata och kan användas som tabellkolumner och filter.",
+          "body": "Skapa fält för sådant som Enve Library saknar, till exempel var boken står i hyllan eller vem som har lånat den. Fälten visas när du redigerar metadata och kan användas som tabellkolumner och filter.",
           "examples": "Utgå från ett exempel",
           "shelfNumber": "Hyllnummer",
           "acquiredOn": "Förvärvsdatum",
@@ -3696,7 +3696,7 @@
             "LIBRARY_DOCK_FOLDER_NOT_FOUND": "Mappen finns inte längre i _libraries.",
             "LIBRARY_DOCK_FOLDER_OWNED": "Mappen tillhör redan en bokinkorg.",
             "LIBRARY_DOCK_FOLDER_NOT_EMPTY": "Det finns fortfarande filer i mappen.",
-            "LIBRARY_DOCK_FOLDER_UNWRITABLE": "BookOrbit kan inte skriva till bokinkorgens mapp.",
+            "LIBRARY_DOCK_FOLDER_UNWRITABLE": "Enve Library kan inte skriva till bokinkorgens mapp.",
             "LIBRARY_DOCK_OTHER_FILESYSTEM": "Mappen ligger på en annan disk än bokinkorgen.",
             "LIBRARY_DOCKS_FOLDER_IS_BOOK": "_libraries är registrerad som en bok i ett bibliotek. Flytta den innan bibliotekens bokinkorgar kan aktiveras."
           }
@@ -3993,15 +3993,15 @@
         "syncUrlCopyFailed": "Kunde inte kopiera synknings-URL",
         "syncPreferences": "Synkronisera inställningar",
         "twoWaySync": "Synkronisering av framsteg på två sätt",
-        "twoWaySyncHint": "Synkronisera läsposition mellan BookOrbit och Kobo. Kräver KEPUB leverans för exakta platser och tillförlitlig sida återställning.",
-        "syncHighlights": "Synkronisera BookOrbit höjdpunkter till Kobo",
-        "syncHighlightsHint": "Skicka höjdpunkter gjorda i BookOrbit eller KOReader till din Kobo. Kobo höjdpunkter importeras till BookOrbit även när detta är avstängt. Länkade anteckningar synkronisera redigeringar och ta bort båda sätten. Kräver KEPUB leverans; boken på Kobo måste vara KEPUB hämtad från BookOrbit.",
+        "twoWaySyncHint": "Synkronisera läsposition mellan Enve Library och Kobo. Kräver KEPUB leverans för exakta platser och tillförlitlig sida återställning.",
+        "syncHighlights": "Synkronisera Enve Library höjdpunkter till Kobo",
+        "syncHighlightsHint": "Skicka höjdpunkter gjorda i Enve Library eller KOReader till din Kobo. Kobo höjdpunkter importeras till Enve Library även när detta är avstängt. Länkade anteckningar synkronisera redigeringar och ta bort båda sätten. Kräver KEPUB leverans; boken på Kobo måste vara KEPUB hämtad från Enve Library.",
         "storeSync": "Ta med titlar från Kobo-butiken",
-        "storeSyncHint": "Skicka även böcker från ditt Kobo-konto till enheten, inklusive köp och titlar från Kobo Plus. Med funktionen avstängd skickas bara böcker från BookOrbit. Butikstitlar hämtas direkt från Kobo och läggs aldrig till i ditt BookOrbit-bibliotek.",
+        "storeSyncHint": "Skicka även böcker från ditt Kobo-konto till enheten, inklusive köp och titlar från Kobo Plus. Med funktionen avstängd skickas bara böcker från Enve Library. Butikstitlar hämtas direkt från Kobo och läggs aldrig till i ditt Enve Library-bibliotek.",
         "fullSizeCovers": "Omslag i full storlek",
         "fullSizeCoversHint": "Anpassa omslagen till Kobo-läsarens skärmupplösning så att de blir skarpa i helskärm och i viloläge. Stäng av för att skicka mindre omslagsbilder som synkroniseras snabbare. Ett omslag som redan finns på enheten uppdateras först när bokens omslag ändras.",
         "convertKepub": "Konvertera till KEPUB",
-        "convertKepubHint": "Skicka kvalificerade EPUBs som KEPUB. Detta fortsätter när framsteg synkronisering eller BookOrbit-to-Kobo höjdpunkter är aktiverade. På nästa Kobo sync, drabbade böcker erbjuds igen som KEPUB nedladdningar; ta bort alla gamla EPUB kopia om Kobo fortsätter att öppna den.",
+        "convertKepubHint": "Skicka kvalificerade EPUBs som KEPUB. Detta fortsätter när framsteg synkronisering eller Enve Library-to-Kobo höjdpunkter är aktiverade. På nästa Kobo sync, drabbade böcker erbjuds igen som KEPUB nedladdningar; ta bort alla gamla EPUB kopia om Kobo fortsätter att öppna den.",
         "forceHyphenation": "Tvinga bindestreck",
         "forceHyphenationHint": "Säkerställer konsekvent textmotivering. Detta kommer att regenerera cachade KEPUBs.",
         "progressThresholds": "Tröskelvärden för framsteg",
@@ -4011,7 +4011,7 @@
         "markAsFinished": "Markera som slutförd",
         "markAsFinishedHint": "Procentuell tröskel för att markera en bok som \"Avslutad\".",
         "kepubLimit": "KEPUB konverteringsgräns",
-        "kepubLimitHint": "Böcker som är större än gränsen skickas som vanliga EPUB-filer. BookOrbit kan då inte synkronisera deras läsposition tillbaka till Kobo.",
+        "kepubLimitHint": "Böcker som är större än gränsen skickas som vanliga EPUB-filer. Enve Library kan då inte synkronisera deras läsposition tillbaka till Kobo.",
         "changesMustBeSaved": "Ändringar måste sparas för att träda i kraft.",
         "saving": "Sparar...",
         "saveSyncSettings": "Spara synkroniseringsinställningar",
@@ -4073,8 +4073,8 @@
           "readingPositionSynced": "Läsposition synkroniserad",
           "labelWithTitle": "{label}: {title}",
           "updateCount": "{count, plural, one {# uppdatera} other {# uppdateringar}}",
-          "directionToKobo": "BookOrbit -> Kobo",
-          "directionToBookOrbit": "Kobo -> BookOrbit",
+          "directionToKobo": "Enve Library -> Kobo",
+          "directionToBookOrbit": "Kobo -> Enve Library",
           "twoWaySyncEnabled": "Tvåvägssynkronisering aktiverad",
           "deviceProgressSaved": "Enhetens framsteg har sparats",
           "summary": {
@@ -4106,7 +4106,7 @@
           "filterFailures": "Misslyckanden",
           "refresh": "Uppdatera",
           "loadingActivity": "Laddar Kobo aktivitet...",
-          "noActivityHint": "Senaste synkronisering aktivitet kommer att visas efter en parad Kobo kontakter BookOrbit.",
+          "noActivityHint": "Senaste synkronisering aktivitet kommer att visas efter en parad Kobo kontakter Enve Library.",
           "error": "Fel",
           "loading": "Laddar...",
           "loadMore": "Ladda mer aktivitet"
@@ -4128,14 +4128,14 @@
       },
       "koreader": {
         "title": "KOReader Sync",
-        "subtitle": "Bläddra i din BookOrbit-katalog i KOReader och synkronisera framsteg, läsaktivitet, höjdpunkter och markeringsändringar.",
+        "subtitle": "Bläddra i din Enve Library-katalog i KOReader och synkronisera framsteg, läsaktivitet, höjdpunkter och markeringsändringar.",
         "tabs": {
           "sync": "Synkronisera inställningar",
           "fileNaming": "Namngivning av fil"
         },
         "fileNaming": {
           "accountTitle": "Konto standard KOReader mönster",
-          "accountDescription": "Sätter standard relativ mapp och filnamn som används av BookOrbit plugin nedladdningar för ditt KOReader konto. Enhetsspecifika regler kan åsidosätta det nedan.",
+          "accountDescription": "Sätter standard relativ mapp och filnamn som används av Enve Library plugin nedladdningar för ditt KOReader konto. Enhetsspecifika regler kan åsidosätta det nedan.",
           "defaultPattern": "Standard bokens sökvägsmönster",
           "accountHelp": "Ditt konto standard för KOReader plugin nedladdningar om inte en enhet har en egen regel.",
           "accountHint": "Används av dina KOReader enheter som inte har en anpassad override.",
@@ -4143,7 +4143,7 @@
           "saveAccount": "Spara kontostandard",
           "deviceTitle": "KOReader-enhet åsidosätter",
           "deviceDescription": "Anpassa en kombination av standard-, serie- och fristående sökvägar. Töm enhetsspecifika rader ärver enhetens standard, vilket i sig kan ärva kontots standard KOReader mönster.",
-          "noDevices": "Enheter visas här efter att de synkroniseras med BookOrbit.",
+          "noDevices": "Enheter visas här efter att de synkroniseras med Enve Library.",
           "customOrganization": "Anpassad organisation",
           "usingAccountDefault": "Använder kontostandard",
           "deviceDefaultHelp": "Fallback för den här enheten. Lämna det lika med kontostandard för att ärva framtida ändringar automatiskt.",
@@ -4179,10 +4179,10 @@
         "latestPlugin": "Senaste plugin: v{version}",
         "latestPluginUnavailable": "Senaste plugin ej tillgänglig",
         "notConfigured": "KOReader synk är inte konfigurerad",
-        "notConfiguredHint": "Skapa en uppsättning synkroniseringsuppgifter och använd dem sedan med pluginen BookOrbit KOReader för att bläddra, ladda ner, utveckla, läsa händelser, höjdpunkter och ta bort.",
+        "notConfiguredHint": "Skapa en uppsättning synkroniseringsuppgifter och använd dem sedan med pluginen Enve Library KOReader för att bläddra, ladda ner, utveckla, läsa händelser, höjdpunkter och ta bort.",
         "createCredentials": "Skapa inloggningsuppgifter",
         "createFormTitle": "Skapa KOReader Sync autentiseringsuppgifter",
-        "createFormHint": "Dessa uppgifter autentiserar dina KOReader enheter med BookOrbit.",
+        "createFormHint": "Dessa uppgifter autentiserar dina KOReader enheter med Enve Library.",
         "username": "Användarnamn",
         "usernamePlaceholder": "t.ex. myreader",
         "password": "Lösenord",
@@ -4190,7 +4190,7 @@
         "changeCredentials": {
           "action": "Ändra inloggningsuppgifter",
           "title": "Ändra inloggningsuppgifter för KOReader",
-          "description": "Varje BookOrbit-konto har egna inloggningsuppgifter för KOReader. Du kan ändra dem här och behålla dina synkroniserade data.",
+          "description": "Varje Enve Library-konto har egna inloggningsuppgifter för KOReader. Du kan ändra dem här och behålla dina synkroniserade data.",
           "newPassword": "Nytt lösenord",
           "usernameInvalid": "Användarnamnet måste vara mellan 3 och 100 tecken långt.",
           "passwordPlaceholder": "Lämna tomt för att behålla nuvarande lösenord",
@@ -4211,7 +4211,7 @@
         "status": "KOReader Status",
         "refresh": "Uppdatera",
         "progressSync": "Synkronisering av framsteg",
-        "progressSyncHint": "Tillåt KOReader enheter att synkronisera framsteg, läsa aktivitet, markeringar och anteckning tar bort med BookOrbit.",
+        "progressSyncHint": "Tillåt KOReader enheter att synkronisera framsteg, läsa aktivitet, markeringar och anteckning tar bort med Enve Library.",
         "lastSync": "Senaste synkronisering",
         "syncedBooks": "Synkroniserade böcker",
         "bookCount": "{count, plural, =0 {inga böcker} one {# bok} other {# böcker}}",
@@ -4221,17 +4221,17 @@
         "setup": "Konfiguration",
         "pluginServerUrl": "Webbadress för plugin-server",
         "syncUrl": "Synkroniseringsadress för KOReader",
-        "syncUrlHint": "Fungerar med BookOrbit-tillägget och med KOReaders inbyggda synkronisering av läsförlopp.",
+        "syncUrlHint": "Fungerar med Enve Library-tillägget och med KOReaders inbyggda synkronisering av läsförlopp.",
         "copied": "Kopierad",
         "copyUrl": "Kopiera URL",
-        "preconfiguredPlugin": "Förkonfigurerad BookOrbit-plugin",
+        "preconfiguredPlugin": "Förkonfigurerad Enve Library-plugin",
         "preconfiguredPluginHintPrefix": "Ladda ner en zip med serverns URL och din synkronisering inloggning redan konfigurerad. Pluginen innehåller katalog bläddra och synkronisera. Kopiera mappen till",
         "preconfiguredPluginHintSuffix": "och starta om KOReader.",
-        "latestPluginNote": "{label}. Enhetsuppdateringar körs från BookOrbit-menyn i KOReader.",
+        "latestPluginNote": "{label}. Enhetsuppdateringar körs från Enve Library-menyn i KOReader.",
         "preparing": "Förbereder...",
         "downloadPlugin": "Ladda ner plugin",
         "noDevicesSynced": "Inga enheter har synkroniserats ännu",
-        "noDevicesSyncedHint": "Installera pluginen BookOrbit för full synkronisering, eller konfigurera KOReaders lagerförlossningssynkronisering för endast pågående uppdateringar.",
+        "noDevicesSyncedHint": "Installera pluginen Enve Library för full synkronisering, eller konfigurera KOReaders lagerförlossningssynkronisering för endast pågående uppdateringar.",
         "lastSyncLabel": "Senaste synkronisering:",
         "lastBookLabel": "Senaste boken:",
         "noneYet": "Ännu inga",
@@ -4248,8 +4248,8 @@
         "failedPositions": "{count, plural, =0 {inga höjdpunkter behöver uppmärksammas.} one {# höjdpunkt behöver uppmärksammas.} other {# höjdpunkter behöver uppmärksammas.}}",
         "setupGuide": "Installationsguide",
         "setupSteps": "Konfigurationssteg för KOReader",
-        "setupStepsHint": "Använd BookOrbit plugin för att bläddra i kataloger, nedladdningar, framsteg, läshändelser och höjdpunkter. Använd endast lagerplugin för framsteg.",
-        "pluginGuideTitle": "BookOrbit plugin",
+        "setupStepsHint": "Använd Enve Library plugin för att bläddra i kataloger, nedladdningar, framsteg, läshändelser och höjdpunkter. Använd endast lagerplugin för framsteg.",
+        "pluginGuideTitle": "Enve Library plugin",
         "pluginStep1": "Ladda ner förkonfigurerad plugin ovan.",
         "pluginStep2Prefix": "Packa upp den och kopiera",
         "pluginStep2Middle": "till",
@@ -4263,7 +4263,7 @@
         "stockStep2": "Ställ in den anpassade synkroniseringsservern till den URL som visas ovan.",
         "stockStep2InlineUrl": "Ange följande adress som anpassad synkroniseringsserver:",
         "stockStep3": "Ange det användarnamn och lösenord du skapade, tryck sedan på Logga in.",
-        "locationNote": "BookOrbit sparar KOReader-kompatibla EPUB-platser från webbläsaren. Återställning bör landa nära samma position, men exakt radplacering kan variera beroende på läsare och EPUB-layout.",
+        "locationNote": "Enve Library sparar KOReader-kompatibla EPUB-platser från webbläsaren. Återställning bör landa nära samma position, men exakt radplacering kan variera beroende på läsare och EPUB-layout.",
         "dangerZone": "Fara Zon",
         "deleteCredentials": "Ta bort KOReader uppgifter",
         "deleteCredentialsHint": "Ta bort synkroniseringsuppgifter och koppla från alla enheter. Framstegsdata kommer att behållas.",
@@ -4339,7 +4339,7 @@
             "linkTitle": "Länk KOReader bok",
             "changeTitle": "Ändra KOReader länk",
             "bookOrbitBook": "Bokomloppsbok",
-            "searchPlaceholder": "Sök i ditt BookOrbit-bibliotek",
+            "searchPlaceholder": "Sök i ditt Enve Library-bibliotek",
             "minChars": "Ange minst 2 tecken.",
             "searching": "Söker...",
             "noBooksFound": "Inga böcker hittades.",
@@ -4349,9 +4349,9 @@
             "loadMore": "Ladda mer",
             "confirmTitle": "Bekräfta KOReader länk",
             "koreader": "KOReader",
-            "bookOrbit": "BookOrbit",
+            "bookOrbit": "Enve Library",
             "bookId": "Bokens ID: {id}",
-            "syncedStatsNote": "Redan synkroniserad statistik kommer att stanna på sin nuvarande BookOrbit bok.",
+            "syncedStatsNote": "Redan synkroniserad statistik kommer att stanna på sin nuvarande Enve Library bok.",
             "chooseDifferent": "Välj annan",
             "saving": "Sparar...",
             "confirmLink": "Bekräfta länk",
@@ -4372,7 +4372,7 @@
           "changeLinkTitle": "Ändra KOReader länk",
           "linkBookTitle": "Länk KOReader bok",
           "bookOrbitBook": "Bokomloppsbok",
-          "searchLibraryPlaceholder": "Sök i ditt BookOrbit-bibliotek",
+          "searchLibraryPlaceholder": "Sök i ditt Enve Library-bibliotek",
           "enterMinChars": "Ange minst 2 tecken.",
           "searching": "Söker...",
           "noBooksFound": "Inga böcker hittades.",
@@ -4383,7 +4383,7 @@
           "loadingMore": "Laddar...",
           "confirmLinkTitle": "Bekräfta KOReader länk",
           "bookId": "Bokens ID: {id}",
-          "syncedStatsNote": "Redan synkroniserad statistik kommer att stanna på sin nuvarande BookOrbit bok.",
+          "syncedStatsNote": "Redan synkroniserad statistik kommer att stanna på sin nuvarande Enve Library bok.",
           "chooseDifferent": "Välj annan",
           "saving": "Sparar...",
           "confirmLink": "Bekräfta länk",
@@ -4391,12 +4391,12 @@
           "reviewHint": "Här visas böcker som saknar en automatisk träff eller vars länk du har tagit bort. En bok kan fortfarande synkroniseras via en automatisk träff. Länka boken för att välja en annan träff, eller avfärda den för att ta bort den från listan.",
           "loadingReview": "Hämtar böcker att granska...",
           "noReview": "Inga KOReader-böcker att granska.",
-          "manualUnlinkConfirmBody": "Ta bort den manuella länken till {title} och lägg tillbaka boken i granskningslistan. Vid nästa synkronisering används en automatisk träff om det finns en. Statistik som redan har synkroniserats ligger kvar på sin nuvarande bok i BookOrbit.",
+          "manualUnlinkConfirmBody": "Ta bort den manuella länken till {title} och lägg tillbaka boken i granskningslistan. Vid nästa synkronisering används en automatisk träff om det finns en. Statistik som redan har synkroniserats ligger kvar på sin nuvarande bok i Enve Library.",
           "reviewDismissConfirmBody": "Boken tas bort från din granskningslista. Automatiska matchningar och tidigare synkroniserade data sparas. Om en enhet rapporterar samma kontrollsumma igen utan att få en träff kan boken dyka upp på nytt.",
           "reviewDismissAllConfirmTitle": "{count, plural, =0 {Inga böcker att granska} one {Vill du avfärda # bok från granskningslistan?} other {Vill du avfärda alla # böcker från granskningslistan?}}",
           "reviewDismissAllConfirmBody": "Hela listan över böcker att granska töms, även poster på andra sidor. Automatiska matchningar och tidigare synkroniserade data sparas. Om en enhet rapporterar samma kontrollsumma igen utan att få en träff kan posten dyka upp på nytt.",
-          "copyNote": "Den här kopian i KOReader skiljer sig från filen i BookOrbit. Lässtatus, betyg, lästid och läsförlopp (i procent) synkroniseras. Markeringar och bokmärken kan bara synkroniseras om du hämtar boken till KOReader från BookOrbit.",
-          "differentCopyHint": "Filen skiljer sig från den i BookOrbit. Läsförloppet synkroniseras i procent. Markeringar och bokmärken synkroniseras inte.",
+          "copyNote": "Den här kopian i KOReader skiljer sig från filen i Enve Library. Lässtatus, betyg, lästid och läsförlopp (i procent) synkroniseras. Markeringar och bokmärken kan bara synkroniseras om du hämtar boken till KOReader från Enve Library.",
+          "differentCopyHint": "Filen skiljer sig från den i Enve Library. Läsförloppet synkroniseras i procent. Markeringar och bokmärken synkroniseras inte.",
           "suggestedMatch": "Föreslagen träff",
           "possibleMatches": "{count, plural, one {# möjlig träff} other {# möjliga träffar}}",
           "morePossibleMatches": "{count, plural, one {Fler än # möjlig träff} other {Fler än # möjliga träffar}}",
@@ -4436,7 +4436,7 @@
           "action": "Byt namn",
           "actionLabel": "Byt namn på {device}",
           "title": "Byt namn på enheten",
-          "description": "BookOrbit visar det här namnet i stället för enhetens modellnamn, både här och i BookOrbit-tillägget på dina andra enheter. Lämna namnet tomt för att visa modellnamnet igen.",
+          "description": "Enve Library visar det här namnet i stället för enhetens modellnamn, både här och i Enve Library-tillägget på dina andra enheter. Lämna namnet tomt för att visa modellnamnet igen.",
           "nameLabel": "Namn",
           "modelHint": "Rapporterad modell: {model}",
           "saved": "Enheten har fått ett nytt namn",
@@ -4526,7 +4526,7 @@
         "deleteClient": "Ta bort {name}",
         "clientsEmpty": {
           "title": "Ingen nedladdningsklient ännu",
-          "body": "Direkthämtningar via HTTP kräver ingen nedladdningsklient. Anslut en klient om BookOrbit även ska kunna hämta utgåvor via torrent eller Usenet.",
+          "body": "Direkthämtningar via HTTP kräver ingen nedladdningsklient. Anslut en klient om Enve Library även ska kunna hämta utgåvor via torrent eller Usenet.",
           "note": "qBittorrent, Transmission, Deluge, rTorrent, NZBGet och SABnzbd stöds.",
           "noteWithTorbox": "qBittorrent, Transmission, Deluge, rTorrent, NZBGet, SABnzbd och TorBox stöds."
         },
@@ -4570,12 +4570,12 @@
           "passwordWillClear": "Det lagrade lösenordet tas bort när du sparar",
           "apiKeyWillClear": "Den lagrade API-nyckeln tas bort när du sparar",
           "category": "Kategori",
-          "categoryHint": "Märker hämtningar som BookOrbit lägger till så att det bara hanterar sina egna.",
+          "categoryHint": "Märker hämtningar som Enve Library lägger till så att det bara hanterar sina egna.",
           "audiobookCategory": "Kategori för ljudböcker",
           "audiobookCategoryHint": "Nedladdade ljudböcker hamnar här. Lämna tomt för att använda kategorin ovan.",
           "comicCategory": "Kategori för serier",
           "comicCategoryHint": "Utgåvor i CBZ, CBR och CB7 hamnar här. Lämna tomt för att använda kategorin ovan.",
-          "categoryOverridesNote": "Använd kategorier som bara BookOrbit lägger filer i. Ange en sökvägskoppling nedan för varje kategoris nedladdningsmapp.",
+          "categoryOverridesNote": "Använd kategorier som bara Enve Library lägger filer i. Ange en sökvägskoppling nedan för varje kategoris nedladdningsmapp.",
           "priority": "Prioritet",
           "enabled": "Aktiverad",
           "useHardlinks": "Använd hårdlänkar",
@@ -4590,12 +4590,12 @@
         },
         "mappings": {
           "title": "Kopplingar mellan sökvägar",
-          "hint": "Koppla sökvägarna som klienten rapporterar till sökvägar som BookOrbit kan öppna. Det behövs när programmen körs i separata containrar.",
+          "hint": "Koppla sökvägarna som klienten rapporterar till sökvägar som Enve Library kan öppna. Det behövs när programmen körs i separata containrar.",
           "add": "Lägg till koppling",
           "remove": "Ta bort kopplingen",
           "remotePath": "Sökväg hos klienten",
-          "localPath": "Sökväg i BookOrbit",
-          "brief": "Obligatoriskt. Ange mappen som BookOrbit får importera från. Om klienten ser filerna på samma sökvägar anger du samma nedladdningsmapp på båda sidor.",
+          "localPath": "Sökväg i Enve Library",
+          "brief": "Obligatoriskt. Ange mappen som Enve Library får importera från. Om klienten ser filerna på samma sökvägar anger du samma nedladdningsmapp på båda sidor.",
           "identityExample": "Samma filsystem? Ange samma sökväg på båda sidor, till exempel /downloads till vänster och /downloads till höger."
         },
         "hardlink": {
@@ -4604,16 +4604,16 @@
           "works": "Hårdlänkar fungerar här. Importerade filer tar inte upp dubbelt utrymme.",
           "unavailable": "Hårdlänkar fungerar inte här. Importen skapar kopior som tar upp dubbelt utrymme.",
           "link_refused": "Filsystemet nekade den hårda länken ({code}). Vid import kopieras filerna och tar dubbelt utrymme.",
-          "download_dir_unwritable": "BookOrbit kan inte skriva till nedladdningsmappen ({code}). Därför gick det inte att testa hårda länkar.",
-          "localMissing": "BookOrbit kommer inte åt sökvägen.",
+          "download_dir_unwritable": "Enve Library kan inte skriva till nedladdningsmappen ({code}). Därför gick det inte att testa hårda länkar.",
+          "localMissing": "Enve Library kommer inte åt sökvägen.",
           "dockMissing": "Det går inte att läsa bokinkorgens mapp."
         },
         "reconciliation": {
           "action": "Stäm av",
-          "clean": "Varje post som BookOrbit ansvarar för i klienten motsvarar ett sparat nedladdningsförsök.",
-          "unsupported": "Klienten kan inte lista poster med hjälp av BookOrbits ägarmärkning. Aktivera tillägget Label för Deluge. För Transmission behöver du ange en kategorimapp.",
-          "truncated": "Klienten returnerade fler än 1 000 poster som tillhör BookOrbit. Hantera de poster som visas och kör sedan avstämningen igen.",
-          "orphan": "Inget sparat nedladdningsförsök i BookOrbit är kopplat till klientposten.",
+          "clean": "Varje post som Enve Library ansvarar för i klienten motsvarar ett sparat nedladdningsförsök.",
+          "unsupported": "Klienten kan inte lista poster med hjälp av Enve Librarys ägarmärkning. Aktivera tillägget Label för Deluge. För Transmission behöver du ange en kategorimapp.",
+          "truncated": "Klienten returnerade fler än 1 000 poster som tillhör Enve Library. Hantera de poster som visas och kör sedan avstämningen igen.",
+          "orphan": "Inget sparat nedladdningsförsök i Enve Library är kopplat till klientposten.",
           "failedAttempt": "Posten finns kvar i klienten, men hämtningsförsöket för ”{title}” är markerat som misslyckat.",
           "missing": "Försöket med status {status} finns inte längre i nedladdningsklienten.",
           "adopt": "Koppla till {title}",
@@ -4622,7 +4622,7 @@
           "removed": "Den fristående klientposten har tagits bort",
           "removeTitle": "Vill du ta bort den fristående klientposten?",
           "removeDescription": "{name} tas bort från nedladdningsklienten. De nedladdade filerna behålls.",
-          "notOrphan": "Klientposten är fortfarande kopplad till ett nedladdningsförsök i BookOrbit.",
+          "notOrphan": "Klientposten är fortfarande kopplad till ett nedladdningsförsök i Enve Library.",
           "notAdoptable": "Klientposten eller det misslyckade försöket har ändrats och kan inte längre kopplas ihop. Kör avstämningen igen."
         },
         "errors": {
@@ -4638,8 +4638,8 @@
           "encryptionKeyChanged": "De sparade inloggningsuppgifterna för klienten kunde inte läsas. BOOK_REQUEST_ENCRYPTION_KEY kan ha ändrats sedan uppgifterna sparades.",
           "pathNotAbsolute": "Ange absoluta sökvägar på båda sidor av varje koppling",
           "nameRequired": "Ge denna klient ett namn.",
-          "urlRequired": "Ange adressen som BookOrbit ska använda för att nå klienten.",
-          "mappingRequired": "Lägg till minst en sökvägskoppling så att BookOrbit vet vilken mapp det får importera från.",
+          "urlRequired": "Ange adressen som Enve Library ska använda för att nå klienten.",
+          "mappingRequired": "Lägg till minst en sökvägskoppling så att Enve Library vet vilken mapp det får importera från.",
           "apiKeyRequired": "Ange API-nyckeln från Config > General i SABnzbd.",
           "torboxApiKeyRequired": "Ange API-nyckeln från dina kontoinställningar i TorBox.",
           "removeCompletedUnsupported": "Endast Usenet-klienter kan ta bort slutförda hämtningar. Torrentklienter behåller dem för seedning."
@@ -4657,14 +4657,14 @@
           "loading": "Läser in indexerare…",
           "empty": {
             "title": "Inga källor ännu",
-            "body": "BookOrbit levereras utan inbyggda källor. För att en förfrågan ska ge sökträffar behöver du lägga till en källa. Välj det alternativ som passar dina indexeringstjänster.",
-            "bodyOneWay": "BookOrbit levereras utan inbyggda källor. För att en förfrågan ska ge sökträffar behöver du lägga till en källa.",
+            "body": "Enve Library levereras utan inbyggda källor. För att en förfrågan ska ge sökträffar behöver du lägga till en källa. Välj det alternativ som passar dina indexeringstjänster.",
+            "bodyOneWay": "Enve Library levereras utan inbyggda källor. För att en förfrågan ska ge sökträffar behöver du lägga till en källa.",
             "responsibility": "Du ansvarar för vad de källor du lägger till indexerar.",
             "prowlarrTitle": "Anslut Prowlarr",
             "prowlarrBody": "Hantera flera indexerare för torrent och Usenet via en enda anslutning.",
             "recommended": "Rekommenderad",
             "pluginTitle": "Installera ett tillägg",
-            "pluginBody": "En fil som beskriver hur BookOrbit ska söka på en viss webbplats. Lägg till filen och fyll sedan i inställningarna.",
+            "pluginBody": "En fil som beskriver hur Enve Library ska söka på en viss webbplats. Lägg till filen och fyll sedan i inställningarna.",
             "torznabTitle": "Lägg till en Torznab-indexerare",
             "torznabBody": "Ange ett flöde från din befintliga Prowlarr-, Jackett- eller NZBHydra-instans. Lägg till ett flöde åt gången.",
             "builtInTitle": "Lägg till en indexerare",
@@ -4689,7 +4689,7 @@
           "pluginFailed": "Det gick inte att läsa in tillägget i ”{directory}”: {reason}",
           "sources": {
             "title": "Källor",
-            "hint": "Alla källor som BookOrbit kan söka i, grupperade efter anslutning.",
+            "hint": "Alla källor som Enve Library kan söka i, grupperade efter anslutning.",
             "add": "Lägg till källa",
             "prowlarr": "Anslut Prowlarr",
             "prowlarrHint": "Hantera flera indexerare för torrent och Usenet tillsammans.",
@@ -4805,12 +4805,12 @@
             "credentialRequired": "Indexeraren behöver inloggningsuppgifter innan den kan användas",
             "invalidSettings": "En eller flera källinställningar är ogiltiga. Kontrollera de tillgängliga alternativen.",
             "nameRequired": "Ge indexeraren ett namn.",
-            "urlRequired": "Ange adressen där BookOrbit ska söka."
+            "urlRequired": "Ange adressen där Enve Library ska söka."
           },
           "editName": "Redigera {name}",
           "editorDescription": "Inställningar för den här indexeraren.",
           "chooseType": "Välj typ av indexerare",
-          "chooseTypeHint": "Välj var BookOrbit ska söka. Formuläret visar sedan bara det som behövs för den valda källan.",
+          "chooseTypeHint": "Välj var Enve Library ska söka. Formuläret visar sedan bara det som behövs för den valda källan.",
           "builtIn": "Inbyggd",
           "plugin": "Tillägg",
           "typeDescriptions": {
@@ -4819,7 +4819,7 @@
           },
           "plugins": {
             "title": "Tillägg",
-            "hint": "En webbplats som BookOrbit kan söka på via en enda tilläggsfil.",
+            "hint": "En webbplats som Enve Library kan söka på via en enda tilläggsfil.",
             "directoryLink": "Bläddra bland öppna bibliotekstillägg",
             "none": "Inget tillägg är installerat. Installera ett om du vill söka på en webbplats som de inbyggda protokollen inte täcker.",
             "install": "Installera tillägg",
@@ -4831,7 +4831,7 @@
             "removeFailed": "Det gick inte att ta bort tillägget.",
             "confirmRemove": "Vill du ta bort tillägget {label}?",
             "replaces": "Ersätter det installerade tillägget {type}.",
-            "restartRequired": "Starta om BookOrbit för att tillämpa ändringen av tillägget.",
+            "restartRequired": "Starta om Enve Library för att tillämpa ändringen av tillägget.",
             "confirmInstall": "Installera tillägg",
             "configure": "Konfigurera",
             "notSetUp": "Inte konfigurerat ännu",
@@ -4878,11 +4878,11 @@
             "credential": "Inloggningsuppgift",
             "credentialRequired": "Krävs",
             "credentialNone": "Ingen",
-            "trustWarning": "Ett tillägg körs inuti BookOrbit med åtkomst till databasen, biblioteksfilerna och krypteringsnyckeln. Läs igenom tillägget före installation och installera bara från källor du litar på.",
+            "trustWarning": "Ett tillägg körs inuti Enve Library med åtkomst till databasen, biblioteksfilerna och krypteringsnyckeln. Läs igenom tillägget före installation och installera bara från källor du litar på.",
             "sectionTitle": "Tillägg",
             "removeUnusedWarning": "Tillägget tas bort permanent från servern."
           },
-          "posture": "BookOrbit tillhandahåller eller rekommenderar inga indexeringskällor. Du har själv valt källorna här och ansvarar för vad du söker efter och hämtar via dem."
+          "posture": "Enve Library tillhandahåller eller rekommenderar inga indexeringskällor. Du har själv valt källorna här och ansvarar för vad du söker efter och hämtar via dem."
         },
         "managers": {
           "add": "Lägg till Prowlarr",
@@ -4903,7 +4903,7 @@
           "toggleSource": "Sök med {name}",
           "changeColor": "Ändra färg för {name}",
           "sourceColor": "Källfärg",
-          "sourceColorHint": "Markerar utgåvor från {name} i hela BookOrbit.",
+          "sourceColorHint": "Markerar utgåvor från {name} i hela Enve Library.",
           "noSources": "Inga kompatibla indexeringstjänster för torrent eller Usenet hittades. Lägg till en i Prowlarr och synkronisera sedan.",
           "unknown": "Okänd",
           "editorDescription": "Inställningar för anslutning och synkronisering av Prowlarr-källor.",
@@ -4919,9 +4919,9 @@
             "syncNew": "Aktivera nyupptäckta källor",
             "syncNewHint": "Nya indexeringstjänster i Prowlarr blir sökbara direkt. Källor som du stänger av här förblir avstängda efter framtida synkroniseringar.",
             "autoExpand": "Försök igen utan kategorifilter",
-            "autoExpandHint": "Om en indexeringstjänst svarar utan fel men ger noll träffar, försök en gång till utan BookOrbits filter för bokkategorier.",
+            "autoExpandHint": "Om en indexeringstjänst svarar utan fel men ger noll träffar, försök en gång till utan Enve Librarys filter för bokkategorier.",
             "inheritSeedLimits": "Använd delningsgränser från Prowlarr",
-            "inheritSeedLimitsHint": "Använd varje torrentkällas gränser för delningskvot och seedningstid vid framtida hämtningar när BookOrbit saknar egna gränser.",
+            "inheritSeedLimitsHint": "Använd varje torrentkällas gränser för delningskvot och seedningstid vid framtida hämtningar när Enve Library saknar egna gränser.",
             "perIndexerTimeout": "Tidsgräns för indexerare (sekunder)",
             "perIndexerTimeoutHint": "Hur lång tid en synkroniserad källa får ta på sig. Långsamma indexeringstjänster som använder FlareSolverr kan behöva längre tid.",
             "overallBudget": "Tidsbudget för Prowlarr (sekunder)",
@@ -4969,17 +4969,17 @@
           "minScoreHint": "En utgåva med lägre poäng hämtas aldrig automatiskt. Maxpoängen är 100. Hur väl titel och författare stämmer väger tyngst. Även format, filstorlek, antal seedare och källans prioritet vägs in. Om ingen utgåva når gränsen visas orsaken och förfrågan väntar tills någon väljer en utgåva manuellt.",
           "minScoreHintV2": "En utgåva med lägre poäng hämtas aldrig automatiskt. Maxpoängen är 100. Hur väl titel och författare stämmer väger tyngst, följt av format och rimlig filstorlek. Antalet tillgängliga fildelare och freeleech vägs också in om källan ger sådana uppgifter. Om ingen utgåva når gränsen visas orsaken och förfrågan väntar tills någon väljer en utgåva manuellt.",
           "autoRetry": "Prova nästa utgåva om nedladdningen misslyckas",
-          "autoRetryHint": "Om en automatisk hämtning misslyckas prövas nästa utgåva i rangordningen. Det gäller både när en källa nekar åtkomst och när en hämtning avbryts på vägen. Bara utgåvor som BookOrbit själv har valt omfattas. Om någon har valt utgåvan manuellt står hämtningen kvar som misslyckad tills den personen agerar.",
+          "autoRetryHint": "Om en automatisk hämtning misslyckas prövas nästa utgåva i rangordningen. Det gäller både när en källa nekar åtkomst och när en hämtning avbryts på vägen. Bara utgåvor som Enve Library själv har valt omfattas. Om någon har valt utgåvan manuellt står hämtningen kvar som misslyckad tills den personen agerar.",
           "maxAttempts": "Försök per förfrågan",
-          "maxAttemptsHint": "Varje utgåva som BookOrbit skickar till en nedladdningsklient för den här förfrågan räknas in. Det gäller det första automatiska försöket, nya försök när en källa nekat en hämtning och nya försök efter avbrutna hämtningar. Ange 1 om bara det första försöket ska göras.",
+          "maxAttemptsHint": "Varje utgåva som Enve Library skickar till en nedladdningsklient för den här förfrågan räknas in. Det gäller det första automatiska försöket, nya försök när en källa nekat en hämtning och nya försök efter avbrutna hämtningar. Ange 1 om bara det första försöket ska göras.",
           "autoSearch": "Fortsätt söka efter förfrågningar utan träff",
           "autoSearchShort": "Om en godkänd förfrågan saknar träff görs sökningen om senare.",
-          "autoSearchHint": "När en förfrågan godkänns görs en sökning. Om ingen utgåva duger, eller om boken ännu inte har kommit ut, ligger förfrågan annars kvar som godkänd utan att någon ny sökning görs. Slå på detta om du vill att BookOrbit ska söka igen och till exempel hitta en utgåva som publiceras nästa månad. Funktionen är aktiv när automatisk hämtning är på, så att källorna slipper få sökningar vars resultat aldrig används.",
+          "autoSearchHint": "När en förfrågan godkänns görs en sökning. Om ingen utgåva duger, eller om boken ännu inte har kommit ut, ligger förfrågan annars kvar som godkänd utan att någon ny sökning görs. Slå på detta om du vill att Enve Library ska söka igen och till exempel hitta en utgåva som publiceras nästa månad. Funktionen är aktiv när automatisk hämtning är på, så att källorna slipper få sökningar vars resultat aldrig används.",
           "autoSearchEnabledToast": "En ny sökning kommer att göras för förfrågningarna",
           "autoSearchDisabledToast": "Sökning görs bara när förfrågningarna godkänns",
           "autoSearchInterval": "Sök igen efter",
           "autoSearchIntervalShort": "Tiden räknas från senaste sökningen. Intervallet ökar ju äldre förfrågan blir.",
-          "autoSearchIntervalHint": "Hur länge BookOrbit väntar innan en sökning som inte gav någon träff upprepas. För varje vecka som förfrågan väntat fördubblas intervallet, upp till åtta gånger det angivna värdet. På så sätt belastas inte alla källor med dagliga sökningar efter gamla förfrågningar.",
+          "autoSearchIntervalHint": "Hur länge Enve Library väntar innan en sökning som inte gav någon träff upprepas. För varje vecka som förfrågan väntat fördubblas intervallet, upp till åtta gånger det angivna värdet. På så sätt belastas inte alla källor med dagliga sökningar efter gamla förfrågningar.",
           "autoSearchIntervalUnit": "timmar",
           "autoSearchMaxAge": "Sluta söka efter",
           "autoSearchMaxAgeShort": "Tiden räknas från när förfrågan gjordes.",
@@ -5068,15 +5068,15 @@
         "external": "Externa",
         "editorDescription": "Inställningar för nedladdningsklienten.",
         "chooseClientType": "Välj klienttyp",
-        "chooseClientTypeHint": "Välj vilket program BookOrbit ska skicka nedladdningarna till.",
+        "chooseClientTypeHint": "Välj vilket program Enve Library ska skicka nedladdningarna till.",
         "clientTypeDescriptions": {
           "qbittorrent": "Din egen qBittorrent. Kräver en adress och ett konto.",
           "transmission": "Din egen Transmission-instans. Transmission saknar kategorier, så kategorin blir en undermapp i nedladdningsmappen.",
           "deluge": "Din egen Deluge-instans. Logga in med webbgränssnittets lösenord. För att använda kategorier behöver tillägget Label vara aktiverat.",
           "rtorrent": "Din egen rTorrent-instans via XML-RPC. Kategorin blir en etikett. Inställningarna i rTorrent avgör var filerna hamnar.",
-          "nzbget": "Din egen NZBGet. BookOrbit skickar NZB-filer via dess JSON-RPC-API.",
-          "sabnzbd": "Din egen SABnzbd. BookOrbit skickar NZB-filer med hjälp av dess API-nyckel.",
-          "torbox": "Ditt eget molnkonto hos TorBox. BookOrbit skickar torrenter dit och hämtar sedan de färdiga filerna för import."
+          "nzbget": "Din egen NZBGet. Enve Library skickar NZB-filer via dess JSON-RPC-API.",
+          "sabnzbd": "Din egen SABnzbd. Enve Library skickar NZB-filer med hjälp av dess API-nyckel.",
+          "torbox": "Ditt eget molnkonto hos TorBox. Enve Library skickar torrenter dit och hämtar sedan de färdiga filerna för import."
         },
         "searchHealth": {
           "failingOnce": "Senaste sökningen misslyckades",
@@ -5118,7 +5118,7 @@
         "readerAudio": "Uppspelningshastighet, hoppintervall och insomningstimer.",
         "readerFonts": "Typsnitt som kan väljas under läsning.",
         "readerGeneral": "Gemensamma standardvärden för alla läslägen.",
-        "notifications": "Vad BookOrbit meddelar dig om och var meddelandena visas.",
+        "notifications": "Vad Enve Library meddelar dig om och var meddelandena visas.",
         "privacy": "Lässtatistik, delade länkar och vem som kan se din aktivitet.",
         "restrictions": "Åldersgränser och dolt innehåll för kontot.",
         "libraries": "Sökvägar för skanning, bevakade mappar och importregler.",
@@ -5141,7 +5141,7 @@
         "readerTts": "Standardinställningar för uppläsning, röst och hastighet.",
         "adminTts": "Talsyntesmotorer som är tillgängliga för alla läsare på servern.",
         "adminAi": "Leverantörer, modeller och kostnadsgränser för AI-funktioner.",
-        "apiKeys": "Nycklar som ger skript och andra appar åtkomst till BookOrbit i ditt namn.",
+        "apiKeys": "Nycklar som ger skript och andra appar åtkomst till Enve Library i ditt namn.",
         "adminApiKeys": "Tillåt API-nycklar på servern och begränsa deras giltighetstid."
       },
       "backToApp": "Tillbaka till biblioteket",
@@ -5153,14 +5153,14 @@
         "appearance-layout": "Storlek och avstånd mellan omslag i bibliotekets rutnät, vilket omslag som visas för en hopfälld serie och hur rutnätet med författare visas.",
         "appearance-behavior": "Välj vad som händer när du öppnar en bok i ett rutnät eller en lista, om en serie ska visas som ett enda kort och om bokförfrågningar ska visas för kontot.",
         "appearance-library-visibility": "Vilka bibliotek som visas i dina läshyllor, på sidan Serier och i din statistik.",
-        "appearance-language": "BookOrbits språk för menyer, etiketter och meddelanden samt regionala format för datum och tal.",
+        "appearance-language": "Enve Librarys språk för menyer, etiketter och meddelanden samt regionala format för datum och tal.",
         "reader-ebook": "Standardval för e-boksläsaren. Välj om nya böcker ska använda dina inställningar för bland annat sidflöde, spalter, tema, typsnitt, textstorlek och avstånd.",
         "reader-pdf": "Välj hur PDF-filer öppnas: sida för sida eller med löpande rullning, vilken sida som inleder ett uppslag och hur sidan förstoras som standard.",
         "reader-comics": "Välj hur serier ska läsas. Ställ in läsläge och läsriktning, enkelsidor eller uppslag, sidanpassning, visning av breda sidor och hur du går vidare till nästa bok i serien.",
         "reader-audio": "Starthastighet och ljudstyrka för nya ljudböcker och hur långt uppspelningen flyttas med knapparna för att hoppa bakåt eller framåt.",
         "reader-fonts": "Ladda upp egna typsnitt till läsaren och välj vilka av serveradministratörens delade typsnitt som ska visas.",
         "reader-general": "Var dina läsinställningar sparas och vilka standardval som gäller för alla läslägen.",
-        "tts": "Din förvalda röst och hastighet när BookOrbit läser upp en bok.",
+        "tts": "Din förvalda röst och hastighet när Enve Library läser upp en bok.",
         "notifications": "Välj vilka händelser du vill få notiser om, till exempel slutförda genomsökningar, hämtade metadata, namnändringar, importer och resultat från bokinkorgen.",
         "privacy": "Välj hur mycket av din läsaktivitet administratörer får se, förhandsgranska din delade profil och se vem som har tittat på den.",
         "restrictions": "Kontots innehållsbegränsningar, till exempel åldersgränser och dolt innehåll, och vad de utesluter från dina bibliotek.",
@@ -5174,7 +5174,7 @@
         "metadata-search-cache": "Spara svar från källorna så att upprepade sökningar går snabbt och fungerar även när en källa ligger nere. Välj hur länge och hur mycket som ska sparas.",
         "metadata-genre-blocklist": "Genrerna i listan rensas bort från källornas svar innan metadata skrivs. Då slipper du till exempel få Ljudbok som genre.",
         "metadata-reminders": "Välj vilka saknade fält som ska visas i bokpåminnelserna. Detta påverkar bara påminnelserna. Metadatapoängen beräknas som tidigare.",
-        "file-naming": "Mönster för de mapp- och filnamn som BookOrbit använder när böcker byter namn på disken. Du kan förhandsgranska resultatet och se vad som händer om ett värde saknas.",
+        "file-naming": "Mönster för de mapp- och filnamn som Enve Library använder när böcker byter namn på disken. Du kan förhandsgranska resultatet och se vad som händer om ett värde saknas.",
         "maintenance": "Serverunderhåll: storleksgräns för uppladdningar, tidigare importer, nya rekommendationer, retroaktiva utmärkelser och sökning efter uppdateringar.",
         "kobo": "Anslut Kobo-läsare, välj hur böcker, bokhyllor och läsförlopp ska synkroniseras och följ de senaste synkroniseringarna för varje enhet.",
         "koreader": "Synkronisera läsförlopp, läsaktivitet och markeringar med KOReader. Här hittar du synkroniseringsadressen och tillägget och kan hantera anslutna enheter.",
@@ -5186,8 +5186,8 @@
         "users": "Skapa och hantera konton, roller, behörigheter och biblioteksåtkomst. Se vilka konton som behöver åtgärdas.",
         "account-activity": "Se när varje konto senast var aktivt och hur användaren loggar in. Här kan du även se lässtatistik och läspass per användare.",
         "magic-links": "Skapa länkar som kan delas för inloggning utan lösenord. Du kan återkalla länkarna när de inte längre behövs.",
-        "oidc": "Anslut en tjänst för enkel inloggning, till exempel Keycloak. Koppla dess identitetsuppgifter till fälten i BookOrbit och välj hur nya konton skapas.",
-        "requests": "Var BookOrbit söker efter efterfrågade böcker, vilka klienter som hämtar dem och vad som händer när hämtningen är klar.",
+        "oidc": "Anslut en tjänst för enkel inloggning, till exempel Keycloak. Koppla dess identitetsuppgifter till fälten i Enve Library och välj hur nya konton skapas.",
+        "requests": "Var Enve Library söker efter efterfrågade böcker, vilka klienter som hämtar dem och vad som händer när hämtningen är klar.",
         "admin-tts": "De talsyntesmotorer som läsarna kan använda för uppläsning, vilka röster varje motor erbjuder och i vilken ordning de visas.",
         "book-dock": "Bokinkorgens inlämningsmapp, automatisk hämtning av metadata för nya filer och den poänggräns där filer importeras automatiskt.",
         "server-fonts": "Ladda upp typsnitt en gång för alla läsare på servern. Varje läsare kan välja att dölja enskilda typsnitt.",
@@ -6120,7 +6120,7 @@
     },
     "sources": {
       "web": "Webb",
-      "bookorbit": "BookOrbit",
+      "bookorbit": "Enve Library",
       "koreader": "KOReader",
       "kobo": "Kobo"
     },
@@ -6167,7 +6167,7 @@
     },
     "create": {
       "title": "Skapa API-nyckel",
-      "description": "Med en nyckel kan ett skript eller en annan app använda BookOrbit i ditt namn. Du väljer här vilka behörigheter nyckeln får.",
+      "description": "Med en nyckel kan ett skript eller en annan app använda Enve Library i ditt namn. Du väljer här vilka behörigheter nyckeln får.",
       "issueTitle": "Utfärda API-nyckel",
       "issueDescription": "Nyckeln tillhör den här personen och används i personens namn med de behörigheter du väljer här.",
       "name": "Namn",
@@ -6895,7 +6895,7 @@
     },
     "reconnect": {
       "heading": "Väntar på servern",
-      "description": "BookOrbit får just nu inte kontakt med servern. Sidan fortsätter automatiskt så snart servern svarar.",
+      "description": "Enve Library får just nu inte kontakt med servern. Sidan fortsätter automatiskt så snart servern svarar.",
       "retry": "Försök igen nu",
       "retrying": "Försöker igen…"
     }
@@ -8581,7 +8581,7 @@
               "keepHint": "Den nya EPUB-filen med uppläsning läggs till som en extra fil.",
               "replaceHint": "Den gamla filen ersätts först när den nya har godkänts i kontrollerna. Läspositionerna följer med.",
               "replaceNotPermitted": "För att ersätta en fil med synkroniserad uppläsning krävs behörighet att radera böcker. Den nya filen läggs därför till som en extra fil.",
-              "generated": "Skapad av BookOrbit",
+              "generated": "Skapad av Enve Library",
               "imported": "Importerad"
             },
             "audio": "Ljudbok",
@@ -9032,7 +9032,7 @@
           "tracks": "Ett kapitel per ljudfil, ej sparat",
           "provider": "Från hämtade metadata",
           "migration": "Importerade från Audiobookshelf",
-          "manual": "Redigerade i BookOrbit",
+          "manual": "Redigerade i Enve Library",
           "manualBy": "Redigerade av {name} {when}",
           "readAlong": "Från EPUB-filens synkroniserade uppläsning, skrivskyddade",
           "none": "Inga kapitel ännu"
@@ -9096,7 +9096,7 @@
         "revert": {
           "action": "Återgå till kapitlen i filerna",
           "title": "Återgå till kapitlen i filerna?",
-          "description": "BookOrbit läser in kapitlen från ljudfilerna igen. Kapitlen kan därefter ändras vid nya genomsökningar. Osparade ändringar går förlorade. Den nuvarande listan finns kvar i historiken.",
+          "description": "Enve Library läser in kapitlen från ljudfilerna igen. Kapitlen kan därefter ändras vid nya genomsökningar. Osparade ändringar går förlorade. Den nuvarande listan finns kvar i historiken.",
           "confirm": "Återställ",
           "done": "Kapitlen har återställts från ljudfilerna"
         },
@@ -9645,13 +9645,13 @@
         },
         "emptyStage": {
           "title": "Inget har registrerats för den här boken ännu",
-          "description": "Läsloggen består av läspass. BookOrbit registrerar ett pass varje gång du läser i webbläsaren och hämtar övriga pass från de enheter du synkroniserar.",
+          "description": "Läsloggen består av läspass. Enve Library registrerar ett pass varje gång du läser i webbläsaren och hämtar övriga pass från de enheter du synkroniserar.",
           "readerTitle": "Läs här",
-          "readerBody": "Varje minut i BookOrbits läsvy registreras automatiskt.",
+          "readerBody": "Varje minut i Enve Librarys läsvy registreras automatiskt.",
           "koreaderTitle": "Synkronisera KOReader",
           "koreaderBody": "Tillägget skickar tillbaka varje läspass och sidan du kom till.",
           "koboTitle": "Synkronisera en Kobo",
-          "koboBody": "Anslut enheten så hämtar BookOrbit lästiden från enhetens egen räknare.",
+          "koboBody": "Anslut enheten så hämtar Enve Library lästiden från enhetens egen räknare.",
           "addSession": "Lägg till ett läspass manuellt",
           "recordPast": "Registrera en tidigare läsning"
         },
@@ -9838,8 +9838,8 @@
       "storyGuide": {
         "title": "Berättelseguide",
         "menu": "Åtgärder för berättelseguiden",
-        "cardBody": "Skapar berättelseguiden som Constellations använder i BookOrbit-apparna.",
-        "cardSummary": "Används av Constellations i BookOrbit-apparna.",
+        "cardBody": "Skapar berättelseguiden som Constellations använder i Enve Library-apparna.",
+        "cardSummary": "Används av Constellations i Enve Library-apparna.",
         "build": "Bygge",
         "update": "Uppdatera",
         "estimate": "{count, plural, one {Cirka # minut} other {Cirka # minuter}}",
@@ -9855,7 +9855,7 @@
         "updateAvailable": "En förbättrad berättelseguide är tillgänglig",
         "builtOn": "Skapad {date}",
         "builtWith": "Skapad {date} med {models}",
-        "readyInApps": "Klar i BookOrbit-apparna",
+        "readyInApps": "Klar i Enve Library-apparna",
         "builtWholeBook": "Skapad {date} · hela boken",
         "builtPartOfBook": "Skapad {date} · {percent} av boken",
         "models": "Modeller",
@@ -10301,7 +10301,7 @@
         "BOTH_HAVE_AUDIO": "Flera av böckerna har en ljudbok. Om två ljudböckers filer läggs i samma mapp spelas de upp som en enda lång inspelning.",
         "NO_DESTINATION_FOLDER": "Ingen av böckerna har en egen mapp där de sammanslagna filerna kan samlas.",
         "LEGACY_VIRTUAL_FOLDER": "En bok använder en äldre mappstruktur. Skanna om biblioteket först.",
-        "FOLDER_NOT_WRITABLE": "BookOrbit kan inte skriva till en av de berörda mapparna.",
+        "FOLDER_NOT_WRITABLE": "Enve Library kan inte skriva till en av de berörda mapparna.",
         "LIBRARY_BUSY": "Biblioteket håller på med en genomsökning, flytt, namnändring eller en annan sammanslagning. Försök igen när arbetet är klart.",
         "BOOK_BUSY": "En bok bearbetas redan, till exempel för uppläsning, kapitel eller metadatahämtning. Försök igen när arbetet är klart.",
         "PATH_CONFLICT": "En fil skulle hamna på en sökväg som redan används av en annan bok.",
@@ -10338,8 +10338,8 @@
           "detailed": "{count, plural, one {# annan läsare har läsdata för de här böckerna. Även dessa data flyttas till boken som behålls.} other {# andra läsare har läsdata för de här böckerna. Även dessa data flyttas till boken som behålls.}}"
         },
         "LEFTOVER_FILES": {
-          "message": "Filer som BookOrbit inte håller reda på blir kvar i de gamla mapparna.",
-          "detailed": "{count, plural, one {# fil som BookOrbit inte hanterar blir kvar i en gammal mapp.} other {# filer som BookOrbit inte hanterar blir kvar i de gamla mapparna.}}"
+          "message": "Filer som Enve Library inte håller reda på blir kvar i de gamla mapparna.",
+          "detailed": "{count, plural, one {# fil som Enve Library inte hanterar blir kvar i en gammal mapp.} other {# filer som Enve Library inte hanterar blir kvar i de gamla mapparna.}}"
         },
         "DESTINATION_MOVES_TARGET": {
           "message": "Även filerna för boken som behålls flyttas, eftersom alla filer samlas i en annan boks mapp."
@@ -10461,7 +10461,7 @@
         },
         "leftBehind": {
           "heading": "Lämnas kvar i {library}",
-          "untracked": "Filerna ligger kvar i den gamla mappen. BookOrbit slutar bevaka dem."
+          "untracked": "Filerna ligger kvar i den gamla mappen. Enve Library slutar bevaka dem."
         },
         "access": {
           "acknowledge": "{count, plural, one {Jag förstår att # läsare förlorar åtkomsten till boken och dess läsdata tills läsaren får åtkomst till {library}} other {Jag förstår att # läsare förlorar åtkomsten till boken och dess läsdata tills de får åtkomst till {library}}}",
@@ -10794,7 +10794,7 @@
         "noExtension": "Filen saknar filändelse, så formatet är okänt",
         "tooLarge": "Överskrider uppladdningsgränsen på {limit}",
         "tooLargeServer": "Överskrider serverns uppladdningsgräns",
-        "tooLargeProxy": "Filen stoppades på grund av sin storlek innan den nådde BookOrbit, troligen av en omvänd proxy",
+        "tooLargeProxy": "Filen stoppades på grund av sin storlek innan den nådde Enve Library, troligen av en omvänd proxy",
         "storageFull": "Serverns lagringsutrymme är slut",
         "network": "Det gick inte att nå servern",
         "status": "Uppladdningen misslyckades (HTTP {status})",
@@ -11158,22 +11158,22 @@
         "notProvided": "Saknas hos källan",
         "searchScope": "Sök på titel och författare eller välj ett nummer i listan med {count, plural, one {# ISBN} other {# ISBN}}.",
         "searchScopeLimited": "Välj ett ISBN att söka efter.",
-        "titleAuthorOnly": "ISBN saknas. BookOrbit gör en sökning på titel och författare.",
+        "titleAuthorOnly": "ISBN saknas. Enve Library gör en sökning på titel och författare.",
         "chooseSearch": "Välj en utgåva att söka efter",
         "searchByEdition": "Hitta en nedladdning för en utgåva",
         "findRelease": "Hitta nedladdning",
         "primaryIsbn": "ISBN {isbn}",
         "primaryTitleAuthor": "Titel och författare",
         "recommended": "Rekommenderad",
-        "recommendationHelpLabel": "Så väljer BookOrbit rekommenderat ISBN",
+        "recommendationHelpLabel": "Så väljer Enve Library rekommenderat ISBN",
         "recommendationTitle": "Så väljs den rekommenderade sökningen",
         "recommendationLanguage": "Prioritera det önskade språket, sedan okänt språk och sist ett känt annat språk.",
         "recommendationAgreement": "Prioritera ett ISBN som har bekräftats av fler oberoende metadatakällor.",
-        "recommendationProvider": "Använd BookOrbits fasta prioritetsordning för metadatakällor.",
+        "recommendationProvider": "Använd Enve Librarys fasta prioritetsordning för metadatakällor.",
         "recommendationRelevance": "Använd utgåvans plats bland källans träffar.",
         "recommendationYear": "Prioritera det utgivningsår som ligger närmast verkets tidigaste kända utgivningsår.",
         "recommendationStable": "Använd själva ISBN-numret för att avgöra om allt annat är lika.",
-        "recommendationFallback": "Om giltigt ISBN saknas söker BookOrbit en gång på titel och författare. Om du väljer en utgåva i menyn har ditt val alltid företräde.",
+        "recommendationFallback": "Om giltigt ISBN saknas söker Enve Library en gång på titel och författare. Om du väljer en utgåva i menyn har ditt val alltid företräde.",
         "withoutIsbn": "Sök efter titel och författare",
         "action": "Åtgärd"
       },
@@ -11440,7 +11440,7 @@
         "fileTooLarge": "Filen är större än {limit} och är därför ingen .torrent-fil",
         "fileUnreadable": "Det gick inte att läsa filen"
       },
-      "noClientList": "BookOrbit använder den aktiverade nedladdningsklient som har högst prioritet."
+      "noClientList": "Enve Library använder den aktiverade nedladdningsklient som har högst prioritet."
     },
     "attempts": {
       "title": "Tidigare försök",
@@ -11604,7 +11604,7 @@
       "manifest": {
         "ready": "{count, plural, one {Utgåvan innehåller # fil. Bokfilen har ett format som kan importeras.} other {Utgåvan innehåller # filer. Bokfilen med ett format som stöds kan importeras.}}",
         "noSupported": "Utgåvan innehåller ingen bokfil i ett format som stöds direkt och kan därför inte skickas.",
-        "contentsUnknown": "Utgåvan är packad i ett arkiv (RAR, ZIP eller 7z). BookOrbit packar upp det efter hämtningen. Först då går det att se vad det innehåller.",
+        "contentsUnknown": "Utgåvan är packad i ett arkiv (RAR, ZIP eller 7z). Enve Library packar upp det efter hämtningen. Först då går det att se vad det innehåller.",
         "multipleBooks": "Utgåvan innehåller {count} olika böcker. När hämtningen är klar får du välja vilken som ska importeras.",
         "multiPartBook": "{count, plural, one {Utgåvan innehåller en bok i # fil.} other {Utgåvan innehåller en bok i # filer som importeras tillsammans.}}",
         "metadataUnavailable": "Det här är en magnetlänk. Fillistan blir tillgänglig först när en torrentklient har hämtat metadata från andra fildelare.",
@@ -11761,7 +11761,7 @@
     },
     "seed": {
       "title": "Nedladdningsklient",
-      "automated": "BookOrbit valde den här utgåvan automatiskt.",
+      "automated": "Enve Library valde den här utgåvan automatiskt.",
       "loading": "Hämtar uppgifter från nedladdningsklienten…",
       "loadFailed": "Det gick inte att nå nedladdningsklienten för den här förfrågan.",
       "notInClient": "Torrenten finns inte längre i nedladdningsklienten.",
@@ -11776,7 +11776,7 @@
       "ofGoal": "{value} av {goal}",
       "deleteFiles": "Ta även bort de nedladdade filerna",
       "remove": "Ta bort från klienten",
-      "removeHint": "BookOrbit stoppar aldrig seedningen på egen hand. Den importerade boken finns kvar i biblioteket oavsett vad du väljer.",
+      "removeHint": "Enve Library stoppar aldrig seedningen på egen hand. Den importerade boken finns kvar i biblioteket oavsett vad du väljer.",
       "confirm": {
         "title": "Vill du ta bort torrenten?",
         "description": "Torrenten slutar delas. De nedladdade filerna ligger kvar på disken.",
@@ -11916,7 +11916,7 @@
       "BELOW_SCORE_FLOOR": "Ingen utgåva fick minst {floor} poäng. Någon behöver därför välja en utgåva manuellt",
       "ALL_BLOCKED": "Alla utgåvor med tillräckligt hög poäng har redan misslyckats, så någon behöver välja en utgåva manuellt",
       "ABANDONED": "Ingen utgåva valdes och nedladdningen startades därför inte",
-      "DOWNLOAD_UNREADABLE": "Nedladdningen slutfördes, men BookOrbit kunde inte läsa den på {path}"
+      "DOWNLOAD_UNREADABLE": "Nedladdningen slutfördes, men Enve Library kunde inte läsa den på {path}"
     },
     "submitError": {
       "SUBMIT_TITLE_REQUIRED": "Ange bokens titel innan du skickar förfrågan",
@@ -12254,9 +12254,9 @@
       },
       "transferredIn": "{done} av {total} i {client}",
       "unreadableTitle": "Det gick inte att lägga till nedladdningen i biblioteket",
-      "unreadableSeeding": "{client} har hämtat klart och seedar fortfarande, men BookOrbit kunde inte läsa filerna på den här sökvägen:",
-      "unreadableClient": "{client} har hämtat klart, men BookOrbit kunde inte läsa filerna på den här sökvägen:",
-      "unreadable": "Hämtningen är klar, men BookOrbit kunde inte läsa filerna på den här sökvägen:",
+      "unreadableSeeding": "{client} har hämtat klart och seedar fortfarande, men Enve Library kunde inte läsa filerna på den här sökvägen:",
+      "unreadableClient": "{client} har hämtat klart, men Enve Library kunde inte läsa filerna på den här sökvägen:",
+      "unreadable": "Hämtningen är klar, men Enve Library kunde inte läsa filerna på den här sökvägen:",
       "filesAt": "Gräns för automatisk import: {threshold}",
       "copyPath": "Kopiera sökvägen",
       "pathCopied": "Sökvägen har kopierats",
@@ -12488,9 +12488,9 @@
       "changePassword": "Ändra lösenord",
       "signOut": "Logga ut",
       "githubStar": {
-        "title": "Gillar du BookOrbit?",
-        "body": "Om BookOrbit hjälper till med ditt bibliotek, tänk på att ha huvudrollen i projektet på GitHub. Det hjälper fler att upptäcka appen och stödjer pågående utveckling.",
-        "cta": "Ge BookOrbit en stjärna på GitHub"
+        "title": "Gillar du Enve Library?",
+        "body": "Om Enve Library hjälper till med ditt bibliotek, tänk på att ha huvudrollen i projektet på GitHub. Det hjälper fler att upptäcka appen och stödjer pågående utveckling.",
+        "cta": "Ge Enve Library en stjärna på GitHub"
       },
       "surfaceOpacity": "Ytans genomskinlighet",
       "surfaceOpacityValue": "{value}%",
@@ -12525,8 +12525,8 @@
         "background": "Körs också: {types}"
       },
       "iconBadgeOverflow": "{count}+",
-      "support": "Stöd BookOrbit",
-      "supportAria": "Stöd BookOrbit på Ko-fi",
+      "support": "Stöd Enve Library",
+      "supportAria": "Stöd Enve Library på Ko-fi",
       "appLinks": {
         "ios": "Hämta iOS-appen",
         "android": "Android-appen kommer snart"
@@ -12812,10 +12812,10 @@
       "collectionsEmptyHint": "Samlingar gruppböcker du plockar för hand."
     },
     "legalNotices": {
-      "about": "Om BookOrbit",
+      "about": "Om Enve Library",
       "trigger": "Juridisk information",
-      "title": "Om BookOrbit",
-      "description": "Upphovspersoner, licens och källkod för BookOrbit.",
+      "title": "Om Enve Library",
+      "description": "Upphovspersoner, licens och källkod för Enve Library.",
       "poweredBy": "Drivs av BookOrbit",
       "originalDevelopment": "Programvaran innehåller material som ursprungligen utvecklades som BookOrbit.",
       "copyright": "Copyright (C) 2025–2026 neon.",
@@ -12894,7 +12894,7 @@
     },
     "libraryLoad": {
       "errorTitle": "Det gick inte att läsa in dina bibliotek",
-      "errorDescription": "BookOrbit kunde inte hämta dina bibliotek. Dina biblioteksdata finns kvar."
+      "errorDescription": "Enve Library kunde inte hämta dina bibliotek. Dina biblioteksdata finns kvar."
     },
     "scroller": {
       "failedToLoad": "Det gick inte att ladda.",
@@ -13310,7 +13310,7 @@
       "serversEmptyTitle": "Ingen e-postserver ännu",
       "serversEmptyBody": "Böcker skickas via ett SMTP-konto. Gmail, Outlook, iCloud och Fastmail kan anslutas med ett klick. Även andra e-postservrar fungerar.",
       "needServerTitle": "Lägg till en e-postserver innan du skickar",
-      "needServerBody": "BookOrbit skickar böcker via ditt eget SMTP-konto, till exempel Gmail med ett applösenord.",
+      "needServerBody": "Enve Library skickar böcker via ditt eget SMTP-konto, till exempel Gmail med ett applösenord.",
       "needServerAsk": "Be en administratör att dela en e-postserver med dig.",
       "goToServers": "Gå till E-postservrar",
       "noEncryption": "Ingen kryptering"
@@ -13340,7 +13340,7 @@
       "unreachable": "{server} svarade inte.",
       "unconfirmed": "Anslutningen bröts efter att meddelandet hade lämnats över. Det kan ha kommit fram.",
       "unconfirmedFix": "Kontrollera inkorgen innan du skickar igen så att mottagaren inte får dubbla exemplar.",
-      "interrupted": "BookOrbit startades om medan meddelandet skickades.",
+      "interrupted": "Enve Library startades om medan meddelandet skickades.",
       "interruptedFix": "Kontrollera inkorgen innan du skickar igen.",
       "preparation": "Det gick inte att förbereda filen för att skickas.",
       "other": "E-postservern avvisade meddelandet.",
@@ -13464,8 +13464,8 @@
         "approveNoServer": "Lägg först till en e-postserver för att se vilken adress som måste godkännas för Kindle.",
         "lastSent": "Senaste boken skickades {time}",
         "sendTest": "Skicka ett testmeddelande",
-        "testSubject": "Testmeddelande från BookOrbit",
-        "testBody": "Det här är ett test från BookOrbit. Om du kan läsa detta kommer även böcker som skickas till {name} fram hit.",
+        "testSubject": "Testmeddelande från Enve Library",
+        "testBody": "Det här är ett test från Enve Library. Om du kan läsa detta kommer även böcker som skickas till {name} fram hit.",
         "testSent": "Testmeddelande skickat till {name}",
         "testFailed": "Det gick inte att skicka testmeddelandet: {error}",
         "makeDefault": "Använd som mottagare vid snabbsändning",
@@ -13510,7 +13510,7 @@
         "share": "Dela med alla",
         "shareHint": "Andra kan skicka böcker via servern utan att se lösenordet.",
         "system": "Skicka länkar för lösenordsåterställning och inloggning",
-        "systemHint": "Den server som BookOrbit själv använder. Bara en superanvändare kan ändra detta.",
+        "systemHint": "Den server som Enve Library själv använder. Bara en superanvändare kan ändra detta.",
         "verifyTls": "Verifiera serverns certifikat",
         "verifyTlsHint": "Stäng bara av för en server i ditt eget nätverk som använder ett självsignerat certifikat.",
         "test": "Testa anslutning",
@@ -13569,7 +13569,7 @@
     }
   },
   "errors": {
-    "network": "Could not reach BookOrbit. Check your connection, then try again.",
+    "network": "Could not reach Enve Library. Check your connection, then try again.",
     "codes": {
       "CHAPTERS_STALE": "Någon annan har ändrat kapitlen. Ladda om för att se den nya versionen.",
       "CHAPTERS_EMPTY_TITLE": "Alla kapitel behöver en titel.",
@@ -13658,7 +13658,7 @@
       },
       "syncOnProgress": {
         "title": "Synkronisering vid förloppsuppdatering",
-        "description": "Tryck läsa framsteg och datum när BookOrbit eller KOReader framsteg förändras."
+        "description": "Tryck läsa framsteg och datum när Enve Library eller KOReader framsteg förändras."
       },
       "syncOnRating": {
         "title": "Synkronisera vid ändring av betyg",
@@ -13712,7 +13712,7 @@
     },
     "import": {
       "title": "Status för hämtning",
-      "description": "Förhandsgranska Hardcover matchningar innan du fyller i tomma BookOrbit status.",
+      "description": "Förhandsgranska Hardcover matchningar innan du fyller i tomma Enve Library status.",
       "clear": "Rensa",
       "preview": "Förhandsgranska",
       "importProgress": "Importering framsteg",
@@ -13839,7 +13839,7 @@
     "readOnly": {
       "title": "Skrivskyddat bibliotek",
       "reason": "Filerna i biblioteket är skrivskyddade.",
-      "hint": "Skydda filerna i biblioteket. Metadataändringar sparas i BookOrbit och när en bok tas bort raderas bara dess poster. Mapparna bevakas genom regelbundna kontroller.",
+      "hint": "Skydda filerna i biblioteket. Metadataändringar sparas i Enve Library och när en bok tas bort raderas bara dess poster. Mapparna bevakas genom regelbundna kontroller.",
       "option": "{name} (skrivskyddat)"
     },
     "creator": {
@@ -13975,7 +13975,7 @@
           "options": {
             "imported": {
               "title": "Vid import",
-              "hint": "Datumet då BookOrbit först importerade boken. Detta är standardvalet."
+              "hint": "Datumet då Enve Library först importerade boken. Detta är standardvalet."
             },
             "file_modified": {
               "title": "Filens ändringstid",
@@ -14099,7 +14099,7 @@
           "opfTitle": "Filen metadata.opf",
           "opfHint": "Sparas intill bokfilen av Calibre",
           "swap": "Byt ordning",
-          "hint": "BookOrbit använder den första som finns för boken och hoppar över den andra. För Calibre-bibliotek brukar metadata.opf passa bäst först."
+          "hint": "Enve Library använder den första som finns för boken och hoppar över den andra. För Calibre-bibliotek brukar metadata.opf passa bäst först."
         },
         "regex": {
           "title": "Konfigurera metadata från reguljära uttryck",
@@ -14375,7 +14375,7 @@
           "metadata": "Vilken fil som är huvudfil när en bok har flera filer och varifrån bokens uppgifter hämtas.",
           "reading": "När en bok går från oläst till påbörjad och sedan till utläst.",
           "schedule": "Håll biblioteket aktuellt utan att välja Skanna.",
-          "fileWrite": "Valfria ändringar som BookOrbit får göra i filerna på disken.",
+          "fileWrite": "Valfria ändringar som Enve Library får göra i filerna på disken.",
           "access": "Vilka andra som får se och arbeta med biblioteket."
         }
       },
@@ -14489,7 +14489,7 @@
         "noCompletion": "Inget mappnamn i {path} börjar så. Med {key} kan du prova sökvägen som du har skrivit den.",
         "pathMissing": "{path} finns inte på servern.",
         "pathMissingSuggest": "{path} finns inte på servern. Menade du {suggestion}?",
-        "pathBlocked": "BookOrbit öppnar aldrig {path} eftersom det är en systemmapp.",
+        "pathBlocked": "Enve Library öppnar aldrig {path} eftersom det är en systemmapp.",
         "findSummary": "{count, plural, one {# mapp matchar} other {# mappar matchar}} ”{query}”. Även mapparna runt {count, plural, one {den} other {dem}} visas.",
         "findEnter": "{key} går till den första träffen.",
         "findTruncated": "Visar de första {count} träffarna.",
@@ -14516,7 +14516,7 @@
           "empty": "Ange ett mappnamn.",
           "invalid": "Ange ett enda mappnamn utan snedstreck eller inledande punkt.",
           "exists": "{name} finns redan här.",
-          "denied": "BookOrbit kan inte skriva här.",
+          "denied": "Enve Library kan inte skriva här.",
           "failed": "Det gick inte att skapa mappen."
         }
       },
@@ -14529,13 +14529,13 @@
         "thisLibrary": "Det här biblioteket",
         "librariesInside": "{names} {count, plural, one {läser från en undermapp} other {läser från undermappar}}",
         "inside": "{count} i mappen",
-        "appData": "BookOrbit-data",
+        "appData": "Enve Library-data",
         "noAccess": "Åtkomst saknas",
         "loading": "Läser in mappar",
         "systemHidden": "{count, plural, one {# dold systemmapp} other {# dolda systemmappar}} i {path}",
         "moreFolders": "Bara de första {count} mapparna visas här. Sök på namn eller skriv en sökväg för att hitta de övriga.",
-        "unreadable": "BookOrbit kan inte läsa {path}.",
-        "placesFailed": "BookOrbit kunde inte läsa in serverns mappar.",
+        "unreadable": "Enve Library kan inte läsa {path}.",
+        "placesFailed": "Enve Library kunde inte läsa in serverns mappar.",
         "retry": "Försök igen"
       },
       "count": {
@@ -14601,8 +14601,8 @@
         }
       },
       "reason": {
-        "denied": "BookOrbit kan inte läsa mappen. Ge användaren som kör BookOrbit läsbehörighet och öppna sedan mappen igen.",
-        "appData": "Här sparar BookOrbit omslag, cache och tillägg. Välj den mapp som innehåller dina böcker.",
+        "denied": "Enve Library kan inte läsa mappen. Ge användaren som kör Enve Library läsbehörighet och öppna sedan mappen igen.",
+        "appData": "Här sparar Enve Library omslag, cache och tillägg. Välj den mapp som innehåller dina böcker.",
         "own": "{name} finns redan i det här biblioteket.",
         "ownCovered": "Biblioteket läser redan från {path}, där den här mappen ingår.",
         "included": "Ingår eftersom du valde {path}."
@@ -14882,7 +14882,7 @@
       },
       "cwa": {
         "snapshotTitle": "Ögonblickskopia från avstängd tjänst",
-        "stoppedWarning": "Stoppa Calibre-Web Automated innan du kopierar de båda databaserna. BookOrbit kan inte kontrollera att ögonblicksbilderna togs vid exakt samma tidpunkt.",
+        "stoppedWarning": "Stoppa Calibre-Web Automated innan du kopierar de båda databaserna. Enve Library kan inte kontrollera att ögonblicksbilderna togs vid exakt samma tidpunkt.",
         "importRootGuidance": "Båda ögonblickskopiorna måste vara läsbara filer på servern under den mapp som anges i MIGRATION_IMPORT_ROOT.",
         "logicalRootGuidance": "Sökvägar till böcker utgår från Calibre-bibliotekets logiska rot i app.db. Värddatorns mapp för databaskopiorna används inte för detta.",
         "compatibilityNote": "Databasschemat har testats mot Calibre-Web Automated v4.0.6. Databaserna innehåller ingen tillförlitlig uppgift om programversionen."
@@ -14914,7 +14914,7 @@
       "targetUser": "Mål användare",
       "doNotImport": "Importera inte den här användaren",
       "noSourceUsersLoaded": "Inga källanvändare lästa ännu.",
-      "noActiveTargetUsers": "Inga aktiva målanvändare hittade. Skapa eller återaktivera en BookOrbit-användare innan mappning.",
+      "noActiveTargetUsers": "Inga aktiva målanvändare hittade. Skapa eller återaktivera en Enve Library-användare innan mappning.",
       "pathPrefixMappings": "Sökväg Prefix Mappings",
       "addMapping": "Lägg till mappning",
       "pathMappingsExplanation": "Sökvägsmappningar översätter källfilens sökvägar till målsökvägar så att böcker kan matchas efter filens plats. Böcker matchas också av ISBN, filhash, och titel/författare oavsett sökvägsmappning.",
@@ -15903,7 +15903,7 @@
     },
     "share": {
       "title": "Dela bild",
-      "description": "En bild av din läsning som du kan publicera eller skicka. Du väljer själv när bilden lämnar BookOrbit genom att spara eller kopiera den.",
+      "description": "En bild av din läsning som du kan publicera eller skicka. Du väljer själv när bilden lämnar Enve Library genom att spara eller kopiera den.",
       "close": "Stäng",
       "loading": "Samlar dina bokomslag",
       "loadFailed": "Det gick inte att skapa bilden. Stäng och försök igen.",
@@ -16157,7 +16157,7 @@
       "copied": "Mallen har kopierats.",
       "copyFailed": "Det gick inte att använda urklipp. Markera malltexten och kopiera den eller hämta JSON-filen.",
       "importTitle": "Importera smart urval",
-      "importDescription": "Välj en JSON-fil för ett smart urval i BookOrbit eller klistra in den delade malltexten.",
+      "importDescription": "Välj en JSON-fil för ett smart urval i Enve Library eller klistra in den delade malltexten.",
       "chooseFile": "Välj JSON-fil",
       "pasteLabel": "Klistra in malltext",
       "review": "Granska mall",
@@ -16181,13 +16181,13 @@
       "privateCopy": "Skapar en privat kopia med Kobo-synkroniseringen avstängd. Lässtatus, läsförlopp och betyg hämtas från ditt konto.",
       "importCopy": "Importera kopia",
       "importing": "Importerar…",
-      "invalid": "Mallen är ogiltig eller använder regler som den här versionen av BookOrbit saknar stöd för.",
-      "unsupportedVersion": "Mallen för smarta urval har en formatversion som denna BookOrbit-version saknar stöd för.",
+      "invalid": "Mallen är ogiltig eller använder regler som den här versionen av Enve Library saknar stöd för.",
+      "unsupportedVersion": "Mallen för smarta urval har en formatversion som denna Enve Library-version saknar stöd för.",
       "tooLarge": "Mallar för smarta urval får vara högst 128 KiB.",
       "missingCustomField": "Ett anpassat metadatafält som används i urvalet saknas eller har arkiverats. Uppdatera reglerna eller sorteringen innan du delar urvalet.",
       "catalogFailed": "Det gick inte att läsa in alternativen för bibliotek, samlingar eller anpassade fält. Försök igen.",
       "readFailed": "Det gick inte att läsa filen. Välj en annan JSON-fil eller klistra in malltexten.",
-      "validationFailed": "BookOrbit kunde inte tillämpa de importerade reglerna eller sorteringen. Kontrollera mallen och försök igen.",
+      "validationFailed": "Enve Library kunde inte tillämpa de importerade reglerna eller sorteringen. Kontrollera mallen och försök igen.",
       "importFailed": "Det gick inte att importera det smarta urvalet. Försök igen."
     },
     "dialog": {
@@ -16620,7 +16620,7 @@
       },
       "confirmDialog": {
         "title": "{count, plural, one {Byta namn på # fil på disken?} other {Byta namn på # filer på disken?}}",
-        "body": "Detta flyttar riktiga filer i {library}. BookOrbit loggar varje flytt, men att ångra innebär att byta tillbaka namnen.",
+        "body": "Detta flyttar riktiga filer i {library}. Enve Library loggar varje flytt, men att ångra innebär att byta tillbaka namnen.",
         "willRename": "Kommer att byta namn",
         "skippedByYou": "Överhoppade av dig",
         "heldBack": "Väntar på grund av konflikter",
@@ -18087,7 +18087,7 @@
       "offer": "Jag har tagit bort exemplaret från enbart enheten. Gör ersättningsfilen tillgänglig",
       "confirm": "Jag har installerat ersättningsfilen",
       "cancel": "Avbryt ersättningen",
-      "replacementHint": "Förbered och granska först. Boken finns kvar i biblioteket om du tar bort exemplaret från enheten. Säkerhetskopiera själv anteckningar som bara finns på enheten. BookOrbit behåller det gemensamma läsförloppet och anteckningarna på servern. Fördröjda händelser kan försämra synkroniseringens precision.",
+      "replacementHint": "Förbered och granska först. Boken finns kvar i biblioteket om du tar bort exemplaret från enheten. Säkerhetskopiera själv anteckningar som bara finns på enheten. Enve Library behåller det gemensamma läsförloppet och anteckningarna på servern. Fördröjda händelser kan försämra synkroniseringens precision.",
       "prepared": "Ersättningsfilen är förberedd: {format}, {size}. Ta bort boken enbart från den valda enheten, gör sedan ersättningsfilen tillgänglig och synkronisera.",
       "offered": "Ersättningsfilen är tillgänglig. Synkronisera och hämta den på enheten. Bekräfta sedan installationen. En slutförd HTTP-överföring visar bara att filen har överförts.",
       "cancelled": "Ersättningen avbröts. En kopia som tagits bort eller delvis ersatts på enheten återställs inte automatiskt. Välj samma bok för att förbereda en ny hämtning.",
@@ -18555,7 +18555,7 @@
   },
   "setupOverview": {
     "title": "Så är installationen konfigurerad",
-    "navDescription": "Här visas BookOrbits arbetsflöden med dina egna inställningar. Översikten är skrivskyddad.",
+    "navDescription": "Här visas Enve Librarys arbetsflöden med dina egna inställningar. Översikten är skrivskyddad.",
     "loading": "Läser in installationens inställningar",
     "empty": "Ingenting har konfigurerats ännu. Lägg till ett bibliotek och en bokinkorg för att se översikten.",
     "needYou": "{count, plural, one {# behöver din hjälp} other {# behöver din hjälp}}",

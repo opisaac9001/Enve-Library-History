@@ -230,12 +230,12 @@ describe('useThemeStore', () => {
       document.documentElement.removeAttribute('data-surface')
     })
 
-    it('starts on the Nostalgia style with the teal accent and steel palette', () => {
+    it('starts on the Nostalgia style with the Enve orange accent and steel palette', () => {
       setActivePinia(createPinia())
       const store = useThemeStore()
 
       expect(store.style).toBe('nostalgia')
-      expect(store.accent).toBe('teal')
+      expect(store.accent).toBe('orange')
       expect(store.surfacePalette).toBe('steel')
       expect(document.documentElement.getAttribute('data-style')).toBe('nostalgia')
       expect(document.documentElement.getAttribute('data-surface')).toBe('steel')
@@ -279,7 +279,7 @@ describe('useThemeStore', () => {
       expect(store.background).toBe('aurora')
     })
 
-    it('paints BookOrbit outside the app shell and the chosen style inside it', () => {
+    it('paints Enve Library outside the app shell and the chosen style inside it', () => {
       localStorage.setItem('style', '"nostalgia"')
       window.history.replaceState(null, '', '/login')
       setActivePinia(createPinia())
@@ -360,7 +360,7 @@ describe('useThemeStore', () => {
       expect(localStorage.getItem('brightness')).toBe('20')
     })
 
-    it('keeps the stored brightness outside the app shell, where the BookOrbit style applies', () => {
+    it('keeps the stored brightness outside the app shell, where the Enve Library style applies', () => {
       localStorage.setItem('style', '"nostalgia"')
       localStorage.setItem('brightness', '50')
       window.history.replaceState(null, '', '/login')

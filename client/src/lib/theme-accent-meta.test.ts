@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { ACCENT_IDS, type Accent } from '@bookorbit/types'
 import {
+  ACCENT_DARK_HUE,
   ACCENT_HUE,
   ACCENT_OPTIONS,
   ACCENT_PAIRS,
@@ -147,7 +148,8 @@ describe('accent option collections', () => {
     for (const option of ACCENT_OPTIONS.filter((candidate) => candidate.id !== 'white')) {
       const [lightL, lightC, darkL, darkC] = ACCENT_PRIMARY[option.id]
       const hue = ACCENT_HUE[option.id]
-      expect(option.color).toBe(`light-dark(oklch(${lightL} ${lightC} ${hue}), oklch(${darkL} ${darkC} ${hue}))`)
+      const darkHue = ACCENT_DARK_HUE[option.id]
+      expect(option.color).toBe(`light-dark(oklch(${lightL} ${lightC} ${hue}), oklch(${darkL} ${darkC} ${darkHue}))`)
     }
   })
 
@@ -182,6 +184,7 @@ describe('accent metadata records', () => {
     for (const accent of ACCENT_IDS) {
       const [lightL, lightC, darkL, darkC] = ACCENT_PRIMARY[accent]
       const hue = ACCENT_HUE[accent]
+      const darkHue = ACCENT_DARK_HUE[accent]
       const lightSelector = `html.accent-${accent} {`
       const darkSelector = `html.accent-${accent}.dark {`
       const lightStart = accentsCss.indexOf(lightSelector)
@@ -192,8 +195,14 @@ describe('accent metadata records', () => {
       expect(lightBlock, `missing light CSS block for ${accent}`).toBeDefined()
       expect(darkBlock, `missing dark CSS block for ${accent}`).toBeDefined()
       expect(lightBlock!).toContain(`--accent-primary: oklch(${lightL} ${lightC} ${hue});`)
-      expect(darkBlock!).toContain(`--accent-primary: oklch(${darkL} ${darkC} ${hue});`)
+      expect(darkBlock!).toContain(`--accent-primary: oklch(${darkL} ${darkC} ${darkHue});`)
     }
+  })
+
+  it('defaults to the Enve brand orange, #F5921A in dark mode', () => {
+    expect(DEFAULT_ACCENT).toBe('orange')
+    expect(ACCENT_PRIMARY.orange.slice(2)).toEqual([0.748, 0.165])
+    expect(ACCENT_DARK_HUE.orange).toBe(62.7)
   })
 
   it('uses readable dark foreground text for every pastel theme', () => {

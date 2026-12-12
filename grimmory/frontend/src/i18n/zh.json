@@ -87,7 +87,7 @@
   "dashboard": {
     "main": {
       "pageTitle": "仪表板",
-      "welcomeTitle": "欢迎来到 Grimmory！",
+      "welcomeTitle": "欢迎来到 Enve Library！",
       "welcomeDescription": "书库是存放所有书籍的地方。今天就开始构建您的数字藏书吧！",
       "createLibrary": "创建您的书库",
       "customize": ""
@@ -695,7 +695,7 @@
     "description": "配置书库的元数据获取行为。设置全局默认值并创建特定书库的覆盖设置，以控制如何从不同提供商检索书籍元数据。",
     "defaultSettings": {
       "sectionTitle": "默认元数据设置",
-      "sectionDesc": "设置书籍元数据字段的全局默认提供商优先级。这些设置适用于所有书库，除非在下方被覆盖。Grimmory 会从左到右（第 1 优先 → 第 2 优先 → 第 3 优先 → 第 4 优先）尝试每个书籍字段的提供商，直到找到数据。系统首先检查您的第 1 优先级提供商，如果该提供商没有特定字段（如描述或作者），则自动转到第 2 优先级，然后第 3，最后第 4。留空优先级可完全跳过。例如，如果 Amazon（第 1）没有描述但 Google Books（第 2）有，则会使用 Google 的描述。使用启用复选框可完全禁用特定字段的获取，禁用的字段将被完全跳过，无论提供商设置如何。",
+      "sectionDesc": "设置书籍元数据字段的全局默认提供商优先级。这些设置适用于所有书库，除非在下方被覆盖。Enve Library 会从左到右（第 1 优先 → 第 2 优先 → 第 3 优先 → 第 4 优先）尝试每个书籍字段的提供商，直到找到数据。系统首先检查您的第 1 优先级提供商，如果该提供商没有特定字段（如描述或作者），则自动转到第 2 优先级，然后第 3，最后第 4。留空优先级可完全跳过。例如，如果 Amazon（第 1）没有描述但 Google Books（第 2）有，则会使用 Google 的描述。使用启用复选框可完全禁用特定字段的获取，禁用的字段将被完全跳过，无论提供商设置如何。",
       "saveButton": "保存默认设置",
       "saveSuccess": "默认元数据选项已成功保存。",
       "saveFailed": "保存失败",
@@ -726,7 +726,7 @@
   },
   "settingsApp": {
     "title": "全局偏好设置",
-    "description": "配置 Grimmory 实例的全局设置，包括封面图片处理、搜索偏好和文件上传限制。",
+    "description": "配置 Enve Library 实例的全局设置，包括封面图片处理、搜索偏好和文件上传限制。",
     "covers": {
       "sectionTitle": "书籍封面图片",
       "regenerate": "重新生成封面",
@@ -767,7 +767,7 @@
   },
   "settingsUsers": {
     "title": "用户管理",
-    "description": "管理 Grimmory 用户、权限和书库访问。配置用户角色和书籍收藏的操作能力。",
+    "description": "管理 Enve Library 用户、权限和书库访问。配置用户角色和书籍收藏的操作能力。",
     "currentUsers": {
       "sectionTitle": "当前用户",
       "sectionDesc": "查看和管理所有注册用户、权限和书库访问。",
@@ -838,7 +838,7 @@
       "koreaderSync": "KOReader 同步",
       "koboSync": "Kobo 同步",
       "opdsFeedAccess": "OPDS 订阅源访问",
-      "bulkResetGrimmory": "批量重置 Grimmory 阅读进度",
+      "bulkResetGrimmory": "批量重置 Enve Library 阅读进度",
       "bulkResetKoreader": "批量重置 KOReader 阅读进度",
       "bulkResetReadStatus": "批量重置书籍阅读状态"
     },
@@ -937,7 +937,7 @@
     "description": "使用元数据占位符配置自动文件组织。模式在上传、移动文件或元数据更新后应用。",
     "warning": {
       "title": "元数据质量提示：",
-      "text": "文件命名完全依赖于 Grimmory 中存储的元数据。此功能仅推荐用于元数据完整的高质量书库。"
+      "text": "文件命名完全依赖于 Enve Library 中存储的元数据。此功能仅推荐用于元数据完整的高质量书库。"
     },
     "defaultPattern": {
       "sectionTitle": "默认模式",
@@ -1033,7 +1033,7 @@
       "opdsLabel": "OPDS 服务器",
       "opdsDesc": "启用 OPDS 服务器以通过兼容 OPDS 的阅读应用（如 KOReader、Moon+ Reader 等）访问您的图书收藏。",
       "komgaLabel": "",
-      "komgaDesc": "启用兼容 Komga 的 API 以使用 Komga 客户端（Tachiyomi、Komelia 等）访问 Grimmory。使用相同的 OPDS 用户账户进行身份验证。",
+      "komgaDesc": "启用兼容 Komga 的 API 以使用 Komga 客户端（Tachiyomi、Komelia 等）访问 Enve Library。使用相同的 OPDS 用户账户进行身份验证。",
       "groupUnknownLabel": "分组未知系列",
       "groupUnknownDesc": "启用后，没有系列的图书将被归入「未知系列」。禁用后，每本书将作为独立系列显示。",
       "enabled": "已启用",
@@ -1043,7 +1043,7 @@
     },
     "endpoints": {
       "sectionTitle": "API 端点",
-      "sectionDesc": "使用这些 URL 将您的阅读应用连接到 Grimmory。",
+      "sectionDesc": "使用这些 URL 将您的阅读应用连接到 Enve Library。",
       "opdsCatalog": "OPDS 目录 URL",
       "opdsHint": "用于兼容 OPDS 的应用",
       "komgaBase": "Komga 基础 URL",
@@ -1052,7 +1052,7 @@
     },
     "users": {
       "sectionTitle": "OPDS 用户",
-      "sectionDesc": "管理 API 访问的用户账户。这些账户与 Grimmory 用户账户是分开的。",
+      "sectionDesc": "管理 API 访问的用户账户。这些账户与 Enve Library 用户账户是分开的。",
       "addUser": "添加用户",
       "emptyTitle": "未找到用户",
       "emptySubtitle": "创建您的第一个 OPDS 用户以开始使用",
@@ -1195,7 +1195,7 @@
   },
   "settingsAuth": {
     "title": "OIDC设置",
-    "description": "配置 Grimmory 实例的认证方式。内部认证始终启用，您可以选择启用 OIDC 进行外部认证。",
+    "description": "配置 Enve Library 实例的认证方式。内部认证始终启用，您可以选择启用 OIDC 进行外部认证。",
     "methods": {
       "sectionTitle": "认证方式",
       "sectionDesc": "选择用户可以使用哪些认证方式登录。"
@@ -1223,11 +1223,11 @@
       "clientSecretPlaceholder": "",
       "clientSecretHint": "",
       "issuerUri": "签发者 URI",
-      "issuerPlaceholder": "例如 https://auth.example.com/realms/grimmory",
+      "issuerPlaceholder": "例如 https://auth.example.com/realms/enve",
       "scope": "范围",
       "scopeHint": "OIDC 登录所需的范围。必须由您的提供商支持。",
       "claimMappings": "声明映射",
-      "claimDesc": "将 OIDC 令牌声明映射到 Grimmory 用户字段。这些必须与您的提供商的令牌声明匹配。",
+      "claimDesc": "将 OIDC 令牌声明映射到 Enve Library 用户字段。这些必须与您的提供商的令牌声明匹配。",
       "usernameClaim": "用户名声明",
       "usernamePlaceholder": "例如 preferred_username",
       "emailClaim": "邮箱声明",
@@ -1257,7 +1257,7 @@
       "autoLabel": "自动用户配置",
       "autoEnabled": "已启用",
       "autoDisabled": "已禁用",
-      "autoDesc": "启用后，新用户将在首次 OIDC 登录时自动创建，并拥有以下权限。禁用后，用户必须先在 Grimmory 中手动创建，才能通过 OIDC 登录。",
+      "autoDesc": "启用后，新用户将在首次 OIDC 登录时自动创建，并拥有以下权限。禁用后，用户必须先在 Enve Library 中手动创建，才能通过 OIDC 登录。",
       "linkLocalLabel": "",
       "linkLocalDesc": "",
       "linkLocalWarning": "",
@@ -1342,9 +1342,9 @@
     "copyFailedDetail": "无法将 {{label}} 复制到剪贴板",
     "koreader": {
       "title": "KOReader 同步配置",
-      "description": "配置 KOReader 集成以在设备和 Grimmory 书库之间同步阅读进度。",
+      "description": "配置 KOReader 集成以在设备和 Enve Library 书库之间同步阅读进度。",
       "syncConfig": "同步配置",
-      "syncConfigDesc": "启用并配置 Grimmory 书库与 KOReader 设备之间的同步。",
+      "syncConfigDesc": "启用并配置 Enve Library 书库与 KOReader 设备之间的同步。",
       "enableSync": "启用 KOReader 同步",
       "enableSyncDesc": "开启同步以自动同步您的阅读进度。",
       "apiPath": "KOReader API 路径",
@@ -1364,9 +1364,9 @@
       "syncDisabled": "KOReader 同步已禁用。",
       "syncUpdateFailed": "更新失败",
       "syncUpdateError": "无法更新 KOReader 同步设置。请重试。",
-      "grimmoryReaderEnabled": "Grimmory 电子书阅读器同步已启用。",
-      "grimmoryReaderDisabled": "Grimmory 电子书阅读器同步已禁用。",
-      "grimmoryReaderError": "无法更新 Grimmory 电子书阅读器同步设置。请重试。",
+      "grimmoryReaderEnabled": "Enve Library 电子书阅读器同步已启用。",
+      "grimmoryReaderDisabled": "Enve Library 电子书阅读器同步已禁用。",
+      "grimmoryReaderError": "无法更新 Enve Library 电子书阅读器同步设置。请重试。",
       "saved": "已保存",
       "credentialsSaved": "KOReader 账户保存成功。",
       "credentialsError": "保存 KOReader 凭据失败。请重试。"
@@ -1375,7 +1375,7 @@
       "title": "Kobo 集成配置",
       "description": "配置 Kobo 设备集成以将书库图书和阅读进度同步到 Kobo 电子阅读器。",
       "syncConfig": "同步配置",
-      "syncConfigDesc": "启用并配置 Grimmory 书库与 Kobo 设备之间的同步。",
+      "syncConfigDesc": "启用并配置 Enve Library 书库与 Kobo 设备之间的同步。",
       "enableSync": "启用 Kobo 同步",
       "enableSyncDesc": "开启同步以自动将书库图书同步到 Kobo 设备。",
       "autoAddLabel": "自动将新图书添加到 Kobo 书架",
@@ -1442,11 +1442,11 @@
     },
     "hardcover": {
       "title": "Hardcover 集成",
-      "description": "将您的阅读进度从 Grimmory 同步到 Hardcover 账户。",
+      "description": "将您的阅读进度从 Enve Library 同步到 Hardcover 账户。",
       "syncConfig": "同步配置",
-      "syncConfigDesc": "启用并配置 Grimmory 与 Hardcover 之间的同步。",
+      "syncConfigDesc": "启用并配置 Enve Library 与 Hardcover 之间的同步。",
       "syncLabel": "启用 Hardcover 同步",
-      "syncDesc": "启用后，您的 Grimmory 阅读进度将自动同步到 Hardcover 账户。",
+      "syncDesc": "启用后，您的 Enve Library 阅读进度将自动同步到 Hardcover 账户。",
       "apiKey": "Hardcover API 密钥",
       "apiKeyPlaceholder": "输入您的 Hardcover API 密钥",
       "apiKeyDesc": "您的个人 Hardcover API 密钥。从 <a href=\"https://hardcover.app/account/api\" target=\"_blank\" rel=\"noopener\">hardcover.app/account/api</a> 获取。此密钥仅用于同步阅读进度，不会与其他用户共享。",
@@ -1496,9 +1496,9 @@
   },
   "app": {
     "offline": "您已离线",
-    "loading": "正在加载 Grimmory…",
+    "loading": "正在加载 Enve Library…",
     "loadingDescription": "请稍候，我们正在准备就绪。",
-    "offlineLoadingDescription": "Grimmory 需要连接到服务器才能加载。",
+    "offlineLoadingDescription": "Enve Library 需要连接到服务器才能加载。",
     "offlineDescription": "请检查您的网络连接后重试。",
     "connectionLost": "您的连接已断开，部分功能可能无法使用。"
   },
@@ -1628,7 +1628,7 @@
       "saveErrorDetail": "保存设置时出错。"
     },
     "setup": {
-      "title": "欢迎使用 Grimmory",
+      "title": "欢迎使用 Enve Library",
       "subtitle": "设置初始管理员账户以开始使用",
       "usernameLabel": "用户名",
       "usernamePlaceholder": "选择一个用户名",
@@ -2312,7 +2312,7 @@
       "primaryBadge": "主要",
       "firstAuthorBadge": "",
       "physicalBadge": "实体",
-      "grimmoryProgressLabel": "Grimmory 进度：",
+      "grimmoryProgressLabel": "Enve Library 进度：",
       "metadataMatchLabel": "元数据匹配：",
       "isbnLabel": "ISBN：",
       "readStatusLabel": "阅读状态：",
@@ -2464,7 +2464,7 @@
       "exportBtn": "导出到 Sidecar",
       "exportTooltip": "将当前图书元数据导出到 sidecar（.metadata.json）文件",
       "importBtn": "从 Sidecar 导入",
-      "importTooltip": "将 sidecar 文件中的元数据导入到 Grimmory",
+      "importTooltip": "将 sidecar 文件中的元数据导入到 Enve Library",
       "noSidecarTitle": "未找到 Sidecar 文件",
       "noSidecarDescription": "此图书不存在 sidecar 元数据文件。使用导出按钮创建一个。",
       "generatedLabel": "生成时间：",
@@ -2711,7 +2711,7 @@
         "regenCoverHeader": "确认重新生成封面",
         "customCoverMessage": "确定要为 {{ count }} 本书生成自定义封面吗？",
         "customCoverHeader": "确认生成自定义封面",
-        "resetGrimmoryMessage": "确定要重置 {{ count }} 本书的 Grimmory 阅读进度吗？",
+        "resetGrimmoryMessage": "确定要重置 {{ count }} 本书的 Enve Library 阅读进度吗？",
         "resetKOReaderMessage": "确定要重置 {{ count }} 本书的 KOReader 阅读进度吗？",
         "resetHeader": "确认重置"
       },
@@ -2758,7 +2758,7 @@
       "lockMetadata": "",
       "more": "更多",
       "organizeFile": "整理文件",
-      "resetGrimmoryProgress": "重置 Grimmory 进度",
+      "resetGrimmoryProgress": "重置 Enve Library 进度",
       "resetKoreaderProgress": "重置 KOReader 进度",
       "deleteEntireBook": "",
       "confirm": {

@@ -87,7 +87,7 @@
   "dashboard": {
     "main": {
       "pageTitle": "Dasbor",
-      "welcomeTitle": "Selamat Datang di Grimmory!",
+      "welcomeTitle": "Selamat Datang di Enve Library!",
       "welcomeDescription": "",
       "createLibrary": "",
       "customize": ""
@@ -1496,9 +1496,9 @@
   },
   "app": {
     "offline": "Anda sedang offline",
-    "loading": "Memuat Grimmory…",
+    "loading": "Memuat Enve Library…",
     "loadingDescription": "Mohon menunggu selagi kami menyiapkan semuanya.",
-    "offlineLoadingDescription": "Grimmory butuh koneksi ke server untuk memuat.",
+    "offlineLoadingDescription": "Enve Library butuh koneksi ke server untuk memuat.",
     "offlineDescription": "Periksa koneksi anda dan coba lagi.",
     "connectionLost": "Koneksi anda terputus. Beberapa fitur mungkin tidak berfungsi"
   },

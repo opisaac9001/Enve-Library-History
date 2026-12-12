@@ -1,6 +1,5 @@
 import { Module } from '@nestjs/common';
 
-import { AppAttestModule } from '../app-attest/app-attest.module';
 import { AppSettingsModule } from '../app-settings/app-settings.module';
 import { NotificationModule } from '../notification/notification.module';
 import { UserModule } from '../user/user.module';
@@ -21,7 +20,7 @@ import { RatingEvaluator } from './evaluators/rating.evaluator';
 import { DevicesEvaluator } from './evaluators/devices.evaluator';
 
 @Module({
-  imports: [AppAttestModule, NotificationModule, AppSettingsModule, UserModule],
+  imports: [NotificationModule, AppSettingsModule, UserModule],
   controllers: [AchievementController],
   providers: [
     AchievementService,

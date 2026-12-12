@@ -206,7 +206,10 @@ function GetText.new(opts)
         new = GetText.new,
         candidates = GetText.candidates,
     }, {
-        __call = function(_self, msgid) return find(msgid) or untranslated(msgid) end,
+        __call = function(_self, msgid)
+            local text = find(msgid) or untranslated(msgid)
+            return (text:gsub("BookOrbit", "Enve Library"))
+        end,
     })
 end
 

@@ -1,6 +1,6 @@
-const typeNames = { grimmory: "Grimmory", audiobookshelf: "Audiobookshelf", opds: "OPDS catalog" };
+const typeNames = { grimmory: "Second catalog", audiobookshelf: "Audiobookshelf", opds: "OPDS catalog" };
 const methods = {
-  grimmory: [["password", "Username and password"], ["opds", "Grimmory OPDS user"]],
+  grimmory: [["password", "Username and password"], ["opds", "OPDS user"]],
   audiobookshelf: [["password", "Username and password"], ["token", "API key"]],
 };
 const blankDraft = () => ({ type: "grimmory", auth: "password", name: "", url: "" });
@@ -102,7 +102,7 @@ export function createConnections(ui) {
       credentials.replaceChildren(...(type === "opds" ? [
         secret("Username (optional)", "username", { required: false }), secret("Password (optional)", "password", { type: "password", required: false }),
       ] : auth === "opds" ? [
-        quiet("Not your normal Grimmory login. In Grimmory’s settings, turn on OPDS and create an OPDS user first."),
+        quiet("Enable OPDS in the second catalog and create a separate OPDS user first."),
         secret("OPDS username", "username"), secret("OPDS password", "password", { type: "password" }),
       ] : auth === "token" ? [
         quiet("Create an API key in Audiobookshelf’s settings."),
@@ -192,7 +192,7 @@ export function createConnections(ui) {
           quiet("None yet. Clubs work without one; members bring their own copies.")),
       panel(title(heading), progress(probe ? 1 : 0),
         probe ? confirmForm() : [
-          quiet("Sign in to Grimmory or Audiobookshelf, or point to an OPDS catalog. The details are checked before anything is saved."),
+          quiet("Sign in to your second catalog or Audiobookshelf, or point to an OPDS catalog. The details are checked before anything is saved."),
           connectForm(),
         ]));
   }

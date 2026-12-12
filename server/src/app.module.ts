@@ -112,7 +112,6 @@ import { TtsModule } from './modules/tts/tts.module';
 import { AiModule } from './modules/ai/ai.module';
 import { SearchModule } from './modules/search/search.module';
 import { WatchDownloadModule } from './modules/watch-download/watch-download.module';
-import { AppAttestModule } from './modules/app-attest/app-attest.module';
 import { ReadAloudModule } from './modules/read-aloud/read-aloud.module';
 import { PageLocatorModule } from './modules/page-locator/page-locator.module';
 import { YearReviewModule } from './modules/year-review/year-review.module';
@@ -244,7 +243,6 @@ import { BulkRunsModule } from './modules/bulk-runs/bulk-runs.module';
     AiModule,
     SearchModule,
     WatchDownloadModule,
-    AppAttestModule,
     ReadAloudModule,
     PageLocatorModule,
     YearReviewModule,

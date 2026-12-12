@@ -70,6 +70,7 @@ let profileTab = "posts";
 let profilePage;
 let profileShelfStatus = "";
 let bookQuery = "";
+let titleDraft = "";
 let bookPage;
 let bookID;
 let bookPostsPage;
@@ -462,6 +463,7 @@ function signedOut() {
   profileTab = "posts";
   profilePage = undefined;
   profileShelfStatus = "";
+  titleDraft = "";
   bookQuery = "";
   bookPage = undefined;
   bookPostsPage = undefined;
@@ -688,6 +690,7 @@ function selectSection(next) {
     resetDiscussion();
   }
   if (next !== "Admin") lastInvitation = undefined;
+  if (next !== "Books") titleDraft = "";
   section = next;
 }
 
@@ -1168,8 +1171,9 @@ async function booksScreen() {
   return node("div", { class: "stack" },
     pageHeader("Community", "Books"),
     shelf.shelf.length > 0 && panel(title("You’re reading"), node("div", { class: "shelf" }, shelf.shelf.map((entry) => cover(entry.book, { open: () => openBook(entry.book.pageID) })))),
-    panel(form("Search", (data) => { bookQuery = data.get("q").trim(); bookPage = undefined; return render(); },
-      input("Search titles and authors", "q", { type: "search", value: bookQuery, maxlength: 120 })),
+    panel(titleDraft && quiet("Review the title, then search the community catalog. Searching keeps your progress private."),
+      form("Search", (data) => { titleDraft = ""; bookQuery = data.get("q").trim(); bookPage = undefined; return render(); },
+      input("Search titles and authors", "q", { type: "search", value: titleDraft || bookQuery, maxlength: 120 })),
     books.length ? list(books.map((book) => bookRow(book, line(button("Open", () => openBook(book.pageID), { "aria-label": "Open " + book.title }))))) :
       emptyState("📖", bookQuery ? "No books match “" + bookQuery + "”" : "No books yet", "Add one below. Books here are described by their title, author and ISBN only."),
     line(bookPage && button("Newest books", () => { bookPage = undefined; return render(); }), before && button("More books", () => { bookPage = before; return render(); }))),
@@ -1630,7 +1634,7 @@ async function hostedCopyPanel(club, reading, hosting) {
         readerLinks(club, read, copy),
         has("reader-positions") && node("details", {}, node("summary", {}, "How your place is kept"),
           quiet("The browser reader remembers where you are in this club copy, for you alone. If the host replaces the copy, your place starts again, because a place only fits the exact edition it was saved in."),
-          quiet("Sharing progress with the club is a separate choice on this page. Reading here does not update a personal library account such as Audiobookshelf or Grimmory; the Enve app keeps those in sync from your own device.")),
+          quiet("Sharing progress with this club is optional. Reading here leaves your personal library progress unchanged.")),
         list(copy.files.map((file) => node("div", { class: "between" },
           node("div", {}, file.name, quiet(fileSize(file.bytes))), downloadLink(base, copy, file)))))
         : quiet(importing ? "The club copy will be available when the import is complete." : "Members can bring their own copies."),
@@ -2056,7 +2060,7 @@ async function notes(club, reading) {
       data.before && button("Older notes", () => { notePage = data.before; return render(); }))));
 }
 
-const providerNames = { grimmory: "Grimmory", audiobookshelf: "Audiobookshelf", opds: "OPDS catalog" };
+const providerNames = { grimmory: "Second catalog", audiobookshelf: "Audiobookshelf", opds: "OPDS catalog" };
 const formatLabels = { ebook: "Ebook", audiobook: "Audiobook" };
 
 async function catalog(club, hosting) {
@@ -2068,7 +2072,7 @@ async function catalog(club, hosting) {
     const connect = me.role === "admin" && has("catalog-connections");
     return panel(emptyState("📚", "No libraries to browse", me.role !== "admin" ?
       "No libraries have been granted to your profile. An administrator grants hosts access to each library." :
-      connect ? "No libraries are connected yet. Connect Grimmory, Audiobookshelf or an OPDS catalog to pick books from it here." :
+      connect ? "No libraries are connected yet. Connect your second catalog, Audiobookshelf or an OPDS catalog to pick books from it here." :
         "No libraries are configured on this instance. The operator adds them in the server configuration."),
     connect && line(button("Open Admin Libraries", () => go("Admin", () => { adminTab = "libraries"; }), { class: "primary" })));
   }
@@ -3635,6 +3639,13 @@ function applyRoute() {
   if (view === "Book" && !params.get("book")) view = "Books";
   if (view === "Profile" && !params.get("profile")) view = "People";
   selectSection(view);
+  if (view === "Books") {
+    titleDraft = (params.get("draft") || "").trim().slice(0, 120);
+    if (titleDraft) {
+      bookQuery = "";
+      bookPage = undefined;
+    }
+  }
   if (view === "Book" && params.get("book") !== bookID) {
     bookID = params.get("book");
     bookPostsPage = undefined;
@@ -3726,7 +3737,7 @@ function announceRoute() {
     section === "Manage clubs" || (!club && !standaloneSections.includes(section)) ? "Clubs" :
     standaloneSections.includes(section) ? section :
     [clubSectionTitle(), club.name].join(" · ");
-  document.title = label + " · book club: by Enve";
+  document.title = label + " · Enve Book Club";
   if (announced !== undefined && announced !== label) announcer.textContent = label;
   announced = label;
 }

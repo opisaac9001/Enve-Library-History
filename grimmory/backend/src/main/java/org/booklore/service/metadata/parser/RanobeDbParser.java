@@ -40,7 +40,7 @@ import java.util.stream.IntStream;
 @Service
 @RequiredArgsConstructor
 public class RanobeDbParser implements BookParser {
-    private static final String USER_AGENT = "Grimmory/1.0 (Book and Comic Metadata Fetcher; +https://github.com/grimmory-tools/grimmory)";
+    private static final String USER_AGENT = "EnveLibrary/1.0 (Book and Comic Metadata Fetcher; +https://github.com/opisaac9001/Enve-Library)";
     private static final String RANOBEDB_URL = "https://ranobedb.org/api/v0/";
     private static final String RANOBEDB_IMAGE_URL = "https://images.ranobedb.org/";
     private static final String EXTERNAL_URL_TEMPLATE = "https://ranobedb.org/book/{id}";

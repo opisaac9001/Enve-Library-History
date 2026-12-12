@@ -17,9 +17,6 @@
 }
 
 .sidebar-brand {
-  /* Shared rendered-height for both SVGs — derived from wordmark's width × aspect
-     at default sidebar width. Keeps the wordmark and G-only mark the same pixel
-     size so they visually align across the collapse/expand toggle. */
   --brand-content-height: calc((225px - 2.1875rem) * 350 / 2500);
   --sidebar-brand-optical-nudge: -1px;
 
@@ -52,9 +49,6 @@
   display: none;
   align-items: center;
 
-  /* Left-align the SVG — its natural width is wider than the 18px icon column,
-     and centering it would push the G ~1.5px left of where the wordmark's G
-     starts, breaking alignment during the collapse/expand toggle. */
   justify-content: flex-start;
   width: var(--sidebar-row-icon-size);
   min-width: var(--sidebar-row-icon-size);
@@ -71,11 +65,14 @@
 }
 
 .sidebar-brand-wordmark {
-  /* In-flow grid item with fixed width + min-width. The min-width pin prevents
-     the wordmark from shrinking when the grid tracks shrink during the sidebar
-     expand animation. Width = min(default-sidebar-content, stored-content): fills
-     exactly at default 225px, scales down when the user resizes narrower. Height
-     is pinned alongside width so the wordmark and G-only icon are the same size. */
+  font: bold 1.48rem/1.1 Georgia, serif;
+  color: var(--color-text);
+  white-space: nowrap;
+
+  em {
+    color: var(--color-primary-text);
+    font-style: normal;
+  }
   --wordmark-width: calc(min(225px, var(--sidebar-stored-width, 225px)) - 2.1875rem);
 
   display: block;

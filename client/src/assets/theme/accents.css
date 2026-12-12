@@ -82,19 +82,23 @@ html.accent-rose.dark {
   --sidebar-primary-foreground: oklch(0.145 0 0);
 }
 
+/* Enve brand: burnt orange on cream paper (AA against white and the ground), #F5921A on the warm Hearth dark. */
 html.accent-orange {
-  --tint-h: 42;
-  --accent-primary: oklch(0.64 0.22 42);
+  --tint-h: 75;
+  --tint-c: 0.014;
+  --accent-primary: oklch(0.55 0.185 42);
   --primary-foreground: oklch(0.985 0 0);
-  --ring: oklch(0.64 0.22 42);
-  --sidebar-primary: oklch(0.64 0.22 42);
+  --ring: oklch(0.55 0.185 42);
+  --sidebar-primary: oklch(0.55 0.185 42);
   --sidebar-primary-foreground: oklch(0.985 0 0);
 }
 html.accent-orange.dark {
-  --accent-primary: oklch(0.78 0.18 42);
+  --tint-h: 55;
+  --tint-c: 0.022;
+  --accent-primary: oklch(0.748 0.165 62.7);
   --primary-foreground: oklch(0.145 0 0);
-  --ring: oklch(0.78 0.18 42);
-  --sidebar-primary: oklch(0.78 0.18 42);
+  --ring: oklch(0.748 0.165 62.7);
+  --sidebar-primary: oklch(0.748 0.165 62.7);
   --sidebar-primary-foreground: oklch(0.145 0 0);
 }
 
@@ -397,10 +401,10 @@ html.accent-peach {
   --sidebar-primary-foreground: oklch(0.145 0 0);
 }
 html.accent-peach.dark {
-  --accent-primary: oklch(0.84 0.1 42);
+  --accent-primary: oklch(0.84 0.098 42);
   --primary-foreground: oklch(0.145 0 0);
-  --ring: oklch(0.84 0.1 42);
-  --sidebar-primary: oklch(0.84 0.1 42);
+  --ring: oklch(0.84 0.098 42);
+  --sidebar-primary: oklch(0.84 0.098 42);
   --sidebar-primary-foreground: oklch(0.145 0 0);
 }
 

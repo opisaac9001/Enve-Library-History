@@ -4,11 +4,11 @@ import type { YearReviewResponse } from '@bookorbit/types';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { RequestUser } from '../../common/types/request-user';
-import { RequireAppAttest } from '../app-attest/app-attest.guard';
+import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorator';
 import { YearReviewService } from './year-review.service';
 
 @Controller('mobile/year-review')
-@RequireAppAttest()
+@InteractiveOnly()
 export class YearReviewController {
   constructor(private readonly yearReview: YearReviewService) {}
 

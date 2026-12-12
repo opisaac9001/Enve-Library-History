@@ -17,7 +17,7 @@ import type { Locale } from '@bookorbit/types';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequestLocale } from '../../common/decorators/request-locale.decorator';
 import type { RequestUser } from '../../common/types/request-user';
-import { RequireAppAttest } from '../app-attest/app-attest.guard';
+import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorator';
 import { DashboardService } from './dashboard.service';
 import { DashboardWidgetService } from './dashboard-widget.service';
 import { DashboardScrollerBatchDto } from './dto/dashboard-scroller-batch.dto';
@@ -55,26 +55,26 @@ export class DashboardController {
   }
 
   @Post('refresh')
-  @RequireAppAttest()
+  @InteractiveOnly()
   @HttpCode(HttpStatus.NO_CONTENT)
   refresh(@CurrentUser() user: RequestUser) {
     this.widgetService.clearCacheForUser(user.id);
   }
 
   @Get('widgets/reading-goal')
-  @RequireAppAttest()
+  @InteractiveOnly()
   getReadingGoal(@CurrentUser() user: RequestUser) {
     return this.widgetService.getReadingGoal(user);
   }
 
   @Get('widgets/currently-reading')
-  @RequireAppAttest()
+  @InteractiveOnly()
   getCurrentlyReading(@CurrentUser() user: RequestUser) {
     return this.widgetService.getCurrentlyReading(user);
   }
 
   @Get('widgets/reading-streak')
-  @RequireAppAttest()
+  @InteractiveOnly()
   getReadingStreak(@CurrentUser() user: RequestUser) {
     return this.widgetService.getReadingStreak(user);
   }
@@ -85,26 +85,26 @@ export class DashboardController {
   }
 
   @Get('widgets/highlight-of-the-day')
-  @RequireAppAttest()
+  @InteractiveOnly()
   getHighlightOfTheDay(@CurrentUser() user: RequestUser) {
     return this.widgetService.getHighlightOfTheDay(user);
   }
 
   @Get('widgets/highlights')
-  @RequireAppAttest()
+  @InteractiveOnly()
   getHighlights(@CurrentUser() user: RequestUser) {
     return this.widgetService.getHighlights(user);
   }
 
   @Get('widgets/monthly-challenge')
-  @RequireAppAttest()
+  @InteractiveOnly()
   @Header('Vary', 'Accept-Language')
   getMonthlyChallenge(@CurrentUser() user: RequestUser, @RequestLocale() locale: Locale) {
     return this.widgetService.getMonthlyChallenge(user, locale);
   }
 
   @Get('widgets/year-projection')
-  @RequireAppAttest()
+  @InteractiveOnly()
   getYearProjection(@CurrentUser() user: RequestUser) {
     return this.widgetService.getYearProjection(user);
   }
@@ -130,7 +130,7 @@ export class DashboardController {
   }
 
   @Get('widgets/reading-rhythm')
-  @RequireAppAttest()
+  @InteractiveOnly()
   getReadingRhythm(@CurrentUser() user: RequestUser) {
     return this.widgetService.getReadingRhythm(user);
   }

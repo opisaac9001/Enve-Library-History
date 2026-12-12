@@ -87,7 +87,7 @@
   "dashboard": {
     "main": {
       "pageTitle": "Tableau de bord",
-      "welcomeTitle": "Bienvenue sur Grimmory !",
+      "welcomeTitle": "Bienvenue sur Enve Library !",
       "welcomeDescription": "Une bibliothèque est l'endroit où vivent tous vos livres. Commencez à construire votre collection numérique dès aujourd'hui !",
       "createLibrary": "Créer votre bibliothèque",
       "customize": ""
@@ -695,7 +695,7 @@
     "description": "Configurez le comportement de récupération des métadonnées pour vos bibliothèques. Définissez des valeurs par défaut globales et créez des remplacements spécifiques par bibliothèque pour contrôler la récupération des métadonnées auprès de différents fournisseurs.",
     "defaultSettings": {
       "sectionTitle": "Paramètres de métadonnées par défaut",
-      "sectionDesc": "Définissez les priorités globales par défaut des fournisseurs pour les champs de métadonnées des livres. Ces paramètres s'appliquent à toutes les bibliothèques sauf remplacement ci-dessous. Grimmory essaie les fournisseurs de gauche à droite (1re → 2e → 3e → 4e priorité) pour chaque champ jusqu'à trouver des données. Le système vérifie d'abord votre fournisseur de 1re priorité : si ce fournisseur n'a pas le champ spécifique (comme la description ou l'auteur), il passe automatiquement à votre 2e priorité, puis 3e, et enfin 4e. Laissez une priorité vide pour l'ignorer entièrement. Par exemple, si Amazon (1re) n'a pas de description mais Google Books (2e) en a une, la description de Google sera utilisée. Utilisez les cases à cocher Activer pour désactiver complètement la récupération de champs spécifiques : les champs désactivés seront entièrement ignorés quels que soient les paramètres du fournisseur.",
+      "sectionDesc": "Définissez les priorités globales par défaut des fournisseurs pour les champs de métadonnées des livres. Ces paramètres s'appliquent à toutes les bibliothèques sauf remplacement ci-dessous. Enve Library essaie les fournisseurs de gauche à droite (1re → 2e → 3e → 4e priorité) pour chaque champ jusqu'à trouver des données. Le système vérifie d'abord votre fournisseur de 1re priorité : si ce fournisseur n'a pas le champ spécifique (comme la description ou l'auteur), il passe automatiquement à votre 2e priorité, puis 3e, et enfin 4e. Laissez une priorité vide pour l'ignorer entièrement. Par exemple, si Amazon (1re) n'a pas de description mais Google Books (2e) en a une, la description de Google sera utilisée. Utilisez les cases à cocher Activer pour désactiver complètement la récupération de champs spécifiques : les champs désactivés seront entièrement ignorés quels que soient les paramètres du fournisseur.",
       "saveButton": "Enregistrer les paramètres par défaut",
       "saveSuccess": "Les options de métadonnées par défaut ont été enregistrées avec succès.",
       "saveFailed": "Échec de l'enregistrement",
@@ -726,7 +726,7 @@
   },
   "settingsApp": {
     "title": "Préférences globales",
-    "description": "Configurez les paramètres globaux de votre instance Grimmory, y compris la gestion des images de couverture, les préférences de recherche et les limites de téléversement de fichiers.",
+    "description": "Configurez les paramètres globaux de votre instance Enve Library, y compris la gestion des images de couverture, les préférences de recherche et les limites de téléversement de fichiers.",
     "covers": {
       "sectionTitle": "Image de couverture des livres",
       "regenerate": "Régénérer les couvertures",
@@ -767,7 +767,7 @@
   },
   "settingsUsers": {
     "title": "Gestion des utilisateurs",
-    "description": "Gérez les utilisateurs de Grimmory, leurs permissions et l'accès aux bibliothèques. Configurez les rôles et les capacités des utilisateurs pour votre collection de livres.",
+    "description": "Gérez les utilisateurs de Enve Library, leurs permissions et l'accès aux bibliothèques. Configurez les rôles et les capacités des utilisateurs pour votre collection de livres.",
     "currentUsers": {
       "sectionTitle": "Utilisateurs actuels",
       "sectionDesc": "Consultez et gérez tous les utilisateurs enregistrés, leurs permissions et l'accès aux bibliothèques.",
@@ -838,7 +838,7 @@
       "koreaderSync": "Synchronisation KOReader",
       "koboSync": "Synchronisation Kobo",
       "opdsFeedAccess": "Accès au flux OPDS",
-      "bulkResetGrimmory": "Réinitialisation en masse de la progression Grimmory",
+      "bulkResetGrimmory": "Réinitialisation en masse de la progression Enve Library",
       "bulkResetKoreader": "Réinitialisation en masse de la progression KOReader",
       "bulkResetReadStatus": "Réinitialisation en masse du statut de lecture"
     },
@@ -937,7 +937,7 @@
     "description": "Configurez l'organisation automatique des fichiers à l'aide de variables de métadonnées. Les modèles sont appliqués lors du téléversement, du déplacement de fichiers ou après la mise à jour des métadonnées.",
     "warning": {
       "title": "Avis sur la qualité des métadonnées :",
-      "text": "Le nommage des fichiers repose entièrement sur les métadonnées stockées dans Grimmory. Cette fonctionnalité est recommandée uniquement pour les bibliothèques de haute qualité avec des métadonnées complètes."
+      "text": "Le nommage des fichiers repose entièrement sur les métadonnées stockées dans Enve Library. Cette fonctionnalité est recommandée uniquement pour les bibliothèques de haute qualité avec des métadonnées complètes."
     },
     "defaultPattern": {
       "sectionTitle": "Modèle par défaut",
@@ -1033,7 +1033,7 @@
       "opdsLabel": "Serveur OPDS",
       "opdsDesc": "Activez le serveur OPDS pour accéder à votre collection de livres via des applications de lecture compatibles OPDS comme KOReader, Moon+ Reader, etc.",
       "komgaLabel": "API Komga",
-      "komgaDesc": "Activez l'API compatible Komga pour utiliser les clients Komga (Tachiyomi, Komelia, etc.) avec Grimmory. Utilise les mêmes comptes utilisateurs OPDS pour l'authentification.",
+      "komgaDesc": "Activez l'API compatible Komga pour utiliser les clients Komga (Tachiyomi, Komelia, etc.) avec Enve Library. Utilise les mêmes comptes utilisateurs OPDS pour l'authentification.",
       "groupUnknownLabel": "Regrouper les séries inconnues",
       "groupUnknownDesc": "Lorsque cette option est activée, les livres sans série seront regroupés sous « Série inconnue ». Lorsqu'elle est désactivée, chaque livre apparaîtra comme sa propre série individuelle.",
       "enabled": "Activé",
@@ -1043,7 +1043,7 @@
     },
     "endpoints": {
       "sectionTitle": "Points d'accès API",
-      "sectionDesc": "Utilisez ces URL pour connecter vos applications de lecture à Grimmory.",
+      "sectionDesc": "Utilisez ces URL pour connecter vos applications de lecture à Enve Library.",
       "opdsCatalog": "URL du catalogue OPDS",
       "opdsHint": "Pour les applications compatibles OPDS",
       "komgaBase": "URL de base Komga",
@@ -1052,7 +1052,7 @@
     },
     "users": {
       "sectionTitle": "Utilisateurs OPDS",
-      "sectionDesc": "Gérez les comptes utilisateurs pour l'accès l'API. Ceux-ci sont séparés des comptes utilisateurs Grimmory.",
+      "sectionDesc": "Gérez les comptes utilisateurs pour l'accès l'API. Ceux-ci sont séparés des comptes utilisateurs Enve Library.",
       "addUser": "Ajouter un utilisateur",
       "emptyTitle": "Aucun utilisateur trouvé",
       "emptySubtitle": "Créez votre premier utilisateur OPDS pour commencer",
@@ -1195,7 +1195,7 @@
   },
   "settingsAuth": {
     "title": "Paramètres d'authentification",
-    "description": "Configurez les méthodes d'authentification pour votre instance Grimmory. L'authentification interne est toujours activée, et vous pouvez optionnellement activer l'OIDC pour les fournisseurs d'authentification externes.",
+    "description": "Configurez les méthodes d'authentification pour votre instance Enve Library. L'authentification interne est toujours activée, et vous pouvez optionnellement activer l'OIDC pour les fournisseurs d'authentification externes.",
     "methods": {
       "sectionTitle": "Méthodes d'authentification",
       "sectionDesc": "Choisissez les méthodes d'authentification disponibles pour les utilisateurs."
@@ -1223,11 +1223,11 @@
       "clientSecretPlaceholder": "Votre clé secrète du client OIDC",
       "clientSecretHint": "",
       "issuerUri": "URI de l'émetteur",
-      "issuerPlaceholder": "ex. https://auth.exemple.com/realms/grimmory",
+      "issuerPlaceholder": "ex. https://auth.exemple.com/realms/enve",
       "scope": "Scope",
       "scopeHint": "Scopes requis pour la connexion OIDC. Doivent être pris en charge par votre fournisseur.",
       "claimMappings": "Correspondance des claims",
-      "claimDesc": "Associez les claims du jeton OIDC aux champs utilisateur Grimmory. Ceux-ci doivent correspondre aux claims du jeton de votre fournisseur.",
+      "claimDesc": "Associez les claims du jeton OIDC aux champs utilisateur Enve Library. Ceux-ci doivent correspondre aux claims du jeton de votre fournisseur.",
       "usernameClaim": "Claim du nom d'utilisateur",
       "usernamePlaceholder": "ex. preferred_username",
       "emailClaim": "Claim de l'e-mail",
@@ -1257,7 +1257,7 @@
       "autoLabel": "Provisionnement automatique des utilisateurs",
       "autoEnabled": "Activé",
       "autoDisabled": "Désactivé",
-      "autoDesc": "Lorsque cette option est activée, les nouveaux utilisateurs sont automatiquement créés lors de la première connexion OIDC avec les permissions ci-dessous. Lorsqu'elle est désactivée, les utilisateurs doivent être créés manuellement dans Grimmory avant de pouvoir se connecter via OIDC.",
+      "autoDesc": "Lorsque cette option est activée, les nouveaux utilisateurs sont automatiquement créés lors de la première connexion OIDC avec les permissions ci-dessous. Lorsqu'elle est désactivée, les utilisateurs doivent être créés manuellement dans Enve Library avant de pouvoir se connecter via OIDC.",
       "linkLocalLabel": "",
       "linkLocalDesc": "",
       "linkLocalWarning": "",
@@ -1342,9 +1342,9 @@
     "copyFailedDetail": "Impossible de copier {{label}} dans le presse-papiers",
     "koreader": {
       "title": "Configuration de la synchronisation KOReader",
-      "description": "Configurez l'intégration KOReader pour synchroniser votre progression de lecture entre votre appareil et votre bibliothèque Grimmory.",
+      "description": "Configurez l'intégration KOReader pour synchroniser votre progression de lecture entre votre appareil et votre bibliothèque Enve Library.",
       "syncConfig": "Configuration de la synchronisation",
-      "syncConfigDesc": "Activez et configurez la synchronisation entre votre bibliothèque Grimmory et votre appareil KOReader.",
+      "syncConfigDesc": "Activez et configurez la synchronisation entre votre bibliothèque Enve Library et votre appareil KOReader.",
       "enableSync": "Activer la synchronisation KOReader",
       "enableSyncDesc": "Activez la synchronisation pour synchroniser automatiquement votre progression de lecture.",
       "apiPath": "Chemin API KOReader",
@@ -1364,9 +1364,9 @@
       "syncDisabled": "La synchronisation KOReader a été désactivée.",
       "syncUpdateFailed": "Échec de la mise à jour",
       "syncUpdateError": "Impossible de mettre à jour le paramètre de synchronisation KOReader. Veuillez réessayer.",
-      "grimmoryReaderEnabled": "La synchronisation du lecteur eBook Grimmory a été activée.",
-      "grimmoryReaderDisabled": "La synchronisation du lecteur eBook Grimmory a été désactivée.",
-      "grimmoryReaderError": "Impossible de mettre à jour le paramètre de synchronisation du lecteur eBook Grimmory. Veuillez réessayer.",
+      "grimmoryReaderEnabled": "La synchronisation du lecteur eBook Enve Library a été activée.",
+      "grimmoryReaderDisabled": "La synchronisation du lecteur eBook Enve Library a été désactivée.",
+      "grimmoryReaderError": "Impossible de mettre à jour le paramètre de synchronisation du lecteur eBook Enve Library. Veuillez réessayer.",
       "saved": "Enregistré",
       "credentialsSaved": "Compte KOReader enregistré avec succès.",
       "credentialsError": "Échec de l'enregistrement des identifiants KOReader. Veuillez réessayer."
@@ -1375,7 +1375,7 @@
       "title": "Configuration de l'intégration Kobo",
       "description": "Configurez l'intégration de votre appareil Kobo pour synchroniser les livres de votre bibliothèque et votre progression de lecture avec votre liseuse Kobo.",
       "syncConfig": "Configuration de la synchronisation",
-      "syncConfigDesc": "Activez et configurez la synchronisation entre votre bibliothèque Grimmory et votre appareil Kobo.",
+      "syncConfigDesc": "Activez et configurez la synchronisation entre votre bibliothèque Enve Library et votre appareil Kobo.",
       "enableSync": "Activer la synchronisation Kobo",
       "enableSyncDesc": "Activez la synchronisation pour synchroniser automatiquement les livres de votre bibliothèque vers votre appareil Kobo.",
       "autoAddLabel": "Ajouter automatiquement les nouveaux livres à l'étagère Kobo",
@@ -1442,11 +1442,11 @@
     },
     "hardcover": {
       "title": "Intégration Hardcover",
-      "description": "Synchronisez votre progression de lecture depuis Grimmory vers votre compte Hardcover.",
+      "description": "Synchronisez votre progression de lecture depuis Enve Library vers votre compte Hardcover.",
       "syncConfig": "Configuration de la synchronisation",
-      "syncConfigDesc": "Activez et configurez la synchronisation entre Grimmory et Hardcover.",
+      "syncConfigDesc": "Activez et configurez la synchronisation entre Enve Library et Hardcover.",
       "syncLabel": "Activer la synchronisation Hardcover",
-      "syncDesc": "Lorsque cette option est activée, votre progression de lecture Grimmory sera automatiquement synchronisée vers votre compte Hardcover.",
+      "syncDesc": "Lorsque cette option est activée, votre progression de lecture Enve Library sera automatiquement synchronisée vers votre compte Hardcover.",
       "apiKey": "Clé API Hardcover",
       "apiKeyPlaceholder": "Entrez votre clé API Hardcover",
       "apiKeyDesc": "Votre clé API Hardcover personnelle. Obtenez-la depuis <a href=\"https://hardcover.app/account/api\" target=\"_blank\" rel=\"noopener\">hardcover.app/account/api</a>. Cette clé est utilisée uniquement pour synchroniser votre progression de lecture et n'est pas partagée avec d'autres utilisateurs.",
@@ -1496,9 +1496,9 @@
   },
   "app": {
     "offline": "Vous êtes hors ligne",
-    "loading": "Chargement de Grimmory…",
+    "loading": "Chargement de Enve Library…",
     "loadingDescription": "Veuillez patienter pendant la préparation.",
-    "offlineLoadingDescription": "Grimmory a besoin d'une connexion au serveur pour se charger.",
+    "offlineLoadingDescription": "Enve Library a besoin d'une connexion au serveur pour se charger.",
     "offlineDescription": "Vérifiez votre réseau et réessayez.",
     "connectionLost": "Votre connexion a été perdue. Certaines fonctionnalités peuvent ne pas fonctionner."
   },
@@ -1628,7 +1628,7 @@
       "saveErrorDetail": "Une erreur s'est produite lors de l'enregistrement des paramètres."
     },
     "setup": {
-      "title": "Bienvenue sur Grimmory",
+      "title": "Bienvenue sur Enve Library",
       "subtitle": "Configurez votre compte administrateur initial pour commencer",
       "usernameLabel": "Nom d'utilisateur",
       "usernamePlaceholder": "Choisissez un nom d'utilisateur",
@@ -1835,7 +1835,7 @@
       "bookFolders": "Dossiers de livres",
       "addFolder": "Ajouter un dossier",
       "emptyFoldersHint": "Ajoutez des dossiers contenant vos fichiers de livres",
-      "folderStructureHint": "Assurez-vous que vos dossiers suivent la <a href='https://grimmory.org/docs/library/folder-structure#-recommended-structures' target='_blank' rel='noopener'>structure de répertoire</a> prévue pour les livres et les livres audio.",
+      "folderStructureHint": "Assurez-vous que vos dossiers suivent la <a href='https://github.com/opisaac9001/Enve-Library/blob/main/enve/GUIDE.md#folders' target='_blank' rel='noopener'>structure de répertoire</a> prévue pour les livres et les livres audio.",
       "options": "",
       "watchFolders": "Surveiller les dossiers",
       "watchFoldersTooltip": "Détecter automatiquement les nouveaux livres ajoutés aux dossiers",
@@ -2312,7 +2312,7 @@
       "primaryBadge": "PRINCIPAL",
       "firstAuthorBadge": "",
       "physicalBadge": "PHYSIQUE",
-      "grimmoryProgressLabel": "Progression Grimmory :",
+      "grimmoryProgressLabel": "Progression Enve Library :",
       "metadataMatchLabel": "Correspondance des métadonnées :",
       "isbnLabel": "ISBN :",
       "readStatusLabel": "Statut de lecture :",
@@ -2464,7 +2464,7 @@
       "exportBtn": "Exporter vers Sidecar",
       "exportTooltip": "Exporter les métadonnées actuelles du livre vers un fichier sidecar (.metadata.json)",
       "importBtn": "Importer depuis Sidecar",
-      "importTooltip": "Importer les métadonnées du fichier sidecar dans Grimmory",
+      "importTooltip": "Importer les métadonnées du fichier sidecar dans Enve Library",
       "noSidecarTitle": "Aucun fichier Sidecar trouvé",
       "noSidecarDescription": "Aucun fichier de métadonnées sidecar n'existe pour ce livre. Utilisez le bouton Exporter pour en créer un.",
       "generatedLabel": "Généré :",
@@ -2711,7 +2711,7 @@
         "regenCoverHeader": "Confirmer la régénération des couvertures",
         "customCoverMessage": "Êtes-vous sûr de vouloir générer des couvertures personnalisées pour {{ count }} livre(s) ?",
         "customCoverHeader": "Confirmer la génération de couvertures personnalisées",
-        "resetGrimmoryMessage": "Êtes-vous sûr de vouloir réinitialiser la progression de lecture Grimmory pour {{ count }} livre(s) ?",
+        "resetGrimmoryMessage": "Êtes-vous sûr de vouloir réinitialiser la progression de lecture Enve Library pour {{ count }} livre(s) ?",
         "resetKOReaderMessage": "Êtes-vous sûr de vouloir réinitialiser la progression de lecture KOReader pour {{ count }} livre(s) ?",
         "resetHeader": "Confirmer la réinitialisation"
       },
@@ -2758,7 +2758,7 @@
       "lockMetadata": "",
       "more": "Plus",
       "organizeFile": "Organiser le fichier",
-      "resetGrimmoryProgress": "Réinitialiser la progression Grimmory",
+      "resetGrimmoryProgress": "Réinitialiser la progression Enve Library",
       "resetKoreaderProgress": "Réinitialiser la progression KOReader",
       "deleteEntireBook": "",
       "confirm": {

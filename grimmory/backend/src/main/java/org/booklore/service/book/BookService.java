@@ -147,14 +147,9 @@ public class BookService {
         UserBookProgressEntity userProgress = userBookProgressRepository.findByUserIdAndBookId(user.getId(), bookId)
                 .orElse(new UserBookProgressEntity());
 
-        // Fetch file-level progress for the book (most recent across all files)
-        UserBookFileProgressEntity fileProgress = readingProgressService
-                .fetchUserFileProgress(user.getId(), Set.of(bookId))
-                .get(bookId);
-
         Book book = bookMapper.toBook(bookEntity);
         book.setShelves(filterShelvesByUserId(book.getShelves(), user.getId()));
-        readingProgressService.enrichBookWithProgress(book, userProgress, fileProgress);
+        readingProgressService.enrichBookDetailWithProgress(book, userProgress, user.getId());
 
         if (!withDescription) {
             book.getMetadata().setDescription(null);

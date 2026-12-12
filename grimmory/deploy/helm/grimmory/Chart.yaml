@@ -1,6 +1,6 @@
 apiVersion: v2
 name: grimmory
-description: A Helm chart for [Grimmory](https://github.com/grimmory-tools/grimmory)
+description: A Helm chart for [Enve Library](https://github.com/opisaac9001/Enve-Library)
 type: application
 version: 0.1.0
 

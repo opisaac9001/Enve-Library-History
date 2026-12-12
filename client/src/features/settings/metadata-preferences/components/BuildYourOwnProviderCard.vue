@@ -3,14 +3,14 @@ import { useI18n } from 'vue-i18n'
 import { Hammer } from '@lucide/vue'
 import ExternalTextLink from '@/features/settings/components/ExternalTextLink.vue'
 
-const REPOSITORY = 'https://github.com/bookorbit/bookorbit-metadata-providers'
+const REPOSITORY = 'https://github.com/opisaac9001/Enve-Library'
 
 const { t } = useI18n()
 
 const LINKS = [
-  { key: 'guide', href: 'https://github.com/bookorbit/bookorbit/blob/main/docs/BUILDING_METADATA_PROVIDERS.md' },
-  { key: 'starters', href: `${REPOSITORY}/tree/main/starters` },
-  { key: 'checker', href: `${REPOSITORY}/tree/main/conformance` },
+  { key: 'guide', href: `${REPOSITORY}/blob/main/docs/BUILDING_METADATA_PROVIDERS.md` },
+  { key: 'starters', href: `${REPOSITORY}/blob/main/docs/BUILDING_METADATA_PROVIDERS.md#quick-start` },
+  { key: 'checker', href: `${REPOSITORY}/blob/main/docs/BUILDING_METADATA_PROVIDERS.md#test-it` },
   { key: 'suggest', href: `${REPOSITORY}/issues/new` },
 ] as const
 </script>

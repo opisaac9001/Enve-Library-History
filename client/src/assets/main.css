@@ -11,6 +11,7 @@
 @import './theme/styles/nostalgia.css';
 @import './theme/styles/nostalgia-glow.css';
 @import './theme/bridge.css';
+@import './theme/hearth.css';
 @import './theme/cover-effects.css';
 
 @custom-variant dark (&:is(.dark *));

@@ -25,6 +25,9 @@ COPY packages/ ./packages/
 RUN pnpm --config.verify-deps-before-run=false --filter @bookorbit/types run build
 
 COPY client/ ./client/
+ARG VITE_GRIMMORY_URL
+ARG VITE_CLUB_URL
+ARG VITE_SOURCE_REVISION=main
 RUN pnpm --config.verify-deps-before-run=false --filter client run build-only
 
 # Stage 2: Build server + create deploy bundle
@@ -40,7 +43,7 @@ RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
 
 COPY packages/ ./packages/
 COPY server/ ./server/
-RUN pnpm --config.verify-deps-before-run=false --filter server run build
+RUN NODE_OPTIONS=--max-old-space-size=4096 pnpm --config.verify-deps-before-run=false --filter server run build
 
 # pnpm deploy prunes to prod deps; dist/ is gitignored so copy it in after.
 RUN pnpm --config.allow-unused-patches=true --filter server deploy --prod --legacy /deploy
@@ -52,6 +55,7 @@ FROM ${NODE_IMAGE} AS runtime
 WORKDIR /app
 
 ARG APP_VERSION=dev
+ARG SOURCE_REVISION=main
 ENV APP_VERSION=${APP_VERSION}
 ENV KOBO_CLOUDSCRAPER_PYTHON=/opt/bookorbit-python/bin/python
 ENV KOREADER_PLUGIN_PATH=/app/koreader-plugin/bookorbit.koplugin
@@ -83,6 +87,7 @@ COPY --chown=node:node LICENSE NOTICE ADDITIONAL_TERMS.md ./
 COPY --chown=node:node server/bin/kepubify/ ./bin/kepubify/
 COPY --chown=node:node server/vendor/foliate/ ./vendor/foliate/
 COPY --chown=node:node koreader-plugin/bookorbit.koplugin/ ./koreader-plugin/bookorbit.koplugin/
+RUN sed -i "s|Enve-Library/tree/main|Enve-Library/tree/$SOURCE_REVISION|" "$KOREADER_PLUGIN_PATH/bookorbit_legal.lua"
 
 RUN sed -i 's/\r$//' /app/entrypoint.sh /app/file-env.sh && chmod +x /app/entrypoint.sh /app/bin/kepubify/* && mkdir -p /books /data/covers /data/book-bucket /tmp && chown -R node:node /data /tmp
 
@@ -100,10 +105,10 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
 ENTRYPOINT ["/sbin/tini", "-s", "--"]
 CMD ["sh", "/app/entrypoint.sh"]
 
-LABEL org.opencontainers.image.title="BookOrbit" \
+LABEL org.opencontainers.image.title="Enve Library" \
       org.opencontainers.image.description="Self-hosted library management and reading platform for ebooks, PDFs, audiobooks, and comics" \
-      org.opencontainers.image.url="https://bookorbit.app" \
-      org.opencontainers.image.documentation="https://github.com/bookorbit/bookorbit#quick-start-docker" \
-      org.opencontainers.image.source="https://github.com/bookorbit/bookorbit" \
+      org.opencontainers.image.url="https://github.com/opisaac9001/Enve-Library" \
+      org.opencontainers.image.documentation="https://github.com/opisaac9001/Enve-Library#quick-start" \
+      org.opencontainers.image.source="https://github.com/opisaac9001/Enve-Library" \
       org.opencontainers.image.licenses="AGPL-3.0-only" \
       org.opencontainers.image.version="${APP_VERSION}"

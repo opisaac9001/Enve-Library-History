@@ -1,3 +1,4 @@
+import {enve} from '../../../enve';
 import { Component, computed, inject, signal } from '@angular/core';
 import {HttpClient} from '@angular/common/http';
 import {injectQuery} from '@tanstack/angular-query';
@@ -69,7 +70,7 @@ import {AppMenuComponent} from '../../ui/menu/app-menu.component';
 import {AppMenuItemComponent} from '../../ui/menu/app-menu-item.component';
 import {AppMenuTriggerDirective} from '../../ui/menu/app-menu-trigger.directive';
 
-const DOCUMENTATION_URL = 'https://grimmory.org/docs/getting-started';
+const DOCUMENTATION_URL = 'https://github.com/opisaac9001/Enve-Library#quick-start';
 // Keyed under book collections so every book change refreshes these counts.
 const SERIES_COUNT_QUERY_KEY = [...bookQueryKeys.collections(), 'series-count'] as const;
 const AUTHOR_COUNT_QUERY_KEY = [...bookQueryKeys.collections(), 'author-count'] as const;
@@ -176,6 +177,8 @@ function isNewerVersion(latest: string | undefined, current: string | undefined)
   styleUrl: './app.sidebar.component.scss',
 })
 export class AppSidebarComponent {
+  readonly sourceUrl = enve.source;
+  readonly hearthUrl = enve.hearth;
   private readonly libraryService = inject(LibraryService);
   private readonly libraryHealthService = inject(LibraryHealthService);
   private readonly shelfService = inject(ShelfService);

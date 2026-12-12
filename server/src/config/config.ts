@@ -11,7 +11,7 @@ export const appConfig = registerAs('app', () => ({
   // a rebranded fork can change it.
   nativeRedirectUri: process.env.NATIVE_REDIRECT_URI?.trim() || 'bookorbit://oauth2-callback',
   version: process.env.APP_VERSION ?? 'Local build',
-  githubReleasesRepo: process.env.GITHUB_RELEASES_REPO?.trim() || 'bookorbit/bookorbit',
+  githubReleasesRepo: process.env.GITHUB_RELEASES_REPO?.trim() || 'opisaac9001/Enve-Library',
   githubReleasesToken: process.env.GITHUB_RELEASES_TOKEN?.trim() || undefined,
   metadataProviderDirectoryUrl: parseDirectoryUrl(process.env.METADATA_PROVIDER_DIRECTORY_URL),
   oidcAllowLocalIssuers: parseBooleanFlag(process.env.OIDC_ALLOW_LOCAL_ISSUERS, false),
@@ -142,11 +142,9 @@ function parseBooleanFlag(value: string | undefined, fallback: boolean): boolean
   return fallback;
 }
 
-const DEFAULT_METADATA_PROVIDER_DIRECTORY_URL = 'https://raw.githubusercontent.com/bookorbit/bookorbit-metadata-providers/main/directory.json';
-
 /** Null when the online list of ready-made metadata providers is turned off. */
 function parseDirectoryUrl(value: string | undefined): string | null {
   const trimmed = value?.trim();
-  if (!trimmed) return DEFAULT_METADATA_PROVIDER_DIRECTORY_URL;
+  if (!trimmed) return null;
   return trimmed.toLowerCase() === 'off' ? null : trimmed;
 }

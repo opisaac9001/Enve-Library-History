@@ -87,7 +87,7 @@
   "dashboard": {
     "main": {
       "pageTitle": "Nadzorna ploča",
-      "welcomeTitle": "Dobrodošli u Grimmory!",
+      "welcomeTitle": "Dobrodošli u Enve Library!",
       "welcomeDescription": "Knjižnica je mjesto gdje žive sve vaše knjige. Počnite graditi svoju digitalnu zbirku već danas!",
       "createLibrary": "Kreirajte svoju knjižnicu",
       "customize": "Prilagodi nadzornu ploču"
@@ -695,7 +695,7 @@
     "description": "Konfigurirajte ponašanje dohvaćanja metapodataka za vaše zbirke. Postavite globalne zadane vrijednosti i kreirajte zamjene specifične za knjižnicu kako biste kontrolirali kako se metapodaci knjiga dohvaćaju od različitih pružatelja.",
     "defaultSettings": {
       "sectionTitle": "Zadane postavke metapodataka",
-      "sectionDesc": "Postavite globalne zadane prioritete pružatelja za polja metapodataka zbirke. Ove postavke se primjenjuju na sve zbirke osim ako nisu zamijenjene ispod. Grimmory isprobava pružatelje s lijeva na desno (1. → 2. → 3. → 4. prioritet) za svako polje knjige dok ne pronađe podatke. Sustav prvo provjerava vašeg 1. prioritetnog pružatelja, a ako taj pružatelj nema specifično polje (poput opisa ili autora), automatski prelazi na 2. prioritet, zatim 3. i konačno 4. Ostavite prioritet praznim da ga u potpunosti preskočite. Na primjer, ako Amazon (1.) nema opis, ali Google Books (2.) ima, koristit će se Googleov opis. Koristite potvrdne okvire Omogući za potpuno onemogućavanje dohvaćanja specifičnih polja, jer će onemogućena polja biti u potpunosti preskočena bez obzira na postavke pružatelja.",
+      "sectionDesc": "Postavite globalne zadane prioritete pružatelja za polja metapodataka zbirke. Ove postavke se primjenjuju na sve zbirke osim ako nisu zamijenjene ispod. Enve Library isprobava pružatelje s lijeva na desno (1. → 2. → 3. → 4. prioritet) za svako polje knjige dok ne pronađe podatke. Sustav prvo provjerava vašeg 1. prioritetnog pružatelja, a ako taj pružatelj nema specifično polje (poput opisa ili autora), automatski prelazi na 2. prioritet, zatim 3. i konačno 4. Ostavite prioritet praznim da ga u potpunosti preskočite. Na primjer, ako Amazon (1.) nema opis, ali Google Books (2.) ima, koristit će se Googleov opis. Koristite potvrdne okvire Omogući za potpuno onemogućavanje dohvaćanja specifičnih polja, jer će onemogućena polja biti u potpunosti preskočena bez obzira na postavke pružatelja.",
       "saveButton": "Spremi zadane postavke",
       "saveSuccess": "Zadane opcije metapodataka su uspješno spremljene.",
       "saveFailed": "Spremanje nije uspjelo",
@@ -726,7 +726,7 @@
   },
   "settingsApp": {
     "title": "Globalne postavke",
-    "description": "Konfigurirajte globalne postavke za vašu Grimmory instancu, uključujući rukovanje naslovnicama, preferencije pretraživanja i ograničenja učitavanja datoteka.",
+    "description": "Konfigurirajte globalne postavke za vašu Enve Library instancu, uključujući rukovanje naslovnicama, preferencije pretraživanja i ograničenja učitavanja datoteka.",
     "covers": {
       "sectionTitle": "Naslovna slika knjige",
       "regenerate": "Regeneriraj naslovnice",
@@ -767,7 +767,7 @@
   },
   "settingsUsers": {
     "title": "Upravljanje korisnicima",
-    "description": "Upravljajte korisnicima Grimmory-a, njihovim dozvolama i pristupom knjižnici. Konfigurirajte korisničke uloge i mogućnosti za vašu kolekciju knjiga.",
+    "description": "Upravljajte korisnicima Enve Library-a, njihovim dozvolama i pristupom knjižnici. Konfigurirajte korisničke uloge i mogućnosti za vašu kolekciju knjiga.",
     "currentUsers": {
       "sectionTitle": "Trenutni korisnici",
       "sectionDesc": "Pregledajte i upravljajte svim registriranim korisnicima, njihovim dozvolama i pristupom knjižnici.",
@@ -838,7 +838,7 @@
       "koreaderSync": "KOReader sinkronizacija",
       "koboSync": "Kobo sinkronizacija",
       "opdsFeedAccess": "Pristup OPDS feedu",
-      "bulkResetGrimmory": "Skupno vraćanje Grimmory napretka čitanja",
+      "bulkResetGrimmory": "Skupno vraćanje Enve Library napretka čitanja",
       "bulkResetKoreader": "Skupno vraćanje KoReader napretka čitanja",
       "bulkResetReadStatus": "Skupno vraćanje statusa čitanja knjiga"
     },
@@ -937,7 +937,7 @@
     "description": "Konfigurirajte automatsku organizaciju datoteka koristeći oznake metapodataka. Uzorci se primjenjuju prilikom učitavanja, premještanja datoteka ili nakon ažuriranja metapodataka.",
     "warning": {
       "title": "Napomena o kvaliteti metapodataka:",
-      "text": "Imenovanje datoteka u potpunosti se oslanja na metapodatke pohranjene u Grimmory-u. Ova značajka se preporuča samo za visokokvalitetne, kuratirane zbirke s potpunim metapodacima."
+      "text": "Imenovanje datoteka u potpunosti se oslanja na metapodatke pohranjene u Enve Library-u. Ova značajka se preporuča samo za visokokvalitetne, kuratirane zbirke s potpunim metapodacima."
     },
     "defaultPattern": {
       "sectionTitle": "Zadani uzorak",
@@ -1033,7 +1033,7 @@
       "opdsLabel": "OPDS poslužitelj",
       "opdsDesc": "Omogućite OPDS poslužitelj za pristup vašoj kolekciji knjiga putem OPDS kompatibilnih aplikacija za čitanje poput KOReadera, Moon+ Readera itd.",
       "komgaLabel": "Komga API",
-      "komgaDesc": "Omogućite Komga kompatibilni API za korištenje Komga klijenata (Tachiyomi, Komelia itd.) s Grimmory-om. Koristi iste OPDS korisničke račune za autentifikaciju.",
+      "komgaDesc": "Omogućite Komga kompatibilni API za korištenje Komga klijenata (Tachiyomi, Komelia itd.) s Enve Library-om. Koristi iste OPDS korisničke račune za autentifikaciju.",
       "groupUnknownLabel": "Grupiraj nepoznate serijale",
       "groupUnknownDesc": "Kada je omogućeno, knjige bez serijala bit će grupirane pod \"Nepoznati serijal\". Kada je onemogućeno, svaka knjiga će se pojaviti kao vlastiti pojedinačni serijal.",
       "enabled": "Omogućeno",
@@ -1043,7 +1043,7 @@
     },
     "endpoints": {
       "sectionTitle": "API krajnje točke",
-      "sectionDesc": "Koristite ove URL-ove za povezivanje vaših aplikacija za čitanje s Grimmory-om.",
+      "sectionDesc": "Koristite ove URL-ove za povezivanje vaših aplikacija za čitanje s Enve Library-om.",
       "opdsCatalog": "OPDS katalog URL",
       "opdsHint": "Za OPDS kompatibilne aplikacije",
       "komgaBase": "Komga bazni URL",
@@ -1052,7 +1052,7 @@
     },
     "users": {
       "sectionTitle": "OPDS korisnici",
-      "sectionDesc": "Upravljajte korisničkim računima za pristup API-ju. Oni su odvojeni od korisničkih računa Grimmory-a.",
+      "sectionDesc": "Upravljajte korisničkim računima za pristup API-ju. Oni su odvojeni od korisničkih računa Enve Library-a.",
       "addUser": "Dodaj korisnika",
       "emptyTitle": "Nema pronađenih korisnika",
       "emptySubtitle": "Kreirajte prvog OPDS korisnika za početak",
@@ -1223,11 +1223,11 @@
       "clientSecretPlaceholder": "Tvoja tajna OIDC klijenta",
       "clientSecretHint": "Obavezno za povjerljive klijente. Ostavite prazno za javne klijente koji koriste samo PKCE.",
       "issuerUri": "URI izdavatelja",
-      "issuerPlaceholder": "npr. https://auth.example.com/realms/grimmory",
+      "issuerPlaceholder": "npr. https://auth.example.com/realms/enve",
       "scope": "Opseg",
       "scopeHint": "Obavezni opsezi za OIDC prijavu. Moraju biti podržani od vašeg pružatelja.",
       "claimMappings": "Mapiranja zahtjeva",
-      "claimDesc": "Mapirajte OIDC token zahtjeve na Grimmory korisnička polja. Moraju odgovarati zahtjevima tokena vašeg pružatelja.",
+      "claimDesc": "Mapirajte OIDC token zahtjeve na Enve Library korisnička polja. Moraju odgovarati zahtjevima tokena vašeg pružatelja.",
       "usernameClaim": "Zahtjev korisničkog imena",
       "usernamePlaceholder": "npr. preferred_username",
       "emailClaim": "Zahtjev e-maila",
@@ -1257,7 +1257,7 @@
       "autoLabel": "Automatsko kreiranje korisnika",
       "autoEnabled": "Omogućeno",
       "autoDisabled": "Onemogućeno",
-      "autoDesc": "Kada je omogućeno, novi korisnici se automatski kreiraju pri prvoj OIDC prijavi s dozvolu ispod. Kada je onemogućeno, korisnici moraju biti ručno kreirani u Grimmory-u prije nego što se mogu prijaviti putem OIDC-a.",
+      "autoDesc": "Kada je omogućeno, novi korisnici se automatski kreiraju pri prvoj OIDC prijavi s dozvolu ispod. Kada je onemogućeno, korisnici moraju biti ručno kreirani u Enve Library-u prije nego što se mogu prijaviti putem OIDC-a.",
       "linkLocalLabel": "Poveži postojeće lokalne račune",
       "linkLocalDesc": "Kada je omogućeno, postojeći lokalno kreirani korisnici bit će automatski povezani sa svojim OIDC identitetom pri prvoj OIDC prijavi ako se korisnička imena podudaraju. Kada je onemogućeno, samo korisnici izvorno kreirani putem OIDC-a mogu se podudarati s korisničkim imenom.",
       "linkLocalWarning": "Razmislite o onemogućavanju ove opcije nakon što se svi postojeći korisnici barem jednom prijave putem OIDC-a. Ostavljanje ove opcije uključenom omogućuje bilo kome s odgovarajućim korisničkim imenom kod vašeg OIDC davatelja usluga da preuzme lokalni račun.",
@@ -1268,7 +1268,7 @@
     },
     "groupMapping": {
       "sectionTitle": "Mapiranje grupe",
-      "sectionDesc": "Mapirajte grupe pružatelja OIDC-a na dopuštenja Grimmorya i pristup knjižnici. Dopuštenja korisnika sinkroniziraju se na temelju članstva u njihovim grupama.",
+      "sectionDesc": "Mapirajte grupe pružatelja OIDC-a na dopuštenja Enve Librarya i pristup knjižnici. Dopuštenja korisnika sinkroniziraju se na temelju članstva u njihovim grupama.",
       "syncModeLabel": "Način grupne sinkronizacije",
       "syncModeHint": "Kontrolira kako se OIDC grupe sinkroniziraju s korisničkim dopuštenjima prilikom prijave.",
       "addMapping": "Dodaj mapiranje",
@@ -1342,9 +1342,9 @@
     "copyFailedDetail": "Nije moguće kopirati {{label}} u međuspremnik",
     "koreader": {
       "title": "Konfiguracija KOReader sinkronizacije",
-      "description": "Konfigurirajte KOReader integraciju za sinkronizaciju napretka čitanja između vašeg uređaja i Grimmory knjižnice.",
+      "description": "Konfigurirajte KOReader integraciju za sinkronizaciju napretka čitanja između vašeg uređaja i Enve Library knjižnice.",
       "syncConfig": "Konfiguracija sinkronizacije",
-      "syncConfigDesc": "Omogućite i konfigurirajte sinkronizaciju između vaše Grimmory knjižnice i KOReader uređaja.",
+      "syncConfigDesc": "Omogućite i konfigurirajte sinkronizaciju između vaše Enve Library knjižnice i KOReader uređaja.",
       "enableSync": "Omogući KOReader sinkronizaciju",
       "enableSyncDesc": "Uključite sinkronizaciju za automatsku sinkronizaciju napretka čitanja.",
       "apiPath": "KOReader API putanja",
@@ -1364,9 +1364,9 @@
       "syncDisabled": "KOReader sinkronizacija je onemogućena.",
       "syncUpdateFailed": "Ažuriranje nije uspjelo",
       "syncUpdateError": "Ažuriranje postavke KOReader sinkronizacije nije uspjelo. Pokušajte ponovo.",
-      "grimmoryReaderEnabled": "Sinkronizacija Grimmory čitača e-knjiga je omogućena.",
-      "grimmoryReaderDisabled": "Sinkronizacija Grimmory čitača e-knjiga je onemogućena.",
-      "grimmoryReaderError": "Ažuriranje postavke sinkronizacije Grimmory čitača e-knjiga nije uspjelo. Pokušajte ponovo.",
+      "grimmoryReaderEnabled": "Sinkronizacija Enve Library čitača e-knjiga je omogućena.",
+      "grimmoryReaderDisabled": "Sinkronizacija Enve Library čitača e-knjiga je onemogućena.",
+      "grimmoryReaderError": "Ažuriranje postavke sinkronizacije Enve Library čitača e-knjiga nije uspjelo. Pokušajte ponovo.",
       "saved": "Spremljeno",
       "credentialsSaved": "KOReader račun uspješno spremljen.",
       "credentialsError": "Spremanje KOReader vjerodajnica nije uspjelo. Pokušajte ponovo."
@@ -1375,7 +1375,7 @@
       "title": "Konfiguracija Kobo integracije",
       "description": "Konfigurirajte integraciju Kobo uređaja za sinkronizaciju knjiga iz knjižnice i napretka čitanja s vašim Kobo e-čitačem.",
       "syncConfig": "Konfiguracija sinkronizacije",
-      "syncConfigDesc": "Omogućite i konfigurirajte sinkronizaciju između vaše Grimmory knjižnice i Kobo uređaja.",
+      "syncConfigDesc": "Omogućite i konfigurirajte sinkronizaciju između vaše Enve Library knjižnice i Kobo uređaja.",
       "enableSync": "Omogući Kobo sinkronizaciju",
       "enableSyncDesc": "Uključite sinkronizaciju za automatsku sinkronizaciju knjiga iz knjižnice na vaš Kobo uređaj.",
       "autoAddLabel": "Automatski dodaj nove knjige na Kobo policu",
@@ -1438,15 +1438,15 @@
       "pros": "Prednosti:",
       "cons": "Nedostaci:",
       "forwardToKoboStore": "Proslijedi u Rakuten Kobo trgovinu",
-      "forwardToKoboStoreDesc": "Kombiniraj svoje Grimmory zahtjeve sa zahtjevima iz Rakuten Kobo trgovine kako bi korisnici i dalje mogli pristupiti kupljenim knjigama i dobiti preporuke."
+      "forwardToKoboStoreDesc": "Kombiniraj svoje Enve Library zahtjeve sa zahtjevima iz Rakuten Kobo trgovine kako bi korisnici i dalje mogli pristupiti kupljenim knjigama i dobiti preporuke."
     },
     "hardcover": {
       "title": "Hardcover integracija",
-      "description": "Sinkronizirajte napredak čitanja iz Grimmory-a na vaš Hardcover račun.",
+      "description": "Sinkronizirajte napredak čitanja iz Enve Library-a na vaš Hardcover račun.",
       "syncConfig": "Konfiguracija sinkronizacije",
-      "syncConfigDesc": "Omogućite i konfigurirajte sinkronizaciju između Grimmory-a i Hardcovera.",
+      "syncConfigDesc": "Omogućite i konfigurirajte sinkronizaciju između Enve Library-a i Hardcovera.",
       "syncLabel": "Omogući sinkronizaciju Hardcover",
-      "syncDesc": "Kada je omogućeno, vaš Grimmory napredak čitanja automatski će se sinkronizirati s vašim Hardcover računom.",
+      "syncDesc": "Kada je omogućeno, vaš Enve Library napredak čitanja automatski će se sinkronizirati s vašim Hardcover računom.",
       "apiKey": "Hardcover API ključ",
       "apiKeyPlaceholder": "Unesite vaš Hardcover API ključ",
       "apiKeyDesc": "Vaš osobni Hardcover API ključ. Nabavite ga na <a href=\"https://hardcover.app/account/api\" target=\"_blank\" rel=\"noopener\">hardcover.app/account/api</a>. Ovaj ključ koristi se samo za sinkronizaciju napretka čitanja i ne dijeli se s drugim korisnicima.",
@@ -1496,9 +1496,9 @@
   },
   "app": {
     "offline": "Niste povezani",
-    "loading": "Učitavanje Grimmory…",
+    "loading": "Učitavanje Enve Library…",
     "loadingDescription": "Pričekajte dok pripremamo sve za vas.",
-    "offlineLoadingDescription": "Grimmory treba vezu s poslužiteljem za učitavanje.",
+    "offlineLoadingDescription": "Enve Library treba vezu s poslužiteljem za učitavanje.",
     "offlineDescription": "Provjerite mrežnu vezu i pokušajte ponovo.",
     "connectionLost": "Vaša veza je prekinuta. Neke značajke možda neće raditi."
   },
@@ -1628,7 +1628,7 @@
       "saveErrorDetail": "Došlo je do pogreške prilikom spremanja postavki."
     },
     "setup": {
-      "title": "Dobrodošli u Grimmory",
+      "title": "Dobrodošli u Enve Library",
       "subtitle": "Postavite svoj početni administratorski račun za početak",
       "usernameLabel": "Korisničko ime",
       "usernamePlaceholder": "Odaberite korisničko ime",
@@ -1757,7 +1757,7 @@
       "tools": "Alati",
       "collapseSidebar": "Sažmi bočnu traku",
       "expandSidebar": "Proširi bočnu traku",
-      "goToDashboard": "Grimmory — idi na nadzornu ploču",
+      "goToDashboard": "Enve Library — idi na nadzornu ploču",
       "notifications": "Obavijesti",
       "primaryNav": "Primarna navigacija",
       "resizeSidebar": "Promjena veličine bočne trake",
@@ -1805,7 +1805,7 @@
       "customPrimary": "Prilagođena boja",
       "syncAcrossDevices": "Sinkroniziraj moju temu na svim uređajima",
       "options": {
-        "grimmory": "Grimmory",
+        "grimmory": "Enve Library",
         "cobalt": "Kobalt",
         "ember": "Žeravica",
         "crimson": "Grimizna",
@@ -1835,7 +1835,7 @@
       "bookFolders": "Mape s knjigama",
       "addFolder": "Dodaj mapu",
       "emptyFoldersHint": "Dodajte mape koje sadrže vaše datoteke knjiga",
-      "folderStructureHint": "Provjerite slijede li vaše mape očekivanu <a href='https://grimmory.org/docs/library/folder-structure#-recommended-structures' target='_blank' rel='noopener'>strukturu direktorija</a> za knjige i audioknjige.",
+      "folderStructureHint": "Provjerite slijede li vaše mape očekivanu <a href='https://github.com/opisaac9001/Enve-Library/blob/main/enve/GUIDE.md#folders' target='_blank' rel='noopener'>strukturu direktorija</a> za knjige i audioknjige.",
       "options": "Opcije",
       "watchFolders": "Praćenje mapa",
       "watchFoldersTooltip": "Automatski otkriva nove knjige dodane u mape",
@@ -2312,7 +2312,7 @@
       "primaryBadge": "PRIMARNI",
       "firstAuthorBadge": "GLAVNI",
       "physicalBadge": "FIZIČKA",
-      "grimmoryProgressLabel": "Grimmory napredak:",
+      "grimmoryProgressLabel": "Enve Library napredak:",
       "metadataMatchLabel": "Usklađenost metapodataka:",
       "isbnLabel": "ISBN:",
       "readStatusLabel": "Status čitanja:",
@@ -2464,7 +2464,7 @@
       "exportBtn": "Izvezi u prateću datoteku",
       "exportTooltip": "Izvezi trenutne metapodatke knjige u prateću (.metadata.json) datoteku",
       "importBtn": "Uvezi iz prateće datoteke",
-      "importTooltip": "Uvezi metapodatke iz prateće datoteke u Grimmory",
+      "importTooltip": "Uvezi metapodatke iz prateće datoteke u Enve Library",
       "noSidecarTitle": "Prateća datoteka nije pronađena",
       "noSidecarDescription": "Ne postoji prateća datoteka metapodataka za ovu knjigu. Koristite gumb Izvezi za kreiranje.",
       "generatedLabel": "Generirano:",
@@ -2711,7 +2711,7 @@
         "regenCoverHeader": "Potvrdi regeneraciju naslovnica",
         "customCoverMessage": "Jeste li sigurni da želite generirati prilagođene naslovnice za {{ count }} knjigu/e?",
         "customCoverHeader": "Potvrdi generiranje prilagođenih naslovnica",
-        "resetGrimmoryMessage": "Jeste li sigurni da želite vratiti Grimmory napredak čitanja za {{ count }} knjigu/e?",
+        "resetGrimmoryMessage": "Jeste li sigurni da želite vratiti Enve Library napredak čitanja za {{ count }} knjigu/e?",
         "resetKOReaderMessage": "Jeste li sigurni da želite vratiti KOReader napredak čitanja za {{ count }} knjigu/e?",
         "resetHeader": "Potvrdi vraćanje"
       },
@@ -2758,7 +2758,7 @@
       "lockMetadata": "Zaključaj metapodatke",
       "more": "Više",
       "organizeFile": "Organiziraj datoteku",
-      "resetGrimmoryProgress": "Vrati Grimmory napredak",
+      "resetGrimmoryProgress": "Vrati Enve Library napredak",
       "resetKoreaderProgress": "Vrati KOReader napredak",
       "deleteEntireBook": "Knjiga i sve datoteke",
       "confirm": {

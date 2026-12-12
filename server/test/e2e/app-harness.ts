@@ -19,13 +19,6 @@ import { DB } from '../../src/db';
 import * as schema from '../../src/db/schema';
 import { books, bookFiles, libraries, libraryFolders, scanJobs } from '../../src/db/schema';
 import { MetadataService } from '../../src/modules/metadata/metadata.service';
-import { allowAppAttest } from './allow-app-attest';
-import {
-  ANDROID_KEY_ATTEST_POLICY,
-  androidKeyAttestPolicy,
-  APP_ATTEST_POLICY,
-  appAttestPolicy,
-} from '../../src/modules/app-attest/app-attest.policy';
 
 export type Db = NodePgDatabase<typeof schema>;
 type OrganizationMode = 'book_per_file' | 'book_per_folder';
@@ -130,9 +123,6 @@ export async function createE2EContext(
   options: {
     isolateAppData?: boolean;
     multipart?: boolean;
-    realAppAttest?: boolean;
-    /** With `realAppAttest`: the App Attest policy of a server in this environment, such as `production`. */
-    appAttestNodeEnv?: string;
   } = {},
 ): Promise<E2EContext> {
   let isolatedAppData: E2EContext['isolatedAppData'] = null;
@@ -145,11 +135,7 @@ export async function createE2EContext(
   })
     .overrideProvider(MetadataService)
     .useValue(makeMetadataNoopMock());
-  if (options.appAttestNodeEnv) {
-    builder.overrideProvider(APP_ATTEST_POLICY).useValue(appAttestPolicy(options.appAttestNodeEnv));
-    builder.overrideProvider(ANDROID_KEY_ATTEST_POLICY).useValue(androidKeyAttestPolicy(options.appAttestNodeEnv));
-  }
-  const moduleFixture = await (options.realAppAttest ? builder : allowAppAttest(builder)).compile();
+  const moduleFixture = await builder.compile();
 
   const app = moduleFixture.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   app.setGlobalPrefix('api/v1');

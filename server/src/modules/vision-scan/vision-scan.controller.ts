@@ -7,7 +7,7 @@ import type { VisionScanResponse } from '@bookorbit/types';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { RequestUser } from '../../common/types/request-user';
-import { RequireAppAttest } from '../app-attest/app-attest.guard';
+import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorator';
 import { VISION_SCAN_BODY_LIMIT_BYTES, VisionScanDto } from './dto/vision-scan.dto';
 import { VisionScanService } from './vision-scan.service';
 
@@ -15,7 +15,7 @@ import { VisionScanService } from './vision-scan.service';
 const SCAN_THROTTLE = { default: { limit: 20, ttl: 60_000 } };
 
 @Controller('mobile/vision-scan')
-@RequireAppAttest({ unsignedOutsideProduction: true })
+@InteractiveOnly()
 export class VisionScanController {
   constructor(private readonly visionScan: VisionScanService) {}
 

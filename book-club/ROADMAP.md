@@ -10,4 +10,4 @@ The next areas to work on are:
 - **Reminders:** refine notification digests based on how groups use scheduled sessions and checkpoints.
 - **Interoperability:** document versioned capabilities for independent clients. Federation would need a separate design for audiences, moderation, and deletion.
 
-These are plans, not release commitments. Use [Discussions](https://github.com/opisaac9001/Enve-Book-Club/discussions) to talk through an idea before opening a feature request.
+These are plans, not release commitments. Use [Discussions](https://github.com/opisaac9001/Enve-Library/issues?labels=discussion) to talk through an idea before opening a feature request.

@@ -38,7 +38,7 @@ describe('OpdsService', () => {
 
       expect(xml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
       expect(xml).toContain('<feed xmlns="http://www.w3.org/2005/Atom"');
-      expect(xml).toContain('<title>bookorbit OPDS Catalog</title>');
+      expect(xml).toContain('<title>Enve Library OPDS Catalog</title>');
       expect(xml).toContain('<id>urn:bookorbit:root</id>');
     });
 
@@ -387,7 +387,7 @@ describe('OpdsService', () => {
       const xml = service.generateOpenSearchDescription();
 
       expect(xml).toContain('<OpenSearchDescription');
-      expect(xml).toContain('<ShortName>bookorbit OPDS</ShortName>');
+      expect(xml).toContain('<ShortName>Enve Library OPDS</ShortName>');
       expect(xml).toContain('{searchTerms}');
       expect(xml).toContain(`${BASE}/catalog?q={searchTerms}`);
     });

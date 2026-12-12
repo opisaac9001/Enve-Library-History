@@ -650,7 +650,7 @@ describe('RequestIndexersPanel', () => {
       clickInSheet('Install plugin')
       await flushPromises()
 
-      expect(wrapper.text()).not.toContain('Restart BookOrbit')
+      expect(wrapper.text()).not.toContain('Restart Enve Library')
     })
 
     /** The file landed but would not load here, which is the one case a restart can still fix. */
@@ -662,7 +662,7 @@ describe('RequestIndexersPanel', () => {
       clickInSheet('Install plugin')
       await flushPromises()
 
-      expect(wrapper.text()).toContain('Restart BookOrbit')
+      expect(wrapper.text()).toContain('Restart Enve Library')
     })
 
     it('installs nothing when the file is refused', async () => {
@@ -918,8 +918,8 @@ describe('RequestIndexersPanel', () => {
     it('links administrators to the open library plugin collection', async () => {
       const wrapper = await mountPanel({ adapters: [descriptor()] })
 
-      const link = wrapper.get('a[href="https://github.com/orbit-plugins/bookorbit-open-plugins"]')
-      expect(link.text()).toContain('Browse open library plugins')
+      const link = wrapper.get('a[href="https://github.com/opisaac9001/Enve-Library/blob/main/enve/GUIDE.md#library-plugins"]')
+      expect(link.text()).toContain('Library plugin guide')
       expect(link.attributes('target')).toBe('_blank')
       expect(link.attributes('rel')).toBe('noopener noreferrer')
     })
@@ -964,7 +964,7 @@ describe('RequestIndexersPanel', () => {
         expect(wrapper.text()).toContain('No sources yet')
         expect(wrapper.text()).not.toContain('There are two ways in')
         expect(wrapper.findAll('button').map((button) => nameOf(button.element as HTMLButtonElement))).not.toContain('Install plugin')
-        expect(wrapper.find('a[href="https://github.com/orbit-plugins/bookorbit-open-plugins"]').exists()).toBe(false)
+        expect(wrapper.find('a[href="https://github.com/opisaac9001/Enve-Library/blob/main/enve/GUIDE.md#library-plugins"]').exists()).toBe(false)
       } finally {
         superuser.value = true
       }
@@ -1129,8 +1129,10 @@ describe('RequestIndexersPanel', () => {
     })
 
     const group = wrapper.get('section[aria-labelledby="request-plugins-heading"]')
-    expect(group.get('a[href="https://github.com/orbit-plugins/bookorbit-open-plugins"]').text()).toContain('Browse open library plugins')
-    expect(wrapper.findAll('a[href="https://github.com/orbit-plugins/bookorbit-open-plugins"]')).toHaveLength(1)
+    expect(group.get('a[href="https://github.com/opisaac9001/Enve-Library/blob/main/enve/GUIDE.md#library-plugins"]').text()).toContain(
+      'Library plugin guide',
+    )
+    expect(wrapper.findAll('a[href="https://github.com/opisaac9001/Enve-Library/blob/main/enve/GUIDE.md#library-plugins"]')).toHaveLength(1)
   })
 
   it('does not ask for a credential an adapter has no use for', async () => {

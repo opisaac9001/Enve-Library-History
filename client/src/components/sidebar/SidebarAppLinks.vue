@@ -2,7 +2,6 @@
 import { useI18n } from 'vue-i18n'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { IOS_APP_STORE_URL } from '@/lib/app-links'
 
 defineProps<{ isRail: boolean }>()
 
@@ -20,7 +19,12 @@ const ANDROID_LOGO_PATH =
     <Tooltip>
       <TooltipTrigger as-child>
         <Button as-child variant="ghost" size="icon" class="size-[26px] rounded-md text-sidebar-foreground hover:bg-(--shell-accent-wash)">
-          <a :href="IOS_APP_STORE_URL" target="_blank" rel="noopener noreferrer" :aria-label="t('components.sidebar.appLinks.ios')">
+          <a
+            href="https://apps.apple.com/app/id6757518773"
+            target="_blank"
+            rel="noopener noreferrer"
+            :aria-label="t('components.sidebar.appLinks.ios')"
+          >
             <svg viewBox="0 0 24 24" class="size-[15.5px] fill-current" aria-hidden="true">
               <path :d="APPLE_LOGO_PATH" />
             </svg>
@@ -32,19 +36,20 @@ const ANDROID_LOGO_PATH =
 
     <Tooltip>
       <TooltipTrigger as-child>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-disabled="true"
-          class="size-[26px] rounded-md text-android-highlight hover:bg-transparent aria-disabled:pointer-events-auto aria-disabled:cursor-default"
-          :aria-label="t('components.sidebar.appLinks.android')"
-        >
-          <svg viewBox="0 0 24 24" class="size-[18px] fill-current" aria-hidden="true">
-            <path :d="ANDROID_LOGO_PATH" />
-          </svg>
+        <Button as-child variant="ghost" size="icon" class="size-[26px] rounded-md text-sidebar-foreground hover:bg-(--shell-accent-wash)">
+          <a
+            href="https://play.google.com/store/apps/details?id=com.enve.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Enve Book Player · Android"
+          >
+            <svg viewBox="0 0 24 24" class="size-[18px] fill-current" aria-hidden="true">
+              <path :d="ANDROID_LOGO_PATH" />
+            </svg>
+          </a>
         </Button>
       </TooltipTrigger>
-      <TooltipContent :side="isRail ? 'right' : 'top'">{{ t('components.sidebar.appLinks.android') }}</TooltipContent>
+      <TooltipContent :side="isRail ? 'right' : 'top'">Enve Book Player · Android</TooltipContent>
     </Tooltip>
   </div>
 </template>

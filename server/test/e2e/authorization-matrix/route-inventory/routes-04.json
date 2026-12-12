@@ -517,7 +517,7 @@
     "isPublic": false,
     "allowDefault": false,
     "useGuards": [],
-    "apiKey": "read"
+    "apiKey": "interactive"
   },
   {
     "file": "server/src/modules/library/library.controller.ts",

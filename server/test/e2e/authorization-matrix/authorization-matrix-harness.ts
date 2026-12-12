@@ -16,7 +16,6 @@ import { DB } from '../../../src/db';
 import * as schema from '../../../src/db/schema';
 import { MetadataService } from '../../../src/modules/metadata/metadata.service';
 import { BookDockWatcherService } from '../../../src/modules/book-dock/book-dock-watcher.service';
-import { allowAppAttest } from '../allow-app-attest';
 import { makeMetadataNoopMock, seedLibrary, waitForScanCompletion, type MetadataNoopMock } from '../app-harness';
 import { createSlotCoverArtifacts, type SlotCoverArtifactOptions } from '../slot-cover-artifacts';
 import {
@@ -102,7 +101,7 @@ export function authHeader(token: string): Record<string, string> {
   return { authorization: `Bearer ${token}` };
 }
 
-export async function createAuthorizationMatrixE2EContext(options: { stubAppAttest?: boolean } = {}): Promise<AuthorizationMatrixE2EContext> {
+export async function createAuthorizationMatrixE2EContext(): Promise<AuthorizationMatrixE2EContext> {
   const fixture = await createAuthorizationFixtureRoot();
   const envSnapshot: EnvSnapshot = {
     appDataPath: process.env.APP_DATA_PATH,
@@ -116,7 +115,7 @@ export async function createAuthorizationMatrixE2EContext(options: { stubAppAtte
   })
     .overrideProvider(MetadataService)
     .useValue(metadataMock);
-  const moduleFixture = await (options.stubAppAttest ? allowAppAttest(builder) : builder).compile();
+  const moduleFixture = await builder.compile();
 
   const app = moduleFixture.createNestApplication<NestFastifyApplication>(new FastifyAdapter());
   app.setGlobalPrefix('api/v1');

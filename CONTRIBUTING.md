@@ -1,6 +1,6 @@
-# Contributing to BookOrbit
+# Contributing to Enve Library
 
-Thanks for your interest in contributing to BookOrbit. Whether you are fixing a typo or building a major feature, this guide walks you through the process from start to finish.
+Thanks for your interest in contributing to Enve Library. Whether you are fixing a typo or building a major feature, this guide walks you through the process from start to finish.
 
 **Companion docs:**
 
@@ -36,7 +36,7 @@ The rest of this guide still applies (issue first, PR template, etc.), but expec
 
 ## Security Issues
 
-Do **not** open public issues for security vulnerabilities. Use GitHub's [private vulnerability reporting](https://github.com/bookorbit/bookorbit/security/advisories/new) instead. See [SECURITY.md](.github/SECURITY.md) for details.
+Do **not** open public issues for security vulnerabilities. Use GitHub's [private vulnerability reporting](https://github.com/opisaac9001/Enve-Library/security/advisories/new) instead. See [SECURITY.md](.github/SECURITY.md) for details.
 
 ---
 
@@ -53,9 +53,9 @@ This is the end-to-end journey from idea to merged PR. Each phase builds on the 
 > issue. See the [plugin translator guide](koreader-plugin/l10n/README.md).
 
 - Browse [open issues](../../issues) for something you want to tackle.
-- Report a problem using the [bug report](https://github.com/bookorbit/bookorbit/issues/new?template=bug_report.yml) form, or propose a concrete improvement using the [feature request](https://github.com/bookorbit/bookorbit/issues/new?template=feature_request.yml) form.
-- For setup or usage questions, use [Question / Help](https://github.com/bookorbit/bookorbit/issues/new?template=question.yml).
-- Not sure if your idea fits the roadmap? Start a [Community Discussion](https://github.com/bookorbit/bookorbit/issues/new?template=discussion.yml) before investing time.
+- Report a problem using the [bug report](https://github.com/opisaac9001/Enve-Library/issues/new?template=bug_report.yml) form, or propose a concrete improvement using the [feature request](https://github.com/opisaac9001/Enve-Library/issues/new?template=feature_request.yml) form.
+- For setup or usage questions, use [Question / Help](https://github.com/opisaac9001/Enve-Library/issues/new?template=question.yml).
+- Not sure if your idea fits the roadmap? Start a [Community Discussion](https://github.com/opisaac9001/Enve-Library/issues/new?template=discussion.yml) before investing time.
 
 ### Phase 2: Get Maintainer Approval
 
@@ -81,9 +81,9 @@ with clear reproduction are usually approved quickly.
 [Fork the repository](../../fork), then clone your fork:
 
 ```bash
-git clone https://github.com/<your-username>/bookorbit.git
-cd bookorbit
-git remote add upstream https://github.com/bookorbit/bookorbit.git
+git clone https://github.com/<your-username>/Enve-Library.git
+cd Enve-Library
+git remote add upstream https://github.com/opisaac9001/Enve-Library.git
 ```
 
 > **Trusted contributors** with direct push access can skip the fork and work on branches in the main repository. The rest of this guide assumes the fork workflow.
@@ -273,7 +273,7 @@ Do not add dependencies without prior discussion in the linked issue. If proposi
 
 ### Breaking Changes and Self-Hosted Upgrades
 
-BookOrbit is self-hosted. Any change that can break existing deployments must include a clear upgrade path before merge.
+Enve Library is self-hosted. Any change that can break existing deployments must include a clear upgrade path before merge.
 
 If your PR introduces a breaking change (schema, API contract, environment variable, config format):
 

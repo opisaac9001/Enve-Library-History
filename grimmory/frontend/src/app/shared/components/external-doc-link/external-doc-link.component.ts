@@ -24,25 +24,25 @@ export type DocType = 'kobo' | 'opds' | 'metadataManager' | 'koReader' | 'email'
   `,
   styles: [`
     .external-link-icon {
-      color: #0ea5e9 !important;
+      color: var(--color-primary) !important;
     }
   `]
 })
 export class ExternalDocLinkComponent {
-  private readonly BASE_URL = 'https://grimmory.org/docs';
+  private readonly BASE_URL = 'https://github.com/opisaac9001/Enve-Library/blob/main/enve/GUIDE.md';
 
   private readonly DOC_URLS: Record<DocType, string> = {
-    kobo: `${this.BASE_URL}/integration/kobo`,
-    opds: `${this.BASE_URL}/integration/opds`,
-    metadataManager: `${this.BASE_URL}/metadata/metadata-manager`,
-    koReader: `${this.BASE_URL}/integration/koreader`,
-    email: `${this.BASE_URL}/email-setup`,
-    amazonCookie: `${this.BASE_URL}/metadata/amazon-cookie`,
-    hardcover: `${this.BASE_URL}/metadata/hardcover-token`,
-    fetchConfig: `${this.BASE_URL}/metadata/metadata-fetch-configuration`,
-    taskManagement: `${this.BASE_URL}/tools/task-manager`,
-    fileNamePatterns: `${this.BASE_URL}/metadata/file-naming-patterns`,
-    authentication: `${this.BASE_URL}/authentication/overview#setting-up-oidc`
+    kobo: `${this.BASE_URL}#kobo`,
+    opds: `${this.BASE_URL}#opds`,
+    metadataManager: `${this.BASE_URL}#metadata`,
+    koReader: `${this.BASE_URL}#koreader`,
+    email: `${this.BASE_URL}#email-setup`,
+    amazonCookie: `${this.BASE_URL}#metadata`,
+    hardcover: `${this.BASE_URL}#metadata`,
+    fetchConfig: `${this.BASE_URL}#metadata`,
+    taskManagement: `${this.BASE_URL}#task-manager`,
+    fileNamePatterns: `${this.BASE_URL}#metadata`,
+    authentication: `${this.BASE_URL}#accounts`
   };
 
   @Input() docType!: DocType;
@@ -53,7 +53,7 @@ export class ExternalDocLinkComponent {
   openLink(): void {
     const url = this.DOC_URLS[this.docType];
     if (url) {
-      window.open(url, '_blank');
+      window.open(url, '_blank', 'noopener,noreferrer');
     }
   }
 }

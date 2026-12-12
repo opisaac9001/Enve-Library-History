@@ -193,7 +193,7 @@ describe('Vision scan (e2e)', { timeout: SCENARIO_TIMEOUT_MS }, () => {
     }
   });
 
-  it('refuses an API key, as every App Attest route does', async () => {
+  it('refuses an API key on this session-only route', async () => {
     const owner = await createUserAndLogin(ctx, { permissions: [Permission.ApiKeys] });
     const created = await call(owner, 'POST', '/api-keys', { name: 'Scanner', access: 'write' });
     expect(created.statusCode, created.body).toBe(201);

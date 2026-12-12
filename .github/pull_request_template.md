@@ -73,7 +73,7 @@ checks and replace any stale evidence before requesting review.
 ## Authorship and review
 
 AI assistance is welcome on this project; unreviewed AI output is not. See the
-[AI usage policy](https://github.com/bookorbit/bookorbit/blob/main/docs/AI_POLICY.md).
+[AI usage policy](https://github.com/opisaac9001/Enve-Library/blob/main/docs/AI_POLICY.md).
 
 - **AI tools used:**
 - **Extent (what they wrote, and what you wrote):**
@@ -89,6 +89,6 @@ AI assistance is welcome on this project; unreviewed AI output is not. See the
 - [ ] I disclosed all AI assistance, limitations, and unverified behavior.
 - [ ] The required tests and `pnpm verify` pass against the evidence commit.
 - [ ] No unintended files, secrets, personal configuration, or unapproved dependencies are included.
-- [ ] I followed the [contribution guidelines](https://github.com/bookorbit/bookorbit/blob/main/CONTRIBUTING.md) and [commit guidelines](https://github.com/bookorbit/bookorbit/blob/main/docs/COMMIT_GUIDELINES.md).
+- [ ] I followed the [contribution guidelines](https://github.com/opisaac9001/Enve-Library/blob/main/CONTRIBUTING.md) and [commit guidelines](https://github.com/opisaac9001/Enve-Library/blob/main/docs/COMMIT_GUIDELINES.md).
 
 </details>

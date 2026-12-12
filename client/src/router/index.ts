@@ -147,6 +147,13 @@ export const routes: RouteRecordRaw[] = [
     children: [
       {
         path: '',
+        alias: '/hearth',
+        name: 'hearth',
+        component: () => import('@/views/HearthView.vue'),
+        meta: { titleRow: true, title: 'Hearth' },
+      },
+      {
+        path: '/dashboard',
         name: 'dashboard',
         component: () => import('@/views/DashboardView.vue'),
         meta: { titleRow: true, title: () => t('titles.dashboard') },

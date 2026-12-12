@@ -5,13 +5,13 @@
   "author": "neonsolstice",
   "private": true,
   "license": "AGPL-3.0-only",
-  "homepage": "https://bookorbit.app",
+  "homepage": "https://github.com/opisaac9001/Enve-Library",
   "repository": {
     "type": "git",
-    "url": "https://github.com/bookorbit/bookorbit"
+    "url": "https://github.com/opisaac9001/Enve-Library"
   },
   "bugs": {
-    "url": "https://github.com/bookorbit/bookorbit/issues"
+    "url": "https://github.com/opisaac9001/Enve-Library/issues"
   },
   "scripts": {
     "setup:kobo-cloudscraper": "tsx src/scripts/setup-kobo-cloudscraper.ts",

@@ -443,3 +443,27 @@ describe('DashboardWidgetRepository.getDiversityData', () => {
     expect(selectedField(db, 3, 'count')).toBe(READ_WORKS);
   });
 });
+
+describe('currently reading across formats', () => {
+  it('uses one latest file per book, sorts by activity and preserves zero', async () => {
+    const time = new Date('2026-12-11T12:34:56Z');
+    const latest = makeQuery([]);
+    latest.as = vi.fn(() => ({ lastReadAt: readingSessions.startedAt, percentage: readingSessions.progressDelta }));
+    const books = makeQuery([{ bookId: 42, progress: 0, lastReadAt: time, fileId: null, fileFormat: null }]);
+    books.leftJoinLateral = vi.fn(() => books);
+    const db = {
+      select: vi
+        .fn()
+        .mockReturnValueOnce(latest)
+        .mockReturnValueOnce(books)
+        .mockImplementation(() => makeQuery([])),
+    };
+    const repo = new DashboardWidgetRepository(db as never);
+    const result = await repo.getCurrentlyReadingBooks(9, [3]);
+    expect(latest.limit).toHaveBeenCalledWith(1);
+    expect(render(latest.where!.mock.calls[0]![0]).params).toContain(9);
+    expect(selectedField(db, 1, 'lastReadAt')).toContain('greatest(');
+    expect(render(books.orderBy!.mock.calls[0]![0]).sql).toContain('greatest(');
+    expect(result.books[0]).toMatchObject({ bookId: 42, progress: 0, lastReadAt: time.toISOString() });
+  });
+});

@@ -91,11 +91,6 @@ export const SERVER_FEATURES = [
    */
   "book-links",
   /**
-   * `POST /app-attest/android-keys` registers an Android Key Attestation key, and the routes App
-   * Attest guards accept its signature with `X-BookOrbit-Attest-Nonce` beside the other three headers.
-   */
-  "android-key-attest",
-  /**
    * `GET /books/:bookId/story-guide` with its build, retry, cancel and delete routes, and
    * `GET /mobile/books/files/:fileId/story-guide` for the guide itself. `app-info` carries
    * `storyGuides`.

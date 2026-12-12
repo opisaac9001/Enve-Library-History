@@ -20,6 +20,8 @@ interface AccentMetaDefinition {
   label: string
   tone: AccentTone
   hue: number
+  /** The brand orange shifts hue between modes so dark mode lands exactly on #F5921A. */
+  darkHue?: number
   primary: AccentPrimaryDef
   previewColor?: string
   swatchClass?: string
@@ -42,7 +44,7 @@ const ACCENT_META_BY_ID: Record<Accent, AccentMetaDefinition> = {
   rose: { label: 'Rose', tone: 'vivid', hue: 15, primary: [0.57, 0.24, 0.73, 0.2] },
   copper: { label: 'Copper', tone: 'vivid', hue: 56, primary: [0.65, 0.19, 0.79, 0.16] },
   sand: { label: 'Sand', tone: 'pastel', hue: 56, primary: [0.77, 0.095, 0.85, 0.09] },
-  orange: { label: 'Orange', tone: 'vivid', hue: 42, primary: [0.64, 0.22, 0.78, 0.18] },
+  orange: { label: 'Orange', tone: 'vivid', hue: 42, darkHue: 62.7, primary: [0.55, 0.185, 0.748, 0.165] },
   chartreuse: { label: 'Chartreuse', tone: 'vivid', hue: 106, primary: [0.76, 0.2, 0.83, 0.17] },
   pear: { label: 'Pear', tone: 'pastel', hue: 106, primary: [0.82, 0.1, 0.88, 0.09] },
   marigold: { label: 'Marigold', tone: 'vivid', hue: 82, primary: [0.76, 0.18, 0.84, 0.15] },
@@ -83,7 +85,7 @@ const ACCENT_META_BY_ID: Record<Accent, AccentMetaDefinition> = {
   'rose-quartz': { label: 'Rose Quartz', tone: 'pastel', hue: 344, primary: [0.68, 0.115, 0.8, 0.1] },
   pink: { label: 'Pink', tone: 'vivid', hue: 328, primary: [0.56, 0.26, 0.75, 0.22] },
   coral: { label: 'Coral', tone: 'pastel', hue: 15, primary: [0.69, 0.12, 0.79, 0.11] },
-  peach: { label: 'Peach', tone: 'pastel', hue: 42, primary: [0.76, 0.11, 0.84, 0.1] },
+  peach: { label: 'Peach', tone: 'pastel', hue: 42, primary: [0.76, 0.11, 0.84, 0.098] },
   butter: { label: 'Butter', tone: 'pastel', hue: 70, primary: [0.82, 0.085, 0.88, 0.09] },
   lemon: { label: 'Lemon', tone: 'pastel', hue: 95, primary: [0.82, 0.09, 0.88, 0.09] },
   celadon: { label: 'Celadon', tone: 'pastel', hue: 118, primary: [0.76, 0.1, 0.83, 0.1] },
@@ -99,7 +101,7 @@ const ACCENT_META_BY_ID: Record<Accent, AccentMetaDefinition> = {
   blush: { label: 'Blush', tone: 'pastel', hue: 328, primary: [0.68, 0.13, 0.81, 0.12] },
 }
 
-export const DEFAULT_ACCENT: Accent = 'teal'
+export const DEFAULT_ACCENT: Accent = 'orange'
 
 export function resolveAccent(accent: string | null | undefined): Accent {
   if (!accent) return DEFAULT_ACCENT
@@ -114,7 +116,7 @@ export function isPastelAccent(accent: string | null | undefined): boolean {
 function getAccentPreviewColor(definition: AccentMetaDefinition): string {
   if (definition.previewColor) return definition.previewColor
   const [lightL, lightC, darkL, darkC] = definition.primary
-  return `light-dark(oklch(${lightL} ${lightC} ${definition.hue}), oklch(${darkL} ${darkC} ${definition.hue}))`
+  return `light-dark(oklch(${lightL} ${lightC} ${definition.hue}), oklch(${darkL} ${darkC} ${definition.darkHue ?? definition.hue}))`
 }
 
 const ALL_ACCENT_OPTIONS: readonly AccentOption[] = ACCENT_IDS.map((id) => {
@@ -191,6 +193,10 @@ export const ACCENT_HUE: Record<Accent, number> = Object.fromEntries(ACCENT_IDS.
   Accent,
   number
 >
+
+export const ACCENT_DARK_HUE: Record<Accent, number> = Object.fromEntries(
+  ACCENT_IDS.map((id) => [id, ACCENT_META_BY_ID[id].darkHue ?? ACCENT_META_BY_ID[id].hue]),
+) as Record<Accent, number>
 
 export const ACCENT_PRIMARY: Record<Accent, AccentPrimaryDef> = Object.fromEntries(
   ACCENT_IDS.map((id) => [id, ACCENT_META_BY_ID[id].primary]),

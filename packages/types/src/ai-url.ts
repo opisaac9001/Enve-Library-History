@@ -38,8 +38,8 @@ export const AI_PRESETS: Record<AiPresetId, AiPreset> = {
     apiType: "openai-chat",
     keyOptional: false,
     headers: [
-      { name: "HTTP-Referer", value: "https://bookorbit.app" },
-      { name: "X-Title", value: "BookOrbit" },
+      { name: "HTTP-Referer", value: "https://github.com/opisaac9001/Enve-Library" },
+      { name: "X-Title", value: "Enve Library" },
     ],
     modelLabel: "model",
     warning: true,

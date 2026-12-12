@@ -160,7 +160,7 @@ describe('storyGuideCardView', () => {
     expect(card(status({ build: { allowed: false, reason: 'too-long', limit: 250_000 }, estimate: undefined })).detail).toBe(
       "This book is longer than this server's limit of 250,000 words.",
     )
-    expect(card(status()).detail).toBe('Powers Constellations in the BookOrbit apps.')
+    expect(card(status()).detail).toBe('Powers Constellations in compatible mobile apps.')
   })
 
   it('shortens what sits beside the buttons', () => {

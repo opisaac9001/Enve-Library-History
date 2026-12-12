@@ -87,7 +87,7 @@
   "dashboard": {
     "main": {
       "pageTitle": "ダッシュボード",
-      "welcomeTitle": "Grimmoryへようこそ！",
+      "welcomeTitle": "Enve Libraryへようこそ！",
       "welcomeDescription": "ライブラリはすべての本が保管される場所です。今日からデジタルコレクションを始めましょう！",
       "createLibrary": "ライブラリを作成",
       "customize": ""
@@ -695,7 +695,7 @@
     "description": "ライブラリのメタデータ取得動作を設定します。グローバルのデフォルト設定を行い、ライブラリ固有のオーバーライドを作成して、異なるプロバイダーからのブックメタデータの取得方法を制御します。",
     "defaultSettings": {
       "sectionTitle": "デフォルトメタデータ設定",
-      "sectionDesc": "ブックメタデータフィールドのグローバルなデフォルトプロバイダー優先順位を設定します。以下でオーバーライドされない限り、これらの設定はすべてのライブラリに適用されます。Grimmoryは各ブックフィールドに対して左から右（第1優先 → 第2優先 → 第3優先 → 第4優先）の順でプロバイダーを試し、データが見つかるまで続けます。第1優先プロバイダーを最初にチェックし、そのプロバイダーに特定のフィールド（説明や著者など）がない場合、自動的に第2優先、第3優先、そして第4優先に進みます。スキップするには優先度を空のままにしてください。例えば、Amazon（第1優先）に説明がないがGoogle Books（第2優先）にある場合、Googleの説明が使用されます。有効化チェックボックスで特定フィールドの取得を完全に無効にできます。無効なフィールドはプロバイダー設定に関係なくスキップされます。",
+      "sectionDesc": "ブックメタデータフィールドのグローバルなデフォルトプロバイダー優先順位を設定します。以下でオーバーライドされない限り、これらの設定はすべてのライブラリに適用されます。Enve Libraryは各ブックフィールドに対して左から右（第1優先 → 第2優先 → 第3優先 → 第4優先）の順でプロバイダーを試し、データが見つかるまで続けます。第1優先プロバイダーを最初にチェックし、そのプロバイダーに特定のフィールド（説明や著者など）がない場合、自動的に第2優先、第3優先、そして第4優先に進みます。スキップするには優先度を空のままにしてください。例えば、Amazon（第1優先）に説明がないがGoogle Books（第2優先）にある場合、Googleの説明が使用されます。有効化チェックボックスで特定フィールドの取得を完全に無効にできます。無効なフィールドはプロバイダー設定に関係なくスキップされます。",
       "saveButton": "デフォルト設定を保存",
       "saveSuccess": "デフォルトメタデータオプションが正常に保存されました。",
       "saveFailed": "保存に失敗しました",
@@ -726,7 +726,7 @@
   },
   "settingsApp": {
     "title": "グローバル設定",
-    "description": "カバー画像の処理、検索設定、ファイルアップロード制限など、Grimmoryインスタンスのグローバル設定を構成します。",
+    "description": "カバー画像の処理、検索設定、ファイルアップロード制限など、Enve Libraryインスタンスのグローバル設定を構成します。",
     "covers": {
       "sectionTitle": "ブックカバー画像",
       "regenerate": "カバーを再生成",
@@ -767,7 +767,7 @@
   },
   "settingsUsers": {
     "title": "ユーザー管理",
-    "description": "Grimmoryのユーザー、権限、ライブラリアクセスを管理します。ブックコレクションのユーザーロールと機能を設定します。",
+    "description": "Enve Libraryのユーザー、権限、ライブラリアクセスを管理します。ブックコレクションのユーザーロールと機能を設定します。",
     "currentUsers": {
       "sectionTitle": "現在のユーザー",
       "sectionDesc": "すべての登録ユーザー、権限、ライブラリアクセスを表示・管理します。",
@@ -838,7 +838,7 @@
       "koreaderSync": "KOReader同期",
       "koboSync": "Kobo同期",
       "opdsFeedAccess": "OPDSフィードアクセス",
-      "bulkResetGrimmory": "Grimmory読書進捗の一括リセット",
+      "bulkResetGrimmory": "Enve Library読書進捗の一括リセット",
       "bulkResetKoreader": "KOReader読書進捗の一括リセット",
       "bulkResetReadStatus": "ブック読書状態の一括リセット"
     },
@@ -937,7 +937,7 @@
     "description": "メタデータプレースホルダーを使用した自動ファイル整理を設定します。パターンはアップロード、ファイル移動、またはメタデータ更新後に適用されます。",
     "warning": {
       "title": "メタデータ品質に関する注意：",
-      "text": "ファイル命名はGrimmoryに保存されたメタデータに完全に依存します。この機能は、完全なメタデータを持つ高品質で整理されたライブラリにのみ推奨されます。"
+      "text": "ファイル命名はEnve Libraryに保存されたメタデータに完全に依存します。この機能は、完全なメタデータを持つ高品質で整理されたライブラリにのみ推奨されます。"
     },
     "defaultPattern": {
       "sectionTitle": "デフォルトパターン",
@@ -1033,7 +1033,7 @@
       "opdsLabel": "OPDSサーバー",
       "opdsDesc": "OPDSサーバーを有効にして、OPDS対応のリーディングアプリ（KOReader、Moon+ Readerなど）からブックコレクションにアクセスします。",
       "komgaLabel": "",
-      "komgaDesc": "Komga互換APIを有効にして、Komgaクライアント（Tachiyomi、Komeliaなど）をGrimmoryで使用します。認証にはOPDSユーザーアカウントを使用します。",
+      "komgaDesc": "Komga互換APIを有効にして、Komgaクライアント（Tachiyomi、Komeliaなど）をEnve Libraryで使用します。認証にはOPDSユーザーアカウントを使用します。",
       "groupUnknownLabel": "不明なシリーズをグループ化",
       "groupUnknownDesc": "有効にすると、シリーズのない本は「不明なシリーズ」の下にグループ化されます。無効にすると、各本が個別のシリーズとして表示されます。",
       "enabled": "有効",
@@ -1043,7 +1043,7 @@
     },
     "endpoints": {
       "sectionTitle": "APIエンドポイント",
-      "sectionDesc": "これらのURLを使用してリーディングアプリをGrimmoryに接続します。",
+      "sectionDesc": "これらのURLを使用してリーディングアプリをEnve Libraryに接続します。",
       "opdsCatalog": "OPDSカタログURL",
       "opdsHint": "OPDS対応アプリ用",
       "komgaBase": "Komga ベースURL",
@@ -1052,7 +1052,7 @@
     },
     "users": {
       "sectionTitle": "OPDSユーザー",
-      "sectionDesc": "APIアクセス用のユーザーアカウントを管理します。これらはGrimmoryユーザーアカウントとは別です。",
+      "sectionDesc": "APIアクセス用のユーザーアカウントを管理します。これらはEnve Libraryユーザーアカウントとは別です。",
       "addUser": "ユーザーを追加",
       "emptyTitle": "ユーザーが見つかりません",
       "emptySubtitle": "最初のOPDSユーザーを作成して始めましょう",
@@ -1195,7 +1195,7 @@
   },
   "settingsAuth": {
     "title": "認証設定",
-    "description": "Grimmoryインスタンスの認証方法を設定します。内部認証は常に有効で、オプションで外部認証プロバイダー用のOIDCを有効にできます。",
+    "description": "Enve Libraryインスタンスの認証方法を設定します。内部認証は常に有効で、オプションで外部認証プロバイダー用のOIDCを有効にできます。",
     "methods": {
       "sectionTitle": "認証方法",
       "sectionDesc": "ユーザーがサインインに使用できる認証方法を選択します。"
@@ -1223,11 +1223,11 @@
       "clientSecretPlaceholder": "",
       "clientSecretHint": "",
       "issuerUri": "発行者URI",
-      "issuerPlaceholder": "例: https://auth.example.com/realms/grimmory",
+      "issuerPlaceholder": "例: https://auth.example.com/realms/enve",
       "scope": "スコープ",
       "scopeHint": "OIDCログインに必要なスコープ。プロバイダーでサポートされている必要があります。",
       "claimMappings": "クレームマッピング",
-      "claimDesc": "OIDCトークンのクレームをGrimmoryユーザーフィールドにマッピングします。プロバイダーのトークンクレームと一致する必要があります。",
+      "claimDesc": "OIDCトークンのクレームをEnve Libraryユーザーフィールドにマッピングします。プロバイダーのトークンクレームと一致する必要があります。",
       "usernameClaim": "ユーザー名クレーム",
       "usernamePlaceholder": "例: preferred_username",
       "emailClaim": "メールクレーム",
@@ -1257,7 +1257,7 @@
       "autoLabel": "自動ユーザープロビジョニング",
       "autoEnabled": "有効",
       "autoDisabled": "無効",
-      "autoDesc": "有効にすると、初回OIDCログイン時に以下の権限で新しいユーザーが自動的に作成されます。無効の場合、OIDCでログインする前にGrimmoryでユーザーを手動で作成する必要があります。",
+      "autoDesc": "有効にすると、初回OIDCログイン時に以下の権限で新しいユーザーが自動的に作成されます。無効の場合、OIDCでログインする前にEnve Libraryでユーザーを手動で作成する必要があります。",
       "linkLocalLabel": "",
       "linkLocalDesc": "",
       "linkLocalWarning": "",
@@ -1342,9 +1342,9 @@
     "copyFailedDetail": "{{label}}をクリップボードにコピーできませんでした",
     "koreader": {
       "title": "KOReader同期設定",
-      "description": "デバイスとGrimmoryライブラリ間で読書進捗を同期するためのKOReader統合を設定します。",
+      "description": "デバイスとEnve Libraryライブラリ間で読書進捗を同期するためのKOReader統合を設定します。",
       "syncConfig": "同期設定",
-      "syncConfigDesc": "GrimmoryライブラリとKOReaderデバイス間の同期を有効にして設定します。",
+      "syncConfigDesc": "Enve LibraryライブラリとKOReaderデバイス間の同期を有効にして設定します。",
       "enableSync": "KOReader同期を有効化",
       "enableSyncDesc": "読書進捗を自動的に同期するには同期をオンにしてください。",
       "apiPath": "KOReader APIパス",
@@ -1364,9 +1364,9 @@
       "syncDisabled": "KOReader同期が無効になりました。",
       "syncUpdateFailed": "更新に失敗しました",
       "syncUpdateError": "KOReader同期設定を更新できません。もう一度お試しください。",
-      "grimmoryReaderEnabled": "Grimmory電子書籍リーダー同期が有効になりました。",
-      "grimmoryReaderDisabled": "Grimmory電子書籍リーダー同期が無効になりました。",
-      "grimmoryReaderError": "Grimmory電子書籍リーダー同期設定を更新できません。もう一度お試しください。",
+      "grimmoryReaderEnabled": "Enve Library電子書籍リーダー同期が有効になりました。",
+      "grimmoryReaderDisabled": "Enve Library電子書籍リーダー同期が無効になりました。",
+      "grimmoryReaderError": "Enve Library電子書籍リーダー同期設定を更新できません。もう一度お試しください。",
       "saved": "保存しました",
       "credentialsSaved": "KOReaderアカウントが正常に保存されました。",
       "credentialsError": "KOReader認証情報の保存に失敗しました。もう一度お試しください。"
@@ -1375,7 +1375,7 @@
       "title": "Kobo統合設定",
       "description": "Koboデバイスとの統合を設定して、ライブラリの本と読書進捗をKobo電子書籍リーダーと同期します。",
       "syncConfig": "同期設定",
-      "syncConfigDesc": "GrimmoryライブラリとKoboデバイス間の同期を有効にして設定します。",
+      "syncConfigDesc": "Enve LibraryライブラリとKoboデバイス間の同期を有効にして設定します。",
       "enableSync": "Kobo同期を有効化",
       "enableSyncDesc": "ライブラリの本をKoboデバイスに自動同期するには同期をオンにしてください。",
       "autoAddLabel": "新しい本をKoboシェルフに自動追加",
@@ -1442,11 +1442,11 @@
     },
     "hardcover": {
       "title": "Hardcover統合",
-      "description": "GrimmoryからHardcoverアカウントに読書進捗を同期します。",
+      "description": "Enve LibraryからHardcoverアカウントに読書進捗を同期します。",
       "syncConfig": "同期設定",
-      "syncConfigDesc": "GrimmoryとHardcover間の同期を有効にして設定します。",
+      "syncConfigDesc": "Enve LibraryとHardcover間の同期を有効にして設定します。",
       "syncLabel": "Hardcoverとの同期を有効にする",
-      "syncDesc": "有効にすると、Grimmoryの読書進捗がHardcoverアカウントに自動的に同期されます。",
+      "syncDesc": "有効にすると、Enve Libraryの読書進捗がHardcoverアカウントに自動的に同期されます。",
       "apiKey": "Hardcover APIキー",
       "apiKeyPlaceholder": "Hardcover APIキーを入力",
       "apiKeyDesc": "個人のHardcover APIキー。<a href=\"https://hardcover.app/account/api\" target=\"_blank\" rel=\"noopener\">hardcover.app/account/api</a>から取得できます。このキーは読書進捗の同期にのみ使用され、他のユーザーと共有されません。",
@@ -1496,9 +1496,9 @@
   },
   "app": {
     "offline": "オフラインです",
-    "loading": "Grimmoryを読み込み中…",
+    "loading": "Enve Libraryを読み込み中…",
     "loadingDescription": "準備中です。しばらくお待ちください。",
-    "offlineLoadingDescription": "Grimmoryの読み込みにはサーバーへの接続が必要です。",
+    "offlineLoadingDescription": "Enve Libraryの読み込みにはサーバーへの接続が必要です。",
     "offlineDescription": "ネットワークを確認して、もう一度お試しください。",
     "connectionLost": "接続が切断されました。一部の機能が使用できない場合があります。"
   },
@@ -1628,7 +1628,7 @@
       "saveErrorDetail": "設定の保存中にエラーが発生しました。"
     },
     "setup": {
-      "title": "Grimmoryへようこそ",
+      "title": "Enve Libraryへようこそ",
       "subtitle": "初期管理者アカウントを設定して始めましょう",
       "usernameLabel": "ユーザー名",
       "usernamePlaceholder": "ユーザー名を選択",
@@ -2312,7 +2312,7 @@
       "primaryBadge": "プライマリ",
       "firstAuthorBadge": "",
       "physicalBadge": "物理本",
-      "grimmoryProgressLabel": "Grimmory進捗：",
+      "grimmoryProgressLabel": "Enve Library進捗：",
       "metadataMatchLabel": "メタデータ一致：",
       "isbnLabel": "ISBN：",
       "readStatusLabel": "読書状態：",
@@ -2464,7 +2464,7 @@
       "exportBtn": "サイドカーにエクスポート",
       "exportTooltip": "現在のブックメタデータをサイドカー（.metadata.json）ファイルにエクスポート",
       "importBtn": "サイドカーからインポート",
-      "importTooltip": "サイドカーファイルからGrimmoryにメタデータをインポート",
+      "importTooltip": "サイドカーファイルからEnve Libraryにメタデータをインポート",
       "noSidecarTitle": "サイドカーファイルが見つかりません",
       "noSidecarDescription": "この本のサイドカーメタデータファイルは存在しません。エクスポートボタンを使用して作成してください。",
       "generatedLabel": "生成日：",
@@ -2711,7 +2711,7 @@
         "regenCoverHeader": "カバー再生成の確認",
         "customCoverMessage": "{{ count }}冊の本のカスタムカバーを生成してもよろしいですか？",
         "customCoverHeader": "カスタムカバー生成の確認",
-        "resetGrimmoryMessage": "{{ count }}冊の本のGrimmory読書進捗をリセットしてもよろしいですか？",
+        "resetGrimmoryMessage": "{{ count }}冊の本のEnve Library読書進捗をリセットしてもよろしいですか？",
         "resetKOReaderMessage": "{{ count }}冊の本のKOReader読書進捗をリセットしてもよろしいですか？",
         "resetHeader": "リセットの確認"
       },
@@ -2758,7 +2758,7 @@
       "lockMetadata": "",
       "more": "その他",
       "organizeFile": "ファイルを整理",
-      "resetGrimmoryProgress": "Grimmory進捗をリセット",
+      "resetGrimmoryProgress": "Enve Library進捗をリセット",
       "resetKoreaderProgress": "KOReader進捗をリセット",
       "deleteEntireBook": "",
       "confirm": {

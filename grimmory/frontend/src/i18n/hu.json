@@ -87,7 +87,7 @@
   "dashboard": {
     "main": {
       "pageTitle": "Kezdőlap",
-      "welcomeTitle": "Üdvözöl a Grimmory!",
+      "welcomeTitle": "Üdvözöl a Enve Library!",
       "welcomeDescription": "A könyvár az a hely, ahol az összes könyved otthonra lel. Kezdd el építeni a digitális gyűjteményedet ma!",
       "createLibrary": "Könyvtár létrehozása",
       "customize": ""
@@ -1496,9 +1496,9 @@
   },
   "app": {
     "offline": "Offline vagy",
-    "loading": "Grimmory betöltése…",
+    "loading": "Enve Library betöltése…",
     "loadingDescription": "Kérlek várj amíg felkészülünk.",
-    "offlineLoadingDescription": "Szerverkapcsolat szükséges a Grimmory betöltéséhez.",
+    "offlineLoadingDescription": "Szerverkapcsolat szükséges a Enve Library betöltéséhez.",
     "offlineDescription": "Ellenőrizd a hálózati kapcsolatodat és próbáld újra.",
     "connectionLost": "A kapcsolatod megszakadt. Bizonyos funkciók elérhetetlenek lehetnek."
   },
@@ -1835,7 +1835,7 @@
       "bookFolders": "Könyvek mappái",
       "addFolder": "Mappa hozzáadása",
       "emptyFoldersHint": "Add hozzá a könyveidet tartalmazó mappákat",
-      "folderStructureHint": "A fájljaid könyvekké való csoportosítása a beállított <a href='https://grimmory.org/docs/library/organization-modes' target='_blank' rel='noopener'>fájl rendezési metódus</a> függvénye.",
+      "folderStructureHint": "A fájljaid könyvekké való csoportosítása a beállított <a href='https://github.com/opisaac9001/Enve-Library/blob/main/enve/GUIDE.md#folders' target='_blank' rel='noopener'>fájl rendezési metódus</a> függvénye.",
       "options": "Opciók",
       "watchFolders": "Mappák figyelése",
       "watchFoldersTooltip": "A mappákhoz újonnan hozzáadott könyvek automatikus felismerése",
@@ -2758,7 +2758,7 @@
       "lockMetadata": "",
       "more": "",
       "organizeFile": "Fájl rendszerezése",
-      "resetGrimmoryProgress": "Grimmory előrehaladás nullázása",
+      "resetGrimmoryProgress": "Enve Library előrehaladás nullázása",
       "resetKoreaderProgress": "KOReader előrehaladás nullázása",
       "deleteEntireBook": "",
       "confirm": {

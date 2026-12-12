@@ -87,7 +87,7 @@
   "dashboard": {
     "main": {
       "pageTitle": "Prehľad",
-      "welcomeTitle": "Vitaj v Grimmory!",
+      "welcomeTitle": "Vitaj v Enve Library!",
       "welcomeDescription": "",
       "createLibrary": "",
       "customize": ""
@@ -726,7 +726,7 @@
   },
   "settingsApp": {
     "title": "Všeobecné nastavenia",
-    "description": "Nakonfigurujte globálne nastavenia pre vašu inštanciu Grimmory, vrátane spracovania obrázkov obálok, preferencií vyhľadávania a limitov pre nahrávanie súborov.",
+    "description": "Nakonfigurujte globálne nastavenia pre vašu inštanciu Enve Library, vrátane spracovania obrázkov obálok, preferencií vyhľadávania a limitov pre nahrávanie súborov.",
     "covers": {
       "sectionTitle": "",
       "regenerate": "",
@@ -767,7 +767,7 @@
   },
   "settingsUsers": {
     "title": "Správa používateľov",
-    "description": "Spravujte používateľov Grimmory, ich oprávnenia a prístup ku knižniciam. Nakonfigurujte používateľské roly a možnosti pre vašu zbierku kníh.",
+    "description": "Spravujte používateľov Enve Library, ich oprávnenia a prístup ku knižniciam. Nakonfigurujte používateľské roly a možnosti pre vašu zbierku kníh.",
     "currentUsers": {
       "sectionTitle": "",
       "sectionDesc": "",
@@ -1496,9 +1496,9 @@
   },
   "app": {
     "offline": "Ste offline",
-    "loading": "Načítavam Grimmory…",
+    "loading": "Načítavam Enve Library…",
     "loadingDescription": "Počkajte, prosím, kým všetko pripravíme.",
-    "offlineLoadingDescription": "Grimmory potrebuje pripojenie k serveru, aby sa načítal.",
+    "offlineLoadingDescription": "Enve Library potrebuje pripojenie k serveru, aby sa načítal.",
     "offlineDescription": "Skontrolujte svoju sieť a skúste to znova.",
     "connectionLost": "Vaše pripojenie bolo prerušené. Niektoré funkcie nemusia fungovať."
   },

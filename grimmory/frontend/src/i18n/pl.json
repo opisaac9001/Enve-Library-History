@@ -87,7 +87,7 @@
   "dashboard": {
     "main": {
       "pageTitle": "Panel główny",
-      "welcomeTitle": "Witaj w Grimmory!",
+      "welcomeTitle": "Witaj w Enve Library!",
       "welcomeDescription": "Biblioteka to miejsce, w którym mieszkają wszystkie Twoje książki. Zacznij budować swoją cyfrową kolekcję już dziś!",
       "createLibrary": "Utwórz swoją bibliotekę",
       "customize": "Dostosuj pulpit"
@@ -695,7 +695,7 @@
     "description": "Skonfiguruj zachowanie pobierania metadanych dla swoich bibliotek. Ustaw globalne wartości domyślne i utwórz nadpisania dla konkretnych bibliotek, aby kontrolować sposób pobierania metadanych książek od różnych dostawców.",
     "defaultSettings": {
       "sectionTitle": "Domyślne ustawienia metadanych",
-      "sectionDesc": "Ustaw globalne domyślne priorytety dostawców dla pól metadanych książek. Te ustawienia dotyczą wszystkich bibliotek, chyba że zostaną nadpisane poniżej. Grimmory próbuje dostawców od lewej do prawej (1. → 2. → 3. → 4. priorytet) dla każdego pola książki, aż znajdzie dane. System sprawdza najpierw dostawcę o 1. priorytecie, a jeśli ten nie ma konkretnego pola (np. opisu lub autora), automatycznie przechodzi do 2. priorytetu, potem 3. i wreszcie 4. Pozostaw priorytet pusty, aby go pominąć. Na przykład, jeśli Amazon (1.) nie ma opisu, ale Google Books (2.) ma, zostanie użyty opis Google. Użyj przełączników Włącz, aby całkowicie wyłączyć pobieranie konkretnych pól, które zostaną pominięte niezależnie od ustawień dostawcy.",
+      "sectionDesc": "Ustaw globalne domyślne priorytety dostawców dla pól metadanych książek. Te ustawienia dotyczą wszystkich bibliotek, chyba że zostaną nadpisane poniżej. Enve Library próbuje dostawców od lewej do prawej (1. → 2. → 3. → 4. priorytet) dla każdego pola książki, aż znajdzie dane. System sprawdza najpierw dostawcę o 1. priorytecie, a jeśli ten nie ma konkretnego pola (np. opisu lub autora), automatycznie przechodzi do 2. priorytetu, potem 3. i wreszcie 4. Pozostaw priorytet pusty, aby go pominąć. Na przykład, jeśli Amazon (1.) nie ma opisu, ale Google Books (2.) ma, zostanie użyty opis Google. Użyj przełączników Włącz, aby całkowicie wyłączyć pobieranie konkretnych pól, które zostaną pominięte niezależnie od ustawień dostawcy.",
       "saveButton": "Zapisz ustawienia domyślne",
       "saveSuccess": "Domyślne opcje metadanych zostały pomyślnie zapisane.",
       "saveFailed": "Zapis nie powiódł się",
@@ -726,7 +726,7 @@
   },
   "settingsApp": {
     "title": "Preferencje globalne",
-    "description": "Skonfiguruj globalne ustawienia instancji Grimmory, w tym obsługę obrazów okładek, preferencje wyszukiwania i limity przesyłania plików.",
+    "description": "Skonfiguruj globalne ustawienia instancji Enve Library, w tym obsługę obrazów okładek, preferencje wyszukiwania i limity przesyłania plików.",
     "covers": {
       "sectionTitle": "Obraz okładki książki",
       "regenerate": "Ponownie wygeneruj okładki",
@@ -767,7 +767,7 @@
   },
   "settingsUsers": {
     "title": "Zarządzanie użytkownikami",
-    "description": "Zarządzaj użytkownikami Grimmory, ich uprawnieniami i dostępem do bibliotek. Konfiguruj role i możliwości użytkowników dla Twojej kolekcji książek.",
+    "description": "Zarządzaj użytkownikami Enve Library, ich uprawnieniami i dostępem do bibliotek. Konfiguruj role i możliwości użytkowników dla Twojej kolekcji książek.",
     "currentUsers": {
       "sectionTitle": "Aktualni użytkownicy",
       "sectionDesc": "Przeglądaj i zarządzaj wszystkimi zarejestrowanymi użytkownikami, ich uprawnieniami i dostępem do bibliotek.",
@@ -838,7 +838,7 @@
       "koreaderSync": "Synchronizacja KOReader",
       "koboSync": "Synchronizacja Kobo",
       "opdsFeedAccess": "Dostęp do kanału OPDS",
-      "bulkResetGrimmory": "Zbiorczy reset postępu czytania Grimmory",
+      "bulkResetGrimmory": "Zbiorczy reset postępu czytania Enve Library",
       "bulkResetKoreader": "Zbiorczy reset postępu czytania KOReader",
       "bulkResetReadStatus": "Zbiorczy reset statusu czytania książek"
     },
@@ -937,7 +937,7 @@
     "description": "Skonfiguruj automatyczną organizację plików za pomocą symboli zastępczych metadanych. Wzorce są stosowane podczas przesyłania, przenoszenia plików lub po aktualizacji metadanych.",
     "warning": {
       "title": "Uwaga dotycząca jakości metadanych:",
-      "text": "Nazewnictwo plików zależy całkowicie od metadanych przechowywanych w Grimmory. Ta funkcja jest zalecana tylko dla wysoko jakościowych, starannie prowadzonych bibliotek z kompletnymi metadanymi."
+      "text": "Nazewnictwo plików zależy całkowicie od metadanych przechowywanych w Enve Library. Ta funkcja jest zalecana tylko dla wysoko jakościowych, starannie prowadzonych bibliotek z kompletnymi metadanymi."
     },
     "defaultPattern": {
       "sectionTitle": "Domyślny wzorzec",
@@ -1033,7 +1033,7 @@
       "opdsLabel": "Serwer OPDS",
       "opdsDesc": "Włącz serwer OPDS, aby uzyskać dostęp do kolekcji książek przez kompatybilne aplikacje do czytania, takie jak KOReader, Moon+ Reader, itp.",
       "komgaLabel": "",
-      "komgaDesc": "Włącz kompatybilne API Komga, aby używać klientów Komga (Tachiyomi, Komelia, itp.) z Grimmory. Używa tych samych kont użytkowników OPDS do uwierzytelniania.",
+      "komgaDesc": "Włącz kompatybilne API Komga, aby używać klientów Komga (Tachiyomi, Komelia, itp.) z Enve Library. Używa tych samych kont użytkowników OPDS do uwierzytelniania.",
       "groupUnknownLabel": "Grupuj nieznane serie",
       "groupUnknownDesc": "Po włączeniu książki bez serii będą grupowane pod \"Nieznana seria\". Po wyłączeniu każda książka pojawi się jako osobna seria.",
       "enabled": "Włączone",
@@ -1043,7 +1043,7 @@
     },
     "endpoints": {
       "sectionTitle": "Punkty końcowe API",
-      "sectionDesc": "Użyj tych adresów URL, aby połączyć aplikacje do czytania z Grimmory.",
+      "sectionDesc": "Użyj tych adresów URL, aby połączyć aplikacje do czytania z Enve Library.",
       "opdsCatalog": "URL katalogu OPDS",
       "opdsHint": "Dla aplikacji kompatybilnych z OPDS",
       "komgaBase": "Bazowy URL Komga",
@@ -1052,7 +1052,7 @@
     },
     "users": {
       "sectionTitle": "Użytkownicy OPDS",
-      "sectionDesc": "Zarządzaj kontami użytkowników do dostępu API. Są one oddzielne od kont użytkowników Grimmory.",
+      "sectionDesc": "Zarządzaj kontami użytkowników do dostępu API. Są one oddzielne od kont użytkowników Enve Library.",
       "addUser": "Dodaj użytkownika",
       "emptyTitle": "Nie znaleziono użytkowników",
       "emptySubtitle": "Utwórz pierwszego użytkownika OPDS, aby rozpocząć",
@@ -1195,7 +1195,7 @@
   },
   "settingsAuth": {
     "title": "Ustawienia uwierzytelniania",
-    "description": "Skonfiguruj metody uwierzytelniania dla Twojej instancji Grimmory. Uwierzytelnianie wewnętrzne jest zawsze włączone, a opcjonalnie możesz włączyć OIDC dla zewnętrznych dostawców uwierzytelniania.",
+    "description": "Skonfiguruj metody uwierzytelniania dla Twojej instancji Enve Library. Uwierzytelnianie wewnętrzne jest zawsze włączone, a opcjonalnie możesz włączyć OIDC dla zewnętrznych dostawców uwierzytelniania.",
     "methods": {
       "sectionTitle": "Metody uwierzytelniania",
       "sectionDesc": "Wybierz, które metody uwierzytelniania będą dostępne dla użytkowników do logowania."
@@ -1223,11 +1223,11 @@
       "clientSecretPlaceholder": "",
       "clientSecretHint": "",
       "issuerUri": "URI wydawcy",
-      "issuerPlaceholder": "np. https://auth.example.com/realms/grimmory",
+      "issuerPlaceholder": "np. https://auth.example.com/realms/enve",
       "scope": "Zakres",
       "scopeHint": "Wymagane zakresy do logowania OIDC. Muszą być obsługiwane przez Twojego dostawcę.",
       "claimMappings": "Mapowanie roszczeń",
-      "claimDesc": "Mapuj roszczenia tokena OIDC na pola użytkownika Grimmory. Muszą one odpowiadać roszczeniom tokena Twojego dostawcy.",
+      "claimDesc": "Mapuj roszczenia tokena OIDC na pola użytkownika Enve Library. Muszą one odpowiadać roszczeniom tokena Twojego dostawcy.",
       "usernameClaim": "Roszczenie nazwy użytkownika",
       "usernamePlaceholder": "np. preferred_username",
       "emailClaim": "Roszczenie adresu e-mail",
@@ -1257,7 +1257,7 @@
       "autoLabel": "Automatyczne provisionowanie użytkowników",
       "autoEnabled": "Włączone",
       "autoDisabled": "Wyłączone",
-      "autoDesc": "Gdy włączone, nowi użytkownicy są automatycznie tworzeni przy pierwszym logowaniu OIDC z poniższymi uprawnieniami. Gdy wyłączone, użytkownicy muszą być ręcznie utworzeni w Grimmory, zanim będą mogli się zalogować przez OIDC.",
+      "autoDesc": "Gdy włączone, nowi użytkownicy są automatycznie tworzeni przy pierwszym logowaniu OIDC z poniższymi uprawnieniami. Gdy wyłączone, użytkownicy muszą być ręcznie utworzeni w Enve Library, zanim będą mogli się zalogować przez OIDC.",
       "linkLocalLabel": "",
       "linkLocalDesc": "",
       "linkLocalWarning": "",
@@ -1342,9 +1342,9 @@
     "copyFailedDetail": "Nie udało się skopiować {{label}} do schowka",
     "koreader": {
       "title": "Konfiguracja synchronizacji KOReader",
-      "description": "Skonfiguruj integrację KOReader, aby synchronizować postęp czytania między urządzeniem a biblioteką Grimmory.",
+      "description": "Skonfiguruj integrację KOReader, aby synchronizować postęp czytania między urządzeniem a biblioteką Enve Library.",
       "syncConfig": "Konfiguracja synchronizacji",
-      "syncConfigDesc": "Włącz i skonfiguruj synchronizację między biblioteką Grimmory a urządzeniem KOReader.",
+      "syncConfigDesc": "Włącz i skonfiguruj synchronizację między biblioteką Enve Library a urządzeniem KOReader.",
       "enableSync": "Włącz synchronizację KOReader",
       "enableSyncDesc": "Włącz synchronizację, aby automatycznie synchronizować postęp czytania.",
       "apiPath": "Ścieżka API KOReader",
@@ -1364,9 +1364,9 @@
       "syncDisabled": "Synchronizacja KOReader została wyłączona.",
       "syncUpdateFailed": "Aktualizacja nie powiodła się",
       "syncUpdateError": "Nie udało się zaktualizować ustawienia synchronizacji KOReader. Spróbuj ponownie.",
-      "grimmoryReaderEnabled": "Synchronizacja czytnika e-booków Grimmory została włączona.",
-      "grimmoryReaderDisabled": "Synchronizacja czytnika e-booków Grimmory została wyłączona.",
-      "grimmoryReaderError": "Nie udało się zaktualizować ustawienia synchronizacji czytnika e-booków Grimmory. Spróbuj ponownie.",
+      "grimmoryReaderEnabled": "Synchronizacja czytnika e-booków Enve Library została włączona.",
+      "grimmoryReaderDisabled": "Synchronizacja czytnika e-booków Enve Library została wyłączona.",
+      "grimmoryReaderError": "Nie udało się zaktualizować ustawienia synchronizacji czytnika e-booków Enve Library. Spróbuj ponownie.",
       "saved": "Zapisano",
       "credentialsSaved": "Konto KOReader zostało pomyślnie zapisane.",
       "credentialsError": "Nie udało się zapisać danych logowania KOReader. Spróbuj ponownie."
@@ -1375,7 +1375,7 @@
       "title": "Konfiguracja integracji Kobo",
       "description": "Skonfiguruj integrację urządzenia Kobo, aby synchronizować książki z biblioteki i postęp czytania z czytnikiem Kobo.",
       "syncConfig": "Konfiguracja synchronizacji",
-      "syncConfigDesc": "Włącz i skonfiguruj synchronizację między biblioteką Grimmory a urządzeniem Kobo.",
+      "syncConfigDesc": "Włącz i skonfiguruj synchronizację między biblioteką Enve Library a urządzeniem Kobo.",
       "enableSync": "Włącz synchronizację Kobo",
       "enableSyncDesc": "Włącz synchronizację, aby automatycznie synchronizować książki z biblioteki na urządzenie Kobo.",
       "autoAddLabel": "Automatycznie dodawaj nowe książki do półki Kobo",
@@ -1442,11 +1442,11 @@
     },
     "hardcover": {
       "title": "Integracja Hardcover",
-      "description": "Synchronizuj postęp czytania z Grimmory na swoje konto Hardcover.",
+      "description": "Synchronizuj postęp czytania z Enve Library na swoje konto Hardcover.",
       "syncConfig": "Konfiguracja synchronizacji",
-      "syncConfigDesc": "Włącz i skonfiguruj synchronizację między Grimmory a Hardcover.",
+      "syncConfigDesc": "Włącz i skonfiguruj synchronizację między Enve Library a Hardcover.",
       "syncLabel": "Włącz synchronizację Hardcover",
-      "syncDesc": "Gdy włączone, Twój postęp czytania z Grimmory będzie automatycznie synchronizowany na Twoje konto Hardcover.",
+      "syncDesc": "Gdy włączone, Twój postęp czytania z Enve Library będzie automatycznie synchronizowany na Twoje konto Hardcover.",
       "apiKey": "Klucz API Hardcover",
       "apiKeyPlaceholder": "Wprowadź klucz API Hardcover",
       "apiKeyDesc": "Twój osobisty klucz API Hardcover. Pobierz go z <a href=\"https://hardcover.app/account/api\" target=\"_blank\" rel=\"noopener\">hardcover.app/account/api</a>. Ten klucz jest używany wyłącznie do synchronizacji postępu czytania i nie jest udostępniany innym użytkownikom.",
@@ -1496,9 +1496,9 @@
   },
   "app": {
     "offline": "Jesteś offline",
-    "loading": "Ładowanie Grimmory…",
+    "loading": "Ładowanie Enve Library…",
     "loadingDescription": "Proszę czekać, przygotowujemy wszystko.",
-    "offlineLoadingDescription": "Grimmory wymaga połączenia z serwerem, aby się załadować.",
+    "offlineLoadingDescription": "Enve Library wymaga połączenia z serwerem, aby się załadować.",
     "offlineDescription": "Sprawdź swoją sieć i spróbuj ponownie.",
     "connectionLost": "Połączenie zostało utracone. Niektóre funkcje mogą nie działać."
   },
@@ -1628,7 +1628,7 @@
       "saveErrorDetail": "Wystąpił błąd podczas zapisywania ustawień."
     },
     "setup": {
-      "title": "Witaj w Grimmory",
+      "title": "Witaj w Enve Library",
       "subtitle": "Skonfiguruj swoje początkowe konto administratora, aby rozpocząć",
       "usernameLabel": "Nazwa użytkownika",
       "usernamePlaceholder": "Wybierz nazwę użytkownika",
@@ -2312,7 +2312,7 @@
       "primaryBadge": "GŁÓWNY",
       "firstAuthorBadge": "",
       "physicalBadge": "FIZYCZNA",
-      "grimmoryProgressLabel": "Postęp Grimmory:",
+      "grimmoryProgressLabel": "Postęp Enve Library:",
       "metadataMatchLabel": "Jakość metadanych:",
       "isbnLabel": "",
       "readStatusLabel": "Status czytania:",
@@ -2464,7 +2464,7 @@
       "exportBtn": "Eksportuj do Sidecar",
       "exportTooltip": "Eksportuj aktualne metadane książki do pliku sidecar (.metadata.json)",
       "importBtn": "Importuj z Sidecar",
-      "importTooltip": "Importuj metadane z pliku sidecar do Grimmory",
+      "importTooltip": "Importuj metadane z pliku sidecar do Enve Library",
       "noSidecarTitle": "Nie znaleziono pliku Sidecar",
       "noSidecarDescription": "Dla tej książki nie istnieje plik metadanych sidecar. Użyj przycisku Eksportuj, aby go utworzyć.",
       "generatedLabel": "Wygenerowano:",
@@ -2711,7 +2711,7 @@
         "regenCoverHeader": "Potwierdź ponowne generowanie okładek",
         "customCoverMessage": "Czy na pewno chcesz wygenerować niestandardowe okładki dla {{ count }} książki/książek?",
         "customCoverHeader": "Potwierdź generowanie niestandardowych okładek",
-        "resetGrimmoryMessage": "Czy na pewno chcesz zresetować postęp czytania w Grimmory dla {{ count }} książki/książek?",
+        "resetGrimmoryMessage": "Czy na pewno chcesz zresetować postęp czytania w Enve Library dla {{ count }} książki/książek?",
         "resetKOReaderMessage": "Czy na pewno chcesz zresetować postęp czytania w KOReader dla {{ count }} książki/książek?",
         "resetHeader": "Potwierdź reset"
       },
@@ -2758,7 +2758,7 @@
       "lockMetadata": "",
       "more": "Więcej",
       "organizeFile": "Organizuj plik",
-      "resetGrimmoryProgress": "Resetuj postęp Grimmory",
+      "resetGrimmoryProgress": "Resetuj postęp Enve Library",
       "resetKoreaderProgress": "Resetuj postęp KOReader",
       "deleteEntireBook": "",
       "confirm": {

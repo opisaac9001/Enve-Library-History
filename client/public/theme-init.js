@@ -25,8 +25,9 @@
   }
 
   var root = document.documentElement
+  root.setAttribute('data-hearth', readStoredValue('enve-palette', 'parchment'))
   var theme = readStoredValue('theme', 'system')
-  var accent = readStoredValue('accent', 'teal')
+  var accent = readStoredValue('accent', 'orange')
   var radius = readStoredValue('radius', 'default')
   var style = readStoredValue('style', 'nostalgia')
   var surfacePalette = readStoredValue('surfacePalette', 'steel')

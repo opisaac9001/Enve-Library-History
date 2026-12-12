@@ -29,7 +29,7 @@ const props = defineProps<{ isRail: boolean; isMobile: boolean }>()
 
 const emit = defineEmits<{ navigate: [] }>()
 
-const DOCUMENTATION_URL = 'https://bookorbit.app/what-is-bookorbit'
+const DOCUMENTATION_URL = 'https://github.com/opisaac9001/Enve-Library#quick-start'
 
 const { t } = useI18n()
 const router = useRouter()

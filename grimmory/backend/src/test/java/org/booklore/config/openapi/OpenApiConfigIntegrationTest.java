@@ -22,16 +22,15 @@ class OpenApiConfigIntegrationTest {
                     assertThat(context.getBeansOfType(OpenAPI.class)).hasSize(1);
 
                     OpenAPI openAPI = context.getBean(OpenAPI.class);
-                    assertThat(openAPI.getInfo().getTitle()).isEqualTo("Grimmory API");
+                    assertThat(openAPI.getInfo().getTitle()).isEqualTo("Enve Library API");
                     assertThat(openAPI.getInfo().getDescription())
                             .startsWith("> [!warning]\n> This documentation is auto-generated and public, but the API is unstable")
-                            .contains("https://github.com/grimmory-tools/grimmory")
-                            .contains("https://discord.gg/9YJ7HB4n8T")
-                            .endsWith("REST API documentation for managing libraries, readers, metadata, and device integrations in Grimmory.\n");
+                            .contains("https://github.com/opisaac9001/Enve-Library")
+                            .endsWith("REST API documentation for managing libraries, readers, metadata, and device integrations in Enve Library.\n");
                     assertThat(openAPI.getInfo().getVersion()).isEqualTo("9.9.9-test");
-                    assertThat(openAPI.getInfo().getContact().getName()).isEqualTo("Grimmory");
+                    assertThat(openAPI.getInfo().getContact().getName()).isEqualTo("Enve Library");
                     assertThat(openAPI.getInfo().getContact().getUrl())
-                            .isEqualTo("https://github.com/grimmory-tools/grimmory");
+                            .isEqualTo("https://github.com/opisaac9001/Enve-Library");
                     assertThat(openAPI.getInfo().getLicense().getName()).isEqualTo("AGPL-3.0");
                     assertThat(openAPI.getInfo().getLicense().getUrl())
                             .isEqualTo("https://www.gnu.org/licenses/agpl-3.0.html");

@@ -5,7 +5,7 @@ import type { FastifyReply } from 'fastify';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { RequestUser } from '../../common/types/request-user';
-import { RequireAppAttest } from '../app-attest/app-attest.guard';
+import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorator';
 import { READING_HELP_BODY_LIMIT_BYTES, ReadingHelpDto } from './dto/reading-help.dto';
 import { ReadingHelpService } from './reading-help.service';
 
@@ -15,7 +15,7 @@ const ANSWER_THROTTLE = { default: { limit: 60, ttl: 60_000 } };
 export const READING_HELP_KEEP_ALIVE_MS = 15_000;
 
 @Controller('mobile/reading-help')
-@RequireAppAttest({ unsignedOutsideProduction: true })
+@InteractiveOnly()
 export class ReadingHelpController {
   constructor(private readonly readingHelp: ReadingHelpService) {}
 

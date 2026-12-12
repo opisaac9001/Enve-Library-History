@@ -1,33 +1,26 @@
 <?xml version="1.0"?>
 <Container version="2">
-    <Name>Grimmory</Name>
-    <Repository>ghcr.io/grimmory-tools/grimmory:latest</Repository>
-    <Registry>https://github.com/grimmory-tools/grimmory/pkgs/container/grimmory</Registry>
-    <TemplateURL>https://github.com/grimmory-tools/grimmory/blob/main/unraid.xml</TemplateURL>
+    <Name>Enve-Library-Catalog</Name>
+    <Repository>enve-library-grimmory:latest</Repository>
+    <TemplateURL>https://github.com/opisaac9001/Enve-Library/blob/main/grimmory/unraid.xml</TemplateURL>
     <MyIP/>
     <Shell>bash</Shell>
     <Privileged>false</Privileged>
-    <Support>https://github.com/grimmory-tools/grimmory/issues</Support>
-    <Discord>https://discord.gg/9YJ7HB4n8T</Discord>
-    <Project>https://github.com/grimmory-tools/grimmory</Project>
-    <Overview>Grimmory is a self-hosted application for managing your entire book collection in one place: organize, read, annotate, sync across devices, and share without relying on third-party services.</Overview>
+    <Support>https://github.com/opisaac9001/Enve-Library/issues</Support>
+    <Project>https://github.com/opisaac9001/Enve-Library</Project>
+    <Overview>Enve Library is a self-hosted application for managing your entire book collection in one place: organize, read, annotate, sync across devices, and share without relying on third-party services.</Overview>
     <Category>MediaApp:Books MediaServer:Books</Category>
     <WebUI>http://[IP]:[PORT:6060]/</WebUI>
-    <Icon>https://raw.githubusercontent.com/grimmory-tools/grimmory/main/frontend/public/icons/icon-144x144.png</Icon>
+    <Icon>https://raw.githubusercontent.com/opisaac9001/Enve-Library/main/grimmory/frontend/public/icons/icon-144x144.png</Icon>
     <ExtraParams>--restart=unless-stopped</ExtraParams>
     <PostArgs/>
     <CPUset/>
     <DateInstalled/>
-    <Maintainer>
-        <WebPage>https://github.com/grimmory-tools</WebPage>
-        <DonateText>If you find this project useful, consider supporting development!</DonateText>
-        <DonateLink>https://opencollective.com/grimmory</DonateLink>
-    </Maintainer>
     <Screenshots>
-        <Screenshot>https://raw.githubusercontent.com/grimmory-tools/grimmory/main/assets/demo.gif</Screenshot>
+        <Screenshot>https://raw.githubusercontent.com/opisaac9001/Enve-Library/main/enve/screenshots/Catalog.png</Screenshot>
     </Screenshots>
     <Network>bridge</Network>
-    <Requires>MariaDB is required. See setup and configuration docs: https://grimmory.org/docs/getting-started</Requires>
+    <Requires>Requires a local image built using docker compose build grimmory and a MariaDB database. See setup and configuration docs: https://github.com/opisaac9001/Enve-Library#quick-start</Requires>
     <Config Name="Web UI Host Port" Target="6060" Default="6060" Mode="tcp" Description="Port for Grimmory's web interface." Type="Port" Display="always" Required="true" Mask="false">6060</Config>
     <Config Name="Config Location" Target="/app/data" Default="/mnt/user/appdata/grimmory" Mode="rw" Description="Persistent config files" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/grimmory</Config>
     <Config Name="Book Library" Target="/books" Default="/mnt/user/data/media/books" Mode="rw" Description="Your ebook/audiobook library. Support hardlinks if your server is already set to use them." Type="Path" Display="always" Required="true" Mask="false"/>

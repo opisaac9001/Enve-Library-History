@@ -78,8 +78,8 @@ function assertFeedEssentials(xml: string, feed: Record<string, any>) {
 
   const feedAuthors = (feed.author ?? []) as Array<Record<string, string>>;
   expect(feedAuthors[0]).toMatchObject({
-    name: 'bookorbit',
-    uri: 'https://github.com/bookorbit/bookorbit',
+    name: 'Enve Library',
+    uri: 'https://github.com/opisaac9001/Enve-Library',
   });
 }
 

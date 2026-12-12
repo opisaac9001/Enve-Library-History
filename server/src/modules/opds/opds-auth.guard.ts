@@ -68,7 +68,7 @@ export class OpdsAuthGuard implements CanActivate {
     if (tokenParam) {
       const requestPath = stripQuery(request.url ?? '');
       if (!isTokenImagePath(requestPath)) {
-        reply.header('WWW-Authenticate', 'Basic realm="bookorbit OPDS"');
+        reply.header('WWW-Authenticate', 'Basic realm="Enve Library OPDS"');
         throw new UnauthorizedException('Basic authentication required');
       }
 
@@ -95,14 +95,14 @@ export class OpdsAuthGuard implements CanActivate {
 
     const authHeader = request.headers.authorization;
     if (!authHeader?.startsWith('Basic ')) {
-      reply.header('WWW-Authenticate', 'Basic realm="bookorbit OPDS"');
+      reply.header('WWW-Authenticate', 'Basic realm="Enve Library OPDS"');
       throw new UnauthorizedException('Basic authentication required');
     }
 
     const decoded = Buffer.from(authHeader.slice(6), 'base64').toString();
     const colonIndex = decoded.indexOf(':');
     if (colonIndex === -1) {
-      reply.header('WWW-Authenticate', 'Basic realm="bookorbit OPDS"');
+      reply.header('WWW-Authenticate', 'Basic realm="Enve Library OPDS"');
       throw new UnauthorizedException('Invalid credentials');
     }
 
@@ -111,7 +111,7 @@ export class OpdsAuthGuard implements CanActivate {
 
     const result = await this.opdsUserService.validateCredentials(username, password);
     if (!result) {
-      reply.header('WWW-Authenticate', 'Basic realm="bookorbit OPDS"');
+      reply.header('WWW-Authenticate', 'Basic realm="Enve Library OPDS"');
       throw new UnauthorizedException('Invalid credentials');
     }
 

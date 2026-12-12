@@ -1,6 +1,6 @@
 # API Keys
 
-An API key lets a script, a home automation, or another tool call the BookOrbit API without a password. Each key belongs to one person, can do at most what that person can do, and can be narrowed further: read only, a smaller set of permissions, or a few libraries.
+An API key lets a script, a home automation, or another tool call the Enve Library API without a password. Each key belongs to one person, can do at most what that person can do, and can be narrowed further: read only, a smaller set of permissions, or a few libraries.
 
 ## Who can create keys
 
@@ -10,7 +10,7 @@ A key stops working as soon as its owner loses the `api_keys` permission, is sus
 
 ## Using a key
 
-A key is shown once, when it is created or regenerated. It starts with `bok_` and is 53 characters long. BookOrbit stores only a hash of it, so a lost key cannot be recovered; regenerate it instead.
+A key is shown once, when it is created or regenerated. It starts with `bok_` and is 53 characters long. Enve Library stores only a hash of it, so a lost key cannot be recovered; regenerate it instead.
 
 Send the key in either header on any `/api/v1` request:
 
@@ -56,7 +56,7 @@ Some routes are for a person at the keyboard and refuse every key with `403` and
 - creating, listing, renaming, regenerating, and revoking API keys, including an administrator's view of someone else's keys;
 - changing a password, listing or ending sessions, and editing one's own profile;
 - changing another person's permissions or superuser status, or resetting their password;
-- App Attest registration and every route that requires an App Attest assertion from the iOS or Android app (see [App attestation](APP_ATTESTATION.md));
+- Session-only reading tools, including the notebook and individual dashboard widgets. See [third-party sessions](APP_ATTESTATION.md).
 - the Jobs page's list and actions under `/api/v1/jobs`.
 
 Sign-in, registration, and the other public routes do not need a credential, and a key adds nothing to them.

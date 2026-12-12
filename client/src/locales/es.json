@@ -112,7 +112,7 @@
           "label": "Estilo",
           "hint": "El aspecto general de la aplicación. Modo, acento, esquinas y fondo mantienen sus ajustes.",
           "bookorbit": {
-            "label": "BookOrbit",
+            "label": "Enve Library",
             "description": "Superficies tintadas, paneles de vidrio y encabezados con tipografía serif."
           },
           "nostalgia": {
@@ -875,8 +875,8 @@
       "test": {
         "connected": "Conectado - {issuer}",
         "connectionFailed": "La conexión falló",
-        "privateIssuerAddress": "La URL del emisor apunta a una dirección de red privada o local, por lo que el servidor rechazó la conexión. Establece OIDC_ALLOW_LOCAL_ISSUERS=true en el servidor de BookOrbit para permitirlo.",
-        "tlsCertificateUntrusted": "BookOrbit no pudo verificar el certificado TLS del proveedor OIDC. Si el proveedor usa una autoridad de certificación privada, monta su paquete PEM CA, establece NODE_EXTRA_CA_CERTS en la ruta del paquete en el contenedor y reinicia BookOrbit.",
+        "privateIssuerAddress": "La URL del emisor apunta a una dirección de red privada o local, por lo que el servidor rechazó la conexión. Establece OIDC_ALLOW_LOCAL_ISSUERS=true en el servidor de Enve Library para permitirlo.",
+        "tlsCertificateUntrusted": "Enve Library no pudo verificar el certificado TLS del proveedor OIDC. Si el proveedor usa una autoridad de certificación privada, monta su paquete PEM CA, establece NODE_EXTRA_CA_CERTS en la ruta del paquete en el contenedor y reinicia Enve Library.",
         "hide": "Ocultar",
         "details": "Detalles",
         "supported": "compatible",
@@ -884,7 +884,7 @@
       },
       "groupMappings": {
         "title": "Asignaciones de grupo",
-        "description": "Asigne claims de grupo OIDC a permisos de BookOrbit. Se sincronizan en cada inicio de sesión.",
+        "description": "Asigne claims de grupo OIDC a permisos de Enve Library. Se sincronizan en cada inicio de sesión.",
         "noPermission": "Sin permiso",
         "empty": "No hay asignaciones de grupo configuradas.",
         "addMapping": "Añadir mapeo",
@@ -1118,7 +1118,7 @@
         "targetUser": "Usuario objetivo",
         "doNotImport": "No importar este usuario",
         "noSourceUsersLoaded": "Aún no se han cargado usuarios de origen.",
-        "noActiveTargetUsers": "No se encontraron usuarios objetivo activos. Crea o vuelve a habilitar un usuario BookOrbit antes de realizar la asignación.",
+        "noActiveTargetUsers": "No se encontraron usuarios objetivo activos. Crea o vuelve a habilitar un usuario Enve Library antes de realizar la asignación.",
         "pathPrefixMappings": "Asignaciones de prefijos de ruta",
         "addMapping": "Añadir mapeo",
         "pathMappingsHelp1": "Las asignaciones de rutas traducen las rutas de los archivos de origen en rutas de destino para que los libros puedan coincidir según la ubicación del archivo. Por ejemplo, si tu biblioteca Booklore almacenó archivos en",
@@ -1461,7 +1461,7 @@
         "confirmReset": "Confirmar reinicio",
         "resetDialog": {
           "title": "¿Restablecer cada peso a su valor predeterminado?",
-          "description": "Los 24 campos vuelven a los pesos predeterminados con los que se entrega BookOrbit. No se guarda nada hasta que seleccionas Guardar y volver a puntuar."
+          "description": "Los 24 campos vuelven a los pesos predeterminados con los que se entrega Enve Library. No se guarda nada hasta que seleccionas Guardar y volver a puntuar."
         },
         "reset": "Reiniciar",
         "recalculate": "Recalcular",
@@ -2102,7 +2102,7 @@
       },
       "providerDirectory": {
         "title": "Disponible para instalar",
-        "hint": "Cada uno funciona como un contenedor pequeño al lado de BookOrbit. Copia su servicio de Compose en el archivo que ejecuta BookOrbit, inícialo con docker compose up -d, luego selecciona Añadir.",
+        "hint": "Cada uno funciona como un contenedor pequeño al lado de Enve Library. Copia su servicio de Compose en el archivo que ejecuta Enve Library, inícialo con docker compose up -d, luego selecciona Añadir.",
         "updated": "Actualizado {time}",
         "bundled": "Lista incluida con esta versión",
         "loadFailed": "La lista de proveedores predefinidos no se pudo cargar. Todavía puedes añadir cualquier proveedor por su dirección.",
@@ -2137,11 +2137,11 @@
         "title": "Algunas fuentes ya no están integradas",
         "description": "Las reglas de campos que incluyen estas fuentes las omiten por ahora. Los identificadores y enlaces ya guardados en tus libros se conservan.",
         "run": "{name} Ahora se ejecuta como proveedor independiente: ejecuta {image} y añádelo en Proveedores externos.",
-        "closed": "{name} cerró el servicio que usaba BookOrbit, así que no puede volver a añadirse. Elimínalo de tus reglas de campo."
+        "closed": "{name} cerró el servicio que usaba Enve Library, así que no puede volver a añadirse. Elimínalo de tus reglas de campo."
       },
       "externalProviders": {
         "title": "Proveedores externos",
-        "description": "Servicios de metadatos que se ejecutan fuera de BookOrbit, como un contenedor paralelo o un servicio alojado. Añade uno mediante su dirección; una vez habilitado, aparecerá en las búsquedas, en Library Dock y en las reglas de campo como cualquier otra fuente.",
+        "description": "Servicios de metadatos que se ejecutan fuera de Enve Library, como un contenedor paralelo o un servicio alojado. Añade uno mediante su dirección; una vez habilitado, aparecerá en las búsquedas, en Library Dock y en las reglas de campo como cualquier otra fuente.",
         "yourProviders": "Tus proveedores",
         "emptyWithDirectory": "Aún no se ha añadido nada. Elige un proveedor preestablecido a continuación o añade uno por su dirección.",
         "add": "Añadir proveedor",
@@ -2167,7 +2167,7 @@
         "authorizationUnreadableHint": "No se pudo descifrar la cabecera de autorización guardada, por lo que no se busca este proveedor. Introduce la cabecera de nuevo.",
         "sheet": {
           "createTitle": "Añadir proveedor externo",
-          "description": "Un servicio HTTP que usa la especificación book-metadata-provider. BookOrbit le solicita metadatos; nunca ejecuta el código del proveedor.",
+          "description": "Un servicio HTTP que usa la especificación book-metadata-provider. Enve Library le solicita metadatos; nunca ejecuta el código del proveedor.",
           "identity": "Clave {key} · versión {version}",
           "test": "Probar",
           "testing": "Probando...",
@@ -2186,7 +2186,7 @@
           "authorizationSaved": "Hay una cabecera guardada. Introduce una nueva para reemplazarla.",
           "clearAuthorization": "Quitar la cabecera guardada",
           "allowPrivate": "Permitir dirección privada",
-          "allowPrivateHint": "Necesario para un proveedor en tu propia red o en un contenedor junto a BookOrbit. Déjalo desactivado para un proveedor en internet.",
+          "allowPrivateHint": "Necesario para un proveedor en tu propia red o en un contenedor junto a Enve Library. Déjalo desactivado para un proveedor en internet.",
           "timeout": "Tiempo de espera (segundos)",
           "timeoutHint": "Entre {min} y {max} segundos.",
           "privacy": "El proveedor recibe los títulos, autores y ISBN de los libros por los que se le pregunta."
@@ -2198,7 +2198,7 @@
         },
         "errors": {
           "privateAddress": "Esa dirección está en una red privada. Activa Permitir dirección privada para alcanzar un proveedor allí.",
-          "unreachable": "BookOrbit no pudo alcanzar un proveedor en esa dirección.",
+          "unreachable": "Enve Library no pudo alcanzar un proveedor en esa dirección.",
           "unauthorized": "El proveedor rechazó el encabezado de autorización.",
           "invalidInfo": "Esa dirección respondió, pero no con información de proveedor que se pueda usar.",
           "invalidUrl": "Introduce la dirección del proveedor como una URL completa de http o https, sin credenciales en ella.",
@@ -2633,7 +2633,7 @@
           "reorderFailed": "No se pudo guardar el nuevo orden"
         },
         "empty": {
-          "body": "Registra aquella información para la que BookOrbit no dispone de ningún campo, como la ubicación de un libro en tu estantería o quién te lo ha pedido prestado. Los campos aparecen en «Editar Metadatos», en las columnas de las tablas y en los filtros.",
+          "body": "Registra aquella información para la que Enve Library no dispone de ningún campo, como la ubicación de un libro en tu estantería o quién te lo ha pedido prestado. Los campos aparecen en «Editar Metadatos», en las columnas de las tablas y en los filtros.",
           "examples": "Iniciar desde un ejemplo",
           "shelfNumber": "Número de estantería",
           "acquiredOn": "Adquirido en",
@@ -3309,15 +3309,15 @@
         "syncUrlCopyFailed": "No se pudo copiar la sincronización URL",
         "syncPreferences": "Preferencias de sincronización",
         "twoWaySync": "Sincronización de progreso bidireccional",
-        "twoWaySyncHint": "Sincronizar la posición de lectura entre BookOrbit y Kobo. Requiere entrega KEPUB para ubicaciones precisas y restauración de página confiable.",
-        "syncHighlights": "Sincronizar destacados de BookOrbit con Kobo",
-        "syncHighlightsHint": "Envío de destacados realizados en BookOrbit o KOReader a tu Kobo. Los destacados de Kobo se importan a BookOrbit incluso cuando esto está desactivado. Las anotaciones vinculadas sincronizan las ediciones y eliminaciones en ambos sentidos. Requiere entrega KEPUB; el libro en Kobo debe ser el KEPUB descargado de BookOrbit.",
+        "twoWaySyncHint": "Sincronizar la posición de lectura entre Enve Library y Kobo. Requiere entrega KEPUB para ubicaciones precisas y restauración de página confiable.",
+        "syncHighlights": "Sincronizar destacados de Enve Library con Kobo",
+        "syncHighlightsHint": "Envío de destacados realizados en Enve Library o KOReader a tu Kobo. Los destacados de Kobo se importan a Enve Library incluso cuando esto está desactivado. Las anotaciones vinculadas sincronizan las ediciones y eliminaciones en ambos sentidos. Requiere entrega KEPUB; el libro en Kobo debe ser el KEPUB descargado de Enve Library.",
         "storeSync": "Incluir títulos de la tienda Kobo",
-        "storeSyncHint": "También entrega libros desde tu cuenta de Kobo, incluyendo Kobo Plus y compras, junto a tu biblioteca BookOrbit. Sin esto, solo los libros BookOrbit llegan al dispositivo. Los títulos de la tienda se descargan directamente de Kobo y no se añaden a tu biblioteca de BookOrbit.",
+        "storeSyncHint": "También entrega libros desde tu cuenta de Kobo, incluyendo Kobo Plus y compras, junto a tu biblioteca Enve Library. Sin esto, solo los libros Enve Library llegan al dispositivo. Los títulos de la tienda se descargan directamente de Kobo y no se añaden a tu biblioteca de Enve Library.",
         "fullSizeCovers": "Portadas de tamaño completo",
         "fullSizeCoversHint": "Envía cada portada con la resolución de pantalla de tu Kobo, para que las portadas en modo de suspensión y a pantalla completa se vean nítidas. Desactiva esta opción para enviar portadas más pequeñas que se sincronicen más rápido. Una portada que ya esté en un Kobo solo cambiará cuando cambie la portada del libro.",
         "convertKepub": "Convertir a KEPUB",
-        "convertKepubHint": "Envía EPUB elegibles como KEPUB. Esto permanece habilitado cuando la sincronización de progreso o los destacados de BookOrbit-to-Kobo están habilitados. En la siguiente sincronización Kobo, los libros afectados se ofrecen nuevamente como descargas de KEPUB; quita cualquier copia antigua de EPUB si Kobo sigue abriéndola.",
+        "convertKepubHint": "Envía EPUB elegibles como KEPUB. Esto permanece habilitado cuando la sincronización de progreso o los destacados de Enve Library-to-Kobo están habilitados. En la siguiente sincronización Kobo, los libros afectados se ofrecen nuevamente como descargas de KEPUB; quita cualquier copia antigua de EPUB si Kobo sigue abriéndola.",
         "forceHyphenation": "Forzar separación de palabras",
         "forceHyphenationHint": "Garantiza una justificación coherente del texto. Esto regenerará los KEPUB almacenados en caché.",
         "progressThresholds": "Umbrales de progreso",
@@ -3327,7 +3327,7 @@
         "markAsFinished": "Marcar como terminado",
         "markAsFinishedHint": "Umbral de porcentaje para marcar un libro como \"Terminado\".",
         "kepubLimit": "Límite de conversión de KEPUB",
-        "kepubLimitHint": "Los libros que superan este límite se envían como EPUB normales, por lo que BookOrbit no sincronizará su posición de lector con Kobo.",
+        "kepubLimitHint": "Los libros que superan este límite se envían como EPUB normales, por lo que Enve Library no sincronizará su posición de lector con Kobo.",
         "changesMustBeSaved": "Los cambios deben guardarse para que surtan efecto.",
         "saving": "Guardando...",
         "saveSyncSettings": "Guardar ajustes de sincronización",
@@ -3389,8 +3389,8 @@
           "readingPositionSynced": "Posición de lectura sincronizada",
           "labelWithTitle": "{label}: {title}",
           "updateCount": "{count, plural, one {# actualización} other {# actualizaciones} many {# actualizaciones}}",
-          "directionToKobo": "BookOrbit -> Kobo",
-          "directionToBookOrbit": "Kobo -> BookOrbit",
+          "directionToKobo": "Enve Library -> Kobo",
+          "directionToBookOrbit": "Kobo -> Enve Library",
           "twoWaySyncEnabled": "Sincronización bidireccional habilitada",
           "deviceProgressSaved": "Progreso del dispositivo guardado",
           "summary": {
@@ -3422,7 +3422,7 @@
           "filterFailures": "Fallos",
           "refresh": "Actualizar",
           "loadingActivity": "Cargando actividad Kobo...",
-          "noActivityHint": "La actividad de sincronización reciente aparecerá después de que un Kobo vinculado se comunique con BookOrbit.",
+          "noActivityHint": "La actividad de sincronización reciente aparecerá después de que un Kobo vinculado se comunique con Enve Library.",
           "error": "Error",
           "loading": "Cargando...",
           "loadMore": "Cargar más actividad"
@@ -3434,7 +3434,7 @@
         "nextSteps": {
           "title": "Próximos pasos",
           "step1": "1. Configura tu dispositivo Kobo para sincronizarlo con la URL de sincronizaciÃ³n anterior.",
-          "step2": "2. En BookOrbit, ve a cualquier colecciÃ³n desde la barra lateral, haz clic en el icono Editar y habilita {syncToKobo}. Solo los libros dentro de colecciones habilitadas para sincronizaciÃ³n se descargarÃ¡n en tu dispositivo."
+          "step2": "2. En Enve Library, ve a cualquier colecciÃ³n desde la barra lateral, haz clic en el icono Editar y habilita {syncToKobo}. Solo los libros dentro de colecciones habilitadas para sincronizaciÃ³n se descargarÃ¡n en tu dispositivo."
         },
         "syncToKobo": "Sincronizar con Kobo",
         "tabs": {
@@ -3444,14 +3444,14 @@
       },
       "koreader": {
         "title": "KOReader sync",
-        "subtitle": "Explora tu catálogo BookOrbit en KOReader y sincroniza el progreso, la actividad de lectura, los destacados y los cambios de anotaciones.",
+        "subtitle": "Explora tu catálogo Enve Library en KOReader y sincroniza el progreso, la actividad de lectura, los destacados y los cambios de anotaciones.",
         "tabs": {
           "sync": "Ajustes de sincronización",
           "fileNaming": "Nomenclatura de archivos"
         },
         "fileNaming": {
           "accountTitle": "Patrón KOReader predeterminado de la cuenta",
-          "accountDescription": "Establece la carpeta relativa predeterminada y el nombre de archivo usado por las descargas del plugin BookOrbit para tu cuenta KOReader. Las reglas específicas del dispositivo pueden anularlo a continuación.",
+          "accountDescription": "Establece la carpeta relativa predeterminada y el nombre de archivo usado por las descargas del plugin Enve Library para tu cuenta KOReader. Las reglas específicas del dispositivo pueden anularlo a continuación.",
           "defaultPattern": "Patrón de ruta de libro predeterminado",
           "accountHelp": "Tu cuenta es la predeterminada para las descargas del plugin KOReader, a menos que un dispositivo tenga una regla personalizada.",
           "accountHint": "Usado por tus dispositivos KOReader que no tienen una anulación personalizada.",
@@ -3459,7 +3459,7 @@
           "saveAccount": "Guardar cuenta predeterminada",
           "deviceTitle": "Anulaciones de dispositivos de KOReader",
           "deviceDescription": "Personaliza cualquier combinación de rutas predeterminadas, en serie e independientes. Las filas vacías específicas del dispositivo heredan el valor predeterminado del dispositivo, que a su vez puede heredar el patrón KOReader predeterminado de la cuenta.",
-          "noDevices": "Los dispositivos aparecen aquí después de sincronizarse con BookOrbit.",
+          "noDevices": "Los dispositivos aparecen aquí después de sincronizarse con Enve Library.",
           "customOrganization": "Organización personalizada",
           "usingAccountDefault": "Usando la cuenta predeterminada",
           "deviceDefaultHelp": "Respaldo para este dispositivo. Déjalo igual al valor predeterminado de la cuenta para heredar los cambios futuros automáticamente.",
@@ -3495,10 +3495,10 @@
         "latestPlugin": "Plugin más reciente: v{version}",
         "latestPluginUnavailable": "Plugin más reciente no disponible",
         "notConfigured": "La sincronización KOReader no está configurada",
-        "notConfiguredHint": "Crea un conjunto de credenciales de sincronización y luego úsalas con el plugin BookOrbit KOReader para navegar, descargar, progreso, eventos de lectura, destacados y eliminar.",
+        "notConfiguredHint": "Crea un conjunto de credenciales de sincronización y luego úsalas con el plugin Enve Library KOReader para navegar, descargar, progreso, eventos de lectura, destacados y eliminar.",
         "createCredentials": "Crear credenciales",
         "createFormTitle": "Crear KOReader credenciales de sincronización",
-        "createFormHint": "Estas credenciales autentican tus dispositivos KOReader con BookOrbit.",
+        "createFormHint": "Estas credenciales autentican tus dispositivos KOReader con Enve Library.",
         "username": "Nombre de usuario",
         "usernamePlaceholder": "por ej. mi lector",
         "password": "Contraseña",
@@ -3506,7 +3506,7 @@
         "changeCredentials": {
           "action": "Cambiar credenciales",
           "title": "Cambiar credenciales de KOReader",
-          "description": "Cada cuenta de BookOrbit tiene un conjunto de credenciales de KOReader. Cámbialo aquí sin eliminar los datos sincronizados.",
+          "description": "Cada cuenta de Enve Library tiene un conjunto de credenciales de KOReader. Cámbialo aquí sin eliminar los datos sincronizados.",
           "newPassword": "Nueva contraseña",
           "usernameInvalid": "El nombre de usuario debe tener entre 3 y 100 caracteres.",
           "passwordPlaceholder": "Déjalo en blanco para mantener la contraseña actual",
@@ -3527,7 +3527,7 @@
         "status": "KOReader estado",
         "refresh": "Actualizar",
         "progressSync": "Sincronización de progreso",
-        "progressSyncHint": "Permite que los dispositivos KOReader sincronicen el progreso, la actividad de lectura, los aspectos destacados y la eliminación de anotaciones con BookOrbit.",
+        "progressSyncHint": "Permite que los dispositivos KOReader sincronicen el progreso, la actividad de lectura, los aspectos destacados y la eliminación de anotaciones con Enve Library.",
         "lastSync": "Última sincronización",
         "syncedBooks": "Libros sincronizados",
         "bookCount": "{count, plural, =0 {sin libros} one {# libro} other {# libros} many {# libros}}",
@@ -3537,17 +3537,17 @@
         "setup": "Configuración",
         "pluginServerUrl": "URL del servidor del plugin",
         "syncUrl": "URL de sincronización de KOReader",
-        "syncUrlHint": "Funciona con el plugin BookOrbit y la sincronización de progreso integrada de KOReader.",
+        "syncUrlHint": "Funciona con el plugin Enve Library y la sincronización de progreso integrada de KOReader.",
         "copied": "Copiado",
         "copyUrl": "Copiar URL",
-        "preconfiguredPlugin": "Plugin BookOrbit preconfigurado",
+        "preconfiguredPlugin": "Plugin Enve Library preconfigurado",
         "preconfiguredPluginHintPrefix": "Descarga un zip con la URL del servidor y tu inicio de sesión de sincronización ya configurado. El plugin incluye navegación y sincronización del catálogo. Copia la carpeta a",
         "preconfiguredPluginHintSuffix": "y reinicie KOReader.",
-        "latestPluginNote": "{label}. Las actualizaciones de dispositivos se ejecutan desde el menú BookOrbit en KOReader.",
+        "latestPluginNote": "{label}. Las actualizaciones de dispositivos se ejecutan desde el menú Enve Library en KOReader.",
         "preparing": "Preparando...",
         "downloadPlugin": "Descargar plugin",
         "noDevicesSynced": "Aún no se han sincronizado ningún dispositivo",
-        "noDevicesSyncedHint": "Instala el plugin BookOrbit para una sincronización completa o configura la sincronización del progreso de serie de KOReader para actualizaciones de solo progreso.",
+        "noDevicesSyncedHint": "Instala el plugin Enve Library para una sincronización completa o configura la sincronización del progreso de serie de KOReader para actualizaciones de solo progreso.",
         "lastSyncLabel": "Última sincronización:",
         "lastBookLabel": "Último libro:",
         "noneYet": "Ninguno todavía",
@@ -3564,8 +3564,8 @@
         "failedPositions": "{count, plural, =0 {ninguna posición destacada necesita atención.} one {# La posición destacada necesita atención.} other {# Las posiciones destacadas necesitan atención.} many {# Las posiciones destacadas necesitan atención.}}",
         "setupGuide": "Guía de configuración",
         "setupSteps": "Pasos de configuración de KOReader",
-        "setupStepsHint": "Usa el plugin BookOrbit para explorar catálogos, descargas, progreso, eventos de lectura y destacados. Usa el plugin estándar solo para el progreso.",
-        "pluginGuideTitle": "Plugin BookOrbit",
+        "setupStepsHint": "Usa el plugin Enve Library para explorar catálogos, descargas, progreso, eventos de lectura y destacados. Usa el plugin estándar solo para el progreso.",
+        "pluginGuideTitle": "Plugin Enve Library",
         "pluginStep1": "Descarga el plugin preconfigurado de arriba.",
         "pluginStep2Prefix": "Descomprímelo y cópialo",
         "pluginStep2Middle": "a",
@@ -3579,7 +3579,7 @@
         "stockStep2": "Establece el servidor de sincronización personalizado en la URL que se muestra arriba.",
         "stockStep2InlineUrl": "Establece el servidor de sincronización personalizado en la siguiente URL:",
         "stockStep3": "Introduce el nombre de usuario y la contraseña que creaste, luego pulsa Iniciar sesión.",
-        "locationNote": "BookOrbit guarda ubicaciones EPUB compatibles con KOReader del lector web. La restauración debe aterrizar cerca de la misma posición, aunque la ubicación exacta de la línea puede variar según el lector y el diseño de EPUB.",
+        "locationNote": "Enve Library guarda ubicaciones EPUB compatibles con KOReader del lector web. La restauración debe aterrizar cerca de la misma posición, aunque la ubicación exacta de la línea puede variar según el lector y el diseño de EPUB.",
         "dangerZone": "Zona de peligro",
         "deleteCredentials": "Eliminar credenciales de KOReader",
         "deleteCredentialsHint": "Quita las credenciales de sincronización y desconecta todos los dispositivos. Se conservarán los datos de progreso.",
@@ -3626,7 +3626,7 @@
           "unknownFile": "Archivo KOReader desconocido {hash}",
           "unknownAuthor": "Autor desconocido",
           "noTitleOrAuthor": "No se reporta título ni autor",
-          "bookNumber": "BookOrbit libro #{id}",
+          "bookNumber": "Enve Library libro #{id}",
           "toast": {
             "unmatchedRefreshed": "Libros sin coincidencia actualizados",
             "unmatchedRefreshFailed": "No se pudieron actualizar los libros no coincidentes",
@@ -3654,8 +3654,8 @@
           "modal": {
             "linkTitle": "Vincular libro KOReader",
             "changeTitle": "Cambiar enlace KOReader",
-            "bookOrbitBook": "Libro BookOrbit",
-            "searchPlaceholder": "Busca en tu biblioteca BookOrbit",
+            "bookOrbitBook": "Libro Enve Library",
+            "searchPlaceholder": "Busca en tu biblioteca Enve Library",
             "minChars": "Introduce al menos 2 caracteres.",
             "searching": "Buscando...",
             "noBooksFound": "No se encontraron libros.",
@@ -3665,14 +3665,14 @@
             "loadMore": "Cargar más",
             "confirmTitle": "Confirmar enlace KOReader",
             "koreader": "KOReader",
-            "bookOrbit": "BookOrbit",
+            "bookOrbit": "Enve Library",
             "bookId": "ID del libro: {id}",
-            "syncedStatsNote": "Las estadísticas ya sincronizadas permanecerán en su libro BookOrbit actual.",
+            "syncedStatsNote": "Las estadísticas ya sincronizadas permanecerán en su libro Enve Library actual.",
             "chooseDifferent": "Elige diferente",
             "saving": "Guardando...",
             "confirmLink": "Confirmar enlace",
             "unlinkTitle": "¿Desvincular el libro KOReader?",
-            "unlinkBody": "Las sincronizaciones futuras de este hash dejarán de resolverse en {title} hasta que se vuelva a vincular. Las estadísticas ya sincronizadas permanecerán en su libro BookOrbit actual.",
+            "unlinkBody": "Las sincronizaciones futuras de este hash dejarán de resolverse en {title} hasta que se vuelva a vincular. Las estadísticas ya sincronizadas permanecerán en su libro Enve Library actual.",
             "unlinking": "Desvinculando..."
           },
           "dismiss": "Descartar",
@@ -3680,15 +3680,15 @@
           "dismissing": "Descartando...",
           "unlinking": "Desvinculando...",
           "unlinkConfirmTitle": "¿Desvincular el libro KOReader?",
-          "unlinkConfirmBody": "Las sincronizaciones futuras de este hash dejarán de resolverse en {title} hasta que se vuelva a vincular. Las estadísticas ya sincronizadas permanecerán en su libro BookOrbit actual.",
+          "unlinkConfirmBody": "Las sincronizaciones futuras de este hash dejarán de resolverse en {title} hasta que se vuelva a vincular. Las estadísticas ya sincronizadas permanecerán en su libro Enve Library actual.",
           "dismissConfirmTitle": "¿Descartar {title}?",
           "dismissConfirmBody": "Esto lo quita de tu lista de libros no coincidentes. Si algún dispositivo vuelve a informar este hash, reaparecerá como una nueva entrada.",
           "dismissAllConfirmTitle": "{count, plural, =0 {¿Descartar todos los libros sin coincidencia?} one {¿Descartar # libro sin coincidencia?} other {¿Descartar # libros sin coincidencia?} many {¿Descartar # libros sin coincidencia?}}",
           "dismissAllConfirmBody": "Esto borra toda la lista de libros no coincidentes, no solo la página actual. Si algún dispositivo vuelve a informar uno de estos hashes, reaparecerá como una nueva entrada.",
           "changeLinkTitle": "Cambiar enlace KOReader",
           "linkBookTitle": "Enlace KOReader libro",
-          "bookOrbitBook": "Libro de BookOrbit",
-          "searchLibraryPlaceholder": "Busca en tu biblioteca BookOrbit",
+          "bookOrbitBook": "Libro de Enve Library",
+          "searchLibraryPlaceholder": "Busca en tu biblioteca Enve Library",
           "enterMinChars": "Introduce al menos 2 caracteres.",
           "searching": "Buscando...",
           "noBooksFound": "No se encontraron libros.",
@@ -3699,7 +3699,7 @@
           "loadingMore": "Cargando...",
           "confirmLinkTitle": "Confirmar enlace KOReader",
           "bookId": "ID del libro: {id}",
-          "syncedStatsNote": "Las estadísticas ya sincronizadas permanecerán en su libro BookOrbit actual.",
+          "syncedStatsNote": "Las estadísticas ya sincronizadas permanecerán en su libro Enve Library actual.",
           "chooseDifferent": "Elige diferente",
           "saving": "Guardando...",
           "confirmLink": "Confirmar enlace",
@@ -3707,12 +3707,12 @@
           "reviewHint": "Aquí aparecen los libros sin una coincidencia automática y los libros que has desvinculado. Los libros desvinculados aún pueden sincronizarse mediante una coincidencia automática. Vincula un libro para anular esa coincidencia o descártalo para quitarlo de esta lista.",
           "loadingReview": "Cargando libros para revisar...",
           "noReview": "No hay libros KOReader para revisar.",
-          "manualUnlinkConfirmBody": "Quita la vinculación manual con {title} y devuelve este libro a la lista de revisión. Las futuras sincronizaciones usarán una coincidencia automática si existe. Las estadísticas que ya se hayan sincronizado permanecerán en su libro actual de BookOrbit.",
+          "manualUnlinkConfirmBody": "Quita la vinculación manual con {title} y devuelve este libro a la lista de revisión. Las futuras sincronizaciones usarán una coincidencia automática si existe. Las estadísticas que ya se hayan sincronizado permanecerán en su libro actual de Enve Library.",
           "reviewDismissConfirmBody": "Esto lo quita de tus libros pendientes de revisión. La coincidencia automática y los datos de sincronización existentes se conservan. Si un dispositivo vuelve a informar del hash sin una coincidencia, puede volver a aparecer.",
           "reviewDismissAllConfirmTitle": "{count, plural, =0 {No hay libros para revisar} one {¿Descartar todo # libro para revisar?} other {¿Descartar todos los # libros para revisar?} many {¿Descartar todos los # libros para revisar?}}",
           "reviewDismissAllConfirmBody": "Esto vacía por completo tu lista de libros pendientes de revisión, incluidas las entradas de otras páginas. La coincidencia automática y los datos de sincronización existentes se conservan. Si un dispositivo vuelve a informar de un hash sin una coincidencia, puede volver a aparecer.",
-          "copyNote": "Esta copia de KOReader es un archivo diferente al de BookOrbit. El estado de lectura, la calificación, el tiempo de lectura y el progreso (como porcentaje) se sincronizarán. Los destacados y marcadores no. Para sincronizarlo todo, descarga el libro a KOReader desde BookOrbit.",
-          "differentCopyHint": "Archivo diferente al de BookOrbit: el progreso se sincroniza como porcentaje, y los destacados y marcadores no se sincronizan.",
+          "copyNote": "Esta copia de KOReader es un archivo diferente al de Enve Library. El estado de lectura, la calificación, el tiempo de lectura y el progreso (como porcentaje) se sincronizarán. Los destacados y marcadores no. Para sincronizarlo todo, descarga el libro a KOReader desde Enve Library.",
+          "differentCopyHint": "Archivo diferente al de Enve Library: el progreso se sincroniza como porcentaje, y los destacados y marcadores no se sincronizan.",
           "suggestedMatch": "Coincidencia sugerida",
           "possibleMatches": "{count, plural, one {# coincidencia posible} other {# coincidencias posibles} many {# coincidencias posibles}}",
           "morePossibleMatches": "{count, plural, one {Más de # coincidencia posible} other {Más de # coincidencias posibles} many {Más de # coincidencias posibles}}",
@@ -3752,7 +3752,7 @@
           "action": "Renombrar",
           "actionLabel": "Renombrar {device}",
           "title": "Renombrar dispositivo",
-          "description": "BookOrbit muestra este nombre en lugar del modelo que informa el dispositivo, aquí y en el plugin de BookOrbit en tus otros dispositivos. Déjalo vacío para mostrar el modelo de nuevo.",
+          "description": "Enve Library muestra este nombre en lugar del modelo que informa el dispositivo, aquí y en el plugin de Enve Library en tus otros dispositivos. Déjalo vacío para mostrar el modelo de nuevo.",
           "nameLabel": "Nombre",
           "modelHint": "Modelo informado: {model}",
           "saved": "Dispositivo renombrado",
@@ -3842,7 +3842,7 @@
         "deleteClient": "Eliminar {name}",
         "clientsEmpty": {
           "title": "Aún no hay cliente de descarga",
-          "body": "Una descarga HTTP directa no necesita ningún cliente. Conecta uno para que BookOrbit también pueda obtener versiones entregadas por torrent o Usenet.",
+          "body": "Una descarga HTTP directa no necesita ningún cliente. Conecta uno para que Enve Library también pueda obtener versiones entregadas por torrent o Usenet.",
           "note": "qBittorrent, Transmission, Deluge, rTorrent, NZBGet y SABnzbd son compatibles.",
           "noteWithTorbox": "qBittorrent, Transmission, Deluge, rTorrent, NZBGet, SABnzbd y TorBox son compatibles."
         },
@@ -3886,7 +3886,7 @@
           "passwordWillClear": "La contraseña almacenada se quita al guardar",
           "apiKeyWillClear": "La clave API almacenada se quita al guardar",
           "category": "Categoría",
-          "categoryHint": "Etiqueta los torrents que añade BookOrbit, para que solo actúe sobre los suyos.",
+          "categoryHint": "Etiqueta los torrents que añade Enve Library, para que solo actúe sobre los suyos.",
           "priority": "Prioridad",
           "enabled": "Habilitado",
           "useHardlinks": "Usar enlaces fuertes",
@@ -3901,12 +3901,12 @@
         },
         "mappings": {
           "title": "Mapeos de rutas",
-          "hint": "Traduce las rutas que comunica el cliente a rutas que BookOrbit pueda abrir. Es necesario cuando ambos se ejecutan en contenedores separados.",
+          "hint": "Traduce las rutas que comunica el cliente a rutas que Enve Library pueda abrir. Es necesario cuando ambos se ejecutan en contenedores separados.",
           "add": "Añadir mapeo",
           "remove": "Quitar mapeo",
           "remotePath": "Ruta del cliente",
-          "localPath": "Ruta de BookOrbit",
-          "brief": "Obligatorio. Define el directorio desde el que BookOrbit puede importar. Cuando el cliente ve los mismos archivos en las mismas rutas, asigna el directorio de descargas a sí mismo.",
+          "localPath": "Ruta de Enve Library",
+          "brief": "Obligatorio. Define el directorio desde el que Enve Library puede importar. Cuando el cliente ve los mismos archivos en las mismas rutas, asigna el directorio de descargas a sí mismo.",
           "identityExample": "¿Mismo sistema de archivos? Usa la misma ruta en ambos lados, por ejemplo /downloads a la izquierda y /downloads a la derecha."
         },
         "hardlink": {
@@ -3915,16 +3915,16 @@
           "works": "Los enlaces fuertes hardlinks funcionan aquí: las importaciones no usarán el disco dos veces.",
           "unavailable": "Los enlaces fuertes hardlinks no están disponibles aquí: las importaciones se copiarán, usando el espacio dos veces.",
           "link_refused": "Este sistema de archivos ha rechazado el enlace ({code}): las importaciones se copiarán, usando el espacio dos veces.",
-          "download_dir_unwritable": "BookOrbit no puede escribir en el directorio de descarga ({code}), por lo que no se ha podido probar el enlace fuerte (hardlink).",
-          "localMissing": "BookOrbit no puede ver esa ruta.",
+          "download_dir_unwritable": "Enve Library no puede escribir en el directorio de descarga ({code}), por lo que no se ha podido probar el enlace fuerte (hardlink).",
+          "localMissing": "Enve Library no puede ver esa ruta.",
           "dockMissing": "La carpeta de Library Dock no se puede leer."
         },
         "reconciliation": {
           "action": "Reconciliar",
-          "clean": "Cada elemento del cliente que pertenece a BookOrbit coincide con un intento de descarga conservado en BookOrbit.",
-          "unsupported": "Este cliente no puede enumerar los elementos mediante el marcador de propiedad de BookOrbit. Para Deluge, habilita el plugin Label; para Transmission, configura una carpeta de categoría.",
+          "clean": "Cada elemento del cliente que pertenece a Enve Library coincide con un intento de descarga conservado en Enve Library.",
+          "unsupported": "Este cliente no puede enumerar los elementos mediante el marcador de propiedad de Enve Library. Para Deluge, habilita el plugin Label; para Transmission, configura una carpeta de categoría.",
           "truncated": "El cliente devolvió más de 1.000 objetos propios. Resuelve las entradas visibles y luego reconcilia de nuevo.",
-          "orphan": "Ningún intento de descarga de BookOrbit conservado es propietario de este elemento del cliente.",
+          "orphan": "Ningún intento de descarga de Enve Library conservado es propietario de este elemento del cliente.",
           "failedAttempt": "El cliente todavía tiene este objeto, pero su intento de \"{title}\" ha fallado.",
           "missing": "Este intento {status} ya no está presente en el cliente de descarga.",
           "adopt": "Adjuntar a {title}",
@@ -3933,7 +3933,7 @@
           "removed": "Quitado el elemento cliente huérfano",
           "removeTitle": "¿Quitar este elemento de cliente huérfano?",
           "removeDescription": "{name} se quita del cliente de descarga. Los archivos descargados se conservan.",
-          "notOrphan": "Ese elemento del cliente todavía está asociado a un intento de descarga de BookOrbit.",
+          "notOrphan": "Ese elemento del cliente todavía está asociado a un intento de descarga de Enve Library.",
           "notAdoptable": "Ese elemento del cliente o intento fallido cambió y ya no se puede conectar. Vuelve a conectarlo."
         },
         "errors": {
@@ -3949,8 +3949,8 @@
           "encryptionKeyChanged": "No se ha podido leer la credencial de cliente almacenada. BOOK_REQUEST_ENCRYPTION_KEY puede haber cambiado desde que fue guardada.",
           "pathNotAbsolute": "Los mapeos de rutas deben usar rutas absolutas en ambos lados",
           "nameRequired": "Dale un nombre a este cliente.",
-          "urlRequired": "Introduce la dirección en la que BookOrbit debe conectarse a este cliente.",
-          "mappingRequired": "Añade al menos un mapeo de rutas, de modo que BookOrbit sepa de qué directorio puede importar.",
+          "urlRequired": "Introduce la dirección en la que Enve Library debe conectarse a este cliente.",
+          "mappingRequired": "Añade al menos un mapeo de rutas, de modo que Enve Library sepa de qué directorio puede importar.",
           "apiKeyRequired": "Introduce la clave de API de SABnzbd, que está en Config > General.",
           "torboxApiKeyRequired": "Introduce la clave API de TorBox de los ajustes de la cuenta de TorBox.",
           "removeCompletedUnsupported": "Solo los clientes de Usenet pueden quitar descargas completadas. Los clientes de Torrent las mantienen para el seeding."
@@ -3968,14 +3968,14 @@
           "loading": "Cargando indexadores...",
           "empty": {
             "title": "Aún no hay fuentes",
-            "body": "BookOrbit no incluye fuentes propias, por lo que una búsqueda de solicitudes no encuentra nada hasta que añadas una. Hay dos vías.",
-            "bodyOneWay": "BookOrbit no incluye fuentes propias, por lo que una búsqueda de solicitudes no encuentra nada hasta que añadas una.",
+            "body": "Enve Library no incluye fuentes propias, por lo que una búsqueda de solicitudes no encuentra nada hasta que añadas una. Hay dos vías.",
+            "bodyOneWay": "Enve Library no incluye fuentes propias, por lo que una búsqueda de solicitudes no encuentra nada hasta que añadas una.",
             "responsibility": "Tú eres responsable de las fuentes que añadas al indexador.",
             "prowlarrTitle": "Conectar Prowlarr",
             "prowlarrBody": "Administra varios indexadores de torrents y Usenet mediante una única conexión.",
             "recommended": "Recomendado",
             "pluginTitle": "Instalar un plugin",
-            "pluginBody": "Un archivo que enseña a BookOrbit a buscar en un sitio específico. Tú lo proporcionas y, después, completas sus ajustes.",
+            "pluginBody": "Un archivo que enseña a Enve Library a buscar en un sitio específico. Tú lo proporcionas y, después, completas sus ajustes.",
             "torznabTitle": "Añadir un indexador Torznab",
             "torznabBody": "Indica una fuente de Prowlarr, Jackett o NZBHydra que ya tengas configurada. Una por cada fuente.",
             "builtInTitle": "Añadir un indexador",
@@ -4000,7 +4000,7 @@
           "pluginFailed": "El plugin en \"{directory}\" no se cargó: {reason}",
           "sources": {
             "title": "Fuentes",
-            "hint": "Todo lo que BookOrbit puede buscar, agrupado por conexión.",
+            "hint": "Todo lo que Enve Library puede buscar, agrupado por conexión.",
             "add": "Añadir fuente",
             "prowlarr": "Conectar Prowlarr",
             "prowlarrHint": "Administra varios indexadores de torrents y Usenet juntos.",
@@ -4116,12 +4116,12 @@
             "credentialRequired": "Ese indexador necesita una credencial antes de poder ser usado",
             "invalidSettings": "Uno o más ajustes de la fuente no son válidos. Revisa las opciones disponibles.",
             "nameRequired": "Asigna un nombre a este indexador.",
-            "urlRequired": "Introduce la dirección en la que BookOrbit debe buscar."
+            "urlRequired": "Introduce la dirección en la que Enve Library debe buscar."
           },
           "editName": "Editar {name}",
           "editorDescription": "Ajustes para este indexador.",
           "chooseType": "Elige un tipo de indexador",
-          "chooseTypeHint": "Elige dónde debe buscar BookOrbit. El formulario te pedirá únicamente la información que necesite esa fuente.",
+          "chooseTypeHint": "Elige dónde debe buscar Enve Library. El formulario te pedirá únicamente la información que necesite esa fuente.",
           "builtIn": "Integrado",
           "plugin": "Plugin",
           "typeDescriptions": {
@@ -4130,7 +4130,7 @@
           },
           "plugins": {
             "title": "Plugins",
-            "hint": "Un sitio que BookOrbit puede buscar, añadido como un único archivo de plugin.",
+            "hint": "Un sitio que Enve Library puede buscar, añadido como un único archivo de plugin.",
             "directoryLink": "Explorar plugins de biblioteca abiertos",
             "none": "No hay ningún plugin instalado. Instala uno para buscar en un sitio que Torznab no cubra.",
             "install": "Instalar plugin",
@@ -4142,7 +4142,7 @@
             "removeFailed": "No se ha podido eliminar ese plugin.",
             "confirmRemove": "¿Eliminar el plugin {label}?",
             "replaces": "Esto reemplaza el plugin {type} ya instalado.",
-            "restartRequired": "Reinicia BookOrbit para que el cambio del plugin surta efecto.",
+            "restartRequired": "Reinicia Enve Library para que el cambio del plugin surta efecto.",
             "confirmInstall": "Instalar plugin",
             "configure": "Configurar",
             "notSetUp": "Aún no configurado",
@@ -4189,11 +4189,11 @@
             "credential": "Credencial",
             "credentialRequired": "Requerido",
             "credentialNone": "Ninguno",
-            "trustWarning": "Un plugin se ejecuta dentro de BookOrbit con acceso a tu base de datos, archivos de biblioteca y clave de cifrado. Instala uno solo desde una fuente en la que confíes y léelo antes.",
+            "trustWarning": "Un plugin se ejecuta dentro de Enve Library con acceso a tu base de datos, archivos de biblioteca y clave de cifrado. Instala uno solo desde una fuente en la que confíes y léelo antes.",
             "sectionTitle": "Plugin",
             "removeUnusedWarning": "El plugin se eliminará permanentemente del servidor."
           },
-          "posture": "BookOrbit no proporciona o respalda fuentes de indexadores. Cada fuente aquí es una que configuraste, y eres responsable de lo que busques y descarga a través de ella."
+          "posture": "Enve Library no proporciona o respalda fuentes de indexadores. Cada fuente aquí es una que configuraste, y eres responsable de lo que busques y descarga a través de ella."
         },
         "managers": {
           "add": "Añadir Prowlarr",
@@ -4214,7 +4214,7 @@
           "toggleSource": "Buscar con {name}",
           "changeColor": "Cambiar color para {name}",
           "sourceColor": "Color de fuente",
-          "sourceColorHint": "Marca las versiones devueltas por {name} en todo BookOrbit.",
+          "sourceColorHint": "Marca las versiones devueltas por {name} en todo Enve Library.",
           "noSources": "No se encontraron indexadores de torrents o Usenet compatibles. Sincroniza después de añadir uno en Prowlarr.",
           "unknown": "Desconocido",
           "editorDescription": "Ajustes de conexión y sincronización de fuentes para Prowlarr.",
@@ -4230,9 +4230,9 @@
             "syncNew": "Habilitar fuentes recién descubiertas",
             "syncNewHint": "Los nuevos índices Prowlarr pueden ser buscados inmediatamente. Las fuentes que apagas aquí permanecen apagadas después de sincronizaciones posteriores.",
             "autoExpand": "Reintentar sin filtros de categoría",
-            "autoExpandHint": "Cuando un indexador responde correctamente sin resultados, vuelve a intentarlo una vez sin el filtro de categoría de libros de BookOrbit.",
+            "autoExpandHint": "Cuando un indexador responde correctamente sin resultados, vuelve a intentarlo una vez sin el filtro de categoría de libros de Enve Library.",
             "inheritSeedLimits": "Usar límites de semillas de Prowlarr",
-            "inheritSeedLimitsHint": "Aplicar la relación de semilla configurada y el tiempo de semilla de cada índice de torrent a futuras descargas cuando no exista ninguna anulación de BookOrbit.",
+            "inheritSeedLimitsHint": "Aplicar la relación de semilla configurada y el tiempo de semilla de cada índice de torrent a futuras descargas cuando no exista ninguna anulación de Enve Library.",
             "perIndexerTimeout": "Tiempo de espera del indexador (segundos)",
             "perIndexerTimeoutHint": "Cuánto puede tardar una fuente sincronizada. Los indexadores que utilizan FlareSolverr y son lentos pueden necesitar más tiempo.",
             "overallBudget": "Presupuesto Prowlarr (segundos)",
@@ -4280,12 +4280,12 @@
           "minScoreHint": "Una versión con una puntuación inferior a esta nunca se descargará automáticamente. Las puntuaciones van de 0 a 100, y la coincidencia del título y el autor representa la mayor parte de la puntuación, seguida del formato, el tamaño del archivo, los seeders y la prioridad de la fuente. Si ninguna versión alcanza una puntuación suficientemente alta, la solicitud queda a la espera de que alguien elija una versión manualmente y muestra el motivo por el que se detuvo.",
           "minScoreHintV2": "Una versión con una puntuación inferior a esta nunca se descargará automáticamente. Las puntuaciones van de 0 a 100. La relevancia del título y del autor es lo que más contribuye a la puntuación, seguida del formato y de un tamaño de archivo razonable. La salud del enjambre y el freeleech se tienen en cuenta cuando la fuente proporciona esos datos. Si ninguna versión alcanza una puntuación suficientemente alta, la solicitud queda a la espera de que alguien seleccione una versión manualmente e indica por qué se ha detenido.",
           "autoRetry": "Prueba la siguiente versión después de un error",
-          "autoRetryHint": "Cuando una descarga automática falla, se intenta la siguiente versión mejor valorada en lugar de darse por vencido. Esto incluye tanto que una fuente se niegue a entregar el archivo como que una descarga se interrumpa a mitad de camino. Solo se aplica a las versiones que BookOrbit haya elegido automáticamente: una versión seleccionada manualmente por quien aprueba la solicitud permanece como fallida y queda a la espera de esa persona.",
+          "autoRetryHint": "Cuando una descarga automática falla, se intenta la siguiente versión mejor valorada en lugar de darse por vencido. Esto incluye tanto que una fuente se niegue a entregar el archivo como que una descarga se interrumpa a mitad de camino. Solo se aplica a las versiones que Enve Library haya elegido automáticamente: una versión seleccionada manualmente por quien aprueba la solicitud permanece como fallida y queda a la espera de esa persona.",
           "maxAttempts": "Intentos por petición",
-          "maxAttemptsHint": "Cada versión que BookOrbit envía a un cliente de descargas para esta solicitud cuenta para este límite: el primer intento automático, cualquier versión que se intente después de que una fuente rechace una solicitud y cualquier versión que se intente después de que falle una descarga. Establécelo en 1 para detenerse después del primer intento.",
+          "maxAttemptsHint": "Cada versión que Enve Library envía a un cliente de descargas para esta solicitud cuenta para este límite: el primer intento automático, cualquier versión que se intente después de que una fuente rechace una solicitud y cualquier versión que se intente después de que falle una descarga. Establécelo en 1 para detenerse después del primer intento.",
           "autoSearch": "Seguir buscando solicitudes para las que no se encontró nada",
           "autoSearchShort": "Una solicitud aprobada para la que no se encontró ninguna coincidencia se volverá a buscar más adelante.",
-          "autoSearchHint": "Una solicitud se busca una sola vez cuando se aprueba. Si no aparece nada lo bastante bueno, o el libro aún no se ha publicado, la solicitud permanece en estado Aprobada y no se vuelve a buscar. Activa esta opción y BookOrbit seguirá comprobándolo automáticamente, de modo que una versión publicada el mes que viene también pueda encontrarse. Solo funciona mientras las descargas automáticas estén activadas, ya que realizar búsquedas sin poder hacer nada con los resultados solo genera tráfico innecesario para tus fuentes.",
+          "autoSearchHint": "Una solicitud se busca una sola vez cuando se aprueba. Si no aparece nada lo bastante bueno, o el libro aún no se ha publicado, la solicitud permanece en estado Aprobada y no se vuelve a buscar. Activa esta opción y Enve Library seguirá comprobándolo automáticamente, de modo que una versión publicada el mes que viene también pueda encontrarse. Solo funciona mientras las descargas automáticas estén activadas, ya que realizar búsquedas sin poder hacer nada con los resultados solo genera tráfico innecesario para tus fuentes.",
           "autoSearchEnabledToast": "Las solicitudes se buscarán de nuevo",
           "autoSearchDisabledToast": "Las solicitudes solo se buscarán cuando sean aprobadas",
           "autoSearchInterval": "Buscar otra vez después",
@@ -4377,15 +4377,15 @@
         "external": "Externo",
         "editorDescription": "Ajustes para este cliente de descarga.",
         "chooseClientType": "Elige un tipo de cliente",
-        "chooseClientTypeHint": "Elige a qué programa entrega BookOrbit las descargas.",
+        "chooseClientTypeHint": "Elige a qué programa entrega Enve Library las descargas.",
         "clientTypeDescriptions": {
           "qbittorrent": "Tu propio qBittorrent. Necesita una dirección y una cuenta.",
           "transmission": "Tu propio Transmission. No tiene categorías, por lo que la categoría se convierte en una subcarpeta de tu directorio de descargas.",
           "deluge": "Tu propio Deluge. Inicia sesión con la contraseña de la Web UI; la categoría necesita que el plugin de etiqueta esté activado.",
           "rtorrent": "Tu propio rTorrent, a través de XML-RPC. La categoría se convierte en su etiqueta; los propios ajustes de rTorrent deciden a dónde van los archivos.",
-          "nzbget": "Tu propio NZBGet. BookOrbit envía archivos NZB sobre tu API JSON-RPC.",
-          "sabnzbd": "Tu propio SABnzbd. BookOrbit envía archivos NZB usando tu clave API.",
-          "torbox": "Tu propia cuenta de nube de TorBox. BookOrbit envía torrents a ella y obtiene los archivos terminados para la importación."
+          "nzbget": "Tu propio NZBGet. Enve Library envía archivos NZB sobre tu API JSON-RPC.",
+          "sabnzbd": "Tu propio SABnzbd. Enve Library envía archivos NZB usando tu clave API.",
+          "torbox": "Tu propia cuenta de nube de TorBox. Enve Library envía torrents a ella y obtiene los archivos terminados para la importación."
         },
         "searchHealth": {
           "failingOnce": "Última búsqueda fallida",
@@ -4426,7 +4426,7 @@
         "readerAudio": "Velocidad de reproducción, intervalos de salto y temporizador de apagado.",
         "readerFonts": "Fuentes disponibles durante la lectura.",
         "readerGeneral": "Valores predeterminados compartidos por todos los modos de lectura.",
-        "notifications": "Lo que BookOrbit te dice sobre y dónde.",
+        "notifications": "Lo que Enve Library te dice sobre y dónde.",
         "privacy": "Estadísticas de lectura, enlaces compartidos y visibilidad de la actividad.",
         "restrictions": "Calificaciones de edad y contenido oculto para esta cuenta.",
         "libraries": "Rutas de escaneo, carpetas observadas y reglas de importación.",
@@ -4447,7 +4447,7 @@
         "requests": "Fuentes, clientes de descarga y lo que sucede con un libro una vez descargado.",
         "readerTts": "Predeterminados de voz de lectura en voz alta, velocidad y narración.",
         "adminTts": "Motores de conversión de texto a voz disponibles para todos los lectores de este servidor.",
-        "apiKeys": "Claves que permiten que scripts y otras aplicaciones usen BookOrbit como tú.",
+        "apiKeys": "Claves que permiten que scripts y otras aplicaciones usen Enve Library como tú.",
         "adminApiKeys": "Permite las claves API en este servidor y limita cuánto tiempo duran."
       },
       "backToApp": "Volver a la biblioteca",
@@ -4458,14 +4458,14 @@
         "appearance-icons": "Sube tus propios iconos para usar junto con el conjunto integrado para bibliotecas, alcances inteligentes y colecciones.",
         "appearance-layout": "Tamaños de las portadas y espaciado de la cuadrícula de la biblioteca, la portada que se muestra para una serie oculta y cómo se distribuye la cuadrícula de autores.",
         "appearance-behavior": "Qué ocurre al abrir un libro desde una cuadrícula o una lista, si las series se agrupan en una sola ficha y si las solicitudes de libros aparecen en esta cuenta.",
-        "appearance-language": "El idioma que usa BookOrbit para los menús, etiquetas y mensajes, y los formatos regionales para las fechas y los números.",
+        "appearance-language": "El idioma que usa Enve Library para los menús, etiquetas y mensajes, y los formatos regionales para las fechas y los números.",
         "reader-ebook": "Ajustes predeterminados del lector de eBooks: si los libros nuevos se abren con tus ajustes, el flujo de páginas y las columnas, el tema y la tipografía tales como la fuente, el tamaño y el espaciado.",
         "reader-pdf": "Cómo se abren los PDF: página por página o en desplazamiento continuo, qué página inicia la vista a doble página y el ajuste de zoom predeterminado.",
         "reader-comics": "Cómo se leen los cómics: modo y sentido de lectura, páginas individuales o dobles, ajuste, manejo de páginas anchas y cómo pasar al siguiente libro de la serie.",
         "reader-audio": "La velocidad inicial y el volumen de los nuevos audiolibros y hasta qué punto saltan los botones de retroceso y salta hacia adelante.",
         "reader-fonts": "Sube tus propias fuentes para el lector y elige qué fuentes compartidas por el administrador de tu servidor aparecen en él.",
         "reader-general": "Dónde se guardan tus preferencias de lectura y los valores predeterminados compartidos por cada modo de lectura.",
-        "tts": "Tu voz y velocidad predeterminadas cuando BookOrbit lee un libro en voz alta.",
+        "tts": "Tu voz y velocidad predeterminadas cuando Enve Library lee un libro en voz alta.",
         "notifications": "Elige de qué eventos quieres recibir notificaciones, desde escaneos terminados y obtenciones de metadatos hasta renombrar archivos, importaciones y resultados de Library Dock.",
         "privacy": "Decide qué parte de tu actividad de lectura pueden ver los administradores, previsualiza tu perfil compartido y comprueba quién lo ha visto.",
         "restrictions": "Los límites de contenido establecidos en esta cuenta, como las clasificaciones por edades y el contenido oculto, y lo que se excluye de tus bibliotecas.",
@@ -4479,7 +4479,7 @@
         "metadata-search-cache": "Guarda las respuestas de los proveedores para que las búsquedas posteriores sean rápidas y sigan funcionando aunque un proveedor esté fuera de servicio, y controla durante cuánto tiempo y en qué medida se conservan.",
         "metadata-genre-blocklist": "Los valores de género que aparecen aquí se eliminan de los resultados del proveedor antes de que se escriban los metadatos, por lo que etiquetas como «Audiolibro» no aparecerán en tus libros.",
         "metadata-reminders": "Elige qué campos que faltan aparecen en los recordatorios de los libros. Esto solo afecta a los recordatorios, no a las puntuaciones de los metadatos.",
-        "file-naming": "Patrones de nombres de carpetas y archivos que usa BookOrbit al renombrar los libros en el disco, con una vista previa del resultado y una explicación de lo que ocurre cuando falta un valor.",
+        "file-naming": "Patrones de nombres de carpetas y archivos que usa Enve Library al renombrar los libros en el disco, con una vista previa del resultado y una explicación de lo que ocurre cuando falta un valor.",
         "maintenance": "Tareas de mantenimiento del servidor: el límite de tamaño de las subidas, importaciones anteriores, recomendaciones de reconstrucción, actualización retroactiva de logros y comprobación de actualizaciones.",
         "kobo": "Conecta los lectores electrónicos Kobo, elige cómo se sincronizan los libros, las estanterías y el progreso de lectura, y consulta la actividad de sincronización reciente de cada dispositivo.",
         "koreader": "Sincroniza el progreso, la actividad de lectura y los fragmentos destacados con KOReader, obtén la URL de sincronización y el plugin, y administra los dispositivos que se conectan.",
@@ -4492,7 +4492,7 @@
         "account-activity": "Consulta cuándo se utilizó por última vez cada cuenta y cómo se inicia sesión en ella, y accede a información detallada sobre la lectura y las sesiones de cada usuario.",
         "magic-links": "Crea enlaces que se puedan compartir y que permitan iniciar sesión sin contraseña, y revócalos cuando ya no sean necesarios.",
         "oidc": "Conecta un proveedor de inicio de sesión único como Keycloak, mapea sus atributos y decide cómo se crean las nuevas cuentas.",
-        "requests": "Dónde busca BookOrbit los libros solicitados, qué clientes de descarga los obtienen y qué ocurre una vez que una descarga termina.",
+        "requests": "Dónde busca Enve Library los libros solicitados, qué clientes de descarga los obtienen y qué ocurre una vez que una descarga termina.",
         "admin-tts": "Los motores de conversión de texto a voz que los lectores pueden usar para la lectura en voz alta, las voces que ofrece cada uno de ellos y el orden en que aparecen.",
         "book-dock": "La carpeta de entrega de Library Dock, la obtención automática de metadatos para los archivos nuevos y el nivel en el que los archivos se finalizan automáticamente.",
         "server-fonts": "Sube las fuentes una sola vez para todos los lectores de este servidor. Cada lector podrá seguir ocultando cualquiera de ellas.",
@@ -5362,7 +5362,7 @@
     },
     "sources": {
       "web": "Sitio web",
-      "bookorbit": "BookOrbit",
+      "bookorbit": "Enve Library",
       "koreader": "KOReader",
       "kobo": "Kobo"
     },
@@ -5408,7 +5408,7 @@
     },
     "create": {
       "title": "Crear clave API",
-      "description": "Una clave permite que un script u otra aplicación use BookOrbit como tú, con no más acceso del que elijas aquí.",
+      "description": "Una clave permite que un script u otra aplicación use Enve Library como tú, con no más acceso del que elijas aquí.",
       "issueTitle": "Emitir clave API",
       "issueDescription": "La clave pertenece a esta persona y actúa como ella, con no más acceso del que se eligió aquí.",
       "name": "Nombre",
@@ -6106,7 +6106,7 @@
     },
     "reconnect": {
       "heading": "Esperando al servidor",
-      "description": "BookOrbit no puede acceder a su servidor en este momento. Esta página continúa por sí sola tan pronto como el servidor responda.",
+      "description": "Enve Library no puede acceder a su servidor en este momento. Esta página continúa por sí sola tan pronto como el servidor responda.",
       "retry": "Reintentar ahora",
       "retrying": "Volviendo a intentar..."
     }
@@ -7553,7 +7553,7 @@
               "keepHint": "El nuevo audiolibro se añade como otro archivo.",
               "replaceHint": "El archivo antiguo se reemplaza solo después de que el nuevo pase sus comprobaciones y las posiciones de lectura se mantienen.",
               "replaceNotPermitted": "Reemplazar un audiolibro requiere permiso para eliminar libros, así que el nuevo se añade como otro archivo.",
-              "generated": "Hecho por BookOrbit",
+              "generated": "Hecho por Enve Library",
               "imported": "Importado"
             },
             "audio": "Audiolibro",
@@ -7998,7 +7998,7 @@
           "tracks": "Un capítulo por archivo de audio, no guardado",
           "provider": "De metadatos obtenidos",
           "migration": "Importado de Audiobookshelf",
-          "manual": "Editado en BookOrbit",
+          "manual": "Editado en Enve Library",
           "manualBy": "Editado por {name} {when}",
           "readAlong": "De la narración de lectura en el EPUB, solo lectura",
           "none": "Aún no hay capítulos"
@@ -8062,7 +8062,7 @@
         "revert": {
           "action": "Revertir a los capítulos de los archivos",
           "title": "¿Revertir a los capítulos de los archivos?",
-          "description": "BookOrbit lee de nuevo los capítulos integrados en los archivos de audio y deja de protegerlos en los próximos escaneos. Las ediciones no guardadas se perderán. La lista actual permanecerá en el historial.",
+          "description": "Enve Library lee de nuevo los capítulos integrados en los archivos de audio y deja de protegerlos en los próximos escaneos. Las ediciones no guardadas se perderán. La lista actual permanecerá en el historial.",
           "confirm": "Revertir",
           "done": "Capítulos revertidos a los archivos de audio"
         },
@@ -8603,13 +8603,13 @@
         },
         "emptyStage": {
           "title": "Aún no hay nada registrado para este libro",
-          "description": "El registro de lectura se crea a partir de sesiones. BookOrbit registra una cada vez que lees en el lector web y obtiene las demás de los dispositivos que sincronizas.",
+          "description": "El registro de lectura se crea a partir de sesiones. Enve Library registra una cada vez que lees en el lector web y obtiene las demás de los dispositivos que sincronizas.",
           "readerTitle": "Léelo aquí",
-          "readerBody": "Cada minuto que pasas en el lector de BookOrbit se registra automáticamente.",
+          "readerBody": "Cada minuto que pasas en el lector de Enve Library se registra automáticamente.",
           "koreaderTitle": "Sincronizar KOReader",
           "koreaderBody": "El plugin empuja cada sesión hacia atrás, con la página a la que llegó.",
           "koboTitle": "Sincronizar con Kobo",
-          "koboBody": "Conecta el dispositivo y BookOrbit lee su propio contador de lecturas.",
+          "koboBody": "Conecta el dispositivo y Enve Library lee su propio contador de lecturas.",
           "addSession": "Añadir una sesión a mano",
           "recordPast": "Grabar una lectura anterior"
         },
@@ -9137,7 +9137,7 @@
         "BOTH_HAVE_AUDIO": "Más de uno de estos libros tiene un audiolibro. Dos conjuntos de audio en una misma carpeta se reproducirían como una sola grabación larga.",
         "NO_DESTINATION_FOLDER": "Ninguno de estos libros tiene una carpeta propia para contener los archivos fusionados.",
         "LEGACY_VIRTUAL_FOLDER": "Un libro usa un diseño de carpetas antiguo. Escanea la biblioteca primero.",
-        "FOLDER_NOT_WRITABLE": "BookOrbit no puede escribir en una de las carpetas involucradas.",
+        "FOLDER_NOT_WRITABLE": "Enve Library no puede escribir en una de las carpetas involucradas.",
         "LIBRARY_BUSY": "Se está ejecutando un escaneo, movimiento, renombrado u otra fusión en esta biblioteca. Inténtalo de nuevo cuando termine.",
         "BOOK_BUSY": "Un libro está ocupado con otra tarea, como lectura en voz alta, capítulos o una obtención de metadatos. Inténtalo de nuevo cuando termine.",
         "PATH_CONFLICT": "Un archivo quedaría en una ruta que ya usa otro libro.",
@@ -9174,8 +9174,8 @@
           "detailed": "{count, plural, one {# otro lector tiene datos de lectura en estos libros. También se mueven al libro conservado.} other {# otros lectores tienen datos de lectura en estos libros. También se mueven al libro conservado.} many {# otros lectores tienen datos de lectura en estos libros. También se mueven al libro conservado.}}"
         },
         "LEFTOVER_FILES": {
-          "message": "Algunos archivos que BookOrbit no visualiza permanecen en las carpetas antiguas.",
-          "detailed": "{count, plural, one {# el archivo que BookOrbit no visualiza permanece en una carpeta antigua.} other {# los archivos que BookOrbit no visualiza permanecen en las carpetas antiguas.} many {# los archivos que BookOrbit no visualiza permanecen en las carpetas antiguas.}}"
+          "message": "Algunos archivos que Enve Library no visualiza permanecen en las carpetas antiguas.",
+          "detailed": "{count, plural, one {# el archivo que Enve Library no visualiza permanece en una carpeta antigua.} other {# los archivos que Enve Library no visualiza permanecen en las carpetas antiguas.} many {# los archivos que Enve Library no visualiza permanecen en las carpetas antiguas.}}"
         },
         "DESTINATION_MOVES_TARGET": {
           "message": "Los propios archivos del libro conservado también se mueven, porque todo está almacenado en la carpeta de otro libro."
@@ -9297,7 +9297,7 @@
         },
         "leftBehind": {
           "heading": "Quedado en {library}",
-          "untracked": "Estos archivos permanecen en su carpeta anterior. BookOrbit deja de visualizarlos."
+          "untracked": "Estos archivos permanecen en su carpeta anterior. Enve Library deja de visualizarlos."
         },
         "access": {
           "acknowledge": "{count, plural, one {Entiendo que # lector pierde el acceso a este libro y a sus datos de progreso de lectura hasta que obtenga acceso a {library}} other {Entiendo que # lectores pierden el acceso a este libro y a sus datos de progreso de lectura hasta que obtengan acceso a {library}} many {Entiendo que # lectores pierden el acceso a este libro y a sus datos de progreso de lectura hasta que obtengan acceso a {library}}}",
@@ -9529,7 +9529,7 @@
         "noExtension": "El archivo no tiene extensión, por lo que su formato es desconocido",
         "tooLarge": "Más grande que el límite de subida {limit}",
         "tooLargeServer": "Más grande que el límite de subida del servidor",
-        "tooLargeProxy": "Rechazado por ser demasiado grande antes de llegar a BookOrbit, probablemente por un proxy inverso",
+        "tooLargeProxy": "Rechazado por ser demasiado grande antes de llegar a Enve Library, probablemente por un proxy inverso",
         "storageFull": "El servidor está fuera de espacio de almacenamiento",
         "network": "No se pudo alcanzar el servidor",
         "status": "La subida falló (HTTP {status})"
@@ -9797,22 +9797,22 @@
         "notProvided": "No proporcionado",
         "searchScope": "Elige uno de {count, plural, one {# ISBN} other {# ISBNs}} para buscar, o buscar por título y autor.",
         "searchScopeLimited": "Elige un ISBN para buscar.",
-        "titleAuthorOnly": "No se ha proporcionado ningún ISBN. BookOrbit buscará una vez por título y autor.",
+        "titleAuthorOnly": "No se ha proporcionado ningún ISBN. Enve Library buscará una vez por título y autor.",
         "chooseSearch": "Elige una edición para buscar",
         "searchByEdition": "Encuentra una versión para una edición",
         "findRelease": "Buscar versión",
         "primaryIsbn": "ISBN {isbn}",
         "primaryTitleAuthor": "Título y autor",
         "recommended": "Recomendado",
-        "recommendationHelpLabel": "Cómo BookOrbit elige el ISBN recomendado",
+        "recommendationHelpLabel": "Cómo Enve Library elige el ISBN recomendado",
         "recommendationTitle": "Cómo se elige la búsqueda recomendada",
         "recommendationLanguage": "Prioriza el idioma solicitado, después un idioma desconocido, antes que un idioma conocido que no coincida.",
         "recommendationAgreement": "Da preferencia a un ISBN confirmado por un mayor número de proveedores de metadatos independientes.",
-        "recommendationProvider": "Usa la prioridad estable de los proveedores de metadatos de BookOrbit.",
+        "recommendationProvider": "Usa la prioridad estable de los proveedores de metadatos de Enve Library.",
         "recommendationRelevance": "Usa la posición de la edición en los resultados de ese proveedor.",
         "recommendationYear": "Da preferencia a la edición cuyo año sea más cercano al primer año conocido de la obra.",
         "recommendationStable": "Usa el propio ISBN como criterio de desempate final y estable.",
-        "recommendationFallback": "Si no hay un ISBN válido, BookOrbit busca una vez por título y autor. Elegir una edición del menú siempre anula esta recomendación.",
+        "recommendationFallback": "Si no hay un ISBN válido, Enve Library busca una vez por título y autor. Elegir una edición del menú siempre anula esta recomendación.",
         "withoutIsbn": "Buscar por título y autor",
         "action": "Acción"
       },
@@ -10048,7 +10048,7 @@
         "fileTooLarge": "Ese archivo es mayor que {limit}, por lo que no es un archivo .torrent",
         "fileUnreadable": "No se ha podido leer ese archivo"
       },
-      "noClientList": "BookOrbit usará su cliente de descarga habilitado de mayor prioridad."
+      "noClientList": "Enve Library usará su cliente de descarga habilitado de mayor prioridad."
     },
     "attempts": {
       "title": "Intentos anteriores",
@@ -10196,7 +10196,7 @@
       "manifest": {
         "ready": "{count, plural, one {Esta versión contiene # archivo. El archivo de libro soportado puede ser importado.} other {Esta versión contiene # archivos. El archivo de libro soportado puede ser importado.}}",
         "noSupported": "Esta versión no tiene un archivo de libros soportado directamente, por lo que no se puede enviar.",
-        "contentsUnknown": "Esta versión está empaquetada como un archivo (RAR, ZIP o 7z). BookOrbit lo extraerá después de la descarga, por lo que su contenido aún no se conoce.",
+        "contentsUnknown": "Esta versión está empaquetada como un archivo (RAR, ZIP o 7z). Enve Library lo extraerá después de la descarga, por lo que su contenido aún no se conoce.",
         "multipleBooks": "Esta versión contiene {count} libros separados. Después de descargarla, se te pedirá cuál importar.",
         "multiPartBook": "{count, plural, one {Esta versión es un libro hecho de # archivo.} other {Esta versión es un libro hecho de # archivos, importados juntos como un solo libro.}}",
         "metadataUnavailable": "Este es un enlace magnet. Su lista de archivos no está disponible hasta que un cliente de torrents obtiene los metadatos de la red de pares.",
@@ -10322,7 +10322,7 @@
     },
     "seed": {
       "title": "Cliente de descarga",
-      "automated": "BookOrbit eligió esta versión automáticamente.",
+      "automated": "Enve Library eligió esta versión automáticamente.",
       "loading": "Leyendo el cliente de descarga...",
       "loadFailed": "No se pudo conectar con el cliente de descargas para esta solicitud.",
       "notInClient": "El cliente de descarga ya no tiene este torrent.",
@@ -10337,7 +10337,7 @@
       "ofGoal": "{value} de {goal}",
       "deleteFiles": "Eliminar también los archivos descargados",
       "remove": "Quitar del cliente",
-      "removeHint": "BookOrbit nunca detiene una semilla por su cuenta. El libro importado permanece en tu biblioteca de todos modos.",
+      "removeHint": "Enve Library nunca detiene una semilla por su cuenta. El libro importado permanece en tu biblioteca de todos modos.",
       "confirm": {
         "title": "¿Quitar este torrent?",
         "description": "El torrent detiene la siembra. Los archivos descargados permanecen en el disco.",
@@ -10668,9 +10668,9 @@
       "changePassword": "Cambiar contraseña",
       "signOut": "Cerrar sesión",
       "githubStar": {
-        "title": "¿Estás disfrutando de BookOrbit?",
-        "body": "Si BookOrbit te está ayudando con tu biblioteca, por favor considera destacar el proyecto en GitHub. Ayuda a que más personas descubran la aplicación y apoya el desarrollo continuo.",
-        "cta": "Dar estrella a BookOrbit en GitHub"
+        "title": "¿Estás disfrutando de Enve Library?",
+        "body": "Si Enve Library te está ayudando con tu biblioteca, por favor considera destacar el proyecto en GitHub. Ayuda a que más personas descubran la aplicación y apoya el desarrollo continuo.",
+        "cta": "Dar estrella a Enve Library en GitHub"
       },
       "surfaceOpacity": "Opacidad de la superficie",
       "surfaceOpacityValue": "{value}%",
@@ -10696,8 +10696,8 @@
         "allActive": "{count, plural, one {# solicitud activa entre todos los usuarios} other {# solicitudes activas entre todos los usuarios}}",
         "mineActive": "{count, plural, one {# solicitud activa tuya} other {# solicitudes activas tuyas}}"
       },
-      "support": "Soporte BookOrbit",
-      "supportAria": "Soporte BookOrbit en Ko-fi",
+      "support": "Soporte Enve Library",
+      "supportAria": "Soporte Enve Library en Ko-fi",
       "appLinks": {
         "ios": "Obtén la aplicación para iOS",
         "android": "Aplicación para Android próximamente"
@@ -10970,10 +10970,10 @@
       "collectionsEmptyHint": "Las colecciones agrupan libros que eliges manualmente."
     },
     "legalNotices": {
-      "about": "Acerca de BookOrbit",
+      "about": "Acerca de Enve Library",
       "trigger": "Avisos legales",
-      "title": "Acerca de BookOrbit",
-      "description": "Atribución de BookOrbit, licencias y código fuente.",
+      "title": "Acerca de Enve Library",
+      "description": "Atribución de Enve Library, licencias y código fuente.",
       "poweredBy": "Desarrollado por BookOrbit",
       "originalDevelopment": "Este software contiene material desarrollado originalmente como BookOrbit.",
       "copyright": "Copyright (C) 2025-2026 neon.",
@@ -11052,7 +11052,7 @@
     },
     "libraryLoad": {
       "errorTitle": "No se pueden cargar tus bibliotecas",
-      "errorDescription": "BookOrbit no ha podido recuperar tus bibliotecas. Los datos de tu biblioteca no se han quitado."
+      "errorDescription": "Enve Library no ha podido recuperar tus bibliotecas. Los datos de tu biblioteca no se han quitado."
     },
     "scroller": {
       "failedToLoad": "No se pudo cargar.",
@@ -11468,7 +11468,7 @@
       "serversEmptyTitle": "Aún no hay servidor de correo",
       "serversEmptyBody": "Los libros se envían a través de una cuenta SMTP. Gmail, Outlook, iCloud y Fastmail se configuran con un solo clic, pero también puedes utilizar cualquier otro servidor.",
       "needServerTitle": "Añadir un servidor de correo antes de enviar",
-      "needServerBody": "BookOrbit envía libros a través de una cuenta SMTP que posees, como Gmail con una contraseña de aplicación.",
+      "needServerBody": "Enve Library envía libros a través de una cuenta SMTP que posees, como Gmail con una contraseña de aplicación.",
       "needServerAsk": "Pide a un administrador que comparta un servidor de correo contigo.",
       "goToServers": "Ir a servidores de correo",
       "noEncryption": "Sin cifrado"
@@ -11498,7 +11498,7 @@
       "unreachable": "{server} no respondió.",
       "unconfirmed": "La conexión se interrumpió después de entregar el mensaje, por lo que es posible que haya llegado.",
       "unconfirmedFix": "Comprueba la bandeja de entrada antes de volver a enviarlo para evitar que llegue duplicado.",
-      "interrupted": "BookOrbit se reinició mientras se enviaba este correo electrónico.",
+      "interrupted": "Enve Library se reinició mientras se enviaba este correo electrónico.",
       "interruptedFix": "Comprueba la bandeja de entrada antes de volver a enviarlo.",
       "preparation": "El archivo no pudo ser preparado para el envío.",
       "other": "El servidor de correo lo rechazó.",
@@ -11622,8 +11622,8 @@
         "approveNoServer": "Añade un servidor de correo primero para ver la dirección que Kindle debe aprobar.",
         "lastSent": "Último libro enviado {time}",
         "sendTest": "Enviar un correo electrónico de prueba",
-        "testSubject": "Correo electrónico de prueba de BookOrbit",
-        "testBody": "Esta es una prueba de BookOrbit. Si puedes leerla, los libros enviados a {name} también llegarán aquí.",
+        "testSubject": "Correo electrónico de prueba de Enve Library",
+        "testBody": "Esta es una prueba de Enve Library. Si puedes leerla, los libros enviados a {name} también llegarán aquí.",
         "testSent": "Correo electrónico de prueba enviado a {name}",
         "testFailed": "El correo electrónico de prueba no salió: {error}",
         "makeDefault": "Hacer destinatario de envío rápido",
@@ -11668,7 +11668,7 @@
         "share": "Compartir con todos",
         "shareHint": "Otras personas pueden enviar libros a través de este servidor sin ver la contraseña.",
         "system": "Enviar cambios de contraseña y enlaces de inicio de sesión",
-        "systemHint": "El servidor que usa el propio BookOrbit. Solo un superusuario puede modificarlo.",
+        "systemHint": "El servidor que usa el propio Enve Library. Solo un superusuario puede modificarlo.",
         "verifyTls": "Verificar el certificado del servidor",
         "verifyTlsHint": "Desactívalo solo para un servidor de tu propia red que utilice un certificado autofirmado.",
         "test": "Probar conexión",
@@ -11727,7 +11727,7 @@
     }
   },
   "errors": {
-    "network": "No se pudo conectar con BookOrbit. Comprueba tu conexión y vuelve a intentarlo.",
+    "network": "No se pudo conectar con Enve Library. Comprueba tu conexión y vuelve a intentarlo.",
     "codes": {
       "CHAPTERS_STALE": "Alguien más ha cambiado estos capítulos. Recarga para ver su versión.",
       "CHAPTERS_EMPTY_TITLE": "Cada capítulo necesita un título.",
@@ -11805,7 +11805,7 @@
       },
       "syncOnProgress": {
         "title": "Sincronización en actualización de progreso",
-        "description": "Envía el progreso de lectura y las fechas cuando cambie el progreso de BookOrbit o KOReader."
+        "description": "Envía el progreso de lectura y las fechas cuando cambie el progreso de Enve Library o KOReader."
       },
       "syncOnRating": {
         "title": "Sincronización al cambiar de calificación",
@@ -11859,7 +11859,7 @@
     },
     "import": {
       "title": "Obtener estado de lectura",
-      "description": "Mira una vista previa de las coincidencias de Hardcover antes de completar los estados de BookOrbit en blanco.",
+      "description": "Mira una vista previa de las coincidencias de Hardcover antes de completar los estados de Enve Library en blanco.",
       "clear": "Borrar",
       "preview": "Vista previa",
       "importProgress": "Progreso de importación",
@@ -12116,7 +12116,7 @@
           "options": {
             "imported": {
               "title": "Cuando se importó",
-              "hint": "La fecha en la que BookOrbit importó el libro por primera vez. Esta es la opción predeterminada."
+              "hint": "La fecha en la que Enve Library importó el libro por primera vez. Esta es la opción predeterminada."
             },
             "file_modified": {
               "title": "Fecha de modificación de archivo",
@@ -12240,7 +12240,7 @@
           "opfTitle": "archivo metadata.opf",
           "opfHint": "Guardado junto al libro por Calibre",
           "swap": "Intercambiar el orden",
-          "hint": "BookOrbit usa el primero que tiene un libro e ignora el otro. Las bibliotecas Calibre normalmente quieren metadata.opf primero."
+          "hint": "Enve Library usa el primero que tiene un libro e ignora el otro. Las bibliotecas Calibre normalmente quieren metadata.opf primero."
         },
         "regex": {
           "title": "Configurar metadatos de regex",
@@ -12514,7 +12514,7 @@
           "metadata": "Qué archivo tiene prioridad cuando un libro tiene varios y de dónde proceden sus datos.",
           "reading": "Cuándo un libro pasa de no leído a leyendo a leído.",
           "schedule": "Mantén la biblioteca actualizada sin tener que pulsar Escanear.",
-          "fileWrite": "Cambios opcionales que BookOrbit puede realizar en los archivos del disco.",
+          "fileWrite": "Cambios opcionales que Enve Library puede realizar en los archivos del disco.",
           "access": "Quién más puede ver y trabajar con esta biblioteca."
         }
       },
@@ -12627,7 +12627,7 @@
         "noCompletion": "Ninguna carpeta en {path} empieza por eso. {key} intenta la ruta tal como se escribió.",
         "pathMissing": "{path} no existe en el servidor.",
         "pathMissingSuggest": "{path} no existe en el servidor. ¿Quisiste decir {suggestion}?",
-        "pathBlocked": "BookOrbit nunca abre {path}: es una carpeta del sistema.",
+        "pathBlocked": "Enve Library nunca abre {path}: es una carpeta del sistema.",
         "findSummary": "{count, plural, one {# carpeta coincide} other {# carpetas coinciden} many {# carpetas coinciden}} “{query}”, mostrado con las carpetas alrededor de {count, plural, one {esta} other {estas} many {estas}}.",
         "findEnter": "{key} va a la primera.",
         "findTruncated": "Mostrando las primeras {count} coincidencias.",
@@ -12654,7 +12654,7 @@
           "empty": "Introduce un nombre de carpeta.",
           "invalid": "Usa un solo nombre de carpeta, sin barras ni un punto inicial.",
           "exists": "{name} ya existe aquí.",
-          "denied": "BookOrbit no puede escribir aquí.",
+          "denied": "Enve Library no puede escribir aquí.",
           "failed": "No se pudo crear la carpeta."
         }
       },
@@ -12667,13 +12667,13 @@
         "thisLibrary": "Esta biblioteca",
         "librariesInside": "{names} {count, plural, one {lee una carpeta} other {leen carpetas} many {leen carpetas}} dentro",
         "inside": "{count} dentro",
-        "appData": "Datos de BookOrbit",
+        "appData": "Datos de Enve Library",
         "noAccess": "Sin acceso",
         "loading": "Cargando carpetas",
         "systemHidden": "{count, plural, one {# carpeta de sistema} other {# carpetas de sistema} many {# carpetas de sistema}} oculta en {path}",
         "moreFolders": "Solo se listan las primeras {count} carpetas aquí. Busca por nombre o escribe una ruta para llegar al resto.",
-        "unreadable": "BookOrbit no puede leer {path}.",
-        "placesFailed": "BookOrbit no pudo cargar las carpetas del servidor.",
+        "unreadable": "Enve Library no puede leer {path}.",
+        "placesFailed": "Enve Library no pudo cargar las carpetas del servidor.",
         "retry": "Inténtalo de nuevo"
       },
       "count": {
@@ -12739,8 +12739,8 @@
         }
       },
       "reason": {
-        "denied": "BookOrbit no puede leer esta carpeta. Dale al usuario con el que se ejecuta BookOrbit acceso de lectura y vuelve a abrirla.",
-        "appData": "BookOrbit guarda las portadas, las cachés y los plugins aquí. Elige en su lugar la carpeta que contiene tus libros.",
+        "denied": "Enve Library no puede leer esta carpeta. Dale al usuario con el que se ejecuta Enve Library acceso de lectura y vuelve a abrirla.",
+        "appData": "Enve Library guarda las portadas, las cachés y los plugins aquí. Elige en su lugar la carpeta que contiene tus libros.",
         "own": "{name} ya está en esta biblioteca.",
         "ownCovered": "Esta biblioteca ya lee {path}, que incluye esta carpeta.",
         "included": "Incluida porque seleccionaste {path}."
@@ -13004,7 +13004,7 @@
       },
       "cwa": {
         "snapshotTitle": "Modo de instantánea detenido",
-        "stoppedWarning": "Detén el proceso automatizado de Calibre-Web antes de copiar ambas bases de datos. BookOrbit no puede verificar que las dos instantáneas se hayan copiado exactamente en el mismo instante.",
+        "stoppedWarning": "Detén el proceso automatizado de Calibre-Web antes de copiar ambas bases de datos. Enve Library no puede verificar que las dos instantáneas se hayan copiado exactamente en el mismo instante.",
         "importRootGuidance": "Ambos archivos de instantánea deben ser rutas de servidor legibles debajo del directorio MIGRATION_IMPORT_ROOT.",
         "logicalRootGuidance": "El mapeo de rutas de libros usa la raíz lógica de biblioteca Calibre almacenada en app.db, no la carpeta host que contiene estas instantáneas de base de datos.",
         "compatibilityNote": "El comportamiento del esquema se ha verificado con Calibre-Web Automated v4.0.6. Sus bases de datos no exponen una versión de lanzamiento de la aplicación que sea fiable."
@@ -13036,7 +13036,7 @@
       "targetUser": "Usuario objetivo",
       "doNotImport": "No importar este usuario",
       "noSourceUsersLoaded": "Aún no se han cargado usuarios de origen.",
-      "noActiveTargetUsers": "No se encontraron usuarios de destino activos. Crea o reactiva un usuario de BookOrbit antes de realizar la asignación.",
+      "noActiveTargetUsers": "No se encontraron usuarios de destino activos. Crea o reactiva un usuario de Enve Library antes de realizar la asignación.",
       "pathPrefixMappings": "Asignaciones de prefijos de ruta",
       "addMapping": "Añadir mapeo",
       "pathMappingsExplanation": "Las asignaciones de rutas traducen las rutas de los archivos de origen en rutas de destino para que los libros puedan coincidir según la ubicación del archivo. Los libros también coinciden con ISBN, hash de archivo y título/autor, independientemente de las asignaciones de rutas.",
@@ -13948,7 +13948,7 @@
     },
     "share": {
       "title": "Compartir imagen",
-      "description": "Una imagen de tus lecturas para publicar o enviar. Nada sale de BookOrbit hasta que la guardes o copies.",
+      "description": "Una imagen de tus lecturas para publicar o enviar. Nada sale de Enve Library hasta que la guardes o copies.",
       "close": "Cerrar",
       "loading": "Reuniendo tus portadas",
       "loadFailed": "No se pudo crear la imagen. Cierra esto e inténtalo de nuevo.",
@@ -14519,7 +14519,7 @@
       },
       "confirmDialog": {
         "title": "{count, plural, many {¿Renombrar # archivos en el disco?} one {¿Renombrar # archivo en el disco?} other {¿Renombrar # archivos en el disco?}}",
-        "body": "Esto mueve archivos reales dentro de {library}. BookOrbit registra cada movimiento, pero deshacer significa volver a renombrar.",
+        "body": "Esto mueve archivos reales dentro de {library}. Enve Library registra cada movimiento, pero deshacer significa volver a renombrar.",
         "willRename": "Será renombrado",
         "skippedByYou": "Omitido por ti",
         "heldBack": "Retenido por conflictos",
@@ -15507,7 +15507,7 @@
       "offer": "He quitado únicamente la copia del dispositivo; ofrecer la sustitución",
       "confirm": "He instalado el reemplazo",
       "cancel": "Cancelar reemplazo",
-      "replacementHint": "Prepara y revisa primero. Eliminar una copia del dispositivo no borra el libro de la biblioteca. Haz una copia de seguridad de las notas guardadas localmente en el dispositivo. BookOrbit conserva el progreso de lectura principal y las anotaciones del servidor. Los eventos retrasados pueden limitar la sincronización precisa.",
+      "replacementHint": "Prepara y revisa primero. Eliminar una copia del dispositivo no borra el libro de la biblioteca. Haz una copia de seguridad de las notas guardadas localmente en el dispositivo. Enve Library conserva el progreso de lectura principal y las anotaciones del servidor. Los eventos retrasados pueden limitar la sincronización precisa.",
       "prepared": "Reemplazado preparado: {format}, {size}. Quita este libro solo del dispositivo seleccionado, luego ofrece el reemplazo preparado y la sincronización.",
       "offered": "Sustitución ofrecida. Sincroniza y descarga el archivo en el dispositivo y, después, confirma la instalación. Que la transferencia HTTP haya finalizado no garantiza que el archivo se haya instalado correctamente.",
       "cancelled": "Reemplazo cancelado. La cancelación no restaura una copia del dispositivo quitada o parcialmente reemplazada. Selecciona el mismo libro para preparar una descarga de recuperación.",

@@ -1,3 +1,4 @@
+import {enve} from '../../../enve';
 import {Component, effect, inject, OnInit, signal} from '@angular/core';
 import {AuthService} from '../../service/auth.service';
 import {ActivatedRoute, Router} from '@angular/router';
@@ -25,6 +26,7 @@ import {OidcService} from '../../../core/security/oidc.service';
   styleUrls: ['./login.component.scss']
 })
 export class LoginComponent implements OnInit {
+  readonly sourceUrl = enve.source;
   private readonly authService = inject(AuthService);
   private readonly oidcService = inject(OidcService);
   private readonly appSettingsService = inject(AppSettingsService);

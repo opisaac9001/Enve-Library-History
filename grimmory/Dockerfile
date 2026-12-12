@@ -18,6 +18,9 @@ RUN --mount=type=cache,target=/pnpm/store \
     pnpm install --offline --frozen-lockfile --ignore-scripts
 
 COPY frontend/ ./frontend/
+ARG ENVE_URL
+ARG SOURCE_REVISION=main
+RUN node -e 'const base = process.env.ENVE_URL; const hearth = base ? new URL("/hearth",base).href : ""; const source = "https://github.com/opisaac9001/Enve-Library/tree/" + process.env.SOURCE_REVISION; require("fs").writeFileSync("frontend/src/app/enve.ts", "export const enve = "+JSON.stringify({hearth,source})+";")'
 RUN --mount=type=cache,target=/workspace/frontend/.angular/cache \
     CI=1 NG_CLI_ANALYTICS=false pnpm -C frontend run build:prod
 
@@ -109,11 +112,11 @@ COPY --from=backend-build /workspace/backend/app.jar /app/app.jar
 ARG APP_VERSION=development
 ARG APP_REVISION=unknown
 
-LABEL org.opencontainers.image.title="Grimmory" \
-    org.opencontainers.image.description="Grimmory: a self-hosted, multi-user digital library with smart shelves, auto metadata, Kobo and KOReader sync, BookDrop imports, OPDS support, and a built-in reader for EPUB, PDF, and comics." \
-    org.opencontainers.image.source="https://github.com/grimmory-tools/grimmory" \
-    org.opencontainers.image.url="https://github.com/grimmory-tools/grimmory" \
-    org.opencontainers.image.documentation="https://grimmory.org/docs/getting-started" \
+LABEL org.opencontainers.image.title="Enve Library" \
+    org.opencontainers.image.description="A self-hosted, multi-user digital library with smart shelves, auto metadata, Kobo and KOReader sync, BookDrop imports, OPDS support, and a built-in reader for EPUB, PDF, and comics." \
+    org.opencontainers.image.source="https://github.com/opisaac9001/Enve-Library" \
+    org.opencontainers.image.url="https://github.com/opisaac9001/Enve-Library" \
+    org.opencontainers.image.documentation="https://github.com/opisaac9001/Enve-Library#quick-start" \
     org.opencontainers.image.version=$APP_VERSION \
     org.opencontainers.image.revision=$APP_REVISION \
     org.opencontainers.image.licenses="AGPL-3.0" \

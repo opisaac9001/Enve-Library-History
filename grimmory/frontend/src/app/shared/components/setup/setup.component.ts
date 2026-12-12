@@ -1,3 +1,4 @@
+import {enve} from '../../../enve';
 import {Component, inject, signal} from '@angular/core';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
 import {Router} from '@angular/router';
@@ -22,6 +23,7 @@ import {TranslocoDirective, TranslocoService} from '@jsverse/transloco';
   ]
 })
 export class SetupComponent {
+  readonly sourceUrl = enve.source;
   private readonly fb = inject(FormBuilder);
   private readonly setupService = inject(SetupService);
   private readonly router = inject(Router);

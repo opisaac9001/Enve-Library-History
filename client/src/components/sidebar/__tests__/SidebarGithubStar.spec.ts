@@ -31,22 +31,17 @@ afterEach(() => {
 })
 
 describe('SidebarGithubStar', () => {
-  it('opens the GitHub star popover when clicked', async () => {
+  it('links directly to the Enve Library repository', () => {
     wrapper = mountStar()
-
-    await wrapper.get('button[aria-label="Star on GitHub"]').trigger('click')
-
-    await vi.waitFor(() => {
-      const popover = document.body.querySelector('[role="dialog"]')?.textContent
-      expect(popover).toContain('Enjoying BookOrbit?')
-      expect(popover).toContain('Star BookOrbit on GitHub')
-    })
+    const star = wrapper.get('a[aria-label="Star on GitHub"]')
+    expect(star.attributes('href')).toBe('https://github.com/opisaac9001/Enve-Library')
+    expect(star.attributes('rel')).toContain('noopener')
   })
 
   it('shows the GitHub star tooltip on focus', async () => {
     wrapper = mountStar()
 
-    wrapper.get<HTMLButtonElement>('button[aria-label="Star on GitHub"]').element.focus()
+    wrapper.get<HTMLAnchorElement>('a[aria-label="Star on GitHub"]').element.focus()
 
     await vi.waitFor(() => expect(document.body.querySelector('[role="tooltip"]')?.textContent).toBe('Star on GitHub'))
   })

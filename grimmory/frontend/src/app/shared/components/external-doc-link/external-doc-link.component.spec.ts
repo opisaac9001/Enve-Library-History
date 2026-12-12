@@ -26,7 +26,7 @@ describe('ExternalDocLinkComponent', () => {
 
     component.openLink();
 
-    expect(openSpy).toHaveBeenCalledWith('https://grimmory.org/docs/tools/task-manager', '_blank');
+    expect(openSpy).toHaveBeenCalledWith('https://github.com/opisaac9001/Enve-Library/blob/main/enve/GUIDE.md#task-manager', '_blank', 'noopener,noreferrer');
   });
 
   it('does nothing when the doc type is unknown at runtime', () => {

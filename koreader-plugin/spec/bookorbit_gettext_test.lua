@@ -250,7 +250,8 @@ for lang, language in pairs(LANGUAGES) do
             plurals = plurals + 1
         elseif (entry.msgstr or "") ~= "" then
             local translated = entry.msgctxt and _.pgettext(entry.msgctxt, entry.msgid) or _(entry.msgid)
-            assertEqual(translated, entry.msgstr, lang .. ".po lookup of " .. entry.msgid)
+            local expected = entry.msgctxt and entry.msgstr or entry.msgstr:gsub("BookOrbit", "Enve Library")
+            assertEqual(translated, expected, lang .. ".po lookup of " .. entry.msgid)
             checkMarkers(lang, entry.msgid, translated)
             checked = checked + 1
         end

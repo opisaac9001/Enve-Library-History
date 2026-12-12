@@ -87,7 +87,7 @@
   "dashboard": {
     "main": {
       "pageTitle": "Översikt",
-      "welcomeTitle": "Välkommen till Grimmory!",
+      "welcomeTitle": "Välkommen till Enve Library!",
       "welcomeDescription": "Ett bibliotek är där alla dina böcker finns. Börja bygga din digitala samling idag!",
       "createLibrary": "Skapa ditt bibliotek",
       "customize": "Anpassa översikten"
@@ -695,7 +695,7 @@
     "description": "Konfigurera beteende för metadatahämtning för dina bibliotek. Ange globala standardinställningar och skapa biblioteksspecifika åsidosättningar för att styra hur bokmetadata hämtas från olika leverantörer.",
     "defaultSettings": {
       "sectionTitle": "Standardinställningar för metadata",
-      "sectionDesc": "Ange globala standardleverantörsprioriteringar för bokmetadatafält. Dessa inställningar gäller för alla bibliotek om de inte åsidosätts nedan. Grimmory provar leverantörer från vänster till höger (1:a > 2:a > 3:e > 4:e prioritet) för varje bokfält tills data hittas. Systemet kontrollerar din 1:a-prioritetsleverantör först; om den leverantören inte har det specifika fältet (som beskrivning eller författare) flyttar det automatiskt till din 2:a prioritet, sedan 3:e och slutligen 4:e. Lämna en prioritet tom för att hoppa över den. Om Amazon (1:a) till exempel inte har någon beskrivning men Google Books (2:a) har det, kommer Googles beskrivning att användas. Använd kryssrutorna Aktivera för att helt inaktivera hämtning för specifika fält; inaktiverade fält hoppas över helt oavsett leverantörsinställningar.",
+      "sectionDesc": "Ange globala standardleverantörsprioriteringar för bokmetadatafält. Dessa inställningar gäller för alla bibliotek om de inte åsidosätts nedan. Enve Library provar leverantörer från vänster till höger (1:a > 2:a > 3:e > 4:e prioritet) för varje bokfält tills data hittas. Systemet kontrollerar din 1:a-prioritetsleverantör först; om den leverantören inte har det specifika fältet (som beskrivning eller författare) flyttar det automatiskt till din 2:a prioritet, sedan 3:e och slutligen 4:e. Lämna en prioritet tom för att hoppa över den. Om Amazon (1:a) till exempel inte har någon beskrivning men Google Books (2:a) har det, kommer Googles beskrivning att användas. Använd kryssrutorna Aktivera för att helt inaktivera hämtning för specifika fält; inaktiverade fält hoppas över helt oavsett leverantörsinställningar.",
       "saveButton": "Spara standardinställningar",
       "saveSuccess": "Standardinställningar för metadata har sparats.",
       "saveFailed": "Sparning misslyckades",
@@ -726,7 +726,7 @@
   },
   "settingsApp": {
     "title": "Globala inställningar",
-    "description": "Konfigurera globala inställningar för din Grimmory-instans, inklusive omslagsbildshantering, sökinställningar och filuppladdningsgränser.",
+    "description": "Konfigurera globala inställningar för din Enve Library-instans, inklusive omslagsbildshantering, sökinställningar och filuppladdningsgränser.",
     "covers": {
       "sectionTitle": "Bokomslag",
       "regenerate": "Återskapa omslag",
@@ -767,7 +767,7 @@
   },
   "settingsUsers": {
     "title": "Användarhantering",
-    "description": "Hantera Grimmory-användare, deras behörigheter och biblioteksåtkomst. Konfigurera användarroller och förmågor för din boksamling.",
+    "description": "Hantera Enve Library-användare, deras behörigheter och biblioteksåtkomst. Konfigurera användarroller och förmågor för din boksamling.",
     "currentUsers": {
       "sectionTitle": "Aktuella användare",
       "sectionDesc": "Visa och hantera alla registrerade användare, deras behörigheter och biblioteksåtkomst.",
@@ -838,7 +838,7 @@
       "koreaderSync": "KOReader-synk",
       "koboSync": "Kobo-synk",
       "opdsFeedAccess": "OPDS-flödesåtkomst",
-      "bulkResetGrimmory": "Massåterställ Grimmory-läsframsteg",
+      "bulkResetGrimmory": "Massåterställ Enve Library-läsframsteg",
       "bulkResetKoreader": "Massåterställ KoReader-läsframsteg",
       "bulkResetReadStatus": "Massåterställ boklässtatus"
     },
@@ -937,7 +937,7 @@
     "description": "Konfigurera automatisk filorganisation med metadataplatshållare. Mönster tillämpas vid uppladdning, filflyttning eller efter metadatauppdateringar.",
     "warning": {
       "title": "Observera angående metadatakvalitet:",
-      "text": "Filnamngivning förlitar sig helt på metadata lagrad i Grimmory. Denna funktion rekommenderas bara för högkvalitativa, välskötta bibliotek med komplett metadata."
+      "text": "Filnamngivning förlitar sig helt på metadata lagrad i Enve Library. Denna funktion rekommenderas bara för högkvalitativa, välskötta bibliotek med komplett metadata."
     },
     "defaultPattern": {
       "sectionTitle": "Standardmönster",
@@ -1033,7 +1033,7 @@
       "opdsLabel": "OPDS-server",
       "opdsDesc": "Aktivera OPDS-servern för att komma åt din boksamling via OPDS-kompatibla läsappar som KOReader, Moon+ Reader osv.",
       "komgaLabel": "Komga-API",
-      "komgaDesc": "Aktivera det Komga-kompatibla API:t för att använda Komga-klienter (Tachiyomi, Komelia osv.) med Grimmory. Använder samma OPDS-användarkonton för autentisering.",
+      "komgaDesc": "Aktivera det Komga-kompatibla API:t för att använda Komga-klienter (Tachiyomi, Komelia osv.) med Enve Library. Använder samma OPDS-användarkonton för autentisering.",
       "groupUnknownLabel": "Gruppera okända serier",
       "groupUnknownDesc": "När aktiverat grupperas böcker utan serie under \"Okänd serie\". När inaktiverat visas varje bok som sin egen individuella serie.",
       "enabled": "Aktiverad",
@@ -1043,7 +1043,7 @@
     },
     "endpoints": {
       "sectionTitle": "API-slutpunkter",
-      "sectionDesc": "Använd dessa URL:er för att ansluta dina läsappar till Grimmory.",
+      "sectionDesc": "Använd dessa URL:er för att ansluta dina läsappar till Enve Library.",
       "opdsCatalog": "OPDS-katalog-URL",
       "opdsHint": "För OPDS-kompatibla appar",
       "komgaBase": "Komga-bas-URL",
@@ -1052,7 +1052,7 @@
     },
     "users": {
       "sectionTitle": "OPDS-användare",
-      "sectionDesc": "Hantera användarkonton för API-åtkomst. Dessa är separata från Grimmory-användarkonton.",
+      "sectionDesc": "Hantera användarkonton för API-åtkomst. Dessa är separata från Enve Library-användarkonton.",
       "addUser": "Lägg till användare",
       "emptyTitle": "Inga användare hittades",
       "emptySubtitle": "Skapa din första OPDS-användare för att komma igång",
@@ -1223,11 +1223,11 @@
       "clientSecretPlaceholder": "Din OIDC klientnyckel",
       "clientSecretHint": "Krävs för konfidentiella klienter. Lämna tomt för offentliga klienter som endast använder PKCE.",
       "issuerUri": "Utfärdar-URI",
-      "issuerPlaceholder": "t.ex. https://auth.example.com/realms/grimmory",
+      "issuerPlaceholder": "t.ex. https://auth.example.com/realms/enve",
       "scope": "Omfång",
       "scopeHint": "Scopes skickade i OIDC-auktoriseringsbegäran. Lämna tomt om du vill använda standardvärdet.",
       "claimMappings": "Claim-mappningar",
-      "claimDesc": "Mappa OIDC-token-claims till Grimmory-användarfält. Dessa måste matcha din leverantörs token-claims.",
+      "claimDesc": "Mappa OIDC-token-claims till Enve Library-användarfält. Dessa måste matcha din leverantörs token-claims.",
       "usernameClaim": "Användarnamns-claim",
       "usernamePlaceholder": "t.ex. preferred_username",
       "emailClaim": "E-post-claim",
@@ -1257,7 +1257,7 @@
       "autoLabel": "Automatisk användarprovisionering",
       "autoEnabled": "Aktiverad",
       "autoDisabled": "Inaktiverad",
-      "autoDesc": "När aktiverad skapas nya användare automatiskt vid första OIDC-inloggningen med behörigheterna nedan. När inaktiverad måste användare skapas manuellt i Grimmory innan de kan logga in via OIDC.",
+      "autoDesc": "När aktiverad skapas nya användare automatiskt vid första OIDC-inloggningen med behörigheterna nedan. När inaktiverad måste användare skapas manuellt i Enve Library innan de kan logga in via OIDC.",
       "linkLocalLabel": "Länka befintliga lokala konton",
       "linkLocalDesc": "När det är aktiverat kommer befintliga lokalt skapade användare automatiskt att länkas till sin OIDC-identitet vid första OIDC-inloggningen om användarnamnen matchar. När det är inaktiverat kan endast användare som ursprungligen skapades via OIDC matchas med användarnamn.",
       "linkLocalWarning": "Överväg att inaktivera detta efter att alla befintliga användare har loggat in via OIDC minst en gång. Om du lämnar det påslaget kan alla med ett matchande användarnamn hos din OIDC-leverantör ta över ett lokalt konto.",
@@ -1268,7 +1268,7 @@
     },
     "groupMapping": {
       "sectionTitle": "Gruppmappning",
-      "sectionDesc": "Mappa OIDC-leverantörsgrupper till Grimmory-behörigheter och biblioteksåtkomst. Användarnas behörigheter synkroniseras baserat på deras gruppmedlemskap.",
+      "sectionDesc": "Mappa OIDC-leverantörsgrupper till Enve Library-behörigheter och biblioteksåtkomst. Användarnas behörigheter synkroniseras baserat på deras gruppmedlemskap.",
       "syncModeLabel": "Gruppsynksläge",
       "syncModeHint": "Styr hur OIDC-grupper synkroniseras med användarbehörigheter vid inloggning.",
       "addMapping": "Lägg till mappning",
@@ -1342,9 +1342,9 @@
     "copyFailedDetail": "Kunde inte kopiera {{label}} till urklipp",
     "koreader": {
       "title": "KOReader-synkkonfiguration",
-      "description": "Konfigurera KOReader-integration för att synkronisera dina läsframsteg mellan din enhet och Grimmory-biblioteket.",
+      "description": "Konfigurera KOReader-integration för att synkronisera dina läsframsteg mellan din enhet och Enve Library-biblioteket.",
       "syncConfig": "Synkkonfiguration",
-      "syncConfigDesc": "Aktivera och konfigurera synkronisering mellan ditt Grimmory-bibliotek och KOReader-enhet.",
+      "syncConfigDesc": "Aktivera och konfigurera synkronisering mellan ditt Enve Library-bibliotek och KOReader-enhet.",
       "enableSync": "Aktivera KOReader-synk",
       "enableSyncDesc": "Aktivera synkronisering för att automatiskt synka dina läsframsteg.",
       "apiPath": "KOReader API-sökväg",
@@ -1364,9 +1364,9 @@
       "syncDisabled": "KOReader-synk har inaktiverats.",
       "syncUpdateFailed": "Uppdatering misslyckades",
       "syncUpdateError": "Kunde inte uppdatera KOReader-synkinställning. Försök igen.",
-      "grimmoryReaderEnabled": "Grimmory e-boksläsarsynk har aktiverats.",
-      "grimmoryReaderDisabled": "Grimmory e-boksläsarsynk har inaktiverats.",
-      "grimmoryReaderError": "Kunde inte uppdatera Grimmory e-boksläsarsynkinställning. Försök igen.",
+      "grimmoryReaderEnabled": "Enve Library e-boksläsarsynk har aktiverats.",
+      "grimmoryReaderDisabled": "Enve Library e-boksläsarsynk har inaktiverats.",
+      "grimmoryReaderError": "Kunde inte uppdatera Enve Library e-boksläsarsynkinställning. Försök igen.",
       "saved": "Sparat",
       "credentialsSaved": "KOReader-konto sparat.",
       "credentialsError": "Kunde inte spara KOReader-uppgifter. Försök igen."
@@ -1375,7 +1375,7 @@
       "title": "Kobo-integrationskonfiguration",
       "description": "Konfigurera Kobo-enhetsintegration för att synkronisera dina biblioteksböcker och läsframsteg med din Kobo e-läsare.",
       "syncConfig": "Synkkonfiguration",
-      "syncConfigDesc": "Aktivera och konfigurera synkronisering mellan ditt Grimmory-bibliotek och Kobo-enhet.",
+      "syncConfigDesc": "Aktivera och konfigurera synkronisering mellan ditt Enve Library-bibliotek och Kobo-enhet.",
       "enableSync": "Aktivera Kobo-synk",
       "enableSyncDesc": "Aktivera synkronisering för att automatiskt synka dina biblioteksböcker till din Kobo-enhet.",
       "autoAddLabel": "Lägg automatiskt till nya böcker på Kobo-hyllan",
@@ -1438,15 +1438,15 @@
       "pros": "Fördelar:",
       "cons": "Nackdelar:",
       "forwardToKoboStore": "Vidarebefordra till Rakuten Kobo Store",
-      "forwardToKoboStoreDesc": "Kombinerar dina Grimmory-förfrågningar med förfrågningar från Rakuten Kobo Store, så att användarna fortfarande kan komma åt köpta böcker och få rekommendationer."
+      "forwardToKoboStoreDesc": "Kombinerar dina Enve Library-förfrågningar med förfrågningar från Rakuten Kobo Store, så att användarna fortfarande kan komma åt köpta böcker och få rekommendationer."
     },
     "hardcover": {
       "title": "Hardcover-integration",
-      "description": "Synka dina läsframsteg från Grimmory till ditt Hardcover-konto.",
+      "description": "Synka dina läsframsteg från Enve Library till ditt Hardcover-konto.",
       "syncConfig": "Synkkonfiguration",
-      "syncConfigDesc": "Aktivera och konfigurera synkronisering mellan Grimmory och Hardcover.",
+      "syncConfigDesc": "Aktivera och konfigurera synkronisering mellan Enve Library och Hardcover.",
       "syncLabel": "Aktivera Hardcover-synkronisering",
-      "syncDesc": "När aktiverat synkas dina Grimmory-läsframsteg automatiskt till ditt Hardcover-konto.",
+      "syncDesc": "När aktiverat synkas dina Enve Library-läsframsteg automatiskt till ditt Hardcover-konto.",
       "apiKey": "Hardcover API-nyckel",
       "apiKeyPlaceholder": "Ange din Hardcover API-nyckel",
       "apiKeyDesc": "Din personliga Hardcover API-nyckel. Hämta den från <a href=\"https://hardcover.app/account/api\" target=\"_blank\" rel=\"noopener\">hardcover.app/account/api</a>. Denna nyckel används bara för att synka dina läsframsteg och delas inte med andra användare.",
@@ -1496,9 +1496,9 @@
   },
   "app": {
     "offline": "Du är offline",
-    "loading": "Laddar Grimmory…",
+    "loading": "Laddar Enve Library…",
     "loadingDescription": "Vänta medan vi gör allt klart.",
-    "offlineLoadingDescription": "Grimmory behöver en anslutning till servern för att laddas.",
+    "offlineLoadingDescription": "Enve Library behöver en anslutning till servern för att laddas.",
     "offlineDescription": "Kontrollera ditt nätverk och försök igen.",
     "connectionLost": "Din anslutning bröts. Vissa funktioner kanske inte fungerar."
   },
@@ -1628,7 +1628,7 @@
       "saveErrorDetail": "Det uppstod ett fel vid sparning av inställningarna."
     },
     "setup": {
-      "title": "Välkommen till Grimmory",
+      "title": "Välkommen till Enve Library",
       "subtitle": "Ställ in ditt initiala administratörskonto för att komma igång",
       "usernameLabel": "Användarnamn",
       "usernamePlaceholder": "Välj ett användarnamn",
@@ -1757,7 +1757,7 @@
       "tools": "Verktyg",
       "collapseSidebar": "Fäll ihop sidofältet",
       "expandSidebar": "Expandera sidofältet",
-      "goToDashboard": "Grimmory — gå till översikten",
+      "goToDashboard": "Enve Library — gå till översikten",
       "notifications": "Aviseringar",
       "primaryNav": "Primär navigering",
       "resizeSidebar": "Ändra sidofältets storlek",
@@ -1805,7 +1805,7 @@
       "customPrimary": "Anpassad färg",
       "syncAcrossDevices": "Synkronisera mitt tema mellan enheter",
       "options": {
-        "grimmory": "Grimmory",
+        "grimmory": "Enve Library",
         "cobalt": "Kobolt",
         "ember": "Glöd",
         "crimson": "Karmosinröd",
@@ -1835,7 +1835,7 @@
       "bookFolders": "Bokmappar",
       "addFolder": "Lägg till mapp",
       "emptyFoldersHint": "Lägg till mappar som innehåller dina bokfiler",
-      "folderStructureHint": "Hur filer grupperas till böcker baseras på ditt <a href='https://grimmory.org/docs/library/organization-modes' target='_blank' rel='noopener'>organisationsläge</a>.",
+      "folderStructureHint": "Hur filer grupperas till böcker baseras på ditt <a href='https://github.com/opisaac9001/Enve-Library/blob/main/enve/GUIDE.md#folders' target='_blank' rel='noopener'>organisationsläge</a>.",
       "options": "Alternativ",
       "watchFolders": "Bevaka mappar",
       "watchFoldersTooltip": "Upptäck automatiskt nya böcker som läggs till i mappar",
@@ -2312,7 +2312,7 @@
       "primaryBadge": "PRIMÄR",
       "firstAuthorBadge": "HUVUDFÖRFATTARE",
       "physicalBadge": "FYSISK",
-      "grimmoryProgressLabel": "Grimmory-framsteg:",
+      "grimmoryProgressLabel": "Enve Library-framsteg:",
       "metadataMatchLabel": "Metadatamatchning:",
       "isbnLabel": "ISBN:",
       "readStatusLabel": "Lässtatus:",
@@ -2464,7 +2464,7 @@
       "exportBtn": "Exportera till sidecar",
       "exportTooltip": "Exportera aktuell bokmetadata till en sidecar-fil (.metadata.json)",
       "importBtn": "Importera från sidecar",
-      "importTooltip": "Importera metadata från sidecar-filen till Grimmory",
+      "importTooltip": "Importera metadata från sidecar-filen till Enve Library",
       "noSidecarTitle": "Ingen sidecar-fil hittad",
       "noSidecarDescription": "Ingen sidecar-metadatafil finns för denna bok. Använd knappen Exportera för att skapa en.",
       "generatedLabel": "Genererad:",
@@ -2711,7 +2711,7 @@
         "regenCoverHeader": "Bekräfta omslagsåterskapning",
         "customCoverMessage": "Är du säker på att du vill generera anpassade omslag för {{ count }} bok/böcker?",
         "customCoverHeader": "Bekräfta anpassad omslagsgenerering",
-        "resetGrimmoryMessage": "Är du säker på att du vill återställa Grimmory-läsframsteg för {{ count }} bok/böcker?",
+        "resetGrimmoryMessage": "Är du säker på att du vill återställa Enve Library-läsframsteg för {{ count }} bok/böcker?",
         "resetKOReaderMessage": "Är du säker på att du vill återställa KOReader-läsframsteg för {{ count }} bok/böcker?",
         "resetHeader": "Bekräfta återställning"
       },
@@ -2758,7 +2758,7 @@
       "lockMetadata": "Lås metadata",
       "more": "Mer",
       "organizeFile": "Organisera fil",
-      "resetGrimmoryProgress": "Återställ Grimmory-framsteg",
+      "resetGrimmoryProgress": "Återställ Enve Library-framsteg",
       "resetKoreaderProgress": "Återställ KOReader-framsteg",
       "deleteEntireBook": "Bok och alla filer",
       "confirm": {

@@ -35,7 +35,7 @@ export class HardcoverClientService {
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${token}`,
-          'User-Agent': 'BookOrbit Hardcover Sync (https://bookorbit.app)',
+          'User-Agent': 'Enve Library Hardcover Sync (https://github.com/opisaac9001/Enve-Library)',
         },
         body: JSON.stringify({ query, variables }),
       });

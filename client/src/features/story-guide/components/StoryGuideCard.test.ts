@@ -258,7 +258,7 @@ describe('StoryGuideCard', () => {
     it('not built: Build and its estimate in the strip, How it works and Build in the menu', async () => {
       const wrapper = await mountCard(status())
       expect(header(wrapper)).toEqual({ state: 'notBuilt', tone: 'neutral', line: 'Not built yet', why: null })
-      expect(wrapper.text()).toContain('Powers Constellations in the BookOrbit apps.')
+      expect(wrapper.text()).toContain('Powers Constellations in compatible mobile apps.')
       expect(buttons(wrapper, '[data-testid="story-guide-build-card"]')).toEqual(['Build'])
       expect(wrapper.get('[data-testid="story-guide-build"]').text()).toBe('Build')
       expect(menuItems(wrapper)).toEqual(['How it works in the apps', 'Build story guide'])
@@ -337,9 +337,7 @@ describe('StoryGuideCard', () => {
       expect(opened?.textContent).toContain('Emma · Covers 92% of the book · Built Nov 9')
       expect(opened?.textContent).toContain('Everyone in the book, only as far as you have read.')
       expect(document.body.querySelector('[data-testid="story-guide-how-key"]')?.textContent).toContain('29')
-      expect(document.body.querySelector('[data-testid="story-guide-app-store"]')?.getAttribute('href')).toBe(
-        'https://apps.apple.com/app/id6811807346',
-      )
+      expect(opened?.querySelector('a[href*="apps.apple.com"]')).toBeNull()
     })
 
     it("opens the same dialog from a reader's info button", async () => {

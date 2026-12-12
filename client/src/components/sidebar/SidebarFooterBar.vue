@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { CircleArrowUp, Heart } from '@lucide/vue'
+import { CircleArrowUp } from '@lucide/vue'
 import { SidebarFooter } from '@/components/ui/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import SidebarGithubStar from '@/components/sidebar/SidebarGithubStar.vue'
@@ -17,8 +17,6 @@ const emit = defineEmits<{ navigate: [] }>()
 const { t } = useI18n()
 const { version, updateAvailable, latestVersion } = useAppInfo()
 const { hasUnseen: hasUnseenWhatsNew } = useWhatsNew()
-
-const SUPPORT_URL = 'https://ko-fi.com/neonbookorbit'
 
 const versionUi = computed(() => buildSidebarVersionUi(version.value, updateAvailable.value, latestVersion.value))
 
@@ -36,21 +34,6 @@ function handleNavigate() {
         class="flex items-center justify-self-start group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-1 group-data-[collapsible=icon]:justify-self-center"
       >
         <SidebarGithubStar :is-rail="isRail" />
-
-        <Tooltip>
-          <TooltipTrigger as-child>
-            <a
-              :href="SUPPORT_URL"
-              target="_blank"
-              rel="noopener noreferrer"
-              :aria-label="t('components.sidebar.supportAria')"
-              class="inline-flex size-[26px] shrink-0 items-center justify-center rounded-md text-destructive outline-hidden transition-colors duration-150 hover:bg-(--shell-accent-wash) focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-            >
-              <Heart :size="15" class="fill-current" aria-hidden="true" />
-            </a>
-          </TooltipTrigger>
-          <TooltipContent :side="isRail ? 'right' : 'top'">{{ t('components.sidebar.support') }}</TooltipContent>
-        </Tooltip>
       </div>
 
       <div class="flex min-w-0 items-center justify-center gap-1 group-data-[collapsible=icon]:hidden">

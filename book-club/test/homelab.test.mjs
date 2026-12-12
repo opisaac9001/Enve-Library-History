@@ -86,7 +86,7 @@ test("homelab serves a discoverable protocol, ships web assets, and preserves pr
   const home = await fetch(origin(server));
   assert.equal(home.status, 200);
   assert.match(home.headers.get("Content-Security-Policy"), /script-src 'self'/u);
-  assert.match(await home.text(), /book club: by Enve/u);
+  assert.match(await home.text(), /Enve Book Club/u);
   const spec = await (await fetch(origin(server) + "/openapi.json")).json();
   assert.equal(spec.info.version, discovery.version);
   assert.ok(spec.paths["/clubs/{club}/reads/{read}/notes"].post);

@@ -59,7 +59,7 @@ public class OpenLibraryParser implements BookParser {
     private static final String AUTHORS_PATH = "/authors/{author_id}.json";
 
     private static final String SEARCH_FIELDS = "key,author_key,editions,editions.key";
-    private static final String USER_AGENT = "Grimmory (developers@grimmory.org)";
+    private static final String USER_AGENT = "EnveLibrary/1.0 (+https://github.com/opisaac9001/Enve-Library)";
 
     // Public because it has to be for Jackson to use it.
     public static class OpenLibraryTypedValueDeserializer extends StdDeserializer<OpenLibraryTypedValue> {

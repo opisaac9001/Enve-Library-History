@@ -4,12 +4,12 @@ import type { VisualMatchResponse } from '@bookorbit/types';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { RequestUser } from '../../common/types/request-user';
-import { RequireAppAttest } from '../app-attest/app-attest.guard';
+import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorator';
 import { VisualMatchDto } from './dto/visual-match.dto';
 import { VisualMatchService } from './visual-match.service';
 
 @Controller('mobile/visual-match')
-@RequireAppAttest()
+@InteractiveOnly()
 export class VisualMatchController {
   constructor(private readonly visualMatch: VisualMatchService) {}
 

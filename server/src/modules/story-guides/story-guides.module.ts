@@ -6,7 +6,6 @@ import { AiJobsBridge } from '../ai/ai-jobs-bridge.service';
 import { AiFeatureRegistry } from '../ai-jobs/ai-feature.registry';
 import { AiJobsModule } from '../ai-jobs/ai-jobs.module';
 import { AiJobsService } from '../ai-jobs/ai-jobs.service';
-import { AppAttestModule } from '../app-attest/app-attest.module';
 import { AuditModule } from '../audit/audit.module';
 import { BookModule } from '../book/book.module';
 import { JobsModule } from '../jobs/jobs.module';
@@ -41,7 +40,6 @@ import { STORY_TEXT_KEY_MOVES, type StoryTextKeyMoves } from './story-text.types
 @Module({
   imports: [
     AiModule,
-    AppAttestModule,
     AuditModule,
     BookModule,
     JobsModule,

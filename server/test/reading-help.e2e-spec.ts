@@ -267,7 +267,7 @@ describe('Reading help (e2e)', { timeout: SCENARIO_TIMEOUT_MS }, () => {
     expect((await call(admin, 'PUT', '/admin/ai/settings/features/story-guides', { readerMonthlyBudget: 1 })).statusCode).toBe(400);
   });
 
-  it('refuses an API key, as every App Attest route does', async () => {
+  it('refuses an API key on this session-only route', async () => {
     const owner = await createUserAndLogin(ctx, { permissions: [Permission.ApiKeys] });
     const created = await call(owner, 'POST', '/api-keys', { name: 'Helper', access: 'write' });
     expect(created.statusCode, created.body).toBe(201);

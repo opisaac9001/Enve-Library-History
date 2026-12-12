@@ -64,7 +64,7 @@ function handleSearch() {
           <slot name="titleLead" />
           <component :is="headingTag" class="flex max-w-full min-w-0 shrink-0" :data-testid="headingTestId">
             <slot name="title">
-              <span class="block truncate text-[19px] leading-[25px] font-bold tracking-[-0.015em] text-foreground sm:text-[22px] sm:leading-[27px]">
+              <span class="block truncate font-serif text-2xl leading-tight font-bold tracking-tight text-foreground sm:text-[32px]">
                 {{ title }}
               </span>
             </slot>

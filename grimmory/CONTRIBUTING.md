@@ -70,7 +70,7 @@ All issues in the Grimmory issue tracker are [actionable](#issues-are-actionable
 start working on it. If you need help or guidance, comment on the issue. Issues that are especially
 friendly to newcomers are tagged [`good first issue`][good-first-issue].
 
-[good-first-issue]: https://github.com/grimmory-tools/grimmory/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good+first+issue%22
+[good-first-issue]: https://github.com/opisaac9001/Enve-Library/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good+first+issue%22
 
 ### I'd like to contribute translations
 
@@ -108,13 +108,13 @@ fields slows things down for everyone.
 
 > [!WARNING]
 > A common mistake is to post a bug in the wrong category. If you're experiencing unexpected
-> behaviour, use [**a Bug Report**][bug] and not [**Q&A**][qa] or [**Feature Requests & Ideas**][request]. 
+> behaviour, use [**a Bug Report**][bug] and not [**Q&A**][qa] or [**Feature Requests & Ideas**][request].
 > Posting in the wrong place means maintainers or contributors have to ask for information all
 > over again, or ask you to repost entirely.
 
 [discussions]: https://github.com/orgs/grimmory-tools/discussions
-[closed-issues]: https://github.com/grimmory-tools/grimmory/issues?q=is%3Aissue%20state%3Aclosed
-[bug]: https://github.com/grimmory-tools/grimmory/issues/new?template=bug-report.yml
+[closed-issues]: https://github.com/opisaac9001/Enve-Library/issues?q=is%3Aissue%20state%3Aclosed
+[bug]: https://github.com/opisaac9001/Enve-Library/issues/new?template=bug_report.yml
 [request]: https://github.com/orgs/grimmory-tools/discussions/new?category=feature-requests-ideas
 [qa]: https://github.com/orgs/grimmory-tools/discussions/new?category=q-a
 
@@ -140,7 +140,7 @@ Open a discussion in [**Q&A**][qa] discussion, or join the [Discord server][disc
 
 ### Issues Are Actionable
 
-The Grimmory [issue tracker](https://github.com/grimmory-tools/grimmory/issues) is for actionable
+The Grimmory [issue tracker](https://github.com/opisaac9001/Enve-Library/issues) is for actionable
 work items only. No discussion, no feature requests, no speculative ideas. Everything in the tracker
 has already been through Discussions and been agreed by a maintainer.
 
@@ -160,7 +160,7 @@ as described and your pull request will be accepted with a high degree of certai
 > **Pull requests are not the place to discuss feature design.** If you want to share a
 > work-in-progress, open a discussion and link to your branch.
 
-[feature-issues]: https://github.com/grimmory-tools/grimmory/issues?q=is%3Aissue%20is%3Aopen%20label%3Afeature
+[feature-issues]: https://github.com/opisaac9001/Enve-Library/issues?q=is%3Aissue%20is%3Aopen%20label%3Afeature
 
 ### Working in the Codebase
 

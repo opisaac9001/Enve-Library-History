@@ -4,12 +4,12 @@ import type { LocateTextResponse } from '@bookorbit/types';
 
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { RequestUser } from '../../common/types/request-user';
-import { RequireAppAttest } from '../app-attest/app-attest.guard';
+import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorator';
 import { LocateTextDto } from './dto/locate-text.dto';
 import { PageLocatorService } from './page-locator.service';
 
 @Controller('mobile/books/files')
-@RequireAppAttest()
+@InteractiveOnly()
 export class PageLocatorController {
   constructor(private readonly pageLocator: PageLocatorService) {}
 

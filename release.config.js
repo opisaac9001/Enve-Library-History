@@ -2,7 +2,7 @@
 
 const { spawnSync } = require("child_process");
 
-const DOCKER_IMAGE = "ghcr.io/bookorbit/bookorbit";
+const DOCKER_IMAGE = "ghcr.io/opisaac9001/enve-library";
 
 const TYPES = [
   { type: "feat", section: "Features" },
@@ -190,7 +190,7 @@ function finalizeContext(ctx) {
 
 module.exports = {
   branches: ["main"],
-  repositoryUrl: "https://github.com/bookorbit/bookorbit",
+  repositoryUrl: "https://github.com/opisaac9001/Enve-Library",
   tagFormat: "v${version}",
   plugins: [
     [

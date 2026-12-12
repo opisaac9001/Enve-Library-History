@@ -232,7 +232,7 @@ export class AuthorImageStorageService {
         signal: controller.signal,
         redirect: 'manual',
         headers: {
-          'User-Agent': 'Mozilla/5.0 (compatible; BookOrbit/1.0; +https://bookorbit.app)',
+          'User-Agent': 'Mozilla/5.0 (compatible; EnveLibrary/1.0; +https://github.com/opisaac9001/Enve-Library)',
           Accept: 'image/*',
         },
       });

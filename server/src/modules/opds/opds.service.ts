@@ -15,7 +15,7 @@ export class OpdsService {
   generateRootNavigation(): string {
     const now = new Date().toISOString();
     return this.wrapFeed(
-      'bookorbit OPDS Catalog',
+      'Enve Library OPDS Catalog',
       'urn:bookorbit:root',
       now,
       [xmlLink('self', BASE, OPDS_MIME_NAV), xmlLink('start', BASE, OPDS_MIME_NAV), ...this.searchLinks()],
@@ -169,8 +169,8 @@ export class OpdsService {
     return [
       '<?xml version="1.0" encoding="UTF-8"?>',
       '<OpenSearchDescription xmlns="http://a9.com/-/spec/opensearch/1.1/">',
-      `  ${xmlEl('ShortName', 'bookorbit OPDS')}`,
-      `  ${xmlEl('Description', 'Search the bookorbit book catalog')}`,
+      `  ${xmlEl('ShortName', 'Enve Library OPDS')}`,
+      `  ${xmlEl('Description', 'Search the Enve Library catalog')}`,
       `  <Url type="${esc(OPDS_MIME_ACQ)}" template="${esc(SEARCH_TEMPLATE)}"/>`,
       '  <InputEncoding>UTF-8</InputEncoding>',
       '  <OutputEncoding>UTF-8</OutputEncoding>',
@@ -299,8 +299,8 @@ export class OpdsService {
       `  ${xmlEl('id', id)}`,
       `  ${xmlEl('updated', updated)}`,
       '  <author>',
-      `    ${xmlEl('name', 'bookorbit')}`,
-      `    ${xmlEl('uri', 'https://github.com/bookorbit/bookorbit')}`,
+      `    ${xmlEl('name', 'Enve Library')}`,
+      `    ${xmlEl('uri', 'https://github.com/opisaac9001/Enve-Library')}`,
       '  </author>',
     ];
 

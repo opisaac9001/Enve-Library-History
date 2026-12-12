@@ -1,6 +1,6 @@
 import { EXTERNAL_METADATA_PROVIDER_KEY_PATTERN, type MetadataHttpProviderMediaType, type MetadataProviderDirectoryEntry } from '@bookorbit/types';
 
-const REPOSITORY = 'https://github.com/bookorbit/bookorbit-metadata-providers';
+const PROVIDER_DOCS = 'https://github.com/opisaac9001/Enve-Library/blob/main/docs/METADATA_PROVIDERS.md';
 const MAX_ENTRIES = 100;
 const MAX_LANGUAGES = 10;
 const MEDIA_TYPES: readonly MetadataHttpProviderMediaType[] = ['book', 'audiobook', 'comic'];
@@ -25,7 +25,7 @@ function entry(
     image: `ghcr.io/bookorbit/${key}-provider`,
     version: '0.1.0',
     port: 8080,
-    docsUrl: `${REPOSITORY}/tree/main/providers/${key}`,
+    docsUrl: PROVIDER_DOCS,
     homepage,
     color,
     mediaTypes,
@@ -46,7 +46,7 @@ export const BUNDLED_PROVIDER_DIRECTORY: readonly MetadataProviderDirectoryEntry
     image: 'ghcr.io/bookorbit/bnf-provider',
     version: '0.1.1',
     port: 8080,
-    docsUrl: 'https://github.com/bookorbit/bookorbit-metadata-providers/tree/main/providers/bnf',
+    docsUrl: PROVIDER_DOCS,
     homepage: 'https://catalogue.bnf.fr',
     color: '#00548c',
     mediaTypes: ['book'],

@@ -87,7 +87,7 @@
   "dashboard": {
     "main": {
       "pageTitle": "Tauler",
-      "welcomeTitle": "Et donem la benvinguda a Grimmory!",
+      "welcomeTitle": "Et donem la benvinguda a Enve Library!",
       "welcomeDescription": "Una biblioteca és on viuen tots els teus llibres. Comença a construir la teva col·lecció digital avui mateix!",
       "createLibrary": "Crea la teva biblioteca",
       "customize": ""
@@ -695,7 +695,7 @@
     "description": "Configura com s'obtenen les metadades per a les teves biblioteques. Defineix valors per defecte globals i crea substitucions específiques per biblioteca per controlar com s'obtenen les metadades dels llibres dels diferents proveïdors.",
     "defaultSettings": {
       "sectionTitle": "Configuració de metadades per defecte",
-      "sectionDesc": "Defineix les prioritats globals per defecte dels proveïdors per als camps de metadades dels llibres. Aquesta configuració s'aplica a totes les biblioteques tret que se substitueixi a sota. Grimmory prova els proveïdors d'esquerra a dreta (prioritat 1a → 2a → 3a → 4a) per a cada camp del llibre fins que troba dades. El sistema comprova primer el proveïdor de 1a prioritat: si aquest proveïdor no té el camp concret (com ara la descripció o l'autor), passa automàticament al de 2a prioritat, després al de 3a i finalment al de 4a. Deixa una prioritat buida per ometre-la del tot. Per exemple, si Amazon (1r) no té descripció però Google Books (2n) sí, es farà servir la descripció de Google. Fes servir les caselles d'activació per desactivar completament l'obtenció de camps concrets: els camps desactivats s'ometran del tot independentment de la configuració dels proveïdors.",
+      "sectionDesc": "Defineix les prioritats globals per defecte dels proveïdors per als camps de metadades dels llibres. Aquesta configuració s'aplica a totes les biblioteques tret que se substitueixi a sota. Enve Library prova els proveïdors d'esquerra a dreta (prioritat 1a → 2a → 3a → 4a) per a cada camp del llibre fins que troba dades. El sistema comprova primer el proveïdor de 1a prioritat: si aquest proveïdor no té el camp concret (com ara la descripció o l'autor), passa automàticament al de 2a prioritat, després al de 3a i finalment al de 4a. Deixa una prioritat buida per ometre-la del tot. Per exemple, si Amazon (1r) no té descripció però Google Books (2n) sí, es farà servir la descripció de Google. Fes servir les caselles d'activació per desactivar completament l'obtenció de camps concrets: els camps desactivats s'ometran del tot independentment de la configuració dels proveïdors.",
       "saveButton": "Desa la configuració per defecte",
       "saveSuccess": "S'han desat correctament les opcions de metadades per defecte.",
       "saveFailed": "Error en desar",
@@ -726,7 +726,7 @@
   },
   "settingsApp": {
     "title": "Preferències globals",
-    "description": "Configura els paràmetres globals de la teva instància de Grimmory, com ara la gestió de les imatges de coberta, les preferències de cerca i els límits de pujada de fitxers.",
+    "description": "Configura els paràmetres globals de la teva instància de Enve Library, com ara la gestió de les imatges de coberta, les preferències de cerca i els límits de pujada de fitxers.",
     "covers": {
       "sectionTitle": "Imatge de coberta del llibre",
       "regenerate": "Regenera les cobertes",
@@ -767,7 +767,7 @@
   },
   "settingsUsers": {
     "title": "Gestió d'usuaris",
-    "description": "Gestiona els usuaris de Grimmory, els seus permisos i l'accés a les biblioteques. Configura els rols i les capacitats dels usuaris per a la teva col·lecció de llibres.",
+    "description": "Gestiona els usuaris de Enve Library, els seus permisos i l'accés a les biblioteques. Configura els rols i les capacitats dels usuaris per a la teva col·lecció de llibres.",
     "currentUsers": {
       "sectionTitle": "Usuaris actuals",
       "sectionDesc": "Consulta i gestiona tots els usuaris registrats, els seus permisos i l'accés a les biblioteques.",
@@ -838,7 +838,7 @@
       "koreaderSync": "Sincronització de KOReader",
       "koboSync": "Sincronització de Kobo",
       "opdsFeedAccess": "Accés al canal OPDS",
-      "bulkResetGrimmory": "Restablir en bloc el progrés de lectura de Grimmory",
+      "bulkResetGrimmory": "Restablir en bloc el progrés de lectura de Enve Library",
       "bulkResetKoreader": "Restablir en bloc el progrés de lectura de KoReader",
       "bulkResetReadStatus": "Restablir en bloc l'estat de lectura dels llibres"
     },
@@ -937,7 +937,7 @@
     "description": "Configura l'organització automàtica dels fitxers mitjançant marcadors de metadades. Els patrons s'apliquen en pujar o moure fitxers, o després d'actualitzar les metadades.",
     "warning": {
       "title": "Avís sobre la qualitat de les metadades:",
-      "text": "Els noms de fitxer depenen totalment de les metadades desades a Grimmory. Aquesta funció només es recomana per a biblioteques curades i d'alta qualitat amb metadades completes."
+      "text": "Els noms de fitxer depenen totalment de les metadades desades a Enve Library. Aquesta funció només es recomana per a biblioteques curades i d'alta qualitat amb metadades completes."
     },
     "defaultPattern": {
       "sectionTitle": "Patró per defecte",
@@ -1033,7 +1033,7 @@
       "opdsLabel": "Servidor OPDS",
       "opdsDesc": "Activa el servidor OPDS per accedir a la teva col·lecció de llibres des d'aplicacions de lectura compatibles amb OPDS, com ara KOReader, Moon+ Reader, etc.",
       "komgaLabel": "API de Komga",
-      "komgaDesc": "Activa l'API compatible amb Komga per fer servir clients de Komga (Tachiyomi, Komelia, etc.) amb Grimmory. Utilitza els mateixos comptes d'usuari d'OPDS per a l'autenticació.",
+      "komgaDesc": "Activa l'API compatible amb Komga per fer servir clients de Komga (Tachiyomi, Komelia, etc.) amb Enve Library. Utilitza els mateixos comptes d'usuari d'OPDS per a l'autenticació.",
       "groupUnknownLabel": "Agrupa les sèries desconegudes",
       "groupUnknownDesc": "Si s'activa, els llibres sense sèrie s'agruparan a «Sèrie desconeguda». Si es desactiva, cada llibre apareixerà com una sèrie individual pròpia.",
       "enabled": "Activat",
@@ -1043,7 +1043,7 @@
     },
     "endpoints": {
       "sectionTitle": "Punts finals de l'API",
-      "sectionDesc": "Fes servir aquests URL per connectar les teves aplicacions de lectura a Grimmory.",
+      "sectionDesc": "Fes servir aquests URL per connectar les teves aplicacions de lectura a Enve Library.",
       "opdsCatalog": "URL del catàleg OPDS",
       "opdsHint": "Per a aplicacions compatibles amb OPDS",
       "komgaBase": "URL base de Komga",
@@ -1052,7 +1052,7 @@
     },
     "users": {
       "sectionTitle": "Usuaris d'OPDS",
-      "sectionDesc": "Gestiona els comptes d'usuari per a l'accés a l'API externa. Són independents dels comptes d'usuari de Grimmory.",
+      "sectionDesc": "Gestiona els comptes d'usuari per a l'accés a l'API externa. Són independents dels comptes d'usuari de Enve Library.",
       "addUser": "Afegeix un usuari",
       "emptyTitle": "No s'ha trobat cap usuari",
       "emptySubtitle": "Crea el teu primer usuari d'OPDS per començar",
@@ -1223,11 +1223,11 @@
       "clientSecretPlaceholder": "El secret de client OIDC",
       "clientSecretHint": "Obligatori per a clients confidencials. Deixa-ho buit per a clients públics que només fan servir PKCE.",
       "issuerUri": "URI de l'emissor",
-      "issuerPlaceholder": "p. ex. https://auth.example.com/realms/grimmory",
+      "issuerPlaceholder": "p. ex. https://auth.example.com/realms/enve",
       "scope": "Àmbits",
       "scopeHint": "Àmbits enviats a la sol·licitud d'autorització OIDC. Deixa-ho buit per fer servir el valor per defecte.",
       "claimMappings": "Correspondència de claims",
-      "claimDesc": "Fes correspondre els claims del testimoni OIDC amb els camps d'usuari de Grimmory. Han de coincidir amb els claims del testimoni del teu proveïdor.",
+      "claimDesc": "Fes correspondre els claims del testimoni OIDC amb els camps d'usuari de Enve Library. Han de coincidir amb els claims del testimoni del teu proveïdor.",
       "usernameClaim": "Claim del nom d'usuari",
       "usernamePlaceholder": "p. ex. preferred_username",
       "emailClaim": "Claim del correu electrònic",
@@ -1257,7 +1257,7 @@
       "autoLabel": "Aprovisionament automàtic d'usuaris",
       "autoEnabled": "Activat",
       "autoDisabled": "Desactivat",
-      "autoDesc": "Si està activat, els usuaris nous es creen automàticament en el primer inici de sessió amb OIDC amb els permisos de sota. Si està desactivat, els usuaris s'han de crear manualment a Grimmory abans de poder iniciar la sessió amb OIDC.",
+      "autoDesc": "Si està activat, els usuaris nous es creen automàticament en el primer inici de sessió amb OIDC amb els permisos de sota. Si està desactivat, els usuaris s'han de crear manualment a Enve Library abans de poder iniciar la sessió amb OIDC.",
       "linkLocalLabel": "Vincula els comptes locals existents",
       "linkLocalDesc": "Si està activat, els usuaris creats localment que ja existeixen es vincularan automàticament a la seva identitat OIDC en el primer inici de sessió amb OIDC si els noms d'usuari coincideixen. Si està desactivat, només es poden fer coincidir per nom d'usuari els usuaris creats originalment amb OIDC.",
       "linkLocalWarning": "Planteja't desactivar-ho quan tots els usuaris existents hagin iniciat la sessió amb OIDC almenys una vegada. Si ho deixes activat, qualsevol persona amb un nom d'usuari coincident al teu proveïdor OIDC pot prendre el control d'un compte local.",
@@ -1268,7 +1268,7 @@
     },
     "groupMapping": {
       "sectionTitle": "Correspondència de grups",
-      "sectionDesc": "Fes correspondre els grups del proveïdor OIDC amb els permisos i l'accés a les biblioteques de Grimmory. Els permisos dels usuaris se sincronitzen segons els grups dels quals són membres.",
+      "sectionDesc": "Fes correspondre els grups del proveïdor OIDC amb els permisos i l'accés a les biblioteques de Enve Library. Els permisos dels usuaris se sincronitzen segons els grups dels quals són membres.",
       "syncModeLabel": "Mode de sincronització de grups",
       "syncModeHint": "Controla com se sincronitzen els grups d'OIDC amb els permisos dels usuaris en iniciar la sessió.",
       "addMapping": "Afegeix una correspondència",
@@ -1342,9 +1342,9 @@
     "copyFailedDetail": "No s'ha pogut copiar {{label}} al porta-retalls",
     "koreader": {
       "title": "Configuració de la sincronització de KOReader",
-      "description": "Configura la integració amb KOReader per sincronitzar el progrés de lectura entre el teu dispositiu i la biblioteca de Grimmory.",
+      "description": "Configura la integració amb KOReader per sincronitzar el progrés de lectura entre el teu dispositiu i la biblioteca de Enve Library.",
       "syncConfig": "Configuració de la sincronització",
-      "syncConfigDesc": "Activa i configura la sincronització entre la teva biblioteca de Grimmory i el dispositiu KOReader.",
+      "syncConfigDesc": "Activa i configura la sincronització entre la teva biblioteca de Enve Library i el dispositiu KOReader.",
       "enableSync": "Activa la sincronització de KOReader",
       "enableSyncDesc": "Activa la sincronització per sincronitzar automàticament el progrés de lectura.",
       "apiPath": "Camí de l'API de KOReader",
@@ -1364,9 +1364,9 @@
       "syncDisabled": "S'ha desactivat la sincronització de KOReader.",
       "syncUpdateFailed": "Actualització fallida",
       "syncUpdateError": "No s'ha pogut actualitzar el paràmetre de sincronització de KOReader. Torna-ho a provar.",
-      "grimmoryReaderEnabled": "S'ha activat la sincronització del lector de llibres electrònics de Grimmory.",
-      "grimmoryReaderDisabled": "S'ha desactivat la sincronització del lector de llibres electrònics de Grimmory.",
-      "grimmoryReaderError": "No s'ha pogut actualitzar el paràmetre de sincronització del lector de llibres electrònics de Grimmory. Torna-ho a provar.",
+      "grimmoryReaderEnabled": "S'ha activat la sincronització del lector de llibres electrònics de Enve Library.",
+      "grimmoryReaderDisabled": "S'ha desactivat la sincronització del lector de llibres electrònics de Enve Library.",
+      "grimmoryReaderError": "No s'ha pogut actualitzar el paràmetre de sincronització del lector de llibres electrònics de Enve Library. Torna-ho a provar.",
       "saved": "Desat",
       "credentialsSaved": "S'ha desat el compte de KOReader correctament.",
       "credentialsError": "No s'han pogut desar les credencials de KOReader. Torna-ho a provar."
@@ -1375,7 +1375,7 @@
       "title": "Configuració de la integració amb Kobo",
       "description": "Configura la integració amb dispositius Kobo per sincronitzar els llibres de la biblioteca i el progrés de lectura amb el teu lector Kobo.",
       "syncConfig": "Configuració de la sincronització",
-      "syncConfigDesc": "Activa i configura la sincronització entre la teva biblioteca de Grimmory i el dispositiu Kobo.",
+      "syncConfigDesc": "Activa i configura la sincronització entre la teva biblioteca de Enve Library i el dispositiu Kobo.",
       "enableSync": "Activa la sincronització de Kobo",
       "enableSyncDesc": "Activa la sincronització per sincronitzar automàticament els llibres de la biblioteca amb el teu dispositiu Kobo.",
       "autoAddLabel": "Afegeix automàticament els llibres nous al prestatge de Kobo",
@@ -1438,15 +1438,15 @@
       "pros": "Avantatges:",
       "cons": "Inconvenients:",
       "forwardToKoboStore": "Reenvia a la botiga Rakuten Kobo",
-      "forwardToKoboStoreDesc": "Combina les teves sol·licituds a Grimmory amb les sol·licituds a la botiga Rakuten Kobo, de manera que els usuaris continuen tenint accés als llibres comprats i reben recomanacions."
+      "forwardToKoboStoreDesc": "Combina les teves sol·licituds a Enve Library amb les sol·licituds a la botiga Rakuten Kobo, de manera que els usuaris continuen tenint accés als llibres comprats i reben recomanacions."
     },
     "hardcover": {
       "title": "Integració amb Hardcover",
-      "description": "Sincronitza el progrés de lectura de Grimmory amb el teu compte de Hardcover.",
+      "description": "Sincronitza el progrés de lectura de Enve Library amb el teu compte de Hardcover.",
       "syncConfig": "Configuració de la sincronització",
-      "syncConfigDesc": "Activa i configura la sincronització entre Grimmory i Hardcover.",
+      "syncConfigDesc": "Activa i configura la sincronització entre Enve Library i Hardcover.",
       "syncLabel": "Activa la sincronització de Hardcover",
-      "syncDesc": "Si està activat, el progrés de lectura de Grimmory se sincronitzarà automàticament amb el teu compte de Hardcover.",
+      "syncDesc": "Si està activat, el progrés de lectura de Enve Library se sincronitzarà automàticament amb el teu compte de Hardcover.",
       "apiKey": "Clau d'API de Hardcover",
       "apiKeyPlaceholder": "Introdueix la teva clau d'API de Hardcover",
       "apiKeyDesc": "La teva clau d'API personal de Hardcover. Obtén-la a <a href=\"https://hardcover.app/account/api\" target=\"_blank\" rel=\"noopener\">hardcover.app/account/api</a>. Aquesta clau només es fa servir per sincronitzar el progrés de lectura i no es comparteix amb altres usuaris.",
@@ -1496,9 +1496,9 @@
   },
   "app": {
     "offline": "No tens connexió",
-    "loading": "S'està carregant Grimmory…",
+    "loading": "S'està carregant Enve Library…",
     "loadingDescription": "Espera mentre ho preparem tot.",
-    "offlineLoadingDescription": "Grimmory necessita connexió amb el servidor per carregar-se.",
+    "offlineLoadingDescription": "Enve Library necessita connexió amb el servidor per carregar-se.",
     "offlineDescription": "Comprova la xarxa i torna-ho a provar.",
     "connectionLost": "S'ha perdut la connexió. És possible que algunes funcions no funcionin."
   },
@@ -1628,7 +1628,7 @@
       "saveErrorDetail": "S'ha produït un error en desar la configuració."
     },
     "setup": {
-      "title": "Et donem la benvinguda a Grimmory",
+      "title": "Et donem la benvinguda a Enve Library",
       "subtitle": "Configura el teu compte d'administrador inicial per començar",
       "usernameLabel": "Nom d'usuari",
       "usernamePlaceholder": "Tria un nom d'usuari",
@@ -1805,7 +1805,7 @@
       "customPrimary": "Color personalitzat",
       "syncAcrossDevices": "Sincronitza el meu tema entre dispositius",
       "options": {
-        "grimmory": "Grimmory",
+        "grimmory": "Enve Library",
         "cobalt": "Cobalt",
         "ember": "Brasa",
         "crimson": "Carmesí",
@@ -1835,7 +1835,7 @@
       "bookFolders": "Carpetes de llibres",
       "addFolder": "Afegeix una carpeta",
       "emptyFoldersHint": "Afegeix carpetes que continguin els fitxers dels teus llibres",
-      "folderStructureHint": "La manera com s'agrupen els fitxers en llibres depèn del teu <a href='https://grimmory.org/docs/library/organization-modes' target='_blank' rel='noopener'>mode d'organització</a>.",
+      "folderStructureHint": "La manera com s'agrupen els fitxers en llibres depèn del teu <a href='https://github.com/opisaac9001/Enve-Library/blob/main/enve/GUIDE.md#folders' target='_blank' rel='noopener'>mode d'organització</a>.",
       "options": "Opcions",
       "watchFolders": "Vigila les carpetes",
       "watchFoldersTooltip": "Detecta automàticament els llibres nous afegits a les carpetes",
@@ -2312,7 +2312,7 @@
       "primaryBadge": "PRINCIPAL",
       "firstAuthorBadge": "PRINCIPAL",
       "physicalBadge": "FÍSIC",
-      "grimmoryProgressLabel": "Progrés a Grimmory:",
+      "grimmoryProgressLabel": "Progrés a Enve Library:",
       "metadataMatchLabel": "Coincidència de metadades:",
       "isbnLabel": "ISBN:",
       "readStatusLabel": "Estat de lectura:",
@@ -2464,7 +2464,7 @@
       "exportBtn": "Exporta al sidecar",
       "exportTooltip": "Exporta les metadades actuals del llibre a un fitxer sidecar (.metadata.json)",
       "importBtn": "Importa del sidecar",
-      "importTooltip": "Importa a Grimmory les metadades del fitxer sidecar",
+      "importTooltip": "Importa a Enve Library les metadades del fitxer sidecar",
       "noSidecarTitle": "No s'ha trobat cap fitxer sidecar",
       "noSidecarDescription": "No hi ha cap fitxer de metadades sidecar per a aquest llibre. Fes servir el botó Exporta per crear-ne un.",
       "generatedLabel": "Generat:",
@@ -2711,7 +2711,7 @@
         "regenCoverHeader": "Confirma la regeneració de les cobertes",
         "customCoverMessage": "Segur que vols generar cobertes personalitzades per a {{ count }} llibre(s)?",
         "customCoverHeader": "Confirma la generació de cobertes personalitzades",
-        "resetGrimmoryMessage": "Segur que vols restablir el progrés de lectura de Grimmory de {{ count }} llibre(s)?",
+        "resetGrimmoryMessage": "Segur que vols restablir el progrés de lectura de Enve Library de {{ count }} llibre(s)?",
         "resetKOReaderMessage": "Segur que vols restablir el progrés de lectura de KOReader de {{ count }} llibre(s)?",
         "resetHeader": "Confirma el restabliment"
       },
@@ -2758,7 +2758,7 @@
       "lockMetadata": "Bloca les metadades",
       "more": "Més",
       "organizeFile": "Organitza el fitxer",
-      "resetGrimmoryProgress": "Restableix el progrés de Grimmory",
+      "resetGrimmoryProgress": "Restableix el progrés de Enve Library",
       "resetKoreaderProgress": "Restableix el progrés de KOReader",
       "deleteEntireBook": "Llibre i tots els fitxers",
       "confirm": {

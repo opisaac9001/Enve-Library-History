@@ -5,7 +5,7 @@ script_dir="$(dirname -- "$0")"
 . "$script_dir/file-env.sh"
 
 log() {
-  echo "BookOrbit startup: $*" >&2
+  echo "Enve Library startup: $*" >&2
 }
 
 ensure_dir() {

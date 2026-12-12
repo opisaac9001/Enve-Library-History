@@ -8,7 +8,6 @@ import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorato
 import { ForbidPermission } from '../../common/decorators/forbid-permission.decorator';
 import { RequestLocale } from '../../common/decorators/request-locale.decorator';
 import type { RequestUser } from '../../common/types/request-user';
-import { RequireAppAttest } from '../app-attest/app-attest.guard';
 import { AchievementService } from './achievement.service';
 import { AchievementBackfillService, type BackfillResult } from './achievement-backfill.service';
 import { AchievementHintsService } from './achievement-hints.service';
@@ -35,14 +34,14 @@ export class AchievementController {
   }
 
   @Post('celebrations/claim')
-  @RequireAppAttest()
+  @InteractiveOnly()
   @Header('Vary', 'Accept-Language')
   async claimCelebration(@CurrentUser() user: RequestUser, @RequestLocale() locale: Locale): Promise<AchievementCelebrationClaim | null> {
     return this.service.claimCelebration(user, locale);
   }
 
   @Post('celebrations/:claimId/acknowledge')
-  @RequireAppAttest()
+  @InteractiveOnly()
   @HttpCode(HttpStatus.NO_CONTENT)
   async acknowledgeCelebration(@CurrentUser() user: RequestUser, @Param('claimId', new ParseUUIDPipe()) claimId: string): Promise<void> {
     await this.service.acknowledgeCelebration(user, claimId);

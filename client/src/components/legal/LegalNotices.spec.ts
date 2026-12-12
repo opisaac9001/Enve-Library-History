@@ -26,6 +26,7 @@ describe('LegalNotices', () => {
     useLegalNotices().openLegalNotices()
     await nextTick()
 
+    expect(wrapper.get('.legal-dialog').text()).toContain('Powered by Grimmory and Bookorbit')
     expect(wrapper.get('.legal-dialog').text()).toContain('Powered by BookOrbit')
     expect(wrapper.get('.legal-dialog').text()).toContain('Copyright (C) 2025-2026 neon.')
     expect(wrapper.get('.legal-dialog').text()).toContain('Additional copyright is held by the respective BookOrbit contributors.')
@@ -39,19 +40,18 @@ describe('LegalNotices', () => {
 
     const links = wrapper.findAll('a')
     expect(links.map((link) => link.attributes('href'))).toEqual([
+      'https://github.com/opisaac9001/Enve-Library/blob/main/grimmory/NOTICE',
       'https://github.com/bookorbit/bookorbit',
-      'https://github.com/bookorbit/bookorbit',
-      'https://github.com/bookorbit/bookorbit/blob/main/LICENSE',
-      'https://github.com/bookorbit/bookorbit/blob/main/ADDITIONAL_TERMS.md',
+      `https://github.com/opisaac9001/Enve-Library/tree/${import.meta.env.VITE_SOURCE_REVISION || 'main'}`,
+      'https://github.com/opisaac9001/Enve-Library/blob/main/LICENSE',
+      'https://github.com/opisaac9001/Enve-Library/blob/main/ADDITIONAL_TERMS.md',
     ])
   })
 
-  it('uses an inline linked attribution on public pages', async () => {
+  it('opens the combined credits from public pages', async () => {
     const wrapper = mount(PublicLegalNotices)
 
-    const attribution = wrapper.get('a')
-    expect(attribution.text()).toBe('Powered by BookOrbit')
-    expect(attribution.attributes('href')).toBe('https://github.com/bookorbit/bookorbit')
+    expect(wrapper.text()).toContain('Enve Library')
     expect(wrapper.classes()).not.toContain('fixed')
 
     await wrapper.get('button').trigger('click')

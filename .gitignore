@@ -42,3 +42,8 @@ dev-dist
 
 # Poedit writes compiled catalogs beside the .po files; the plugin reads .po only.
 koreader-plugin/bookorbit.koplugin/l10n/*.mo
+
+/books/
+.env.????????
+
+/server/public/

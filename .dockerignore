@@ -13,3 +13,11 @@ docker/postgres/data
 /coverage
 /test-results
 **/*.tsbuildinfo
+
+/grimmory
+/enve
+/docs
+
+.env.*
+/client-build
+/book-club

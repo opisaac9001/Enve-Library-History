@@ -112,7 +112,7 @@
           "label": "Stílus",
           "hint": "Az alkalmazás általános megjelenése. A mód, a kiemelőszín, a sarkok lekerekítése és a háttér megőrzik a beállításaikat.",
           "bookorbit": {
-            "label": "BookOrbit",
+            "label": "Enve Library",
             "description": "Színezett felületek, üveghatású panelek és talpas címsorok."
           },
           "nostalgia": {
@@ -921,8 +921,8 @@
       "test": {
         "connected": "Csatlakoztatva - {issuer}",
         "connectionFailed": "Csatlakozás sikertelen",
-        "privateIssuerAddress": "A Kibocsátó URL-címe privát vagy helyi hálózati címre mutat, ezért a szerver megtagadta a kapcsolódást. Az engedélyezéshez állítsd az OIDC_ALLOW_LOCAL_ISSUERS=true értéket a BookOrbit szerveren.",
-        "tlsCertificateUntrusted": "A BookOrbit nem tudta ellenőrizni az OIDC-szolgáltató TLS-tanúsítványát. Ha a szolgáltató privát tanúsítványkiadót használ, csatold annak PEM CA-tanúsítványcsomagját, állítsd a NODE_EXTRA_CA_CERTS változót a csomag konténeren belüli elérési útjára, majd indítsd újra a BookOrbitot.",
+        "privateIssuerAddress": "A Kibocsátó URL-címe privát vagy helyi hálózati címre mutat, ezért a szerver megtagadta a kapcsolódást. Az engedélyezéshez állítsd az OIDC_ALLOW_LOCAL_ISSUERS=true értéket a Enve Library szerveren.",
+        "tlsCertificateUntrusted": "A Enve Library nem tudta ellenőrizni az OIDC-szolgáltató TLS-tanúsítványát. Ha a szolgáltató privát tanúsítványkiadót használ, csatold annak PEM CA-tanúsítványcsomagját, állítsd a NODE_EXTRA_CA_CERTS változót a csomag konténeren belüli elérési útjára, majd indítsd újra a Enve Libraryot.",
         "hide": "Elrejtés",
         "details": "Részletek",
         "supported": "támogatott",
@@ -1162,7 +1162,7 @@
         "targetUser": "Célfelhasználó",
         "doNotImport": "Ne importálja ezt a felhasználót",
         "noSourceUsersLoaded": "Még nincsenek betöltve forrásfelhasználók.",
-        "noActiveTargetUsers": "Nem találhatók aktív célfelhasználók. Hozz létre vagy engedélyezz újra egy BookOrbit-felhasználót a hozzárendelés előtt.",
+        "noActiveTargetUsers": "Nem találhatók aktív célfelhasználók. Hozz létre vagy engedélyezz újra egy Enve Library-felhasználót a hozzárendelés előtt.",
         "pathPrefixMappings": "Elérésiút-előtagok hozzárendelései",
         "addMapping": "Hozzárendelés hozzáadása",
         "pathMappingsHelp1": "Az elérésiút-hozzárendelések lefordítják a forrásfájlok elérési útjait a célútvonalakra, így a könyvek a fájl helye alapján is egyeztethetők. Például, ha a Booklore-könyvtárad a következő helyen tárolta a fájlokat",
@@ -1505,7 +1505,7 @@
         "confirmReset": "Visszaállítás megerősítése",
         "resetDialog": {
           "title": "Minden súlyt visszaállítasz az alapértelmezett értékre?",
-          "description": "Mind a 24 mező visszaáll a BookOrbit alapértelmezett súlyaira. Semmi sem kerül mentésre, amíg a Mentés és újrapontozás lehetőséget nem választod."
+          "description": "Mind a 24 mező visszaáll a Enve Library alapértelmezett súlyaira. Semmi sem kerül mentésre, amíg a Mentés és újrapontozás lehetőséget nem választod."
         },
         "reset": "Visszaállítás",
         "recalculate": "Újraszámolás",
@@ -1697,7 +1697,7 @@
         }
       },
       "ai": {
-        "mobileAppsSubtitle": "Csatlakoztass egy AI-szolgáltatót a Csillagképek és más AI-funkciók működtetéséhez a hivatalos BookOrbit iOS- és Android-alkalmazásokban. A beállítás csak akkor szükséges, ha használod ezeket az alkalmazásokat. A könyvek szövege továbbításra kerül a választott szolgáltatónak, az olvasókra vonatkozó adatok viszont nem.",
+        "mobileAppsSubtitle": "Csatlakoztass egy AI-szolgáltatót a Csillagképek és más AI-funkciók működtetéséhez a hivatalos Enve Library iOS- és Android-alkalmazásokban. A beállítás csak akkor szükséges, ha használod ezeket az alkalmazásokat. A könyvek szövege továbbításra kerül a választott szolgáltatónak, az olvasókra vonatkozó adatok viszont nem.",
         "loading": "Betöltés",
         "costBelow": "< {cost}",
         "apiTypes": {
@@ -2125,7 +2125,7 @@
             "gemini": "A Google bétának nevezi ezt a végpontot, és elutasítja a korlátozások nélküli API-kulcsokat.",
             "openrouter": "A kérések arra utasítják az OpenRoutert, hogy csak olyan szolgáltatókat használjon, amelyek minden paramétert támogatnak, így a JSON-séma támogatása nélküli modell inkább hibával leáll, minthogy kötetlen szöveget adjon vissza.",
             "opencodezen": "Az ingyenes csomag modelljei csak az OpenCode-hoz érhetők el, más kliensekből 403-as hibát adnak vissza. Használj helyette fizetős modellt vagy az OpenCode Go-t.",
-            "opencodego": "Az OpenCode Go használatához előfizetésre és az OpenCode konzolból származó API-kulcsra van szükség. A BookOrbit automatikusan küld egy munkamenet-azonosítót.",
+            "opencodego": "Az OpenCode Go használatához előfizetésre és az OpenCode konzolból származó API-kulcsra van szükség. A Enve Library automatikusan küld egy munkamenet-azonosítót.",
             "cliproxyapi": "Használj egy ügyfélkulcsot az api-keys listából, ne a Management Center kulcsát. A modelllistája az összes bejelentkezett fiókot vegyíti.",
             "ollama": "A kis helyi modellek megbízhatatlanok a JSON-formátum kezelésében.",
             "lmstudio": "Az LM Studio figyelmeztet, hogy a 7B alatti modellek gyakran nem tudnak követni egy JSON-sémát.",
@@ -2711,7 +2711,7 @@
       },
       "providerDirectory": {
         "title": "Telepíthető",
-        "hint": "Mindegyik egy kis konténerként fut a BookOrbit mellett. Másold a Compose-szolgáltatását a BookOrbitot futtató fájlba, indítsd el a docker compose up -d paranccsal, majd válaszd a Hozzáadás lehetőséget.",
+        "hint": "Mindegyik egy kis konténerként fut a Enve Library mellett. Másold a Compose-szolgáltatását a Enve Libraryot futtató fájlba, indítsd el a docker compose up -d paranccsal, majd válaszd a Hozzáadás lehetőséget.",
         "updated": "Frissítve {time}",
         "bundled": "A verzióba foglalt lista",
         "loadFailed": "Az előre elkészített szolgáltatók listáját nem sikerült betölteni. Ettől függetlenül bármilyen szolgáltatót hozzáadhatsz a címe alapján.",
@@ -2746,11 +2746,11 @@
         "title": "Néhány forrás már nem beépített",
         "description": "Az ezeket a forrásokat tartalmazó mezőszabályok egyelőre kihagyják őket. A könyveiden már meglévő azonosítók és hivatkozások megmaradnak.",
         "run": "{name} mostantól saját szolgáltatóként fut: az {image} futtatását követően add hozzá a Külső szolgáltatók résznél.",
-        "closed": "{name} megszüntette a BookOrbit által használt szolgáltatást, így nem adható hozzá újra. Távolítsd el a mezőszabályaidból."
+        "closed": "{name} megszüntette a Enve Library által használt szolgáltatást, így nem adható hozzá újra. Távolítsd el a mezőszabályaidból."
       },
       "externalProviders": {
         "title": "Külső szolgáltatók",
-        "description": "A BookOrbiton kívül futó metaadat-szolgáltatások, például egy mellette futó konténer vagy egy hosztolt szolgáltatás. Adj hozzá egyet a címe alapján; az engedélyezése után ugyanúgy megjelenik a keresésben, a Könyvtárdokkban és a mezőszabályokban, mint bármely más forrás.",
+        "description": "A Enve Libraryon kívül futó metaadat-szolgáltatások, például egy mellette futó konténer vagy egy hosztolt szolgáltatás. Adj hozzá egyet a címe alapján; az engedélyezése után ugyanúgy megjelenik a keresésben, a Könyvtárdokkban és a mezőszabályokban, mint bármely más forrás.",
         "yourProviders": "Saját szolgáltatók",
         "emptyWithDirectory": "Még nincs semmi hozzáadva. Válassz egy előre elkészített szolgáltatót alább, vagy adj hozzá egyet a címe alapján.",
         "add": "Szolgáltató hozzáadása",
@@ -2776,7 +2776,7 @@
         "authorizationUnreadableHint": "A mentett hitelesítési fejlécet nem sikerült visszafejteni, így ez a szolgáltató nem vesz részt a keresésben. Add meg újra a fejlécet.",
         "sheet": {
           "createTitle": "Külső szolgáltató hozzáadása",
-          "description": "Egy HTTP-szolgáltatás, amely támogatja a book-metadata-provider specifikációt. A BookOrbit metaadatokat kér tőle; soha nem futtatja a szolgáltató kódját.",
+          "description": "Egy HTTP-szolgáltatás, amely támogatja a book-metadata-provider specifikációt. A Enve Library metaadatokat kér tőle; soha nem futtatja a szolgáltató kódját.",
           "identity": "Kulcs {key} · verzió {version}",
           "test": "Tesztelés",
           "testing": "Tesztelés...",
@@ -2795,7 +2795,7 @@
           "authorizationSaved": "Egy fejléc már el van mentve. Adj meg egy újat a lecseréléséhez.",
           "clearAuthorization": "Az elmentett fejléc eltávolítása",
           "allowPrivate": "Privát cím engedélyezése",
-          "allowPrivateHint": "Saját hálózaton lévő vagy a BookOrbit mellett futó konténeres szolgáltatóhoz szükséges. Internetes szolgáltató esetén hagyd kikapcsolva.",
+          "allowPrivateHint": "Saját hálózaton lévő vagy a Enve Library mellett futó konténeres szolgáltatóhoz szükséges. Internetes szolgáltató esetén hagyd kikapcsolva.",
           "timeout": "Időtúllépés (másodperc)",
           "timeoutHint": "{min} és {max} másodperc között.",
           "privacy": "A szolgáltató megkapja a lekérdezett könyvek címét, szerzőjét és ISBN-számát."
@@ -2807,7 +2807,7 @@
         },
         "errors": {
           "privateAddress": "Ez a cím egy magánhálózaton található. Kapcsold be a Privát cím engedélyezése opciót az ott lévő szolgáltató eléréséhez.",
-          "unreachable": "A BookOrbit nem érte el a szolgáltatót ezen a címen.",
+          "unreachable": "A Enve Library nem érte el a szolgáltatót ezen a címen.",
           "unauthorized": "A szolgáltató elutasította a hitelesítési fejlécet.",
           "invalidInfo": "Ez a cím válaszolt, de nem használható szolgáltatói adatokkal.",
           "invalidUrl": "Add meg a szolgáltató címét teljes http vagy https URL-ként, hitelesítési adatok nélkül.",
@@ -3242,7 +3242,7 @@
           "reorderFailed": "Nem sikerült menteni az új sorrendet"
         },
         "empty": {
-          "body": "Kövesd nyomon azt, amire a BookOrbitban nincs külön mező, például hogy hol található a könyv a polcodon, vagy ki kölcsönözte ki. A mezők megjelennek a Metaadatok szerkesztése felületen, a táblázatoszlopokban és a szűrőkben.",
+          "body": "Kövesd nyomon azt, amire a Enve Libraryban nincs külön mező, például hogy hol található a könyv a polcodon, vagy ki kölcsönözte ki. A mezők megjelennek a Metaadatok szerkesztése felületen, a táblázatoszlopokban és a szűrőkben.",
           "examples": "Kiindulás egy példából",
           "shelfNumber": "Polc száma",
           "acquiredOn": "Beszerzés dátuma",
@@ -3707,7 +3707,7 @@
             "LIBRARY_DOCK_FOLDER_NOT_FOUND": "Ez a mappa már nem található itt: _libraries.",
             "LIBRARY_DOCK_FOLDER_OWNED": "Ez a mappa már tartozik egy dokkhoz.",
             "LIBRARY_DOCK_FOLDER_NOT_EMPTY": "A mappában még mindig vannak fájlok.",
-            "LIBRARY_DOCK_FOLDER_UNWRITABLE": "A BookOrbit nem tud írni a dokkmappába.",
+            "LIBRARY_DOCK_FOLDER_UNWRITABLE": "A Enve Library nem tud írni a dokkmappába.",
             "LIBRARY_DOCK_OTHER_FILESYSTEM": "A mappa másik lemezen van, mint a dokk.",
             "LIBRARY_DOCKS_FOLDER_IS_BOOK": "_libraries könyvként szerepel egy könyvtárban, ezért a könyvtárdokkok nem tudnak elindulni, amíg át nem helyezed."
           }
@@ -4007,15 +4007,15 @@
         "syncUrlCopyFailed": "A szinkronizálási URL másolása sikertelen",
         "syncPreferences": "Szinkronizálási beállítások",
         "twoWaySync": "Kétirányú haladásszinkronizálás",
-        "twoWaySyncHint": "Olvasási pozíció szinkronizálása a BookOrbit és a Kobo között. A pontos helymeghatározáshoz és a megbízható oldal-visszaállításhoz KEPUB-formátumú küldés szükséges.",
-        "syncHighlights": "A BookOrbit kiemeléseinek szinkronizálása a Kobóra",
-        "syncHighlightsHint": "A BookOrbitban vagy KOReaderben készített kiemelések elküldése a Kobóra. A Kobo-kiemelések akkor is importálásra kerülnek a BookOrbitba, ha ez a funkció ki van kapcsolva. A párosított annotációk mindkét irányban szinkronizálják a szerkesztéseket és a törléseket. KEPUB-formátumú küldés szükséges; a Kobón lévő könyvnek a BookOrbitból letöltött KEPUB-fájlnak kell lennie.",
+        "twoWaySyncHint": "Olvasási pozíció szinkronizálása a Enve Library és a Kobo között. A pontos helymeghatározáshoz és a megbízható oldal-visszaállításhoz KEPUB-formátumú küldés szükséges.",
+        "syncHighlights": "A Enve Library kiemeléseinek szinkronizálása a Kobóra",
+        "syncHighlightsHint": "A Enve Libraryban vagy KOReaderben készített kiemelések elküldése a Kobóra. A Kobo-kiemelések akkor is importálásra kerülnek a Enve Libraryba, ha ez a funkció ki van kapcsolva. A párosított annotációk mindkét irányban szinkronizálják a szerkesztéseket és a törléseket. KEPUB-formátumú küldés szükséges; a Kobón lévő könyvnek a Enve Libraryból letöltött KEPUB-fájlnak kell lennie.",
         "storeSync": "A Kobo áruház könyveinek belefoglalása",
-        "storeSyncHint": "A BookOrbit-könyvtárad mellett a Kobo-fiókodban lévő könyveket is elküldi - beleértve a Kobo Plus-tartalmakat és a vásárlásokat is. Enélkül csak a BookOrbitban lévő könyvek érnek el az eszközre. Az áruházi könyvek közvetlenül a Kobóról töltődnek le, és nem adódnak hozzá a BookOrbit-könyvtáradhoz.",
+        "storeSyncHint": "A Enve Library-könyvtárad mellett a Kobo-fiókodban lévő könyveket is elküldi - beleértve a Kobo Plus-tartalmakat és a vásárlásokat is. Enélkül csak a Enve Libraryban lévő könyvek érnek el az eszközre. Az áruházi könyvek közvetlenül a Kobóról töltődnek le, és nem adódnak hozzá a Enve Library-könyvtáradhoz.",
         "fullSizeCovers": "Teljes méretű borítók",
         "fullSizeCoversHint": "Minden borítót a Kobo képernyőfelbontásában küld el, így az elalvási képernyők és a teljes képernyős borítók élesek maradnak. Kapcsold ki ezt a funkciót, ha kisebb méretű borítókat szeretnél küldeni a gyorsabb szinkronizálás érdekében. A Kobón már meglévő borító csak akkor változik meg, ha a könyv borítója módosul.",
         "convertKepub": "Konvertálás KEPUB-ra",
-        "convertKepubHint": "A megfelelő EPUB-fájlok elküldése KEPUB-ként. Ez a funkció bekapcsolva marad, ha az olvasási pozíció szinkronizálása vagy a BookOrbit-kiemelések Kobóra küldése engedélyezve van. A következő Kobo-szinkronizáláskor az érintett könyvek újból fel lesznek ajánlva KEPUB-letöltésként; távolítsd el a régi EPUB-példányt, ha a Kobo továbbra is azt nyitná meg.",
+        "convertKepubHint": "A megfelelő EPUB-fájlok elküldése KEPUB-ként. Ez a funkció bekapcsolva marad, ha az olvasási pozíció szinkronizálása vagy a Enve Library-kiemelések Kobóra küldése engedélyezve van. A következő Kobo-szinkronizáláskor az érintett könyvek újból fel lesznek ajánlva KEPUB-letöltésként; távolítsd el a régi EPUB-példányt, ha a Kobo továbbra is azt nyitná meg.",
         "forceHyphenation": "Elválasztás kényszerítése",
         "forceHyphenationHint": "Biztosítja a szöveg egységes igazítását. Ez újragenerálja a gyorsítótárazott KEPUB-fájlokat.",
         "progressThresholds": "Haladási küszöbértékek",
@@ -4025,7 +4025,7 @@
         "markAsFinished": "Megjelölés befejezettként",
         "markAsFinishedHint": "Százalékos küszöbérték a könyv „Befejezett” állapotúra jelöléséhez.",
         "kepubLimit": "KEPUB-konvertálási korlát",
-        "kepubLimitHint": "Az ezen korlát feletti könyvek normál EPUB-ként lesznek elküldve, így a BookOrbit nem fogja szinkronizálni az olvasási pozíciójukat a Kobóra.",
+        "kepubLimitHint": "Az ezen korlát feletti könyvek normál EPUB-ként lesznek elküldve, így a Enve Library nem fogja szinkronizálni az olvasási pozíciójukat a Kobóra.",
         "changesMustBeSaved": "A módosításokat menteni kell, hogy érvénybe lépjenek.",
         "saving": "Mentés...",
         "saveSyncSettings": "Szinkronizálási beállítások mentése",
@@ -4087,8 +4087,8 @@
           "readingPositionSynced": "Olvasási pozíció szinkronizálva",
           "labelWithTitle": "{label}: {title}",
           "updateCount": "{count, plural, one {# frissítés} other {# frissítés}}",
-          "directionToKobo": "BookOrbit -> Kobo",
-          "directionToBookOrbit": "Kobo -> BookOrbit",
+          "directionToKobo": "Enve Library -> Kobo",
+          "directionToBookOrbit": "Kobo -> Enve Library",
           "twoWaySyncEnabled": "Kétirányú szinkronizálás engedélyezve",
           "deviceProgressSaved": "Eszköz haladása elmentve",
           "summary": {
@@ -4120,7 +4120,7 @@
           "filterFailures": "Sikertelenek",
           "refresh": "Frissítés",
           "loadingActivity": "Kobo-műveletek betöltése...",
-          "noActivityHint": "A legutóbbi szinkronizálási műveletek akkor jelennek meg, miután egy párosított Kobo kapcsolatba lépett a BookOrbittal.",
+          "noActivityHint": "A legutóbbi szinkronizálási műveletek akkor jelennek meg, miután egy párosított Kobo kapcsolatba lépett a Enve Librarytal.",
           "error": "Hiba",
           "loading": "Betöltés...",
           "loadMore": "További műveletek betöltése"
@@ -4132,7 +4132,7 @@
         "nextSteps": {
           "title": "Következő lépések",
           "step1": "1. Konfiguráld a Kobo-eszközödet a fenti szinkronizálási URL-lel való szinkronizáláshoz.",
-          "step2": "2. A BookOrbitban nyiss meg egy tetszőleges gyűjteményt az oldalsávból, kattints a Szerkesztés ikonra, majd engedélyezd a {syncToKobo} funkciót. Csak a szinkronizálásra engedélyezett gyűjteményekben lévő könyvek fognak letöltődni az eszközödre."
+          "step2": "2. A Enve Libraryban nyiss meg egy tetszőleges gyűjteményt az oldalsávból, kattints a Szerkesztés ikonra, majd engedélyezd a {syncToKobo} funkciót. Csak a szinkronizálásra engedélyezett gyűjteményekben lévő könyvek fognak letöltődni az eszközödre."
         },
         "syncToKobo": "Szinkronizálás a Kobóval",
         "tabs": {
@@ -4142,14 +4142,14 @@
       },
       "koreader": {
         "title": "KOReader-szinkronizálás",
-        "subtitle": "Böngészd a BookOrbit-katalógusodat a KOReaderben, és szinkronizáld az olvasási haladást, az olvasási tevékenységeket, a kiemeléseket, valamint az annotációk módosításait.",
+        "subtitle": "Böngészd a Enve Library-katalógusodat a KOReaderben, és szinkronizáld az olvasási haladást, az olvasási tevékenységeket, a kiemeléseket, valamint az annotációk módosításait.",
         "tabs": {
           "sync": "Szinkronizálási beállítások",
           "fileNaming": "Fájlelnevezés"
         },
         "fileNaming": {
           "accountTitle": "Fiók alapértelmezett KOReader-mintázata",
-          "accountDescription": "Beállítja a BookOrbit bővítmény letöltései által használt alapértelmezett relatív mappát és fájlnevet a KOReader-fiókodhoz. Az eszközspecifikus szabályok ezt felülírhatják lentebb.",
+          "accountDescription": "Beállítja a Enve Library bővítmény letöltései által használt alapértelmezett relatív mappát és fájlnevet a KOReader-fiókodhoz. Az eszközspecifikus szabályok ezt felülírhatják lentebb.",
           "defaultPattern": "Alapértelmezett könyvútvonal-minta",
           "accountHelp": "A fiókod alapértelmezése a KOReader-bővítmény letöltéseihez, kivéve ha egy eszköz egyedi szabállyal rendelkezik.",
           "accountHint": "Azon KOReader-eszközeid használják, amelyek nem rendelkeznek egyedi felülbírálással.",
@@ -4157,7 +4157,7 @@
           "saveAccount": "Mentés fiók alapértelmezettjeként",
           "deviceTitle": "KOReader-eszközök felülbírálásai",
           "deviceDescription": "Tetszés szerint testreszabhatod az alapértelmezett, sorozati és önálló útvonalak bármely kombinációját. Az üres eszközspecifikus sorok az eszköz alapértelmezését öröklik, amely maga is örökölheti a fiók alapértelmezett KOReader-mintázatát.",
-          "noDevices": "Az eszközök azután jelennek meg itt, miután szinkronizáltak a BookOrbittal.",
+          "noDevices": "Az eszközök azután jelennek meg itt, miután szinkronizáltak a Enve Librarytal.",
           "customOrganization": "Egyéni rendszerezés",
           "usingAccountDefault": "A fiók alapértelmezésének használata",
           "deviceDefaultHelp": "Tartalék opció ehhez az eszközhöz. Hagyd a fiók alapértelmezésével megegyező értéken, hogy a jövőbeli változtatások automatikusan érvényesüljenek.",
@@ -4193,10 +4193,10 @@
         "latestPlugin": "Legújabb bővítmény: v{version}",
         "latestPluginUnavailable": "Legújabb bővítmény nem érhető el",
         "notConfigured": "A KOReader-szinkronizálás nincs konfigurálva",
-        "notConfiguredHint": "Hozz létre egy szinkronizálási hitelesítési adatcsoportot, majd használd azt a BookOrbit KOReader-bővítménnyel a böngészéshez, a letöltésekhez, az haladáshoz, az olvasási eseményekhez, a kiemelésekhez és a törlésekhez.",
+        "notConfiguredHint": "Hozz létre egy szinkronizálási hitelesítési adatcsoportot, majd használd azt a Enve Library KOReader-bővítménnyel a böngészéshez, a letöltésekhez, az haladáshoz, az olvasási eseményekhez, a kiemelésekhez és a törlésekhez.",
         "createCredentials": "Hitelesítési adatok létrehozása",
         "createFormTitle": "KOReader-szinkronizálási hitelesítési adatok létrehozása",
-        "createFormHint": "Ezek a hitelesítési adatok azonosítják a KOReader-eszközeidet a BookOrbitban.",
+        "createFormHint": "Ezek a hitelesítési adatok azonosítják a KOReader-eszközeidet a Enve Libraryban.",
         "username": "Felhasználónév",
         "usernamePlaceholder": "pl. myreader",
         "password": "Jelszó",
@@ -4204,7 +4204,7 @@
         "changeCredentials": {
           "action": "Hitelesítési adatok módosítása",
           "title": "KOReader-hitelesítési adatok módosítása",
-          "description": "Minden BookOrbit-fiók egyetlen KOReader-hitelesítési adatcsoporttal rendelkezik. Módosítsd itt a szinkronizált adatok törlése nélkül.",
+          "description": "Minden Enve Library-fiók egyetlen KOReader-hitelesítési adatcsoporttal rendelkezik. Módosítsd itt a szinkronizált adatok törlése nélkül.",
           "newPassword": "Új jelszó",
           "usernameInvalid": "A felhasználónévnek 3 és 100 karakter között kell lennie.",
           "passwordPlaceholder": "Hagyd üresen a jelenlegi jelszó megtartásához",
@@ -4225,7 +4225,7 @@
         "status": "KOReader állapota",
         "refresh": "Frissítés",
         "progressSync": "Haladás szinkronizálás",
-        "progressSyncHint": "Engedélyezi a KOReader-eszközök számára az haladás, az olvasási tevékenységek, a kiemelések és az annotációtörlések szinkronizálását a BookOrbittal.",
+        "progressSyncHint": "Engedélyezi a KOReader-eszközök számára az haladás, az olvasási tevékenységek, a kiemelések és az annotációtörlések szinkronizálását a Enve Librarytal.",
         "lastSync": "Legutóbbi szinkronizálás",
         "syncedBooks": "Szinkronizált könyv",
         "bookCount": "{count, plural, =0 {nincsenek könyvek} one {# könyv} other {# könyv}}",
@@ -4235,17 +4235,17 @@
         "setup": "Beállítás",
         "pluginServerUrl": "Bővítményszerver URL-címe",
         "syncUrl": "KOReader-szinkronizálási URL",
-        "syncUrlHint": "A BookOrbit bővítménnyel és a KOReader beépített haladás-szinkronizálásával működik.",
+        "syncUrlHint": "A Enve Library bővítménnyel és a KOReader beépített haladás-szinkronizálásával működik.",
         "copied": "Másolva",
         "copyUrl": "URL másolása",
-        "preconfiguredPlugin": "Előre konfigurált BookOrbit-bővítmény",
+        "preconfiguredPlugin": "Előre konfigurált Enve Library-bővítmény",
         "preconfiguredPluginHintPrefix": "Tölts le egy olyan zip-fájlt, amelyben a szerver-URL és a szinkronizálási bejelentkezésed már be van konfigurálva. A bővítmény tartalmazza a katalógus böngészését és a szinkronizálást. Másold a mappát a következő helyre:",
         "preconfiguredPluginHintSuffix": "és indítsd újra a KOReadert.",
-        "latestPluginNote": "{label}. Az eszközfrissítések a KOReader BookOrbit menüjéből futtathatók.",
+        "latestPluginNote": "{label}. Az eszközfrissítések a KOReader Enve Library menüjéből futtathatók.",
         "preparing": "Előkészítés...",
         "downloadPlugin": "Bővítmény letöltése",
         "noDevicesSynced": "Még egyetlen eszköz sem szinkronizált",
-        "noDevicesSyncedHint": "A teljes szinkronizáláshoz telepítsd a BookOrbit bővítményt, vagy a csak olvasási folyamatra korlátozódó frissítésekhez konfiguráld a KOReader gyári folyamatszinkronizálását.",
+        "noDevicesSyncedHint": "A teljes szinkronizáláshoz telepítsd a Enve Library bővítményt, vagy a csak olvasási folyamatra korlátozódó frissítésekhez konfiguráld a KOReader gyári folyamatszinkronizálását.",
         "lastSyncLabel": "Legutóbbi szinkronizálás:",
         "lastBookLabel": "Legutóbbi könyv:",
         "noneYet": "Még nincs",
@@ -4262,8 +4262,8 @@
         "failedPositions": "{count, plural, =0 {egyetlen kiemelési pozíció sem igényel figyelmet.} one {# figyelmet igénylő kiemelési pozíció.} other {# figyelmet igénylő kiemelési pozíció.}}",
         "setupGuide": "Beállítási útmutató",
         "setupSteps": "KOReader beállítási lépések",
-        "setupStepsHint": "A katalógus böngészéséhez, a letöltésekhez, az olvasási folyamathoz, az olvasási eseményekhez és a kiemelésekhez használd a BookOrbit-bővítményt. A gyári bővítményt csak az olvasási folyamathoz használd.",
-        "pluginGuideTitle": "BookOrbit-bővítmény",
+        "setupStepsHint": "A katalógus böngészéséhez, a letöltésekhez, az olvasási folyamathoz, az olvasási eseményekhez és a kiemelésekhez használd a Enve Library-bővítményt. A gyári bővítményt csak az olvasási folyamathoz használd.",
+        "pluginGuideTitle": "Enve Library-bővítmény",
         "pluginStep1": "Töltsd le a fenti, előre konfigurált bővítményt.",
         "pluginStep2Prefix": "Kicsomagolás és másolás",
         "pluginStep2Middle": "ide",
@@ -4277,7 +4277,7 @@
         "stockStep2": "Állítsd be az egyéni szinkronizálási szervert a fenti URL-címre.",
         "stockStep2InlineUrl": "Állítsd be az egyéni szinkronizálási szervert a következő URL-címre:",
         "stockStep3": "Add meg a létrehozott felhasználóneved és jelszavad, majd koppints a Bejelentkezés gombra.",
-        "locationNote": "A BookOrbit a webes olvasóból is menti a KOReader-kompatibilis EPUB-pozíciókat. A visszaállításnak közel ugyanarra a helyre kell vinnie, bár a pontos sormagasság az olvasóprogramtól és az EPUB elrendezésétől függően változhat.",
+        "locationNote": "A Enve Library a webes olvasóból is menti a KOReader-kompatibilis EPUB-pozíciókat. A visszaállításnak közel ugyanarra a helyre kell vinnie, bár a pontos sormagasság az olvasóprogramtól és az EPUB elrendezésétől függően változhat.",
         "dangerZone": "Veszélyzóna",
         "deleteCredentials": "KOReader-hitelesítési adatok törlése",
         "deleteCredentialsHint": "Eltávolítja a szinkronizálási hitelesítési adatokat, és lekapcsolja az összes eszközt. Az olvasási folyamatra vonatkozó adatok megmaradnak.",
@@ -4324,7 +4324,7 @@
           "unknownFile": "Ismeretlen KOReader-fájl {hash}",
           "unknownAuthor": "Ismeretlen szerző",
           "noTitleOrAuthor": "Nem érkezett jelentés a címről vagy szerzőről",
-          "bookNumber": "BookOrbit könyv #{id}",
+          "bookNumber": "Enve Library könyv #{id}",
           "toast": {
             "unmatchedRefreshed": "Párosítatlan könyvek frissítve",
             "unmatchedRefreshFailed": "Nem sikerült frissíteni a párosítatlan könyveket",
@@ -4352,8 +4352,8 @@
           "modal": {
             "linkTitle": "KOReader-könyv párosítása",
             "changeTitle": "KOReader-párosítás módosítása",
-            "bookOrbitBook": "BookOrbit-könyv",
-            "searchPlaceholder": "Keresés a BookOrbit-könyvtáradban",
+            "bookOrbitBook": "Enve Library-könyv",
+            "searchPlaceholder": "Keresés a Enve Library-könyvtáradban",
             "minChars": "Írj be legalább 2 karaktert.",
             "searching": "Keresés...",
             "noBooksFound": "Nem találhatók könyvek.",
@@ -4363,14 +4363,14 @@
             "loadMore": "Több betöltése",
             "confirmTitle": "KOReader-párosítás megerősítése",
             "koreader": "KOReader",
-            "bookOrbit": "BookOrbit",
+            "bookOrbit": "Enve Library",
             "bookId": "Könyvazonosító: {id}",
-            "syncedStatsNote": "A már szinkronizált statisztikák az aktuális BookOrbit-könyvön maradnak.",
+            "syncedStatsNote": "A már szinkronizált statisztikák az aktuális Enve Library-könyvön maradnak.",
             "chooseDifferent": "Válassz másikat",
             "saving": "Mentés...",
             "confirmLink": "Párosítás megerősítése",
             "unlinkTitle": "Leválasztod a KOReader-könyvet?",
-            "unlinkBody": "Ezzel a hash-értékkel a jövőbeli szinkronizálások nem a következő könyvhöz fognak vezetni, amíg újra nem párosítod: {title}. A már szinkronizált statisztikák az aktuális BookOrbit-könyvön maradnak.",
+            "unlinkBody": "Ezzel a hash-értékkel a jövőbeli szinkronizálások nem a következő könyvhöz fognak vezetni, amíg újra nem párosítod: {title}. A már szinkronizált statisztikák az aktuális Enve Library-könyvön maradnak.",
             "unlinking": "Leválasztás..."
           },
           "dismiss": "Elvetés",
@@ -4378,15 +4378,15 @@
           "dismissing": "Elvetés...",
           "unlinking": "Leválasztás...",
           "unlinkConfirmTitle": "Leválasztod a KOReader könyvet?",
-          "unlinkConfirmBody": "Ezzel a hash-értékkel a jövőbeli szinkronizálások nem a következő könyvhöz fognak vezetni, amíg újra nem párosítod: {title}. A már szinkronizált statisztikák az aktuális BookOrbit-könyvön maradnak.",
+          "unlinkConfirmBody": "Ezzel a hash-értékkel a jövőbeli szinkronizálások nem a következő könyvhöz fognak vezetni, amíg újra nem párosítod: {title}. A már szinkronizált statisztikák az aktuális Enve Library-könyvön maradnak.",
           "dismissConfirmTitle": "{title} elvetése?",
           "dismissConfirmBody": "Ez eltávolítja a tételt a nem párosított könyvek listájáról. Ha bármelyik eszköz újra beküldi ezt a hash-értéket, az új tételként fog ismét megjelenni.",
           "dismissAllConfirmTitle": "{count, plural, =0 {nincsenek nem párosított könyvek} one {# nem párosított könyv elvetése?} other {# nem párosított könyv elvetése?}}",
           "dismissAllConfirmBody": "Ez a teljes nem párosított könyvek listáját kiüríti, nem csak az aktuális oldalt. Ha bármelyik eszköz újra beküldi valamelyik hash-értéket, az új tételként fog ismét megjelenni.",
           "changeLinkTitle": "KOReader-párosítás módosítása",
           "linkBookTitle": "KOReader-könyv párosítása",
-          "bookOrbitBook": "BookOrbit-könyv",
-          "searchLibraryPlaceholder": "Keresés a BookOrbit-könyvtáradban",
+          "bookOrbitBook": "Enve Library-könyv",
+          "searchLibraryPlaceholder": "Keresés a Enve Library-könyvtáradban",
           "enterMinChars": "Írj be legalább 2 karaktert.",
           "searching": "Keresés...",
           "noBooksFound": "Nem találhatók könyvek.",
@@ -4397,7 +4397,7 @@
           "loadingMore": "Betöltés...",
           "confirmLinkTitle": "KOReader-párosítás megerősítése",
           "bookId": "Könyvazonosító: {id}",
-          "syncedStatsNote": "A már szinkronizált statisztikák az aktuális BookOrbit-könyvön maradnak.",
+          "syncedStatsNote": "A már szinkronizált statisztikák az aktuális Enve Library-könyvön maradnak.",
           "chooseDifferent": "Válassz másikat",
           "saving": "Mentés...",
           "confirmLink": "Párosítás megerősítése",
@@ -4405,12 +4405,12 @@
           "reviewHint": "Az automatikus párosítás nélküli és a korábban leválasztott könyvek itt jelennek meg. A leválasztott könyvek az automatikus párosítás révén továbbra is szinkronizálódhatnak. Ennek felülbírálásához párosíts egy könyvet, a listából való eltávolításhoz pedig vesd el.",
           "loadingReview": "Ellenőrizendő könyvek betöltése...",
           "noReview": "Nincsenek ellenőrizendő KOReader-könyvek.",
-          "manualUnlinkConfirmBody": "Ez eltávolítja a következő könyvhöz tartozó kézi párosítást, és visszateszi a könyvet az ellenőrizendők listájára: {title}. A jövőbeli szinkronizálások automatikus párosítást fognak használni, ha létezik ilyen. A már szinkronizált statisztikák az aktuális BookOrbit-könyvön maradnak.",
+          "manualUnlinkConfirmBody": "Ez eltávolítja a következő könyvhöz tartozó kézi párosítást, és visszateszi a könyvet az ellenőrizendők listájára: {title}. A jövőbeli szinkronizálások automatikus párosítást fognak használni, ha létezik ilyen. A már szinkronizált statisztikák az aktuális Enve Library-könyvön maradnak.",
           "reviewDismissConfirmBody": "Ez eltávolítja a tételt az ellenőrizendő könyveid közül. Az automatikus párosítás és a meglévő szinkronizálási adatok megmaradnak. Ha egy eszköz párosítás nélkül küldi be újra a hash-értéket, a könyv ismét megjelenhet.",
           "reviewDismissAllConfirmTitle": "{count, plural, =0 {Nincsenek ellenőrizendő könyvek} one {Elvetsz # ellenőrizendő könyvet?} other {Elvetsz # ellenőrizendő könyvet?}}",
           "reviewDismissAllConfirmBody": "Ez a teljes ellenőrizendő könyvek listáját kiüríti, beleértve a többi oldalon szereplő tételeket is. Az automatikus párosítás és a meglévő szinkronizálási adatok megmaradnak. Ha egy eszköz párosítás nélkül küldi be újra a hash-értéket, a könyv ismét megjelenhet.",
-          "copyNote": "Ez a KOReader-példány egy másik fájl, mint ami a BookOrbitban található. Az olvasási állapot, az értékelés, az olvasási idő és a haladás (százalékosan) szinkronizálódik. A kiemelések és a könyvjelzők viszont nem. Ha mindent szinkronizálni szeretnél, töltsd le a könyvet a KOReaderbe a BookOrbitból.",
-          "differentCopyHint": "Más fájl, mint ami a BookOrbitban található: a haladás százalékosan szinkronizálódik, a kiemelések és a könyvjelzők viszont nem.",
+          "copyNote": "Ez a KOReader-példány egy másik fájl, mint ami a Enve Libraryban található. Az olvasási állapot, az értékelés, az olvasási idő és a haladás (százalékosan) szinkronizálódik. A kiemelések és a könyvjelzők viszont nem. Ha mindent szinkronizálni szeretnél, töltsd le a könyvet a KOReaderbe a Enve Libraryból.",
+          "differentCopyHint": "Más fájl, mint ami a Enve Libraryban található: a haladás százalékosan szinkronizálódik, a kiemelések és a könyvjelzők viszont nem.",
           "suggestedMatch": "Javasolt párosítás",
           "possibleMatches": "{count, plural, one {# lehetséges párosítás} other {# lehetséges párosítás}}",
           "morePossibleMatches": "{count, plural, one {Több mint # lehetséges párosítás} other {Több mint # lehetséges párosítás}}",
@@ -4450,7 +4450,7 @@
           "action": "Átnevezés",
           "actionLabel": "{device} átnevezése",
           "title": "Eszköz átnevezése",
-          "description": "A BookOrbit ezt a nevet jeleníti meg az eszköz által jelentett modell helyett, itt és a többi eszközödön lévő BookOrbit-bővítményben. Hagyd üresen, ha újra a modellt szeretnéd megjeleníteni.",
+          "description": "A Enve Library ezt a nevet jeleníti meg az eszköz által jelentett modell helyett, itt és a többi eszközödön lévő Enve Library-bővítményben. Hagyd üresen, ha újra a modellt szeretnéd megjeleníteni.",
           "nameLabel": "Név",
           "modelHint": "Jelentett modell: {model}",
           "saved": "Eszköz átnevezve",
@@ -4540,7 +4540,7 @@
         "deleteClient": "{name} törlése",
         "clientsEmpty": {
           "title": "Még nincsenek letöltőkliensek",
-          "body": "A közvetlen HTTP-letöltéshez nincs szükség kliensre. Kapcsolj össze egyet, hogy a BookOrbit a torrenten vagy Useneten keresztül érkező kiadásváltozatokat is le tudja tölteni.",
+          "body": "A közvetlen HTTP-letöltéshez nincs szükség kliensre. Kapcsolj össze egyet, hogy a Enve Library a torrenten vagy Useneten keresztül érkező kiadásváltozatokat is le tudja tölteni.",
           "note": "qBittorrent, Transmission, Deluge, NZBGet és SABnzbd támogatottak.",
           "noteWithTorbox": "qBittorrent, Transmission, Deluge, rTorrent, NZBGet, SABnzbd és TorBox támogatottak."
         },
@@ -4584,12 +4584,12 @@
           "passwordWillClear": "A mentéskor a tárolt jelszó törlődik",
           "apiKeyWillClear": "A mentéskor a tárolt API-kulcs törlődik",
           "category": "Kategória",
-          "categoryHint": "Megcímkézi a BookOrbit által hozzáadott letöltéseket, így az alkalmazás csak a sajátjaival végez műveleteket.",
+          "categoryHint": "Megcímkézi a Enve Library által hozzáadott letöltéseket, így az alkalmazás csak a sajátjaival végez műveleteket.",
           "audiobookCategory": "Hangoskönyv-kategória",
           "audiobookCategoryHint": "A hangoskönyv-letöltések ide kerülnek. Hagyd üresen a fenti kategória használatához.",
           "comicCategory": "Képregény-kategória",
           "comicCategoryHint": "A CBZ, CBR és CB7 kiadásváltozatok ide kerülnek. Hagyd üresen a fenti kategória használatához.",
-          "categoryOverridesNote": "Csak olyan kategóriákat használj, amelyekbe a BookOrbit rendszerezi a fájlokat. Mindegyik letöltési mappájához útvonal-hozzárendelést kell megadni alább.",
+          "categoryOverridesNote": "Csak olyan kategóriákat használj, amelyekbe a Enve Library rendszerezi a fájlokat. Mindegyik letöltési mappájához útvonal-hozzárendelést kell megadni alább.",
           "priority": "Prioritás",
           "enabled": "Engedélyezve",
           "useHardlinks": "Kemény hivatkozások használata",
@@ -4604,12 +4604,12 @@
         },
         "mappings": {
           "title": "Útvonal-hozzárendelések",
-          "hint": "Lefordítja a kliens által beküldött útvonalakat olyan útvonalakra, amelyeket a BookOrbit meg tud nyitni. Akkor szükséges, ha a kettő külön konténerben fut.",
+          "hint": "Lefordítja a kliens által beküldött útvonalakat olyan útvonalakra, amelyeket a Enve Library meg tud nyitni. Akkor szükséges, ha a kettő külön konténerben fut.",
           "add": "Hozzárendelés hozzáadása",
           "remove": "Hozzárendelés eltávolítása",
           "remotePath": "Kliensoldali útvonal",
-          "localPath": "BookOrbit útvonal",
-          "brief": "Kötelező. Megadja azt a könyvtárat, ahonnan a BookOrbit importálhat. Ha a kliens ugyanazokat a fájlokat ugyanazokon az útvonalakon látja, rendeld hozzá a letöltési könyvtárat önmagához.",
+          "localPath": "Enve Library útvonal",
+          "brief": "Kötelező. Megadja azt a könyvtárat, ahonnan a Enve Library importálhat. Ha a kliens ugyanazokat a fájlokat ugyanazokon az útvonalakon látja, rendeld hozzá a letöltési könyvtárat önmagához.",
           "identityExample": "Azonos fájlrendszer? Használd ugyanazt az útvonalat mindkét oldalon, például /downloads a bal oldalon és /downloads a jobb oldalon."
         },
         "hardlink": {
@@ -4618,16 +4618,16 @@
           "works": "A kemény hivatkozások működnek itt: az importálások nem használják kétszeresen a tárhelyet.",
           "unavailable": "A kemény hivatkozások nem érhetők el itt: az importálások másolással fognak történni, kétszeresen használva a tárhelyet.",
           "link_refused": "Ez a fájlrendszer elutasította a kemény hivatkozást ({code}): az importálások másolással fognak történni, kétszeresen használva a tárhelyet.",
-          "download_dir_unwritable": "A BookOrbit nem tud írni a letöltési könyvtárba ({code}), ezért a kemény hivatkozások használatát nem sikerült tesztelni.",
-          "localMissing": "A BookOrbit nem látja ezt az útvonalat.",
+          "download_dir_unwritable": "A Enve Library nem tud írni a letöltési könyvtárba ({code}), ezért a kemény hivatkozások használatát nem sikerült tesztelni.",
+          "localMissing": "A Enve Library nem látja ezt az útvonalat.",
           "dockMissing": "A Könyvtárdokk mappája nem olvasható."
         },
         "reconciliation": {
           "action": "Egyeztetés",
-          "clean": "Minden saját kliensoldali tétel megegyezik egy megtartott BookOrbit-letöltési kísérlettel.",
-          "unsupported": "Ez a kliens nem tudja listázni az elemeket a BookOrbit tulajdonosi jelölése alapján. Deluge esetén engedélyezd a Label bővítményt, Transmission esetén pedig állíts be egy kategóriamappát.",
+          "clean": "Minden saját kliensoldali tétel megegyezik egy megtartott Enve Library-letöltési kísérlettel.",
+          "unsupported": "Ez a kliens nem tudja listázni az elemeket a Enve Library tulajdonosi jelölése alapján. Deluge esetén engedélyezd a Label bővítményt, Transmission esetén pedig állíts be egy kategóriamappát.",
           "truncated": "A kliens több mint 1000 saját elemet adott vissza. Rendezd a látható tételeket, majd indítsd el újra az egyeztetést.",
-          "orphan": "Egyetlen megtartott BookOrbit-letöltési kísérlethez sem tartozik ez a kliensoldali tétel.",
+          "orphan": "Egyetlen megtartott Enve Library-letöltési kísérlethez sem tartozik ez a kliensoldali tétel.",
           "failedAttempt": "A kliens még mindig tárolja ezt a tételt, de a következő könyvhöz tartozó letöltési kísérlet sikertelenként van megjelölve: \"{title}\".",
           "missing": "Ez a letöltési kísérlet már nincs jelen a letöltőkliensben: {status}.",
           "adopt": "Csatolás ehhez: {title}",
@@ -4636,7 +4636,7 @@
           "removed": "Az árva kliensoldali tétel eltávolítva",
           "removeTitle": "Eltávolítod az árva kliensoldali tételt?",
           "removeDescription": "{name} eltávolítva a letöltőkliensből. A letöltött fájlok megmaradtak.",
-          "notOrphan": "Ez a kliensoldali tétel még mindig hozzá van rendelve egy BookOrbit-letöltési kísérlethez.",
+          "notOrphan": "Ez a kliensoldali tétel még mindig hozzá van rendelve egy Enve Library-letöltési kísérlethez.",
           "notAdoptable": "Ez a kliensoldali tétel vagy sikertelen letöltési kísérlet megváltozott, és már nem rendelhető hozzá. Indítsd el újra az egyeztetést."
         },
         "errors": {
@@ -4652,8 +4652,8 @@
           "encryptionKeyChanged": "A tárolt kliens-hitelesítési adatokat nem sikerült beolvasni. Elképzelhető, hogy a BOOK_REQUEST_ENCRYPTION_KEY megváltozott a mentés óta.",
           "pathNotAbsolute": "Az útvonal-hozzárendeléseknek mindkét oldalon abszolút útvonalakat kell használniuk",
           "nameRequired": "Adj nevet ennek a kliensnek.",
-          "urlRequired": "Add meg azt a címet, amelyen a BookOrbit elérheti ezt a klienst.",
-          "mappingRequired": "Adj hozzá legalább egy útvonal-hozzárendelést, hogy a BookOrbit tudja, melyik könyvtárból importálhat.",
+          "urlRequired": "Add meg azt a címet, amelyen a Enve Library elérheti ezt a klienst.",
+          "mappingRequired": "Adj hozzá legalább egy útvonal-hozzárendelést, hogy a Enve Library tudja, melyik könyvtárból importálhat.",
           "apiKeyRequired": "Add meg a SABnzbd API-kulcsát a Beállítások > Általános menüpontból.",
           "torboxApiKeyRequired": "Add meg a TorBox API-kulcsát a TorBox-fiók beállításaiból.",
           "removeCompletedUnsupported": "Csak a Usenet-kliensek tudják eltávolítani a befejezett letöltéseket. A torrentkliensek megtartják őket megosztáshoz."
@@ -4671,14 +4671,14 @@
           "loading": "Indexelők betöltése...",
           "empty": {
             "title": "Még nincsenek források",
-            "body": "A BookOrbit önmagában nem tartalmaz forrásokat, így a kérések keresése nem ad találatot, amíg hozzá nem adsz egyet. Válaszd az indexelőidnek megfelelő beállítást.",
-            "bodyOneWay": "A BookOrbit önmagában nem tartalmaz forrásokat, így a kérések keresése nem ad találatot, amíg hozzá nem adsz egyet.",
+            "body": "A Enve Library önmagában nem tartalmaz forrásokat, így a kérések keresése nem ad találatot, amíg hozzá nem adsz egyet. Válaszd az indexelőidnek megfelelő beállítást.",
+            "bodyOneWay": "A Enve Library önmagában nem tartalmaz forrásokat, így a kérések keresése nem ad találatot, amíg hozzá nem adsz egyet.",
             "responsibility": "Az általad hozzáadott források által indexelt tartalomért te tartozol felelősséggel.",
             "prowlarrTitle": "Prowlarr csatlakoztatása",
             "prowlarrBody": "Kezelj több torrent- és Usenet-indexelőt egyetlen kapcsolaton keresztül.",
             "recommended": "Ajánlott",
             "pluginTitle": "Bővítmény telepítése",
-            "pluginBody": "Egyetlen fájl, amely megtanítja a BookOrbitot egy adott oldalon való keresésre. Neked kell biztosítanod, majd megadnod a beállításait.",
+            "pluginBody": "Egyetlen fájl, amely megtanítja a Enve Libraryot egy adott oldalon való keresésre. Neked kell biztosítanod, majd megadnod a beállításait.",
             "torznabTitle": "Torznab indexelő hozzáadása",
             "torznabBody": "Mutass rá egy már futó Prowlarr-, Jackett- vagy NZBHydra-csatornára. Csatornánként egyet.",
             "builtInTitle": "Indexelő hozzáadása",
@@ -4720,7 +4720,7 @@
           "pluginFailed": "„{directory}” könyvtárban található bővítmény nem töltődött be: {reason}",
           "sources": {
             "title": "Források",
-            "hint": "Minden, amiben a BookOrbit keresni tud, kapcsolatok szerint csoportosítva.",
+            "hint": "Minden, amiben a Enve Library keresni tud, kapcsolatok szerint csoportosítva.",
             "add": "Forrás hozzáadása",
             "prowlarr": "Prowlarr csatlakoztatása",
             "prowlarrHint": "Kezelj több torrent- és Usenet-indexelőt együtt.",
@@ -4836,12 +4836,12 @@
             "credentialRequired": "Ehhez az indexelőhöz hitelesítési adatra van szükség a használat előtt",
             "invalidSettings": "Egy vagy több forrás-beállítás érvénytelen. Ellenőrizd a rendelkezésre álló lehetőségeket.",
             "nameRequired": "Adj nevet ennek az indexelőnek.",
-            "urlRequired": "Add meg azt a címet, amelyen a BookOrbitnak keresnie kell."
+            "urlRequired": "Add meg azt a címet, amelyen a Enve Librarynak keresnie kell."
           },
           "editName": "{name} szerkesztése",
           "editorDescription": "Az indexelő beállításai.",
           "chooseType": "Válassz indexelőtípust",
-          "chooseTypeHint": "Válaszd ki, hol keressen a BookOrbit. Az űrlap ezután csak azokat az adatokat kéri, amelyekre az adott forrásnak szüksége van.",
+          "chooseTypeHint": "Válaszd ki, hol keressen a Enve Library. Az űrlap ezután csak azokat az adatokat kéri, amelyekre az adott forrásnak szüksége van.",
           "builtIn": "Beépített",
           "plugin": "Bővítmény",
           "typeDescriptions": {
@@ -4850,7 +4850,7 @@
           },
           "plugins": {
             "title": "Bővítmények",
-            "hint": "Egy BookOrbit által kereshető oldal, amely egyetlen bővítményfájlként adható hozzá.",
+            "hint": "Egy Enve Library által kereshető oldal, amely egyetlen bővítményfájlként adható hozzá.",
             "directoryLink": "Nyílt könyvtári bővítmények böngészése",
             "none": "Nincs bővítmény telepítve. Telepíts egyet olyan oldalak kereséséhez, amelyeket a beépített protokollok nem fednek le.",
             "install": "Bővítmény telepítése",
@@ -4862,7 +4862,7 @@
             "removeFailed": "Ez a bővítmény nem törölhető.",
             "confirmRemove": "Törlöd ezt a bővítményt: {label}?",
             "replaces": "Ez lecseréli a már telepített {type} bővítményt.",
-            "restartRequired": "Indítsd újra a BookOrbitot, hogy a bővítménymódosítás érvénybe lépjen.",
+            "restartRequired": "Indítsd újra a Enve Libraryot, hogy a bővítménymódosítás érvénybe lépjen.",
             "confirmInstall": "Bővítmény telepítése",
             "configure": "Beállítás",
             "notSetUp": "Még nincs beállítva",
@@ -4919,11 +4919,11 @@
             "credential": "Hitelesítési adat",
             "credentialRequired": "Kötelező",
             "credentialNone": "Nincs",
-            "trustWarning": "A bővítmények a BookOrbiton belül futnak, így hozzáférnek az adatbázisodhoz, a könyvtárfájljaidhoz és a titkosítási kulcsodhoz. Csak megbízható forrásból származó bővítményt telepíts, és előtte olvasd el a kódját.",
+            "trustWarning": "A bővítmények a Enve Libraryon belül futnak, így hozzáférnek az adatbázisodhoz, a könyvtárfájljaidhoz és a titkosítási kulcsodhoz. Csak megbízható forrásból származó bővítményt telepíts, és előtte olvasd el a kódját.",
             "sectionTitle": "Bővítmény",
             "removeUnusedWarning": "A bővítmény véglegesen törlődik a szerverről."
           },
-          "posture": "A BookOrbit nem biztosít és nem támogat indexelőforrásokat. Az itt szereplő összes forrást te állítottad be, és te felelsz azért, amit azokon keresztül keresel és letöltesz."
+          "posture": "A Enve Library nem biztosít és nem támogat indexelőforrásokat. Az itt szereplő összes forrást te állítottad be, és te felelsz azért, amit azokon keresztül keresel és letöltesz."
         },
         "managers": {
           "add": "Prowlarr hozzáadása",
@@ -4944,7 +4944,7 @@
           "toggleSource": "Keresés ezzel: {name}",
           "changeColor": "{name} színének megváltoztatása",
           "sourceColor": "Forrás színe",
-          "sourceColorHint": "Megjelöli a {name} által visszaadott kiadásváltozatokat a BookOrbit teljes felületén.",
+          "sourceColorHint": "Megjelöli a {name} által visszaadott kiadásváltozatokat a Enve Library teljes felületén.",
           "noSources": "Nem találhatók kompatibilis torrent- vagy Usenet-indexelők. Adj hozzá egyet a Prowlarr felületén, majd szinkronizálj újra.",
           "unknown": "Ismeretlen",
           "editorDescription": "Kapcsolódási és forrásszinkronizálási beállítások a Prowlarrhoz.",
@@ -4960,9 +4960,9 @@
             "syncNew": "Újonnan talált források engedélyezése",
             "syncNewHint": "Az új Prowlarr-indexelők azonnal kereshetők. Az itt kikapcsolt források a későbbi szinkronizálások után is kikapcsolva maradnak.",
             "autoExpand": "Újrapróbálás kategóriaszűrők nélkül",
-            "autoExpandHint": "Ha egy indexelő sikeres választ ad vissza találatok nélkül, próbálkozz újra egyszer a BookOrbit könyvkategória-szűrője nélkül.",
+            "autoExpandHint": "Ha egy indexelő sikeres választ ad vissza találatok nélkül, próbálkozz újra egyszer a Enve Library könyvkategória-szűrője nélkül.",
             "inheritSeedLimits": "Prowlarr-visszaosztási korlátok használata",
-            "inheritSeedLimitsHint": "Alkalmazza az egyes torrent-indexelők beállított visszaosztási arányát és visszaosztási idejét a jövőbeli letöltésekre, ha nincs érvényben a BookOrbit által megadott felülbírálás.",
+            "inheritSeedLimitsHint": "Alkalmazza az egyes torrent-indexelők beállított visszaosztási arányát és visszaosztási idejét a jövőbeli letöltésekre, ha nincs érvényben a Enve Library által megadott felülbírálás.",
             "perIndexerTimeout": "Indexelő időtúllépése (másodperc)",
             "perIndexerTimeoutHint": "Egy-egy szinkronizált forrás maximális időtartama. A lassú, FlareSolverr-alapú indexelőknek több időre lehet szükségük.",
             "overallBudget": "Prowlarr-időkeret (másodperc)",
@@ -5010,12 +5010,12 @@
           "minScoreHint": "Az ez alatti pontszámú kiadásváltozatok soha nem töltődnek le automatikusan. A pontszámok 100-ig terjednek, és ennek nagy részét a cím és a szerző egyezése teszi ki, amelyet a formátum, a fájlméret, a feltöltők száma és a forrás prioritása követ. Ha semmi sem ér el elég magas pontszámot, a kérés arra vár, hogy valaki kézzel válasszon ki egy kiadásváltozatot, és a rendszer jelzi, miért állt meg a folyamat.",
           "minScoreHintV2": "Az ez alatti pontszámú kiadásváltozatok soha nem töltődnek le automatikusan. A pontszámok 100-ig terjednek. A legnagyobb mértékben a cím és a szerző relevanciája számít, ezt követi a formátum és az észszerű fájlméret, valamint a swarm állapota és a freeleech jelölés, ha a forrás biztosítja azokat. Ha semmi sem ér el elég magas pontszámot, a kérés arra vár, hogy valaki kézzel válasszon ki egy kiadásváltozatot, és a rendszer jelzi, miért állt meg a folyamat.",
           "autoRetry": "Következő kiadásváltozat megpróbálása hiba esetén",
-          "autoRetryHint": "Ha egy automatikus letöltés meghiúsul, a rendszer a feladás helyett a következő legjobb kiadásváltozattal próbálkozik. Ez lefejezi azt az esetet, amikor a forrás megtagadja a fájl átadását, vagy ha a letöltés menet közben megszakad. Csak a BookOrbit által kiválasztott kiadásváltozatokra vonatkozik: a jóváhagyó által kézzel választott kiadás sikertelen marad, és újbóli döntésre vár.",
+          "autoRetryHint": "Ha egy automatikus letöltés meghiúsul, a rendszer a feladás helyett a következő legjobb kiadásváltozattal próbálkozik. Ez lefejezi azt az esetet, amikor a forrás megtagadja a fájl átadását, vagy ha a letöltés menet közben megszakad. Csak a Enve Library által kiválasztott kiadásváltozatokra vonatkozik: a jóváhagyó által kézzel választott kiadás sikertelen marad, és újbóli döntésre vár.",
           "maxAttempts": "Kérésenkénti próbálkozások száma",
-          "maxAttemptsHint": "Minden olyan kiadásváltozat beleszámít ebbe a korlátba, amelyet a BookOrbit a letöltőkliensnek küld ehhez a kéréshez: a legelső automatikus próbálkozás, a forrás általi elutasítás utáni próbálkozások, valamint a sikertelen letöltéseket követő kísérletek is. Állítsd 1-re, ha azt szeretnéd, hogy az első próbálkozás után megálljon a folyamat.",
+          "maxAttemptsHint": "Minden olyan kiadásváltozat beleszámít ebbe a korlátba, amelyet a Enve Library a letöltőkliensnek küld ehhez a kéréshez: a legelső automatikus próbálkozás, a forrás általi elutasítás utáni próbálkozások, valamint a sikertelen letöltéseket követő kísérletek is. Állítsd 1-re, ha azt szeretnéd, hogy az első próbálkozás után megálljon a folyamat.",
           "autoSearch": "Keresés folytatása a találat nélküli kéréseknél",
           "autoSearchShort": "A rendszer később újra rákeres a jóváhagyott kérésekre, amelyekhez nem talált kiadást.",
-          "autoSearchHint": "A rendszer egyszer keres rá a kérésre, amikor azt jóváhagyják. Ha nem bukkan fel elég jó találat, vagy a könyv még meg sem jelent, a kérés jóváhagyott állapotban várakozik, és többet semmi sem keresi. Kapcsold be ezt az opciót, és a BookOrbit magától folytatja az ellenőrzést, így a jövő hónapban közzétett kiadásváltozatokat is meg fogja találni. Ez a funkció csak akkor fut, ha az automatikus letöltések be vannak kapcsolva, mivel a céltalan keresések csak felesleges adatforgalmat generálnak a forrásaidnál.",
+          "autoSearchHint": "A rendszer egyszer keres rá a kérésre, amikor azt jóváhagyják. Ha nem bukkan fel elég jó találat, vagy a könyv még meg sem jelent, a kérés jóváhagyott állapotban várakozik, és többet semmi sem keresi. Kapcsold be ezt az opciót, és a Enve Library magától folytatja az ellenőrzést, így a jövő hónapban közzétett kiadásváltozatokat is meg fogja találni. Ez a funkció csak akkor fut, ha az automatikus letöltések be vannak kapcsolva, mivel a céltalan keresések csak felesleges adatforgalmat generálnak a forrásaidnál.",
           "autoSearchEnabledToast": "A kérések újbóli keresése",
           "autoSearchDisabledToast": "Keresés csak a kérések jóváhagyásakor",
           "autoSearchInterval": "Újrakeresés ennyi idő után",
@@ -5110,15 +5110,15 @@
         "external": "Külső",
         "editorDescription": "A letöltőkliens beállításai.",
         "chooseClientType": "Válassz klienstípust",
-        "chooseClientTypeHint": "Válaszd ki, hogy a BookOrbit melyik programnak adja át a letöltéseket.",
+        "chooseClientTypeHint": "Válaszd ki, hogy a Enve Library melyik programnak adja át a letöltéseket.",
         "clientTypeDescriptions": {
           "qbittorrent": "Saját qBittorrent-példány. Meg kell adni egy címet és egy fiókot.",
           "transmission": "Saját Transmission-példány. Nem támogatja a kategóriákat, így a kategória a letöltési könyvtár egyik almappája lesz.",
           "deluge": "Saját Deluge-példány. Jelentkezz be a Web UI-jelszóval; a kategóriák használatához be kell kapcsolni a Label bővítményt.",
           "rtorrent": "Saját rTorrent-példány XML-RPC-n keresztül. A kategória lesz a címkéje; a fájlok helyéről az rTorrent saját beállításai döntenek.",
-          "nzbget": "Saját NZBGet-példány. A BookOrbit a JSON-RPC API-n keresztül küldi az NZB-fájlokat.",
-          "sabnzbd": "Saját SABnzbd-példány. A BookOrbit az API-kulcs használatával küldi az NZB-fájlokat.",
-          "torbox": "Saját TorBox felhőfiók. A BookOrbit torrenteket küld oda, majd letölti az elkészült fájlokat az importáláshoz."
+          "nzbget": "Saját NZBGet-példány. A Enve Library a JSON-RPC API-n keresztül küldi az NZB-fájlokat.",
+          "sabnzbd": "Saját SABnzbd-példány. A Enve Library az API-kulcs használatával küldi az NZB-fájlokat.",
+          "torbox": "Saját TorBox felhőfiók. A Enve Library torrenteket küld oda, majd letölti az elkészült fájlokat az importáláshoz."
         },
         "searchHealth": {
           "failingOnce": "A legutóbbi keresés meghiúsult",
@@ -5160,7 +5160,7 @@
         "readerAudio": "Lejátszási sebesség, ugrási időközök és elalváskapcsoló.",
         "readerFonts": "Olvasás közben elérhető betűtípusok.",
         "readerGeneral": "Minden olvasási mód által megosztott alapértelmezések.",
-        "notifications": "BookOrbit-értesítések témája és helye.",
+        "notifications": "Enve Library-értesítések témája és helye.",
         "privacy": "Olvasási statisztikák, megosztott hivatkozások és aktivitás láthatósága.",
         "restrictions": "Korhatár-besorolások és rejtett tartalmak ezen a fiókon.",
         "libraries": "Beolvasási útvonalak, figyelt mappák és feldolgozási szabályok.",
@@ -5183,7 +5183,7 @@
         "readerTts": "Felolvasási hang, sebesség és narrációs alapértelmezések.",
         "adminTts": "A szerver összes olvasója számára elérhető szövegfelolvasó motorok.",
         "adminAi": "AI-szolgáltatók, modellek és költési korlátok az AI-funkciókhoz.",
-        "apiKeys": "Kulcsok, amelyekkel szkriptek és más alkalmazások használhatják a BookOrbitot a nevedben.",
+        "apiKeys": "Kulcsok, amelyekkel szkriptek és más alkalmazások használhatják a Enve Libraryot a nevedben.",
         "adminApiKeys": "API-kulcsok engedélyezése ezen a szerveren, és érvényességi idejük korlátozása."
       },
       "backToApp": "Vissza a könyvtárba",
@@ -5195,14 +5195,14 @@
         "appearance-layout": "Borítóméretek és térközök a könyvtárrácshoz, az összecsukott sorozatoknál megjelenített borító, valamint a szerzőrács elrendezése.",
         "appearance-behavior": "Könyv rácsból vagy listából való megnyitásának hatása, a sorozatok egyetlen kártyába való összecsukása, valamint a Könyvkérések megjelenítése ezen a fiókon.",
         "appearance-library-visibility": "Mely könyvtárak jelenjenek meg az olvasási polcokon, a Sorozatok oldalon és a statisztikákban.",
-        "appearance-language": "A BookOrbit által a menükhöz, címkékhez és üzenetekhez használt nyelv, valamint a dátumok és számok regionális formátumai.",
+        "appearance-language": "A Enve Library által a menükhöz, címkékhez és üzenetekhez használt nyelv, valamint a dátumok és számok regionális formátumai.",
         "reader-ebook": "E-könyv-olvasó alapértelmezései: az új könyvek a te beállításaiddal indulnak-e, oldaláramlás és hasábok, téma, valamint a tipográfia, például a betűtípus, méret és térköz.",
         "reader-pdf": "PDF-fájlok megnyitási módja: lapozva vagy folytonos görgetéssel, melyik oldal indítsa az oldalpárt, valamint az alapértelmezett nagyítási igazítás.",
         "reader-comics": "Képregények olvasási módja: olvasási mód és irány, egyoldalas vagy kétoldalas oldalpárok, igazítás, széles oldalak kezelése, valamint továbblépés a sorozat következő könyvére.",
         "reader-audio": "Új hangoskönyvek kezdősebessége és hangereje, valamint a visszaugrás és előreugrás gombok távolsága.",
         "reader-fonts": "Saját betűtípusok feltöltése az olvasóhoz, valamint a szerveradminisztrátor által megosztott és az olvasóban megjelenő betűtípusok kiválasztása.",
         "reader-general": "Olvasói beállítások mentési helye, valamint a minden olvasási mód által megosztott alapértelmezések.",
-        "tts": "Alapértelmezett hangod és sebességed, amikor a BookOrbit hangosan felolvas egy könyvet.",
+        "tts": "Alapértelmezett hangod és sebességed, amikor a Enve Library hangosan felolvas egy könyvet.",
         "notifications": "Válaszd ki, mely eseményekről szeretnél értesítést kapni, a befejezett vizsgálatoktól és metaadat-lekérésektől kezdve a fájlátnevezéseken és importálásokon át egészen a Könyvtárdokk eredményeiig.",
         "privacy": "Döntsd el, hogy az adminisztrátorok mennyit láthatnak az olvasási aktivitásodból, tekintsd meg a megosztott profilod előnézetét, és ellenőrizd, ki látta azt.",
         "restrictions": "Ezen a fiókon beállított tartalomkorlátozások, például a korhatár-besorolások és a rejtett tartalmak, valamint az, hogy ezek mit zárnak ki a könyvtáraidból.",
@@ -5216,7 +5216,7 @@
         "metadata-search-cache": "Szolgáltatói válaszok megőrzése az ismételt keresések felgyorsításához és a szolgáltató leállása esetére, valamint a megőrzés időtartamának és mértékének szabályozása.",
         "metadata-genre-blocklist": "Az itt felsorolt zsánerértékek törlődnek a szolgáltatói találatokból a metaadatok írása előtt, így az olyan címkék, mint az Hangoskönyv, kimaradnak a könyveidből.",
         "metadata-reminders": "Válaszd ki, hogy mely hiányzó mezők jelenjenek meg a könyv-emlékeztetőkben. Ez csak az emlékeztetőket módosítja, a metaadat-pontszámokat nem.",
-        "file-naming": "Mappa- és fájlnévminták, amelyeket a BookOrbit használ a könyvek lemezen történő átnevezésekor, az eredmény előnézetével, valamint a hiányzó értékek esetén alkalmazott eljárással.",
+        "file-naming": "Mappa- és fájlnévminták, amelyeket a Enve Library használ a könyvek lemezen történő átnevezésekor, az eredmény előnézetével, valamint a hiányzó értékek esetén alkalmazott eljárással.",
         "maintenance": "Szerverkarbantartás: feltöltési méretkorlát, korábbi importálások, ajánlások újraépítése, trófeák visszamenőleges kiosztása és frissítések keresése.",
         "kobo": "Kobo e-olvasók csatlakoztatása, a könyvek, polcok és az olvasási haladás szinkronizálási módjának kiválasztása, valamint az egyes eszközök legutóbbi szinkronizálási tevékenységének követése.",
         "koreader": "Haladás, olvasási aktivitás és kiemelések szinkronizálása a KOReaderrel, a szinkronizálási URL és a bővítmény lekérése, valamint a csatlakozó eszközök kezelése.",
@@ -6164,7 +6164,7 @@
     },
     "sources": {
       "web": "Web",
-      "bookorbit": "BookOrbit",
+      "bookorbit": "Enve Library",
       "koreader": "KOReader",
       "kobo": "Kobo",
       "import": "Importálás"
@@ -6185,7 +6185,7 @@
     "import": {
       "title": "Kiemelések importálása",
       "reviewTitle": "Importálás áttekintése",
-      "description": "BookOrbit-exportálásból vagy bármilyen azonos elrendezésű fájlból",
+      "description": "Enve Library-exportálásból vagy bármilyen azonos elrendezésű fájlból",
       "drop": "Húzz ide egy fájlt, vagy kattints a kiválasztáshoz",
       "chooseFile": "Válassz egy fájlt",
       "fileTypes": "CSV vagy JSON",
@@ -6212,7 +6212,7 @@
       },
       "headers": {
         "file": "A fájlban",
-        "book": "Könyv a BookOrbitban",
+        "book": "Könyv a Enve Libraryban",
         "highlights": "Kiemelések",
         "found": "A szövegben található",
         "status": "Állapot"
@@ -6301,7 +6301,7 @@
     },
     "create": {
       "title": "API-kulcs létrehozása",
-      "description": "A kulcs segítségével egy szkript vagy egy másik alkalmazás a te nevedben használhatja a BookOrbitot, legfeljebb az itt kiválasztott hozzáféréssel.",
+      "description": "A kulcs segítségével egy szkript vagy egy másik alkalmazás a te nevedben használhatja a Enve Libraryot, legfeljebb az itt kiválasztott hozzáféréssel.",
       "issueTitle": "API-kulcs kiállítása",
       "issueDescription": "A kulcs ehhez a személyhez tartozik, és az ő nevében jár el, legfeljebb az itt kiválasztott hozzáféréssel.",
       "name": "Név",
@@ -7034,7 +7034,7 @@
     },
     "reconnect": {
       "heading": "Várakozás a szerverre",
-      "description": "A BookOrbit jelenleg nem éri el a szerverét. Ez az oldal magától folytatódik, amint a szerver válaszol.",
+      "description": "A Enve Library jelenleg nem éri el a szerverét. Ez az oldal magától folytatódik, amint a szerver válaszol.",
       "retry": "Újrapróbálás most",
       "retrying": "Újrapróbálás..."
     }
@@ -8813,7 +8813,7 @@
               "keepHint": "Az új felolvasás külön fájlként adódik hozzá.",
               "replaceHint": "A régi fájlt csak azután cseréli le a rendszer, hogy az új átment az ellenőrzéseken, és az olvasási pozíciók is megmaradnak.",
               "replaceNotPermitted": "A felolvasás lecseréléséhez könyvek törlésére vonatkozó jogosultság szükséges, ezért az új külön fájlként adódik hozzá.",
-              "generated": "A BookOrbit által készítve",
+              "generated": "A Enve Library által készítve",
               "imported": "Importálva"
             },
             "audio": "Hangoskönyv",
@@ -9264,7 +9264,7 @@
           "tracks": "Hangfájlonként egy fejezet, nincs elmentve",
           "provider": "Lekért metaadatokból",
           "migration": "Audiobookshelfből importálva",
-          "manual": "BookOrbitban szerkesztve",
+          "manual": "Enve Libraryban szerkesztve",
           "manualBy": "{name} szerkesztette ekkor: {when}",
           "readAlong": "Az EPUB felolvasási narrációjából, csak megtekinthető",
           "none": "Még nincsenek fejezetek"
@@ -9328,7 +9328,7 @@
         "revert": {
           "action": "Visszaállítás a fájlok fejezeteire",
           "title": "Visszaállítod a fájlokban lévő fejezeteket?",
-          "description": "A BookOrbit újra beolvassa a hangfájlokba ágyazott fejezeteket, és megszünteti a védelmüket az újrakeresésekkel szemben. A nem mentett módosítások elvesznek. A jelenlegi lista megmarad az előzményekben.",
+          "description": "A Enve Library újra beolvassa a hangfájlokba ágyazott fejezeteket, és megszünteti a védelmüket az újrakeresésekkel szemben. A nem mentett módosítások elvesznek. A jelenlegi lista megmarad az előzményekben.",
           "confirm": "Visszaállítás",
           "done": "A fejezetek visszaállítva a hangfájlokból"
         },
@@ -9877,13 +9877,13 @@
         },
         "emptyStage": {
           "title": "Ehhez a könyvhöz még nincs naplózott adat",
-          "description": "Az olvasási napló alkalmakból épül fel. A BookOrbit minden alkalommal rögzít egyet, amikor a webes olvasóban olvasol, a többit pedig a szinkronizált eszközeidről gyűjti be.",
+          "description": "Az olvasási napló alkalmakból épül fel. A Enve Library minden alkalommal rögzít egyet, amikor a webes olvasóban olvasol, a többit pedig a szinkronizált eszközeidről gyűjti be.",
           "readerTitle": "Olvasás itt",
-          "readerBody": "A BookOrbit olvasójában töltött minden egyes percet automatikusan naplóz a rendszer.",
+          "readerBody": "A Enve Library olvasójában töltött minden egyes percet automatikusan naplóz a rendszer.",
           "koreaderTitle": "KOReader szinkronizálása",
           "koreaderBody": "A bővítmény minden egyes olvasási alkalmat visszaküld az elért oldalszámmal együtt.",
           "koboTitle": "Kobo szinkronizálása",
-          "koboBody": "Csatlakoztasd az eszközt, és a BookOrbit kiolvassa annak saját olvasásiidő-számlálóját.",
+          "koboBody": "Csatlakoztasd az eszközt, és a Enve Library kiolvassa annak saját olvasásiidő-számlálóját.",
           "addSession": "Alkalom kézi hozzáadása",
           "recordPast": "Múltbeli olvasás rögzítése"
         },
@@ -10070,8 +10070,8 @@
       "storyGuide": {
         "title": "Történetkalauz",
         "menu": "Történetkalauz műveletei",
-        "cardBody": "Összeállítja a történetkalauzt, amelyet a Csillagjegyek használ a BookOrbit alkalmazásokban.",
-        "cardSummary": "A Csillagjegyek működését biztosítja a BookOrbit alkalmazásokban.",
+        "cardBody": "Összeállítja a történetkalauzt, amelyet a Csillagjegyek használ a Enve Library alkalmazásokban.",
+        "cardSummary": "A Csillagjegyek működését biztosítja a Enve Library alkalmazásokban.",
         "build": "Készítés",
         "update": "Frissítés",
         "estimate": "{count, plural, one {Körülbelül # perc} other {Körülbelül # perc}}",
@@ -10087,14 +10087,14 @@
         "updateAvailable": "Továbbfejlesztett történetkalauz érhető el",
         "builtOn": "Készült {date}",
         "builtWith": "Készült {date} a következőkkel: {models}",
-        "readyInApps": "Elérhető a BookOrbit alkalmazásokban",
+        "readyInApps": "Elérhető a Enve Library alkalmazásokban",
         "ready": "Elérhető az alkalmazásokban",
         "readyPartial": "Kész · a könyv {percent}-a",
         "builtShort": "Készült {date}",
         "onGuideHub": "A Guide Hubon",
         "info": "A történetkalauz működése az alkalmazásokban",
         "memberBuilding": "A történetkalauz elkészítése",
-        "memberBuildingHint": "A folyamat befejezése után elérhető lesz a BookOrbit alkalmazásokban.",
+        "memberBuildingHint": "A folyamat befejezése után elérhető lesz a Enve Library alkalmazásokban.",
         "counts": {
           "label": "A kalauz tartalma",
           "people": "{count, plural, one {Szereplő} other {Szereplők}}",
@@ -10110,7 +10110,7 @@
           "coversWhole": "Lefedi a teljes könyvet",
           "coversPart": "Lefedi a könyv {percent}-át",
           "lead": "A könyv összes szereplője, csak addig a pontig, ameddig elolvastad.",
-          "intro": "A BookOrbit alkalmazások ezt a kalauzt használják, hogy megmutassák, ki kicsoda, hogyan kapcsolódnak egymáshoz, és mi történt eddig. A webes felület megmarad a számoknál, így itt semmi sem árulhatja el a történetet.",
+          "intro": "A Enve Library alkalmazások ezt a kalauzt használják, hogy megmutassák, ki kicsoda, hogyan kapcsolódnak egymáshoz, és mi történt eddig. A webes felület megmarad a számoknál, így itt semmi sem árulhatja el a történetet.",
           "constellations": {
             "title": "Csillagképek",
             "body": "Szereplők, helyszínek és fogalmak, mindegyiknél azzal, amit a könyv eddig elárult róluk."
@@ -10281,7 +10281,7 @@
         "publish": {
           "action": "Közzététel és hivatkozás másolása",
           "working": "Kalauz közzététele",
-          "about": "Csatlakoztasd egyszer a GitHubot, hogy ezen a fiókon keresztül tehesd közzé a kalauzokat. A közzétett kalauzok nyilvánosak. A BookOrbitban végzett javítások ezen a szerveren maradnak.",
+          "about": "Csatlakoztasd egyszer a GitHubot, hogy ezen a fiókon keresztül tehesd közzé a kalauzokat. A közzétett kalauzok nyilvánosak. A Enve Libraryban végzett javítások ezen a szerveren maradnak.",
           "code": "Csatlakozási kód: {code}",
           "connect": "GitHub csatlakoztatása",
           "continueToGitHub": "Tovább a GitHubra",
@@ -10307,8 +10307,8 @@
         "publishDialog": {
           "title": "Közzététel a Guide Hubon",
           "hint": "Nyilvános közzététel a GitHub-felhasználóddal.",
-          "public": "A közzétett kalauzok nyilvánosak. A BookOrbitban végzett javítások ezen a szerveren maradnak.",
-          "where": "Itt: guides.bookorbit.app",
+          "public": "A közzétett kalauzok nyilvánosak. A Enve Libraryban végzett javítások ezen a szerveren maradnak.",
+          "where": "Itt: Enve Library",
           "credit": "Ott bárki letöltheti. A készítőjeként {login} lesz feltüntetve."
         },
         "import": {
@@ -10318,7 +10318,7 @@
           "settingsHint": "Állítsd be az AI-t, hogy itt is elkészíthesd őket.",
           "drop": "Húzz ide egy fájlt, vagy kattints a kiválasztáshoz",
           "chooseFile": "Válassz egy fájlt",
-          "fileType": "Egy másik BookOrbit példányból származó {extension} fájl",
+          "fileType": "Egy másik Enve Library példányból származó {extension} fájl",
           "trust": "Mindenki látja a kalauzt, aki ezt a könyvet olvassa. Csak olyanoktól importálj, akikben megbízol: egy rossz kalauz elárulhatja a történet végét.",
           "reading": "Fájl küldése",
           "read": "Fájl beolvasva",
@@ -10337,7 +10337,7 @@
           "another": "Válassz másik fájlt",
           "added": "Történetkalauz importálva",
           "addedTo": "Történetkalauz importálva ide: {title}",
-          "addedFacts": "{facts}. Elérhető a BookOrbit alkalmazásokban.",
+          "addedFacts": "{facts}. Elérhető a Enve Library alkalmazásokban.",
           "openBook": "Megnyitás",
           "answers": {
             "noMatchTitle": "Ez a kalauz egy másik könyvhöz tartozik",
@@ -10365,7 +10365,7 @@
             "damaged": "Lehet, hogy nem teljes egészében lett átmásolva. Exportáld újra, és próbáld meg az új fájllal.",
             "notAGuideTitle": "Ez nem egy történetkalauz",
             "notAGuide": "Válassz egy olyan fájlt, amelyet egy történetkalauzból exportáltak.",
-            "newerTitle": "Ehhez a fájlhoz újabb BookOrbit szükséges",
+            "newerTitle": "Ehhez a fájlhoz újabb Enve Library szükséges",
             "newer": "{version} verzióval készült. A használatához frissítsd ezt a szervert.",
             "newerUnknown": "A használatához frissítsd ezt a szervert.",
             "tooLargeTitle": "Ez a fájl túl nagy",
@@ -10783,7 +10783,7 @@
         "BOTH_HAVE_AUDIO": "Ezek közül több könyvhöz is tartozik hangoskönyv. Két hanganyag egy mappában egyetlen hosszú felvételként játszódna le.",
         "NO_DESTINATION_FOLDER": "Ezek közül egyik könyvnek sincs saját mappája az egyesített fájlok tárolásához.",
         "LEGACY_VIRTUAL_FOLDER": "Egy könyv régi mappaelrendezést használ. Először olvasd be újra a könyvtárat.",
-        "FOLDER_NOT_WRITABLE": "A BookOrbit nem rendelkezik írási jogosultsággal az egyik érintett mappához.",
+        "FOLDER_NOT_WRITABLE": "A Enve Library nem rendelkezik írási jogosultsággal az egyik érintett mappához.",
         "LIBRARY_BUSY": "Ebben a könyvtárban jelenleg beolvasás, áthelyezés, átnevezés vagy egy másik egyesítés fut. Próbáld újra, ha befejeződött.",
         "BOOK_BUSY": "Egy könyvön éppen egy másik művelet fut, például felolvasás, fejezetfeldolgozás vagy metaadat-lekérés. Próbáld újra, ha befejeződött.",
         "PATH_CONFLICT": "Egy fájl olyan elérési útra kerülne, amelyet már egy másik könyv használ.",
@@ -10820,8 +10820,8 @@
           "detailed": "{count, plural, one {# más olvasónak is vannak olvasási adatai ezekhez a könyvekhez. Ezek szintén átkerülnek a megtartott könyvre.} other {# más olvasónak is vannak olvasási adatai ezekhez a könyvekhez. Ezek szintén átkerülnek a megtartott könyvre.}}"
         },
         "LEFTOVER_FILES": {
-          "message": "Néhány olyan fájl, amelyet a BookOrbit nem követ, a régi mappákban marad.",
-          "detailed": "{count, plural, one {# olyan fájl, amelyet a BookOrbit nem követ, egy régi mappában marad.} other {# olyan fájl, amelyet a BookOrbit nem követ, egy régi mappában marad.}}"
+          "message": "Néhány olyan fájl, amelyet a Enve Library nem követ, a régi mappákban marad.",
+          "detailed": "{count, plural, one {# olyan fájl, amelyet a Enve Library nem követ, egy régi mappában marad.} other {# olyan fájl, amelyet a Enve Library nem követ, egy régi mappában marad.}}"
         },
         "DESTINATION_MOVES_TARGET": {
           "message": "A megtartott könyv saját fájljai is áthelyeződnek, mert minden egy másik könyv mappájában lesz tárolva."
@@ -10943,7 +10943,7 @@
         },
         "leftBehind": {
           "heading": "Itt hagyva: {library}",
-          "untracked": "Ezek a fájlok a régi mappájukban maradnak. A BookOrbit többé nem követi őket."
+          "untracked": "Ezek a fájlok a régi mappájukban maradnak. A Enve Library többé nem követi őket."
         },
         "access": {
           "acknowledge": "{count, plural, one {Megértettem, hogy # olvasó elveszíti a hozzáférést ehhez a könyvhöz és az olvasási adataihoz, amíg hozzáférést nem kap ehhez a könyvtárhoz: {library}} other {Megértettem, hogy # olvasó elveszíti a hozzáférést ehhez a könyvhöz és az olvasási adataihoz, amíg hozzáférést nem kap ehhez a könyvtárhoz: {library}}}",
@@ -11276,7 +11276,7 @@
         "noExtension": "A fájlnak nincs kiterjesztése, ezért a formátuma ismeretlen",
         "tooLarge": "Nagyobb a feltöltési korlátnál: {limit}",
         "tooLargeServer": "Nagyobb a szerver feltöltési korlátjánál",
-        "tooLargeProxy": "Túl nagy méret miatt elutasítva, mielőtt elérte volna a BookOrbitot, valószínűleg egy fordított proxy által",
+        "tooLargeProxy": "Túl nagy méret miatt elutasítva, mielőtt elérte volna a Enve Libraryot, valószínűleg egy fordított proxy által",
         "storageFull": "A szerveren elfogyott a tárhely",
         "network": "Nem sikerült elérni a szervert",
         "status": "A feltöltés sikertelen (HTTP {status})",
@@ -11640,22 +11640,22 @@
         "notProvided": "Nem ismert",
         "searchScope": "Válassz egyet {count, plural, one {# ISBN} other {# ISBN}} közül a kereséshez, vagy keress cím és szerző szerint.",
         "searchScopeLimited": "Válassz egy ISBN-t a kereséshez.",
-        "titleAuthorOnly": "Nem adtál meg ISBN-t. A BookOrbit egyszeri keresést végez cím és szerző alapján.",
+        "titleAuthorOnly": "Nem adtál meg ISBN-t. A Enve Library egyszeri keresést végez cím és szerző alapján.",
         "chooseSearch": "Válassz egy kiadást a kereséshez",
         "searchByEdition": "Kiadásváltozat keresése egy kiadáshoz",
         "findRelease": "Kiadásváltozat keresése",
         "primaryIsbn": "ISBN {isbn}",
         "primaryTitleAuthor": "Cím és szerző",
         "recommended": "Ajánlott",
-        "recommendationHelpLabel": "Így választja ki a BookOrbit az ajánlott ISBN-t",
+        "recommendationHelpLabel": "Így választja ki a Enve Library az ajánlott ISBN-t",
         "recommendationTitle": "Így választja ki a rendszer az ajánlott keresést",
         "recommendationLanguage": "A kért nyelv előnyben részesítése, majd az ismeretlen nyelv, még az ismert eltérés előtt.",
         "recommendationAgreement": "A több független metaadat-szolgáltató által megerősített ISBN előnyben részesítése.",
-        "recommendationProvider": "A BookOrbit állandó metaadat-szolgáltatói sorrendjének használata.",
+        "recommendationProvider": "A Enve Library állandó metaadat-szolgáltatói sorrendjének használata.",
         "recommendationRelevance": "A kiadás adott szolgáltató találati listájában elfoglalt helyének használata.",
         "recommendationYear": "A mű legkorábbi ismert kiadási évéhez legközelebb eső kiadás előnyben részesítése.",
         "recommendationStable": "Végső, stabil döntő tényezőként magát az ISBN-t használd.",
-        "recommendationFallback": "Ha nem áll rendelkezésre érvényes ISBN, a BookOrbit egyszeri keresést végez cím és szerző alapján. A menüből választott kiadás mindig felülírja ezt az ajánlást.",
+        "recommendationFallback": "Ha nem áll rendelkezésre érvényes ISBN, a Enve Library egyszeri keresést végez cím és szerző alapján. A menüből választott kiadás mindig felülírja ezt az ajánlást.",
         "withoutIsbn": "Keresés cím és szerző alapján",
         "action": "Művelet"
       },
@@ -11922,7 +11922,7 @@
         "fileTooLarge": "A fájl nagyobb a megengedett {limit} méretnél, ezért nem .torrent fájl",
         "fileUnreadable": "A fájl nem olvasható"
       },
-      "noClientList": "A BookOrbit a legmagasabb prioritású engedélyezett letöltőklienst fogja használni."
+      "noClientList": "A Enve Library a legmagasabb prioritású engedélyezett letöltőklienst fogja használni."
     },
     "attempts": {
       "title": "Korábbi próbálkozások",
@@ -12089,7 +12089,7 @@
       "manifest": {
         "ready": "{count, plural, one {Ez a kiadásváltozat # fájlt tartalmaz. A támogatott könyvfájl importálható.} other {Ez a kiadásváltozat # fájlt tartalmaz. A támogatott könyvfájl importálható.}}",
         "noSupported": "Ez a kiadásváltozat nem tartalmaz közvetlenül támogatott könyvfájlt, ezért nem küldhető el.",
-        "contentsUnknown": "Ez a kiadásváltozat archívumba van csomagolva (RAR, ZIP vagy 7z). A BookOrbit a letöltés után kicsomagolja, így a tartalma még nem ismert.",
+        "contentsUnknown": "Ez a kiadásváltozat archívumba van csomagolva (RAR, ZIP vagy 7z). A Enve Library a letöltés után kicsomagolja, így a tartalma még nem ismert.",
         "multipleBooks": "Ez a kiadásváltozat {count} különálló könyvet tartalmaz. A letöltés után kiválaszthatod, melyiket szeretnéd importálni.",
         "multiPartBook": "{count, plural, one {Ez a kiadásváltozat egyetlen könyv, amely # fájlból áll.} other {Ez a kiadásváltozat egyetlen könyv, amely # fájlból áll, és egyetlen könyvként kerül importálásra.}}",
         "metadataUnavailable": "Ez egy mágnes link. A fájllistája mindaddig nem érhető el, amíg egy torrentkliens le nem kéri a metaadatokat a rajból.",
@@ -12266,7 +12266,7 @@
     },
     "seed": {
       "title": "Letöltőkliens",
-      "automated": "A BookOrbit automatikusan választotta ki ezt a kiadásváltozatot.",
+      "automated": "A Enve Library automatikusan választotta ki ezt a kiadásváltozatot.",
       "loading": "Letöltőkliens beolvasása...",
       "loadFailed": "A kéréshez tartozó letöltőkliens elérése sikertelen volt.",
       "notInClient": "Ez a torrent már nem szerepel a letöltőkliensben.",
@@ -12281,7 +12281,7 @@
       "ofGoal": "{value} / {goal}",
       "deleteFiles": "Törölje a letöltött fájlokat is",
       "remove": "Eltávolítás a kliensből",
-      "removeHint": "A BookOrbit soha nem állítja le magától a megosztást. Az importált könyv mindkét esetben a könyvtáradban marad.",
+      "removeHint": "A Enve Library soha nem állítja le magától a megosztást. Az importált könyv mindkét esetben a könyvtáradban marad.",
       "confirm": {
         "title": "Eltávolítod ezt a torrentet?",
         "description": "A torrent megosztása leáll. A letöltött fájlok a lemezen maradnak.",
@@ -12421,7 +12421,7 @@
       "BELOW_SCORE_FLOOR": "Egyetlen kiadásváltozat sem ért el legalább {floor} pontot, ezért ehhez kézzel kell kiválasztani egy kiadásváltozatot",
       "ALL_BLOCKED": "Minden begyűjtésre alkalmas kiadásváltozat kiesett egy korábbi hiba miatt, ezért ehhez kézzel kell kiválasztani egy kiadásváltozatot",
       "ABANDONED": "Nem lett kiválasztva kiadásváltozat, ezért ez a letöltés nem indult el",
-      "DOWNLOAD_UNREADABLE": "A letöltés befejeződött, de a BookOrbit nem tudta beolvasni a következő helyről: {path}"
+      "DOWNLOAD_UNREADABLE": "A letöltés befejeződött, de a Enve Library nem tudta beolvasni a következő helyről: {path}"
     },
     "submitError": {
       "SUBMIT_TITLE_REQUIRED": "Adj címet a könyvnek, mielőtt kéred",
@@ -12759,9 +12759,9 @@
       },
       "transferredIn": "{done} / {total} itt: {client}",
       "unreadableTitle": "A letöltés elhelyezése sikertelen volt",
-      "unreadableSeeding": "{client} befejezte a letöltést, és még megosztja, de a BookOrbit nem tudta beolvasni a fájlokat ezen az elérési úton:",
-      "unreadableClient": "{client} befejezte a letöltést, de a BookOrbit nem tudta beolvasni a fájlokat ezen az elérési úton:",
-      "unreadable": "A letöltés befejeződött, de a BookOrbit nem tudta beolvasni a fájlokat ezen az elérési úton:",
+      "unreadableSeeding": "{client} befejezte a letöltést, és még megosztja, de a Enve Library nem tudta beolvasni a fájlokat ezen az elérési úton:",
+      "unreadableClient": "{client} befejezte a letöltést, de a Enve Library nem tudta beolvasni a fájlokat ezen az elérési úton:",
+      "unreadable": "A letöltés befejeződött, de a Enve Library nem tudta beolvasni a fájlokat ezen az elérési úton:",
       "filesAt": "{threshold} elhelyezi azt",
       "copyPath": "Elérési út másolása",
       "pathCopied": "Elérési út másolva",
@@ -12993,9 +12993,9 @@
       "changePassword": "Jelszó módosítása",
       "signOut": "Kijelentkezés",
       "githubStar": {
-        "title": "Tetszik a BookOrbit?",
-        "body": "Ha a BookOrbit segít a könyvtárad kezelésében, kérjük, csillagozd be a projektet a GitHubon. Ez segít, hogy többen felfedezzék az alkalmazást, és támogatja a folyamatos fejlesztést.",
-        "cta": "BookOrbit csillagozása a GitHubon"
+        "title": "Tetszik a Enve Library?",
+        "body": "Ha a Enve Library segít a könyvtárad kezelésében, kérjük, csillagozd be a projektet a GitHubon. Ez segít, hogy többen felfedezzék az alkalmazást, és támogatja a folyamatos fejlesztést.",
+        "cta": "Enve Library csillagozása a GitHubon"
       },
       "surfaceOpacity": "Felület átlátszósága",
       "surfaceOpacityValue": "{value}%",
@@ -13030,8 +13030,8 @@
         "background": "Szintén fut: {types}"
       },
       "iconBadgeOverflow": "{count}+",
-      "support": "A BookOrbit támogatása",
-      "supportAria": "A BookOrbit támogatása Ko-fin",
+      "support": "A Enve Library támogatása",
+      "supportAria": "A Enve Library támogatása Ko-fin",
       "appLinks": {
         "ios": "iOS alkalmazás letöltése",
         "android": "Hamarosan érkezik az Android-alkalmazás"
@@ -13319,10 +13319,10 @@
       "collectionsEmptyHint": "A gyűjtemények a kézzel kiválasztott könyveidet csoportosítják."
     },
     "legalNotices": {
-      "about": "A BookOrbit névjegye",
+      "about": "A Enve Library névjegye",
       "trigger": "Jogi nyilatkozatok",
-      "title": "A BookOrbit névjegye",
-      "description": "A BookOrbit közreműködői, licencfeltételei és forráskódja.",
+      "title": "A Enve Library névjegye",
+      "description": "A Enve Library közreműködői, licencfeltételei és forráskódja.",
       "poweredBy": "A BookOrbit támogatásával",
       "originalDevelopment": "Ez a szoftver eredetileg a BookOrbit részeként kifejlesztett anyagokat tartalmaz.",
       "copyright": "Copyright (C) 2025-2026 neon.",
@@ -13401,7 +13401,7 @@
     },
     "libraryLoad": {
       "errorTitle": "A könyvtáraid betöltése sikertelen volt",
-      "errorDescription": "A BookOrbit nem tudta lekérni a könyvtáraidat. A könyvtárad adatai nem törlődtek."
+      "errorDescription": "A Enve Library nem tudta lekérni a könyvtáraidat. A könyvtárad adatai nem törlődtek."
     },
     "scroller": {
       "failedToLoad": "Nem sikerült betölteni.",
@@ -13817,7 +13817,7 @@
       "serversEmptyTitle": "Még nincs levelezőszerver",
       "serversEmptyBody": "A könyvek egy SMTP-fiókon keresztül mennek ki. A Gmail, az Outlook, az iCloud és a Fastmail egyetlen kattintással beállítható, de bármilyen más szerver is használható.",
       "needServerTitle": "Küldés előtt adj meg egy levelezőszervert",
-      "needServerBody": "A BookOrbit a saját SMTP-fiókodon keresztül küldi el a könyveket, például a Gmailen alkalmazásjelszó használatával.",
+      "needServerBody": "A Enve Library a saját SMTP-fiókodon keresztül küldi el a könyveket, például a Gmailen alkalmazásjelszó használatával.",
       "needServerAsk": "Kérj meg egy adminisztrátort, hogy osszon meg veled egy levelezőszervert.",
       "goToServers": "Ugrás a levelezőszerverekhez",
       "noEncryption": "Nincs titkosítás"
@@ -13847,7 +13847,7 @@
       "unreachable": "{server} nem válaszolt.",
       "unconfirmed": "A kapcsolat megszakadt az üzenet átadása után, így előfordulhat, hogy mégis megérkezett.",
       "unconfirmedFix": "Újraküldés előtt ellenőrizd a postafiókot, különben kétszer is megérkezhet.",
-      "interrupted": "A BookOrbit újraindult az email küldése közben.",
+      "interrupted": "A Enve Library újraindult az email küldése közben.",
       "interruptedFix": "Újraküldés előtt ellenőrizd a postafiókot.",
       "preparation": "A fájlt nem sikerült előkészíteni a küldéshez.",
       "other": "A levelezőszerver elutasította a küldést.",
@@ -13971,8 +13971,8 @@
         "approveNoServer": "Először adj hozzá egy levelezőszervert, hogy lásd a címet, amelyet a Kindle-nek jóvá kell hagynia.",
         "lastSent": "Legutóbbi elküldött könyv {time}",
         "sendTest": "Teszt email küldése",
-        "testSubject": "BookOrbit teszt email",
-        "testBody": "Ez egy tesztüzenet a BookOrbittól. Ha ezt olvasod, a következő címzettnek küldött könyvek is ide fognak megérkezni: {name}.",
+        "testSubject": "Enve Library teszt email",
+        "testBody": "Ez egy tesztüzenet a Enve Librarytól. Ha ezt olvasod, a következő címzettnek küldött könyvek is ide fognak megérkezni: {name}.",
         "testSent": "Teszt email elküldve ide: {name}",
         "testFailed": "A teszt email küldése sikertelen volt: {error}",
         "makeDefault": "Beállítás gyorsküldési címzettként",
@@ -14017,7 +14017,7 @@
         "share": "Megosztás mindenkivel",
         "shareHint": "Mások is küldhetnek könyveket ezen a szerveren keresztül anélkül, hogy látnák a jelszót.",
         "system": "Jelszó-visszaállítások és bejelentkezési hivatkozások küldése",
-        "systemHint": "Az egyetlen szerver, amelyet maga a BookOrbit használ. Ezt csak egy szuperadminisztrátor módosíthatja.",
+        "systemHint": "Az egyetlen szerver, amelyet maga a Enve Library használ. Ezt csak egy szuperadminisztrátor módosíthatja.",
         "verifyTls": "Szervertanúsítvány ellenőrzése",
         "verifyTlsHint": "Csak akkor kapcsold ki, ha a saját hálózatodon lévő, saját készítésű tanúsítványt használó szerverhez csatlakozol.",
         "test": "Kapcsolat tesztelése",
@@ -14076,7 +14076,7 @@
     }
   },
   "errors": {
-    "network": "Nem sikerült elérni a BookOrbitot. Ellenőrizd a kapcsolatot, majd próbáld újra.",
+    "network": "Nem sikerült elérni a Enve Libraryot. Ellenőrizd a kapcsolatot, majd próbáld újra.",
     "codes": {
       "CHAPTERS_STALE": "Másvalaki módosította ezeket a fejezeteket. Töltsd újra az oldalt a verziója megtekintéséhez.",
       "CHAPTERS_EMPTY_TITLE": "Minden fejezetnek kell cím.",
@@ -14171,7 +14171,7 @@
       },
       "syncOnProgress": {
         "title": "Szinkronizálás a haladás frissítésekor",
-        "description": "Az olvasási haladás és a dátumok küldése, amikor a BookOrbit- vagy a KOReader-haladás megváltozik."
+        "description": "Az olvasási haladás és a dátumok küldése, amikor a Enve Library- vagy a KOReader-haladás megváltozik."
       },
       "syncOnRating": {
         "title": "Szinkronizálás értékelésváltozáskor",
@@ -14225,7 +14225,7 @@
     },
     "import": {
       "title": "Olvasási állapot lekérése",
-      "description": "A Hardcover-találatok előnézete az üres BookOrbit-állapotok kitöltése előtt.",
+      "description": "A Hardcover-találatok előnézete az üres Enve Library-állapotok kitöltése előtt.",
       "clear": "Törlés",
       "preview": "Előnézet",
       "importProgress": "Haladás importálása",
@@ -14352,7 +14352,7 @@
     "readOnly": {
       "title": "Csak olvasható könyvtár",
       "reason": "A könyvtárban lévő fájlok csak olvashatók.",
-      "hint": "Védd meg a könyvtárban lévő fájlokat. A metaadat-módosítások a BookOrbitban maradnak, a könyv törlése pedig csak a bejegyzéseit távolítja el. A mappák figyelése lekérdezéssel történik.",
+      "hint": "Védd meg a könyvtárban lévő fájlokat. A metaadat-módosítások a Enve Libraryban maradnak, a könyv törlése pedig csak a bejegyzéseit távolítja el. A mappák figyelése lekérdezéssel történik.",
       "option": "{name} (csak olvasható)"
     },
     "creator": {
@@ -14488,7 +14488,7 @@
           "options": {
             "imported": {
               "title": "Az importálás időpontja",
-              "hint": "Az a dátum, amikor a BookOrbit először importálta a könyvet. Ez az alapértelmezett."
+              "hint": "Az a dátum, amikor a Enve Library először importálta a könyvet. Ez az alapértelmezett."
             },
             "file_modified": {
               "title": "A fájl módosítási ideje",
@@ -14612,7 +14612,7 @@
           "opfTitle": "metadata.opf fájl",
           "opfHint": "A Calibre által a könyv mellé elmentve",
           "swap": "Sorrend megcserélése",
-          "hint": "A BookOrbit a könyvhöz tartozó első elérhető forrást használja, a másikat pedig figyelmen kívül hagyja. A Calibre-könyvtáraknál általában a metadata.opf fájl ajánlott elsőként."
+          "hint": "A Enve Library a könyvhöz tartozó első elérhető forrást használja, a másikat pedig figyelmen kívül hagyja. A Calibre-könyvtáraknál általában a metadata.opf fájl ajánlott elsőként."
         },
         "regex": {
           "title": "Regex-metaadatok beállítása",
@@ -14888,7 +14888,7 @@
           "metadata": "Melyik fájl legyen az első, ha egy könyv több fájlból áll, és honnan származzanak a részletes adatai.",
           "reading": "Mikor lép át a könyv az olvasatlan állapotból az olvasás, majd az elolvasva állapotba.",
           "schedule": "Tartsd naprakészen a könyvtárat a Beolvasás gomb megnyomása nélkül.",
-          "fileWrite": "Opcionális módosítások, amelyeket a BookOrbit elvégezhet a lemezen lévő fájlokon.",
+          "fileWrite": "Opcionális módosítások, amelyeket a Enve Library elvégezhet a lemezen lévő fájlokon.",
           "access": "Kik láthatják még ezt a könyvtárat, és kik dolgozhatnak benne."
         }
       },
@@ -15002,7 +15002,7 @@
         "noCompletion": "Egyetlen mappa sem kezdődik így itt: {path}. A beírt elérési út kipróbálásához nyomd meg ezt: {key}.",
         "pathMissing": "A következő elérési út nem létezik a szerveren: {path}.",
         "pathMissingSuggest": "A következő elérési út nem létezik a szerveren: {path}. Erre gondoltál: {suggestion}?",
-        "pathBlocked": "A BookOrbit soha nem nyitja meg ezt az elérési utat: {path}, mert ez egy rendszermappa.",
+        "pathBlocked": "A Enve Library soha nem nyitja meg ezt az elérési utat: {path}, mert ez egy rendszermappa.",
         "findSummary": "{count, plural, one {# egyező mappa} other {# egyező mappa}} erre: “{query}”, a {count, plural, one {körülötte} other {körülöttük}} lévő mappákkal együtt mutatva.",
         "findEnter": "{key} ugrás a legelsőre.",
         "findTruncated": "A első {count} találat megjelenítése.",
@@ -15029,7 +15029,7 @@
           "empty": "Add meg a mappa nevét.",
           "invalid": "Adj meg egyetlen mappanevet perjelek és kezdő pont nélkül.",
           "exists": "Már létezik ilyen nevű elem itt: {name}.",
-          "denied": "A BookOrbit nem tud írni ide.",
+          "denied": "A Enve Library nem tud írni ide.",
           "failed": "A mappa létrehozása sikertelen volt."
         }
       },
@@ -15042,13 +15042,13 @@
         "thisLibrary": "Ez a könyvtár",
         "librariesInside": "{names} {count, plural, one {beolvas egy belső mappát} other {beolvas belső mappákat}}",
         "inside": "{count} belső",
-        "appData": "BookOrbit-adatok",
+        "appData": "Enve Library-adatok",
         "noAccess": "Nincs hozzáférés",
         "loading": "Mappák betöltése",
         "systemHidden": "{count, plural, one {# rendszermappa} other {# rendszermappa}} elrejtve itt: {path}",
         "moreFolders": "Itt csak az első {count} mappa látható. A többi eléréséhez keress név alapján, vagy írj be egy elérési utat.",
-        "unreadable": "A BookOrbit nem tudja olvasni a következő elérési utat: {path}.",
-        "placesFailed": "A BookOrbit nem tudta betölteni a szerver mappáit.",
+        "unreadable": "A Enve Library nem tudja olvasni a következő elérési utat: {path}.",
+        "placesFailed": "A Enve Library nem tudta betölteni a szerver mappáit.",
         "retry": "Újrapróbálás"
       },
       "count": {
@@ -15114,8 +15114,8 @@
         }
       },
       "reason": {
-        "denied": "A BookOrbit nem tudja beolvasni ezt a mappát. Adj olvasási jogosultságot annak a felhasználónak, amelynek a nevében a BookOrbit fut, majd nyisd meg újra.",
-        "appData": "A BookOrbit itt tárolja a borítókat, a gyorsítótárakat és a bővítményeket. Válaszd inkább azt a mappát, amelyben a könyveid vannak.",
+        "denied": "A Enve Library nem tudja beolvasni ezt a mappát. Adj olvasási jogosultságot annak a felhasználónak, amelynek a nevében a Enve Library fut, majd nyisd meg újra.",
+        "appData": "A Enve Library itt tárolja a borítókat, a gyorsítótárakat és a bővítményeket. Válaszd inkább azt a mappát, amelyben a könyveid vannak.",
         "own": "{name} már szerepel ebben a könyvtárban.",
         "ownCovered": "Ez a könyvtár már beolvassa a következő elérési utat: {path}, amely tartalmazza ezt a mappát.",
         "included": "A következő kiválasztása miatt szerepel benne: {path}."
@@ -15395,7 +15395,7 @@
       },
       "cwa": {
         "snapshotTitle": "Pillanatkép-mód leállítva",
-        "stoppedWarning": "Állítsd le a Calibre-Web Automated alkalmazást mindkét adatbázis másolása előtt. A BookOrbit nem tudja ellenőrizni, hogy a két pillanatkép pontosan ugyanabban a pillanatban készült-e.",
+        "stoppedWarning": "Állítsd le a Calibre-Web Automated alkalmazást mindkét adatbázis másolása előtt. A Enve Library nem tudja ellenőrizni, hogy a két pillanatkép pontosan ugyanabban a pillanatban készült-e.",
         "importRootGuidance": "Mindkét pillanatkép-fájlnak a beállított MIGRATION_IMPORT_ROOT könyvtár alatt található, olvasható szerveroldali elérési útnak kell lennie.",
         "logicalRootGuidance": "A könyvek elérési útjának megfeleltetése az app.db fájlban tárolt logikai Calibre-könyvtárgyökeret használja, nem pedig az adatbázis-pillanatképeket tartalmazó gazdamappát.",
         "compatibilityNote": "A séma működése a Calibre-Web Automated v4.0.6 verzióval lett ellenőrizve. Az adatbázisai nem tartalmaznak megbízható verziószámot az alkalmazás kiadásáról."
@@ -15427,7 +15427,7 @@
       "targetUser": "Célfelhasználó",
       "doNotImport": "Ne importálja ezt a felhasználót",
       "noSourceUsersLoaded": "Még nincsenek betöltve forrásfelhasználók.",
-      "noActiveTargetUsers": "Nem található aktív célfelhasználó. Hozz létre vagy engedélyezz újra egy BookOrbit-felhasználót a megfeleltetés előtt.",
+      "noActiveTargetUsers": "Nem található aktív célfelhasználó. Hozz létre vagy engedélyezz újra egy Enve Library-felhasználót a megfeleltetés előtt.",
       "pathPrefixMappings": "Elérésiút-előtagok megfeleltetése",
       "addMapping": "Megfeleltetés hozzáadása",
       "pathMappingsExplanation": "Az elérésiút-megfeleltetések lefordítják a forrásfájlok elérési útjait a célútvonalakra, így a könyvek fájlhely alapján is párosíthatók. A könyvek az elérésiút-megfeleltetésektől függetlenül ISBN, fájl-hash és cím/szerző alapján is párosításra kerülnek.",
@@ -16428,7 +16428,7 @@
     },
     "share": {
       "title": "Kép megosztása",
-      "description": "Kép az olvasmányodról közzétételhez vagy küldéshez. Semmi nem hagyja el a BookOrbitot, amíg el nem mented vagy ki nem másolod.",
+      "description": "Kép az olvasmányodról közzétételhez vagy küldéshez. Semmi nem hagyja el a Enve Libraryot, amíg el nem mented vagy ki nem másolod.",
       "close": "Bezárás",
       "loading": "A borítóid összegyűjtése",
       "loadFailed": "A kép elkészítése sikertelen volt. Zárd be ezt az ablakot, és próbáld újra.",
@@ -16682,7 +16682,7 @@
       "copied": "Sablon másolva.",
       "copyFailed": "A vágólaphoz való hozzáférés sikertelen volt. A másoláshoz jelöld ki a sablonszöveget, vagy töltsd le a JSON-fájlt.",
       "importTitle": "Okos gyűjtőkör importálása",
-      "importDescription": "Válassz egy BookOrbit okos gyűjtőkör JSON-fájlt, vagy illeszd be a megosztott sablonszöveget.",
+      "importDescription": "Válassz egy Enve Library okos gyűjtőkör JSON-fájlt, vagy illeszd be a megosztott sablonszöveget.",
       "chooseFile": "JSON-fájl kiválasztása",
       "pasteLabel": "Sablonszöveg beillesztése",
       "review": "Sablon ellenőrzése",
@@ -16706,13 +16706,13 @@
       "privateCopy": "Ez egy privát másolatot hoz létre kikapcsolt Kobo-szinkronizálással. Az olvasási állapot, a haladás és az értékelések a fiókod adatait használják.",
       "importCopy": "Másolat importálása",
       "importing": "Importálás…",
-      "invalid": "Ez a sablon érvénytelen, vagy olyan szabályokat használ, amelyeket a BookOrbit ezen verziója nem támogat.",
-      "unsupportedVersion": "Ez az okos gyűjtőkör-sablon olyan formátumverziót használ, amelyet a BookOrbit ezen kiadása nem támogat.",
+      "invalid": "Ez a sablon érvénytelen, vagy olyan szabályokat használ, amelyeket a Enve Library ezen verziója nem támogat.",
+      "unsupportedVersion": "Ez az okos gyűjtőkör-sablon olyan formátumverziót használ, amelyet a Enve Library ezen kiadása nem támogat.",
       "tooLarge": "Az okos gyűjtőkör-sablonok legfeljebb 128 KiB méretűek lehetnek.",
       "missingCustomField": "Egy hivatkozott egyéni metaadatmező hiányzik vagy archiválva van. Megosztás előtt frissítsd a gyűjtőkör szabályait vagy rendezését.",
       "catalogFailed": "A könyvtár-, gyűjtemény- vagy egyéni mezőbeállítások betöltése sikertelen volt. Próbáld újra.",
       "readFailed": "A fájl beolvasása sikertelen volt. Válassz egy másik JSON-fájlt, vagy illeszd be a sablonszöveget.",
-      "validationFailed": "A BookOrbit nem tudta futtatni az importált szabályokat vagy rendezést. Ellenőrizd a sablont, és próbáld újra.",
+      "validationFailed": "A Enve Library nem tudta futtatni az importált szabályokat vagy rendezést. Ellenőrizd a sablont, és próbáld újra.",
       "importFailed": "Az okos gyűjtőkör importálása sikertelen volt. Próbáld újra."
     },
     "dialog": {
@@ -17145,7 +17145,7 @@
       },
       "confirmDialog": {
         "title": "{count, plural, one {# fájl átnevezése a lemezen?} other {# fájl átnevezése a lemezen?}}",
-        "body": "Ez a művelet valódi fájlokat helyez át a következő könyvtárban: {library}. A BookOrbit minden áthelyezést naplóz, de a visszavonás visszanevezéssel történik.",
+        "body": "Ez a művelet valódi fájlokat helyez át a következő könyvtárban: {library}. A Enve Library minden áthelyezést naplóz, de a visszavonás visszanevezéssel történik.",
         "willRename": "Át lesz nevezve",
         "skippedByYou": "Általad kihagyva",
         "heldBack": "Ütközések miatt visszatartva",
@@ -18629,7 +18629,7 @@
       "offer": "Csak az eszközön lévő példányt töröltem; ajánlja fel a cserét",
       "confirm": "A csere telepítésre került",
       "cancel": "Csere megszakítása",
-      "replacementHint": "Először készítsd elő és nézd át. Az eszközpéldány eltávolítása nem törli a könyvtári könyvet. Az eszközön tárolt helyi jegyzeteket neked kell biztonsági mentéssel megőrizned. A BookOrbit megőrzi a hiteles olvasási előrehaladást és a szerveren tárolt megjegyzéseket. A késleltetett események korlátozhatják a pontos szinkronizálást.",
+      "replacementHint": "Először készítsd elő és nézd át. Az eszközpéldány eltávolítása nem törli a könyvtári könyvet. Az eszközön tárolt helyi jegyzeteket neked kell biztonsági mentéssel megőrizned. A Enve Library megőrzi a hiteles olvasási előrehaladást és a szerveren tárolt megjegyzéseket. A késleltetett események korlátozhatják a pontos szinkronizálást.",
       "prepared": "Cserepéldány előkészítve: {format}, {size}. Távolítsd el ezt a könyvet csak a kijelölt eszközről, majd ajánld fel az előkészített cserepéldányt, és indíts szinkronizálást.",
       "offered": "Cserepéldány felajánlva. Szinkronizálj és töltsd le a fájlt az eszközön, majd erősítsd meg a telepítést. A sikeres HTTP-átvitel még nem bizonyítja a telepítés megtörténtét.",
       "cancelled": "Csere megszakítva. A megszakítás nem állítja vissza az eltávolított vagy részlegesen lecserélt eszközpéldányt. Válaszd ki ugyanazt a könyvet egy helyreállító letöltés előkészítéséhez.",
@@ -19097,7 +19097,7 @@
   },
   "setupOverview": {
     "title": "Így van beállítva",
-    "navDescription": "Minden folyamat, amelyet a BookOrbit futtat számodra, a saját beállításaiddal ellátva. Itt semmi sem módosít semmit.",
+    "navDescription": "Minden folyamat, amelyet a Enve Library futtat számodra, a saját beállításaiddal ellátva. Itt semmi sem módosít semmit.",
     "loading": "A telepítés beállításainak beolvasása",
     "empty": "Még semmi sincs beállítva. Adj hozzá egy könyvtárat és egy dokkot, hogy ez feltöltődjön.",
     "needYou": "{count, plural, one {# a figyelmedet igényli} other {# a figyelmedet igényli}}",
@@ -19683,8 +19683,8 @@
       "all": "Összes exportálása",
       "title": "Történetkalauzok exportálása",
       "titleAll": "Összes történetkalauz exportálása",
-      "description": "Egy másik BookOrbit-példányhoz, vagy bárkinek, akinek megvannak ezek a könyvek",
-      "descriptionAll": "Biztonsági mentéshez, vagy egy másik BookOrbit-példányhoz",
+      "description": "Egy másik Enve Library-példányhoz, vagy bárkinek, akinek megvannak ezek a könyvek",
+      "descriptionAll": "Biztonsági mentéshez, vagy egy másik Enve Library-példányhoz",
       "preparing": "Történetkalauzok keresése",
       "found": "{guides, plural, one {# történetkalauz} other {# történetkalauz}} {books, plural, one {# kiválasztott könyvhöz} other {# kiválasztott könyvhöz}}",
       "foundAll": "{guides, plural, one {# kalauz, egyenként egy {extension} fájlban, ZIP-be csomagolva} other {# kalauz, egyenként egy {extension} fájlban, ZIP-be csomagolva}}",

@@ -2,9 +2,10 @@
 import { computed, defineAsyncComponent, onScopeDispose, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { Orbit } from '@lucide/vue'
 import type { Library } from '@bookorbit/types'
 import { formatCompactNumber } from '@/i18n/formatters'
+import { Flame } from '@lucide/vue'
+import EnveMark from '@/components/EnveMark.vue'
 import { Sidebar, SidebarContent, SidebarHeader, SidebarRail, SidebarSeparator, SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 import SidebarZone from '@/components/sidebar/SidebarZone.vue'
 import SidebarNavItem from '@/components/sidebar/SidebarNavItem.vue'
@@ -189,17 +190,17 @@ async function onLibrarySaved(library: Library) {
         <RouterLink
           to="/"
           class="flex h-9 min-w-0 flex-1 items-center gap-3 rounded-(--shell-radius) outline-hidden group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 focus-visible:ring-2 focus-visible:ring-sidebar-ring"
-          :aria-label="t('components.sidebar.dashboard')"
+          aria-label="Hearth"
           @click="handleNavigate"
         >
           <div
             class="flex h-9 w-9 shrink-0 items-center justify-center rounded-(--shell-radius) bg-primary ring-1 ring-(--shell-accent-line)"
             aria-hidden="true"
           >
-            <Orbit :size="21" class="text-primary-foreground" />
+            <EnveMark :size="22" class="text-primary-foreground" />
           </div>
           <span class="truncate font-serif text-[18px] font-semibold leading-none text-sidebar-foreground group-data-[collapsible=icon]:hidden">
-            Book<span class="text-primary"> Orbit</span>
+            Enve<span class="text-primary"> Library</span>
           </span>
         </RouterLink>
         <SidebarTrigger
@@ -217,6 +218,14 @@ async function onLibrarySaved(library: Library) {
 
       <template v-else>
         <SidebarZone v-if="primaryZone" :label="null" :always-open="isRail">
+          <SidebarNavItem
+            :is-active="route.name === 'hearth'"
+            tooltip="Hearth"
+            to="/hearth"
+            :icon="Flame"
+            label="Hearth"
+            @navigate="handleNavigate"
+          />
           <SidebarSearchItem :framed="showPrimaryIcons" />
           <SidebarIconRow v-if="showPrimaryIcons" class="pt-1.5" :entries="primaryEntries" @navigate="handleNavigate" />
           <template v-else>

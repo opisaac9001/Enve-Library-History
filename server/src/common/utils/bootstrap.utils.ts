@@ -37,6 +37,7 @@ export function parseBooleanEnv(value: string | undefined, fallback = false): bo
 
 export interface CspOptions {
   allowCloudflareInsights?: boolean;
+  grimmoryOrigin?: string;
 }
 
 const CLOUDFLARE_INSIGHTS_SCRIPT_SRC = 'https://static.cloudflareinsights.com';
@@ -53,6 +54,7 @@ export function buildCspDirectives(options: CspOptions = {}) {
     'ws:',
     'wss:',
     'https://cdn.jsdelivr.net',
+    ...(options.grimmoryOrigin ? [new URL(options.grimmoryOrigin).origin] : []),
     ...DICTIONARY_CONNECT_SRC,
     TRANSLATE_CONNECT_SRC,
     ...(allowCloudflareInsights ? [CLOUDFLARE_INSIGHTS_CONNECT_SRC] : []),
@@ -114,18 +116,6 @@ export function shouldInjectEmptyJsonBody(method: string, headers: IncomingHttpH
 
   const contentLength = getHeaderValue(headers['content-length'])?.trim();
   return contentLength === undefined || contentLength === '0';
-}
-
-// The injected '{}' rewrites content-length and becomes the parsed body, so only this marker still
-// says the client sent nothing. App Attest needs that to hash the bytes the client really signed.
-const requestsWithInjectedEmptyBody = new WeakSet<object>();
-
-export function markEmptyBodyInjected(request: object): void {
-  requestsWithInjectedEmptyBody.add(request);
-}
-
-export function hasInjectedEmptyBody(request: object): boolean {
-  return requestsWithInjectedEmptyBody.has(request);
 }
 
 export function buildEmptyJsonBodyStream(headers: IncomingHttpHeaders): Readable {

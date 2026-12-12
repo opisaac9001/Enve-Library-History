@@ -2,14 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { ExternalLink } from '@lucide/vue'
 
-/**
- * The way out to the plugin collection, sized as a link rather than as a card.
- *
- * It belongs inside the sentence that explains what a plugin is, in the group hint and in the empty
- * panel alike. Given its own bordered card it read at the weight of a configured source, and above
- * both group headings it belonged to neither.
- */
-const OPEN_PLUGIN_DIRECTORY_URL = 'https://github.com/orbit-plugins/bookorbit-open-plugins'
+const OPEN_PLUGIN_DIRECTORY_URL = 'https://github.com/opisaac9001/Enve-Library/blob/main/enve/GUIDE.md#library-plugins'
 
 const { t } = useI18n()
 </script>

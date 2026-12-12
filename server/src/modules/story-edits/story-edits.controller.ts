@@ -6,14 +6,12 @@ import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorato
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import { ResolvesMergedBook } from '../../common/decorators/resolves-merged-book.decorator';
 import type { RequestUser } from '../../common/types/request-user';
-import { RequireAppAttest } from '../app-attest/app-attest.guard';
 import { PutStoryEditDto } from './dto/put-story-edit.dto';
 import { StoryEditsQueryDto } from './dto/story-edits-query.dto';
 import { StoryEditsService } from './story-edits.service';
 
 @Controller('mobile/books/:bookId/story-edits')
 @InteractiveOnly()
-@RequireAppAttest()
 export class StoryEditsController {
   constructor(private readonly storyEdits: StoryEditsService) {}
 

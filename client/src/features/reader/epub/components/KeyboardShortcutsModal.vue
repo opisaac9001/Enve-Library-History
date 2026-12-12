@@ -53,7 +53,7 @@ function handleBackdropClick(e: MouseEvent) {
   }
 }
 
-function openAboutBookOrbit() {
+function openLegalPanel() {
   emit('close')
   openLegalNotices()
 }
@@ -99,7 +99,7 @@ onUnmounted(() => document.removeEventListener('keydown', onKeyDown, true))
         <button
           type="button"
           class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-foreground outline-hidden hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-          @click="openAboutBookOrbit"
+          @click="openLegalPanel"
         >
           <Info :size="13" aria-hidden="true" />
           {{ t('components.legalNotices.about') }}

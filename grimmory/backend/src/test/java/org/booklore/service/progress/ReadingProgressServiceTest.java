@@ -84,6 +84,61 @@ class ReadingProgressServiceTest {
     }
 
     @Test
+    void audioUpdatePreservesTextLocationAndNewerBookActivity() {
+        Book book = Book.builder().id(42L).build();
+        Instant time = Instant.parse("2026-01-01T12:00:00Z");
+        BookFileEntity audio = new BookFileEntity();
+        audio.setBookType(BookFileType.AUDIOBOOK);
+        BookFileEntity epub = new BookFileEntity();
+        epub.setBookType(BookFileType.EPUB);
+        when(userBookFileProgressRepository.findByUserIdAndBookFileBookIdIn(2L, Set.of(42L)))
+                .thenReturn(List.of(
+                        UserBookFileProgressEntity.builder().id(4L).bookFile(audio).positionData("7000")
+                                .lastReadTime(time).build(),
+                        UserBookFileProgressEntity.builder().id(3L).bookFile(epub).positionData("chapter2")
+                                .lastReadTime(time.minusSeconds(1)).build(),
+                        UserBookFileProgressEntity.builder().id(2L).bookFile(epub).positionData("chapter1")
+                                .lastReadTime(time.minusSeconds(1)).build(),
+                        UserBookFileProgressEntity.builder().id(1L).bookFile(epub).positionData("cover").build()));
+        UserBookProgressEntity progress = new UserBookProgressEntity();
+        progress.setLastReadTime(time.plusSeconds(1));
+
+        readingProgressService.enrichBookDetailWithProgress(book, progress, 2L);
+
+        assertEquals("chapter2", book.getEpubProgress().getCfi());
+        assertEquals(7000L, book.getAudiobookProgress().getPositionMs());
+        assertEquals(progress.getLastReadTime(), book.getLastReadTime());
+    }
+
+    @Test
+    void bookDetailKeepsLatestAudioRewindAfterEpubUpdate() {
+        Book book = Book.builder().id(42L).build();
+        Instant now = Instant.parse("2026-01-01T12:00:00Z");
+        BookFileEntity audio = new BookFileEntity();
+        audio.setBookType(BookFileType.AUDIOBOOK);
+        BookFileEntity olderAudio = new BookFileEntity();
+        olderAudio.setBookType(BookFileType.AUDIOBOOK);
+        BookFileEntity epub = new BookFileEntity();
+        epub.setBookType(BookFileType.EPUB);
+        when(userBookFileProgressRepository.findByUserIdAndBookFileBookIdIn(1L, Set.of(42L)))
+                .thenReturn(List.of(
+                        UserBookFileProgressEntity.builder().bookFile(olderAudio).positionData("36000")
+                                .lastReadTime(now.minusSeconds(2)).build(),
+                        UserBookFileProgressEntity.builder().bookFile(epub).positionData("epubcfi(/6/2!/4)")
+                                .progressPercent(35f).lastReadTime(now).build(),
+                        UserBookFileProgressEntity.builder().bookFile(audio).positionData("0").positionHref("0")
+                                .progressPercent(0f).lastReadTime(now.minusSeconds(1)).build()));
+
+        readingProgressService.enrichBookDetailWithProgress(book, null, 1L);
+
+        assertEquals("epubcfi(/6/2!/4)", book.getEpubProgress().getCfi());
+        assertEquals(0L, book.getAudiobookProgress().getPositionMs());
+        assertEquals(0, book.getAudiobookProgress().getTrackIndex());
+        assertEquals(0f, book.getAudiobookProgress().getPercentage());
+        assertEquals(now, book.getLastReadTime());
+    }
+
+    @Test
     void fetchUserFileProgress_emptyBookIds_shouldReturnEmptyMap() {
         Map<Long, UserBookFileProgressEntity> result =
                 readingProgressService.fetchUserFileProgress(1L, Collections.emptySet());

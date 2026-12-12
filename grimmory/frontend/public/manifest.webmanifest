@@ -1,6 +1,6 @@
 {
-  "name": "Grimmory",
-  "short_name": "Grimmory",
+  "name": "Enve Library",
+  "short_name": "Enve Library",
   "display": "standalone",
   "scope": "./",
   "start_url": "./",

@@ -1,11 +1,9 @@
-# App Attestation
+# Third-party reader sessions
 
-Most features exclusive to the official BookOrbit iOS and Android apps run on the device. A few need help from the server, and those routes answer only a genuine copy of the official app, verified with Apple App Attest or Android Key Attestation.
+Enve Library accepts a normal authenticated account session without a vendor app identity, device key registration or per-request app signatures. The server no longer offers app attestation enrollment or advertises Android key attestation. Clients that insist on enrolling a device must support ordinary session login to use this fork.
 
-**Why.** Cracked copies of the apps circulate online and spoof the official app's identifier. Attestation lets the device's secure hardware prove a request comes from the real, unmodified app, protecting the work that goes into it.
+For a local account, send JSON containing `username` and `password` to `POST /api/v1/auth/login` over HTTPS. Use the returned access token in the `Authorization: Bearer` header. For example, request `GET /api/v1/dashboard/widgets/currently-reading` or `GET /api/v1/notebook/entries`. Handle expiration and sign-out, and keep credentials and tokens out of logs.
 
-**What is not affected.** The web app, OPDS, KOReader, Kobo sync, API keys, and third-party clients keep working as before. Care was taken that none of them break, and the popular third-party clients have been confirmed to work fully. Only routes the official apps alone use are attested.
+A signed-in user still needs the right library, role and feature permissions. Session-only endpoints reject delegated API keys. Refer to [API keys](API_KEYS.md) for automation. OPDS, Kobo, KOReader and Book Club have their own login flows.
 
-**Building exclusive features elsewhere.** Third-party developers are welcome, and the open API is there for them to build on. BookOrbit is open source under the [AGPL-3.0](../LICENSE), so anyone who wants exclusive features in their own app is free to fork BookOrbit, add the server routes those features need, protect them with their own app's attestation, and maintain that fork. The AGPL asks that a fork's source, including its server changes, stays available to the people who use it. Ideas for the open API are welcome as [community discussions](COMMUNITY.md); features exclusive to the official apps stay exclusive to them.
-
-Protecting this work is well within the project's rights, and attestation will stay. Anyone who does not accept that is free to fork BookOrbit or use something else.
+Operators upgrading an existing instance should review user access to paid services such as AI tools. Any authorized session can now call those endpoints, including sessions from third-party readers.

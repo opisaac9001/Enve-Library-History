@@ -78,6 +78,24 @@ public class ReadingProgressService {
                 ));
     }
 
+    public void enrichBookDetailWithProgress(Book book, UserBookProgressEntity progress, Long userId) {
+        List<UserBookFileProgressEntity> files = userBookFileProgressRepository
+                .findByUserIdAndBookFileBookIdIn(userId, Set.of(book.getId()));
+        Comparator<UserBookFileProgressEntity> byTime = Comparator
+                .comparing(UserBookFileProgressEntity::getLastReadTime, Comparator.nullsFirst(Comparator.naturalOrder()))
+                .thenComparing(UserBookFileProgressEntity::getId, Comparator.nullsFirst(Comparator.naturalOrder()));
+
+        enrichBookWithProgress(book, progress);
+        // Each format has its own resume slot. The newest row for that slot wins, including rewinds.
+        files.stream().sorted(byTime).forEachOrdered(file -> {
+            setBookProgressFromFileProgress(book, file);
+            Instant time = file.getLastReadTime();
+            if (time != null && (book.getLastReadTime() == null || time.isAfter(book.getLastReadTime()))) {
+                book.setLastReadTime(time);
+            }
+        });
+    }
+
     public Optional<UserBookFileProgressEntity> fetchUserFileProgressForFile(Long userId, Long bookFileId) {
         return userBookFileProgressRepository.findByUserIdAndBookFileId(userId, bookFileId);
     }

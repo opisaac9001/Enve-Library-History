@@ -12,7 +12,7 @@ import { ResolvesMergedBook } from '../../common/decorators/resolves-merged-book
 import { imageContentTypeFromPath } from '../../common/image-content-type';
 import type { RequestUser } from '../../common/types/request-user';
 import { fileValidators, planFileResponse } from '../../common/utils/file-range.utils';
-import { RequireAppAttest } from '../app-attest/app-attest.guard';
+import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorator';
 import { BookService } from '../book/book.service';
 import { EpubService } from '../reader/epub/epub.service';
 import { CreateWatchDownloadDto } from './dto/create-watch-download.dto';
@@ -38,7 +38,7 @@ export class WatchDownloadController {
 
   @ResolvesMergedBook({ body: ['bookId'] })
   @Post()
-  @RequireAppAttest()
+  @InteractiveOnly()
   @RequirePermission(Permission.LibraryDownload)
   create(@Body() dto: CreateWatchDownloadDto, @CurrentUser() user: RequestUser) {
     return this.watchDownloads.issue(dto.bookId, dto.fileIds, user);
@@ -46,7 +46,7 @@ export class WatchDownloadController {
 
   @ResolvesMergedBook({ body: ['bookId'] })
   @Post('media-overlay')
-  @RequireAppAttest()
+  @InteractiveOnly()
   @RequirePermission(Permission.LibraryDownload)
   createMediaOverlay(@Body() dto: CreateWatchMediaOverlayDownloadDto, @CurrentUser() user: RequestUser) {
     return this.watchDownloads.issueMediaOverlay(dto.bookId, dto.fileId, dto.hrefs, user);

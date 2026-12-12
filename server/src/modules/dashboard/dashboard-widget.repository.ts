@@ -170,22 +170,25 @@ export class DashboardWidgetRepository {
     if (accessibleLibraryIds.length === 0) return { books: [] };
 
     const cfClauses = this.getContentFilterClauses(contentFilters);
-    const mergedProgress = sql<number>`
-      coalesce(
-        (
-          case
-            when ${readingProgress.lastReadAt} is not null
-              and (${audiobookProgress.updatedAt} is null or ${readingProgress.lastReadAt} >= ${audiobookProgress.updatedAt})
-              then ${readingProgress.percentage}
-            else ${audiobookProgress.percentage}
-          end
-        ),
-        ${readingProgress.percentage},
-        ${audiobookProgress.percentage},
-        0
-      )
-    `;
-    const mergedLastReadAt = sql<Date | null>`coalesce(${readingProgress.lastReadAt}, ${audiobookProgress.updatedAt})`;
+    const latestText = this.db
+      .select({
+        percentage: readingProgress.percentage,
+        lastReadAt: readingProgress.lastReadAt,
+      })
+      .from(readingProgress)
+      .innerJoin(bookFiles, eq(bookFiles.id, readingProgress.bookFileId))
+      .where(and(eq(readingProgress.userId, userId), eq(bookFiles.bookId, books.id), eq(bookFiles.role, 'content')))
+      .orderBy(desc(readingProgress.lastReadAt), desc(readingProgress.bookFileId))
+      .limit(1)
+      .as('latest_text');
+    const mergedLastReadAt =
+      sql<Date>`coalesce(greatest(${latestText.lastReadAt}, ${audiobookProgress.updatedAt}), ${userBookStatus.updatedAt})`.mapWith(
+        userBookStatus.updatedAt,
+      );
+    const mergedProgress = sql<number>`case
+      when ${audiobookProgress.updatedAt} > ${latestText.lastReadAt} or ${latestText.lastReadAt} is null
+        then coalesce(${audiobookProgress.percentage}, 0)
+      else ${latestText.percentage} end`;
 
     const rows = await this.db
       .select({
@@ -204,7 +207,7 @@ export class DashboardWidgetRepository {
       .innerJoin(libraries, eq(libraries.id, books.libraryId))
       .innerJoin(bookMetadata, eq(bookMetadata.bookId, books.id))
       .leftJoin(bookFiles, eq(bookFiles.id, books.primaryFileId))
-      .leftJoin(readingProgress, and(isNotNull(bookFiles.id), eq(readingProgress.bookFileId, bookFiles.id), eq(readingProgress.userId, userId)))
+      .leftJoinLateral(latestText, sql`true`)
       .leftJoin(audiobookProgress, and(eq(audiobookProgress.bookId, books.id), eq(audiobookProgress.userId, userId)))
       .where(
         and(
@@ -214,7 +217,7 @@ export class DashboardWidgetRepository {
           ...cfClauses,
         ),
       )
-      .orderBy(desc(sql`coalesce(${readingProgress.lastReadAt}, ${audiobookProgress.updatedAt}, ${userBookStatus.updatedAt})`))
+      .orderBy(desc(mergedLastReadAt), desc(books.id))
       .limit(CURRENTLY_READING_LIMIT);
 
     if (rows.length === 0) return { books: [] };
@@ -263,6 +266,7 @@ export class DashboardWidgetRepository {
       title: row.title,
       authors: authorsByBookId.get(row.bookId) ?? [],
       progress: row.progress ?? 0,
+      lastReadAt: row.lastReadAt.toISOString(),
       hasCover: row.coverSource != null,
       fileId: row.fileId ?? null,
       fileFormat: row.fileFormat ?? null,
