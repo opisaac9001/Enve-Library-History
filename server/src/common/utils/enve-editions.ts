@@ -17,8 +17,18 @@ import {
   readingProgress,
   tags,
 } from '../../db/schema';
+import type { RequestUser } from '../types/request-user';
 import { orderAudiobookTracks } from './audiobook-chapters.utils';
+import { buildContentFilterClauses } from './content-filter-sql.utils';
 import { READABLE_FORMATS, resolveResumeModes } from './resume-modes';
+
+export function enveEditionVisibility(db: NodePgDatabase<typeof schema>, user: RequestUser, libraryIds: number[] | null) {
+  return and(
+    eq(books.status, 'present'),
+    libraryIds === null ? undefined : inArray(books.libraryId, libraryIds),
+    ...(user.isSuperuser ? [] : buildContentFilterClauses(user.contentFilters, db)),
+  );
+}
 
 // Callers supply a bounded page of already authorized book IDs in display order.
 export async function loadEnveEditions(db: NodePgDatabase<typeof schema>, userId: number, ids: number[]): Promise<EnveDiscoveryBook[]> {
