@@ -16,7 +16,7 @@ import {
 import type { RequestUser } from '../../common/types/request-user';
 import { audiobookAssetId, orderAudiobookTracks } from '../../common/utils/audiobook-chapters.utils';
 import type { BookmarkRow } from '../../db/schema';
-import { AchievementEventsService, AUDIOBOOK_PROGRESS_CHANGED_EVENT } from '../achievement/achievement-events.service';
+import { AchievementEventsService, AUDIOBOOK_PROGRESS_CHANGED_EVENT, LISTENING_CHANGED_EVENT } from '../achievement/achievement-events.service';
 import { AudiobookChaptersService } from '../audiobook-chapters/audiobook-chapters.service';
 import { BookService } from '../book/book.service';
 import type { CreateAudiobookBookmarkDto } from './dto/create-audiobook-bookmark.dto';
@@ -93,6 +93,7 @@ export class AudiobookService {
     const file = context.files.find((candidate) => candidate.id === row.currentFileId);
     if (!file) return null;
     return {
+      operationId: row.operationId ?? undefined,
       assetId: audiobookAssetId(file.publicId),
       positionMs: Math.max(0, Math.round(row.positionSeconds * 1000)),
       percentage: row.percentage,
@@ -181,10 +182,12 @@ export class AudiobookService {
       percentage,
       saved.capturedAt,
     );
+    this.achievementEvents.emit(LISTENING_CHANGED_EVENT, { userId: user.id });
     if (!previous || Math.round(previous.percentage) !== Math.round(saved.percentage)) {
       this.achievementEvents.emit(AUDIOBOOK_PROGRESS_CHANGED_EVENT, { userId: user.id, bookId });
     }
     return {
+      operationId: dto.operationId,
       assetId: dto.assetId,
       positionMs,
       percentage,
@@ -210,6 +213,7 @@ export class AudiobookService {
   async deletePlaybackState(bookId: number, user: RequestUser): Promise<void> {
     await this.bookService.verifyBookAccess(bookId, user);
     await this.repo.deletePlaybackState(user.id, bookId);
+    this.achievementEvents.emit(LISTENING_CHANGED_EVENT, { userId: user.id });
   }
 
   async listBookmarks(bookId: number, user: RequestUser): Promise<AudiobookBookmark[]> {

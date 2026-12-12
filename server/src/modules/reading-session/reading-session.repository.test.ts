@@ -6,13 +6,11 @@ import { ReadingSessionRepository } from './reading-session.repository';
 function makeDbHarness(options?: {
   fileRow?: { bookId: number; libraryId: number } | null;
   insertedIds?: Array<{ id: number }>;
-  /// The row a conflicting sessionId already occupies. `saveSession` reads it to decide whether the
-  /// incoming write supersedes a checkpoint or is a sync-queue retry of one already stored.
   existingSession?: { id: number; durationSeconds: number; progressDelta: number | null } | null;
 }) {
   const fileRow = options?.fileRow === undefined ? { bookId: 7, libraryId: 11 } : options.fileRow;
   const insertedIds = options?.insertedIds ?? [{ id: 1 }];
-  const existingSession = options?.existingSession === undefined ? null : options.existingSession;
+  const existingSession = options?.existingSession;
 
   const limit = vi.fn().mockResolvedValue(fileRow == null ? [] : [fileRow]);
   const where = vi.fn().mockReturnValue({ limit });
@@ -27,8 +25,13 @@ function makeDbHarness(options?: {
   const dailyConflictUpdate = vi.fn().mockResolvedValue(undefined);
   const dailyValues = vi.fn().mockReturnValue({ onConflictDoUpdate: dailyConflictUpdate });
 
-  const existingLimit = vi.fn().mockResolvedValue(existingSession == null ? [] : [existingSession]);
-  const existingWhere = vi.fn().mockReturnValue({ limit: existingLimit });
+  const startedAt = new Date('2026-04-15T10:00:00.000Z');
+  const lockExisting = vi
+    .fn()
+    .mockResolvedValue(
+      existingSession ? [{ ...existingSession, startedAt, endedAt: new Date(startedAt.getTime() + existingSession.durationSeconds * 1000) }] : [],
+    );
+  const existingWhere = vi.fn().mockReturnValue({ for: lockExisting });
   const existingFrom = vi.fn().mockReturnValue({ where: existingWhere });
   const txSelect = vi.fn().mockReturnValue({ from: existingFrom });
 
@@ -63,6 +66,7 @@ function makeDbHarness(options?: {
     dailyConflictUpdate,
     updateSet,
     updateWhere,
+    lockExisting,
     tx,
   };
 }
@@ -101,7 +105,6 @@ describe('ReadingSessionRepository', () => {
   });
 
   it('skips when session id already exists (idempotent duplicate)', async () => {
-    // A sync-queue retry of a write already stored: same id, same duration. It must stay a no-op.
     const { repo, dailyValues } = makeDbHarness({
       insertedIds: [],
       existingSession: { id: 42, durationSeconds: 60, progressDelta: 3.2 },
@@ -123,11 +126,7 @@ describe('ReadingSessionRepository', () => {
   });
 
   it('supersedes a checkpointed session when the later write carries more time', async () => {
-    // The iOS player checkpoints a session when the app is backgrounded, because `willTerminate`
-    // is not delivered if it is then killed, and the later close carries the same sessionId
-    // deliberately to replace that partial row. Dropping the second write capped every
-    // backgrounded session at the checkpoint: a measured 50s listen recorded 17s.
-    const { repo, dailyValues, updateSet } = makeDbHarness({
+    const { repo, dailyValues, updateSet, lockExisting } = makeDbHarness({
       fileRow: { bookId: 9, libraryId: 3 },
       insertedIds: [],
       existingSession: { id: 77, durationSeconds: 17, progressDelta: 1.0 },
@@ -146,12 +145,8 @@ describe('ReadingSessionRepository', () => {
 
     expect(result).toEqual({ kind: 'superseded', addedSeconds: 39 });
     expect(updateSet).toHaveBeenCalledWith(expect.objectContaining({ durationSeconds: 56 }));
-    // Daily stats accumulate, so only the difference may be added or the checkpoint's seconds are
-    // counted twice.
-    expect(dailyValues).toHaveBeenCalled();
-    const segments = dailyValues.mock.calls[0][0] as Array<{ readingSeconds: number }>;
-    const added = segments.reduce((sum, segment) => sum + segment.readingSeconds, 0);
-    expect(added).toBe(39);
+    expect(lockExisting).toHaveBeenCalledWith('update');
+    expect(dailyValues).toHaveBeenCalledWith([expect.objectContaining({ readingSeconds: 39, progressDelta: 3, sessionsCount: 0 })]);
   });
 
   it('does not let a stale retry shrink a session', async () => {

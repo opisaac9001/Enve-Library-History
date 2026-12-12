@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { Flame, Headphones, Users, Search, BookOpen, NotebookPen, ChartColumn, X } from '@lucide/vue'
+import { useRefreshOnBookChanges } from '@/features/book/composables/useRefreshOnBookChanges'
 import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
 import { useAuth } from '@/features/auth/composables/useAuth'
 import AnnualGoal from '@/features/reading-goals/AnnualGoal.vue'
@@ -15,6 +16,7 @@ const { user } = useAuth()
 const theme = useThemeStore()
 const { openLegalNotices } = useLegalNotices()
 const { query, term, books, added, busy, error, agenda, agendaFailed, goal, refresh, refreshAll } = useHearth()
+useRefreshOnBookChanges(refresh, false, true)
 const palette = ref(document.documentElement.dataset.hearth ?? 'parchment')
 const here = window.location.origin
 const dock = [

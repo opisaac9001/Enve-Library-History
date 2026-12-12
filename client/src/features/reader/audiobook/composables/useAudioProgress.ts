@@ -1,6 +1,7 @@
 import { onUnmounted, ref, unref, type MaybeRef } from 'vue'
 import type { AudiobookManifestAsset, AudiobookPlaybackState } from '@bookorbit/types'
 import { api, getSessionGeneration } from '@/lib/api'
+import { acknowledge, remember, playbackUrl, restorePosition, retryable, sendPosition, trackPlayer } from '@/features/listening/listeningSync'
 import { createUuid } from '@/lib/uuid'
 
 const SAVE_THROTTLE_MS = 5_000
@@ -25,7 +26,11 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
   const revision = ref(0)
   const loaded = ref(false)
   const trackingEnabled = options.trackingEnabled ?? true
-  const url = `/api/v1/audiobooks/${bookId}/playback-state`
+  const syncDelayed = ref(false)
+  const url = playbackUrl(bookId)
+  const release = trackPlayer(bookId)
+  let previousId: string | undefined
+  let inFlightId: string | undefined
   const generation = getSessionGeneration()
 
   let disposed = false
@@ -43,6 +48,7 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
   }
 
   function applyState(state: AudiobookPlaybackState | null) {
+    previousId = state?.operationId
     revision.value = state?.revision ?? 0
     resumeAssetId.value = state?.assetId ?? null
     resumePosition.value = (state?.positionMs ?? 0) / 1000
@@ -53,11 +59,10 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
       loaded.value = true
       return
     }
-    const res = await api(url)
+    const state = await restorePosition(bookId)
+    if (!canTrack()) return
+    applyState(state)
     loaded.value = true
-    if (!res.ok || !canTrack()) return
-    const state = res.status === 204 ? null : await res.json()
-    if (canTrack()) applyState(state)
   }
 
   function scheduleFlush() {
@@ -88,20 +93,14 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
     return typeof durationMs === 'number' ? Math.min(write.positionMs, durationMs) : write.positionMs
   }
 
-  function send(write: PendingWrite, manifestRevision: string, baseRevision: number) {
-    const body = JSON.stringify({
-      assetId: write.assetId,
-      positionMs: clampToAsset(write),
-      capturedAt: write.capturedAt,
-      operationId: write.operationId,
-      baseRevision,
-      manifestRevision,
-    })
-    return api(url, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body,
-    })
+  function checkpoint(write: PendingWrite) {
+    return {
+      kind: 'position' as const,
+      bookId,
+      previousId,
+      inFlightId,
+      body: { ...write, positionMs: clampToAsset(write), baseRevision: revision.value, manifestRevision: unref(options.manifestRevision) },
+    }
   }
 
   async function flushIfDirty() {
@@ -111,43 +110,67 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
     const manifestRevision = unref(options.manifestRevision)
     // A 412 means this manifest is gone; hold the write until the view loads the new one.
     if (manifestRevision === staleManifestRevision) return
+    const entry = checkpoint(write)
+    remember(entry)
+    inFlightId = write.operationId
     saving = true
     try {
-      const res = await send(write, manifestRevision, revision.value)
+      const res = await sendPosition(bookId, entry.body)
       if (!canSave()) return
       if (res.ok) {
         const state: AudiobookPlaybackState = await res.json()
         if (!canSave()) return
-        if (disposed) {
-          // A pause or track end can arrive behind the last throttled PUT.
-          if (pending && pending !== write) await send(pending, manifestRevision, state.revision)
-          return
-        }
+        syncDelayed.value = false
+        inFlightId = undefined
         applyState(state)
+        acknowledge(entry)
         settle(write)
+        if (pending && canSave()) {
+          const next = checkpoint(pending)
+          remember(next)
+          if (disposed) {
+            const last = await sendPosition(bookId, next.body)
+            if (canSave() && last.ok) acknowledge(next)
+          }
+        }
       } else if (disposed) {
         return
       } else if (res.status === 409) {
-        const current = await api(url)
-        if (!current.ok || !canTrack()) return
+        const current = await api(url, { cache: 'no-store' })
+        if (!canTrack()) return
+        if (!current.ok) {
+          syncDelayed.value = true
+          return
+        }
         if (current.status === 204) {
-          // Another client cleared the position. Retrying at revision zero would recreate it.
+          if (pending) acknowledge(checkpoint(pending))
+          acknowledge(entry)
           pending = null
           applyState(null)
+          syncDelayed.value = false
           return
         }
         const server: AudiobookPlaybackState = await current.json()
         if (!canTrack()) return
         applyState(server)
-        if (Date.parse(server.capturedAt) >= Date.parse(write.capturedAt)) settle(write)
+        if (Date.parse(server.capturedAt) >= Date.parse(write.capturedAt) || (syncDelayed.value && server.operationId !== entry.inFlightId)) {
+          acknowledge(entry)
+          settle(write)
+        }
+        syncDelayed.value = false
       } else if (res.status === 412) {
         staleManifestRevision = manifestRevision
+        syncDelayed.value = true
         options.onManifestStale?.()
-      } else if (res.status < 500 && res.status !== 429) {
+      } else if (retryable(res.status)) {
+        syncDelayed.value = true
+      } else {
+        acknowledge(entry)
         settle(write)
+        syncDelayed.value = false
       }
     } catch {
-      // Network failure: keep the write and retry it with the same operationId.
+      if (canTrack()) syncDelayed.value = true
     } finally {
       saving = false
       if (pending !== null && unref(options.manifestRevision) !== staleManifestRevision) scheduleFlush()
@@ -155,6 +178,8 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
   }
 
   function flush() {
+    if (!canTrack()) return
+    if (pending && saving) remember(checkpoint(pending))
     if (saveTimer) {
       clearTimeout(saveTimer)
       saveTimer = null
@@ -162,10 +187,27 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
     void flushIfDirty()
   }
 
+  function onVisibilityChange() {
+    if (document.visibilityState === 'hidden') flush()
+  }
+
+  function retry() {
+    if (!canTrack()) return
+    if (staleManifestRevision === unref(options.manifestRevision)) options.onManifestStale?.()
+    else flush()
+  }
+
+  window.addEventListener('online', retry)
+  window.addEventListener('pagehide', flush)
+  document.addEventListener('visibilitychange', onVisibilityChange)
   onUnmounted(() => {
     flush()
     disposed = true
+    release()
+    window.removeEventListener('online', retry)
+    window.removeEventListener('pagehide', flush)
+    document.removeEventListener('visibilitychange', onVisibilityChange)
   })
 
-  return { resumeAssetId, resumePosition, revision, loaded, load, update, flush }
+  return { resumeAssetId, resumePosition, revision, loaded, syncDelayed, load, update, flush, retry }
 }

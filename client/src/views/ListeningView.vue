@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { Headphones, RefreshCw } from '@lucide/vue'
+import { useRefreshOnBookChanges } from '@/features/book/composables/useRefreshOnBookChanges'
 import PageTitleRow from '@/components/page-header/PageTitleRow.vue'
 import ListeningCard from '@/features/listening/ListeningCard.vue'
 import ListeningWeek from '@/features/listening/ListeningWeek.vue'
 import { useListening } from '@/features/listening/useListening'
 const { data, busy, failed, recent, refresh } = useListening()
+useRefreshOnBookChanges(refresh, false, true)
 </script>
 <template>
   <div class="mx-auto w-full max-w-6xl space-y-6 px-2 pb-16 sm:px-6 sm:pt-3">

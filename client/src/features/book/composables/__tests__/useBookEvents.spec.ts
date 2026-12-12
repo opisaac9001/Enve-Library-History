@@ -5,10 +5,6 @@ import { mount } from '@vue/test-utils'
 import { toast } from 'vue-sonner'
 import type { BookProgressChangedEvent, BookTransferredEvent } from '@bookorbit/types'
 
-// ── Hoisted mocks ─────────────────────────────────────────────────────────────
-// vi.mock factories are hoisted before any const/let, so all references inside
-// must be self-contained (no outer variables).
-
 const mockSocket = new EventEmitter()
 
 vi.mock('@/features/scanner/composables/useScanProgress', () => ({
@@ -23,16 +19,14 @@ vi.mock('vue-sonner', () => ({
   },
 }))
 
-// Import the composable after mocks are in place.
 import { useBookEvents } from '@/features/book/composables/useBookEvents'
 
-// Shorthand to the hoisted mock fn — accessed via vi.mocked after module loads.
 const toastWarning = vi.mocked(toast.warning)
 const toastSuccess = vi.mocked(toast.success)
 const toastInfo = vi.mocked(toast.info)
 
 beforeAll(() => {
-  useBookEvents() // triggers ensureInitialized(), registers socket listeners
+  useBookEvents()
 })
 
 beforeEach(() => {
@@ -273,5 +267,21 @@ describe('onBooksChanged', () => {
     mockSocket.emit('connect')
     expect(cb).toHaveBeenCalledOnce()
     cleanup()
+  })
+})
+
+describe('onListeningChanged', () => {
+  it('refreshes listening views without reloading all library counts and stops on cleanup', () => {
+    const events = useBookEvents()
+    const refresh = vi.fn<() => void>()
+    const counts = vi.fn<() => void>()
+    const stop = events.onListeningChanged(refresh)
+    const stopCounts = events.onBooksChanged(counts)
+    mockSocket.emit('listening:changed')
+    stop()
+    mockSocket.emit('listening:changed')
+    expect(refresh).toHaveBeenCalledOnce()
+    expect(counts).not.toHaveBeenCalled()
+    stopCounts()
   })
 })

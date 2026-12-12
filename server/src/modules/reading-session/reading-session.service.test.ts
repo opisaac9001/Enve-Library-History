@@ -220,6 +220,23 @@ describe('ReadingSessionService', () => {
     expect(mockRepo.saveSession).not.toHaveBeenCalled();
   });
 
+  it('invalidates statistics when a checkpoint grows', async () => {
+    mockRepo.saveSession.mockResolvedValueOnce({ kind: 'superseded', addedSeconds: 20 });
+    await service.save(
+      42,
+      {
+        sessionId: 'listening',
+        sessionType: 'listen',
+        startedAt: '2026-04-15T10:00:00.000Z',
+        endedAt: '2026-04-15T10:00:50.000Z',
+        durationSeconds: 50,
+      },
+      makeUser(),
+    );
+
+    expect(mockUserStatistics.invalidateUser).toHaveBeenCalledWith(7);
+  });
+
   it('does not throw when repository reports skipped outcomes', async () => {
     mockRepo.saveSession.mockResolvedValueOnce({ kind: 'skipped', reason: 'duration_below_minimum' });
 

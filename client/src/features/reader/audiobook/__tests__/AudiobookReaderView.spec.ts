@@ -52,6 +52,8 @@ vi.mock('../composables/useAudioProgress', () => ({
     resumePosition: ref(0),
     revision: ref(0),
     loaded: ref(true),
+    syncDelayed: ref(false),
+    retry: vi.fn<() => void>(),
     load: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
     update: vi.fn<(assetId: string, positionSeconds: number) => void>(),
     flush: vi.fn<() => void>(),

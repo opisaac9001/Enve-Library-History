@@ -1,4 +1,4 @@
-import { computed, ref, watch } from 'vue'
+import { computed, onScopeDispose, ref, watch } from 'vue'
 import type { EnveListening } from '@bookorbit/types'
 import { api } from '@/lib/api'
 import { useAuth } from '@/features/auth/composables/useAuth'
@@ -8,32 +8,36 @@ export function useListening() {
   const data = ref<EnveListening>()
   const busy = ref(false)
   const failed = ref(false)
-  const revision = ref(0)
-  function refresh() {
-    revision.value++
-  }
-  watch(
-    [() => user.value?.id, revision],
-    async ([id], previous, cleanup) => {
-      if (id !== previous?.[0]) data.value = undefined
-      failed.value = false
-      busy.value = !!id
-      if (!id) return
-      const controller = new AbortController()
-      cleanup(() => controller.abort())
-      try {
-        const res = await api('/api/v1/enve/listening', { signal: controller.signal, cache: 'no-store' })
-        if (!res.ok) throw new Error()
-        const page: EnveListening = await res.json()
-        if (!controller.signal.aborted) data.value = page
-      } catch {
-        if (!controller.signal.aborted) {
-          failed.value = true
-          data.value = undefined
-        }
-      } finally {
-        if (!controller.signal.aborted) busy.value = false
+  let request: AbortController | undefined
+
+  async function refresh() {
+    request?.abort()
+    failed.value = false
+    busy.value = !!user.value
+    if (!user.value) return
+    const controller = new AbortController()
+    request = controller
+    try {
+      const res = await api('/api/v1/enve/listening', { signal: controller.signal, cache: 'no-store' })
+      if (!res.ok) throw new Error()
+      const page: EnveListening = await res.json()
+      if (!controller.signal.aborted) data.value = page
+    } catch {
+      if (!controller.signal.aborted) {
+        failed.value = true
+        data.value = undefined
       }
+    } finally {
+      if (!controller.signal.aborted) busy.value = false
+    }
+  }
+
+  onScopeDispose(() => request?.abort())
+  watch(
+    () => user.value?.id,
+    () => {
+      data.value = undefined
+      void refresh()
     },
     { immediate: true, flush: 'sync' },
   )

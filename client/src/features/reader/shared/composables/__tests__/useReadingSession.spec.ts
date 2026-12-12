@@ -6,7 +6,7 @@ import { useReadingSession } from '../useReadingSession'
 const apiMock = vi.hoisted(() => vi.fn<(...args: unknown[]) => Promise<unknown>>())
 const generation = vi.hoisted(() => vi.fn<() => number>(() => 1))
 const token = vi.hoisted(() => vi.fn<() => string | null>(() => 'access-a'))
-vi.mock('@/lib/api', () => ({ api: apiMock, getSessionGeneration: generation, getAccessToken: token }))
+vi.mock('@/lib/api', () => ({ api: apiMock, getSessionGeneration: generation, getSessionScope: () => '18:42', getAccessToken: token }))
 
 enableAutoUnmount(afterEach)
 
@@ -147,6 +147,27 @@ describe('useReadingSession - sessionType', () => {
     expect(url).toBe('/api/v1/books/files/7/sessions')
     return JSON.parse(init.body) as Record<string, unknown>
   }
+
+  it('checks in each minute and sends one final cumulative duration on page hide', async () => {
+    const post = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 }))
+    vi.stubGlobal('fetch', post)
+    token.mockReturnValue('access-a')
+    try {
+      const session = mountedSession(7, () => ({ percentage: 31 }), { sessionType: 'listen' })
+      session.onActivity()
+      await vi.advanceTimersByTimeAsync(128_000)
+      window.dispatchEvent(new Event('pagehide'))
+      session.endSession()
+      const parts = apiMock.mock.calls.map(([, init]) => JSON.parse((init as RequestInit).body as string))
+      parts.push(JSON.parse(post.mock.calls[0]![1]!.body as string))
+      expect(parts.map((p) => p.durationSeconds)).toEqual([60, 120, 128])
+      expect(new Set(parts.map((p) => p.startedAt)).size).toBe(1)
+      expect(new Set(parts.map((p) => p.sessionId)).size).toBe(1)
+      expect(post).toHaveBeenCalledOnce()
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
 
   it('omits sessionType by default so the server records a read session', async () => {
     const body = await savedBody()

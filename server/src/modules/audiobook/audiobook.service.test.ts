@@ -487,7 +487,7 @@ describe('AudiobookService', () => {
       makeUser(),
     );
 
-    expect(result).toMatchObject({ revision: 4, positionMs: 2_000 });
+    expect(result).toMatchObject({ revision: 4, positionMs: 2_000, operationId: '88888888-8888-4888-8888-888888888888' });
     expect(repo.createPlaybackState).not.toHaveBeenCalled();
     expect(repo.updatePlaybackState).not.toHaveBeenCalled();
     expect(bookService.syncEbookProgressForAudiobookPlayback).toHaveBeenCalledWith(makeUser(), 30, 11, 2, 6.63, capturedAt);

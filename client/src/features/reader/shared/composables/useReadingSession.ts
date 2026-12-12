@@ -1,5 +1,6 @@
 import { onUnmounted, ref, unref, type MaybeRef } from 'vue'
 import { api, getAccessToken, getSessionGeneration } from '@/lib/api'
+import { acknowledge, remember, retryable } from '@/features/listening/listeningSync'
 import { createUuid } from '@/lib/uuid'
 
 export interface ProgressSnapshot {
@@ -28,6 +29,7 @@ export function useReadingSession(bookFileId: number, getProgress: () => Progres
   let idleTimer: ReturnType<typeof setTimeout> | null = null
   let startProgress: number | null = null
   let ended = false
+  let lastCheckpointMs = 0
 
   const elapsedMinutes = ref(0)
   let elapsedInterval: ReturnType<typeof setInterval> | null = null
@@ -47,7 +49,12 @@ export function useReadingSession(bookFileId: number, getProgress: () => Progres
       elapsedMinutes.value = 0
       return
     }
-    elapsedMinutes.value = Math.floor(getActiveMs() / 60_000)
+    const elapsed = getActiveMs()
+    elapsedMinutes.value = Math.floor(elapsed / 60_000)
+    if (options.sessionType === 'listen' && elapsed - lastCheckpointMs >= 60_000 && canTrack()) {
+      lastCheckpointMs = elapsed
+      save(elapsed, false)
+    }
   }
 
   function startElapsedInterval() {
@@ -67,6 +74,7 @@ export function useReadingSession(bookFileId: number, getProgress: () => Progres
     activeStart = Date.now()
     activeMs = 0
     ended = false
+    lastCheckpointMs = 0
     startProgress = getProgress().percentage
     resetIdleTimer()
     updateElapsed()
@@ -133,11 +141,14 @@ export function useReadingSession(bookFileId: number, getProgress: () => Progres
 
     elapsedMinutes.value = 0
 
-    if (activeMs < MIN_SESSION_MS) return
+    save(activeMs, unloading)
+  }
 
+  function save(elapsed: number, unloading: boolean) {
+    if (elapsed < MIN_SESSION_MS || !startedAt) return
     const endedAt = new Date()
     const snap = getProgress()
-    const durationSeconds = Math.floor(activeMs / 1000)
+    const durationSeconds = Math.floor(elapsed / 1000)
     const progressDelta = startProgress !== null ? Number((snap.percentage - startProgress).toFixed(4)) : null
     const endProgress = snap.percentage
 
@@ -153,6 +164,12 @@ export function useReadingSession(bookFileId: number, getProgress: () => Progres
 
     const url = `/api/v1/books/files/${bookFileId}/sessions`
 
+    const checkpoint = options.sessionType === 'listen' ? { kind: 'minutes' as const, fileId: bookFileId, sessionId, body: payload } : null
+    if (checkpoint) remember(checkpoint)
+    function delivered(response: Response) {
+      if (checkpoint && !retryable(response.status) && generation === getSessionGeneration()) acknowledge(checkpoint)
+    }
+
     if (unloading) {
       const token = getAccessToken()
       if (!token) return
@@ -165,14 +182,21 @@ export function useReadingSession(bookFileId: number, getProgress: () => Progres
         redirect: 'error',
         keepalive: true,
         body: payload,
-      }).catch(() => {})
+      })
+        .then(delivered)
+        .catch(() => {})
     } else {
-      api(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload }).catch(() => {})
+      api(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload })
+        .then(delivered)
+        .catch(() => {})
     }
   }
 
   function onVisibilityChange() {
-    if (options.sessionType === 'listen') return
+    if (options.sessionType === 'listen') {
+      if (document.visibilityState === 'hidden' && !ended && canTrack()) save(getActiveMs(), true)
+      return
+    }
     if (document.visibilityState === 'hidden') {
       pauseTimer()
     } else if (startedAt && !ended) {
@@ -186,12 +210,14 @@ export function useReadingSession(bookFileId: number, getProgress: () => Progres
 
   document.addEventListener('visibilitychange', onVisibilityChange)
   window.addEventListener('beforeunload', onBeforeUnload)
+  window.addEventListener('pagehide', onBeforeUnload)
 
   onUnmounted(() => {
     endSession()
     stopElapsedInterval()
     document.removeEventListener('visibilitychange', onVisibilityChange)
     window.removeEventListener('beforeunload', onBeforeUnload)
+    window.removeEventListener('pagehide', onBeforeUnload)
   })
 
   return { onActivity, endSession, elapsedMinutes }

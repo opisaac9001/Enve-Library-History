@@ -630,6 +630,93 @@ describe('Reader state isolation (e2e)', { timeout: 120_000 }, () => {
       );
     });
 
+    async function postListen(
+      fileId: number,
+      sessionId: string,
+      startedAt: string,
+      durationSeconds: number,
+      overrides: Record<string, unknown> = {},
+    ) {
+      const response = await ctx.app.inject({
+        method: 'POST',
+        url: `/api/v1/books/files/${fileId}/sessions`,
+        headers: authHeader(userA.accessToken),
+        payload: {
+          sessionId,
+          sessionType: 'listen',
+          startedAt,
+          endedAt: new Date(Date.parse(startedAt) + durationSeconds * 1000).toISOString(),
+          durationSeconds,
+          progressDelta: durationSeconds / 10,
+          ...overrides,
+        },
+      });
+      expect(response.statusCode).toBe(204);
+    }
+
+    function dailyTotals() {
+      const { day, sessionsCount, readingSeconds, progressDelta, userId, libraryId } = schema.userReadingDailyStats;
+      return ctx.db
+        .select({ day, sessionsCount, readingSeconds, progressDelta })
+        .from(schema.userReadingDailyStats)
+        .where(and(eq(userId, userA.userId), eq(libraryId, sharedLibrary.libraryId)))
+        .orderBy(day);
+    }
+
+    it('counts simultaneous checkpoints and a retried close as one listen', async () => {
+      const sessionId = randomUUID();
+      const save = (seconds: number) => postListen(sharedAudioA.bookFileId, sessionId, '2026-01-10T10:00:00.000Z', seconds);
+      await Promise.all([save(10), save(10)]);
+      await Promise.all([60, 90, 120, 30, 120].map(save));
+      await save(90);
+
+      const { durationSeconds, userId, sessionId: id } = schema.readingSessions;
+      const rows = await ctx.db
+        .select({ durationSeconds })
+        .from(schema.readingSessions)
+        .where(and(eq(userId, userA.userId), eq(id, sessionId)));
+      expect(rows).toEqual([{ durationSeconds: 120 }]);
+      expect(await dailyTotals()).toEqual([{ day: '2026-01-10', sessionsCount: 1, readingSeconds: 120, progressDelta: 12 }]);
+    });
+
+    it('keeps one session through an audio track change and splits the final time across midnight', async () => {
+      const [track] = await ctx.db
+        .insert(schema.bookFiles)
+        .values({
+          bookId: sharedAudioA.bookId,
+          libraryFolderId: sharedLibrary.libraryFolderId,
+          absolutePath: join(sharedLibrary.folderPath, `${randomUUID()}.mp3`),
+          format: 'mp3',
+          ino: 700n,
+          durationSeconds: 1_000,
+        })
+        .returning({ id: schema.bookFiles.id });
+      try {
+        const sessionId = randomUUID();
+        const start = '2026-01-10T23:59:30.000Z';
+        await postListen(sharedAudioA.bookFileId, sessionId, start, 30);
+        await postListen(track!.id, sessionId, start, 60);
+        expect(await dailyTotals()).toEqual([
+          { day: '2026-01-10', sessionsCount: 1, readingSeconds: 30, progressDelta: 3 },
+          { day: '2026-01-11', sessionsCount: 1, readingSeconds: 30, progressDelta: 3 },
+        ]);
+      } finally {
+        await ctx.db.delete(schema.bookFiles).where(eq(schema.bookFiles.id, track!.id));
+      }
+    });
+
+    it('ignores a reused session id from a different book, source, activity or start', async () => {
+      const sessionId = randomUUID();
+      const start = '2026-01-10T10:00:00.000Z';
+      const fileId = sharedAudioA.bookFileId;
+      await postListen(fileId, sessionId, start, 30);
+      await postListen(sharedAudioB.bookFileId, sessionId, start, 40);
+      await postListen(fileId, sessionId, start, 50, { source: 'android' });
+      await postListen(fileId, sessionId, start, 60, { sessionType: 'read' });
+      await postListen(fileId, sessionId, '2026-01-10T10:01:00.000Z', 70);
+      expect(await dailyTotals()).toEqual([{ day: '2026-01-10', sessionsCount: 1, readingSeconds: 30, progressDelta: 3 }]);
+    });
+
     it('denies inaccessible reader state and conceals book existence', async () => {
       const bookmarkResponse = await ctx.app.inject({
         method: 'GET',

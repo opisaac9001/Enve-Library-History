@@ -15,7 +15,11 @@ import { isMeaningfulReadingSession } from '../../common/utils/progress-threshol
 import { sanitizeLogValue } from '../../common/utils/log-sanitize.utils';
 import { resolveTimeZone } from '../../common/utils/timezone.utils';
 import { BookService } from '../book/book.service';
-import { AchievementEventsService, ACHIEVEMENT_EVENT_READING_SESSION_SAVED } from '../achievement/achievement-events.service';
+import {
+  AchievementEventsService,
+  ACHIEVEMENT_EVENT_READING_SESSION_SAVED,
+  LISTENING_CHANGED_EVENT,
+} from '../achievement/achievement-events.service';
 import { UserStatisticsService } from '../user-statistics/user-statistics.service';
 import type { CreateManualReadingSessionDto } from './dto/create-manual-reading-session.dto';
 import type { ListBookReadingSessionsDto } from './dto/list-book-reading-sessions.dto';
@@ -92,8 +96,11 @@ export class ReadingSessionService {
         `[${event}] [end] fileId=${fileId} userId=${user.id} sessionId=${dto.sessionId} durationMs=${Date.now() - startedAtMs} outcome=${result.kind}${result.kind === 'skipped' ? ` reason=${result.reason}` : ''} - reading session save completed`,
       );
 
-      if (result.kind === 'saved') {
+      if (result.kind !== 'skipped') {
         this.userStatistics.invalidateUser(user.id);
+        if (dto.sessionType === 'listen') this.achievementEvents.emit(LISTENING_CHANGED_EVENT, { userId: user.id });
+      }
+      if (result.kind === 'saved') {
         const meaningfulActivity = isMeaningfulReadingSession(durationSeconds, dto.progressDelta);
         if (meaningfulActivity && file && dto.endProgress != null) {
           await this.bookService.autoUpdateReadStatusForProgress(user.id, file, dto.endProgress, {

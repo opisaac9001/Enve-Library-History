@@ -226,8 +226,8 @@ describe('ReadingSessionRepository measured-session reconciliation', () => {
   const survivingLookup = (rows: SurvivingRow[]) => ({
     from: vi.fn().mockReturnValue({ innerJoin: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue(rows) }) }),
   });
-  const existingLookup = (rows: { id: number; durationSeconds: number; progressDelta: number | null }[]) => ({
-    from: vi.fn().mockReturnValue({ where: vi.fn().mockReturnValue({ limit: vi.fn().mockResolvedValue(rows) }) }),
+  const existingLookup = (rows: EstimateRow[]) => ({
+    from: vi.fn().mockReturnValue({ where: vi.fn().mockReturnValue({ for: vi.fn().mockResolvedValue(rows) }) }),
   });
 
   const measured = {
@@ -383,10 +383,9 @@ describe('ReadingSessionRepository measured-session reconciliation', () => {
   });
 
   it('takes nothing off an estimate when the measured session is a replay', async () => {
-    const { saveMeasured, txSelect, updateSet, deleteFn } = makeMeasuredHarness(
-      [existingLookup([{ id: 21, durationSeconds: 600, progressDelta: 2 }]), estimateLookup([])],
-      { inserted: false },
-    );
+    const { saveMeasured, txSelect, updateSet, deleteFn } = makeMeasuredHarness([existingLookup([{ id: 21, ...measured }]), estimateLookup([])], {
+      inserted: false,
+    });
 
     await expect(saveMeasured()).resolves.toEqual({ kind: 'skipped', reason: 'duplicate_session_id' });
 

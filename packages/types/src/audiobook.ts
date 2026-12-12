@@ -268,6 +268,7 @@ export interface AudiobookManifest {
 }
 
 export interface AudiobookPlaybackState {
+  operationId?: string;
   assetId: string;
   positionMs: number;
   percentage: number;

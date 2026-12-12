@@ -2,7 +2,11 @@ import type { BookMergedEvent, BookMissingEvent, BookTransferredEvent, CoverRefr
 import { BookChangesService } from '../../common/book-changes/book-changes.service';
 import { LibraryScopeService } from '../../common/library-scope/library-scope.service';
 
-import { ACHIEVEMENT_EVENT_BOOK_PROGRESS_CHANGED, AchievementEventsService } from '../achievement/achievement-events.service';
+import {
+  ACHIEVEMENT_EVENT_BOOK_PROGRESS_CHANGED,
+  AchievementEventsService,
+  LISTENING_CHANGED_EVENT,
+} from '../achievement/achievement-events.service';
 import { ScanGateway } from './scan.gateway';
 import { AuthenticatorService } from '../auth/authenticator.service';
 
@@ -231,6 +235,18 @@ describe('handleConnection', () => {
 });
 
 describe('book progress events', () => {
+  it('notifies only the listener and sends no book or position data', () => {
+    const { gateway, achievementEvents } = makeGateway();
+    const { server, to, emit } = mockServer();
+    gateway.server = server as never;
+    gateway.onModuleInit();
+    achievementEvents.emit(LISTENING_CHANGED_EVENT, { userId: 42 });
+    gateway.onModuleDestroy();
+    achievementEvents.emit(LISTENING_CHANGED_EVENT, { userId: 8 });
+    expect(to.mock.calls).toEqual([['user:42']]);
+    expect(emit.mock.calls).toEqual([['listening:changed']]);
+  });
+
   it('forwards progress changes only to the affected user room and removes its listener on destroy', () => {
     const { gateway, achievementEvents } = makeGateway();
     const { server, to, emit } = mockServer();

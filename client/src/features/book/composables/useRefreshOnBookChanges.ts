@@ -20,7 +20,7 @@ const MAX_REST_MS = 60_000
  * says the data outlived an earlier mount and may have fallen behind: reading a book unmounts the app
  * shell, and what it listens to, while the counts stay. Mount this once per kind of data.
  */
-export function useRefreshOnBookChanges(refresh: () => Promise<void>, loadedEarlier: boolean): void {
+export function useRefreshOnBookChanges(refresh: () => Promise<void>, loadedEarlier: boolean, includeListening = false): void {
   let stale = false
   let reading = false
   let restUntil = 0
@@ -50,12 +50,15 @@ export function useRefreshOnBookChanges(refresh: () => Promise<void>, loadedEarl
     readWhenDue()
   }
 
-  const stop = useBookEvents().onBooksChanged(markStale)
+  const events = useBookEvents()
+  const stop = events.onBooksChanged(markStale)
+  const stopListening = includeListening ? events.onListeningChanged(markStale) : undefined
   document.addEventListener('visibilitychange', readWhenDue)
   if (loadedEarlier) markStale()
 
   onScopeDispose(() => {
     stop()
+    stopListening?.()
     document.removeEventListener('visibilitychange', readWhenDue)
     if (timer) clearTimeout(timer)
     timer = null

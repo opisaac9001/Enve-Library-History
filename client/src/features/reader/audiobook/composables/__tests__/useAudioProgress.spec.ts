@@ -5,7 +5,7 @@ import { useAudioProgress } from '../useAudioProgress'
 
 const apiMock = vi.hoisted(() => vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>())
 const generation = vi.hoisted(() => vi.fn<() => number>())
-vi.mock('@/lib/api', () => ({ api: apiMock, getSessionGeneration: generation }))
+vi.mock('@/lib/api', () => ({ api: apiMock, getSessionGeneration: generation, getSessionScope: () => '18:42' }))
 
 enableAutoUnmount(afterEach)
 
@@ -57,6 +57,7 @@ describe('useAudioProgress', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-09-01T10:00:00.000Z'))
+    localStorage.clear()
     apiMock.mockReset()
     generation.mockReturnValue(1)
   })
@@ -73,6 +74,78 @@ describe('useAudioProgress', () => {
     expect(progress.loaded.value).toBe(true)
     expect(progress.revision.value).toBe(0)
     expect(progress.resumeAssetId.value).toBeNull()
+  })
+
+  it('keeps the player closed until a temporarily unavailable position is checked', async () => {
+    apiMock.mockResolvedValueOnce(response(503)).mockResolvedValueOnce(response(200, serverState()))
+    const { progress } = setup()
+    await expect(progress.load()).rejects.toThrow('listening position')
+    expect(progress.loaded.value).toBe(false)
+    await progress.load()
+    expect(progress.resumePosition.value).toBe(1)
+    expect(puts()).toEqual([])
+  })
+
+  it('preserves a paused position after a timeout and retries immediately when back online', async () => {
+    apiMock.mockResolvedValueOnce(response(408)).mockResolvedValueOnce(response(200, serverState()))
+    const { progress } = setup()
+    progress.update(ASSET_ID, 12)
+    window.dispatchEvent(new Event('pagehide'))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(progress.syncDelayed.value).toBe(true)
+    window.dispatchEvent(new Event('online'))
+    await vi.advanceTimersByTimeAsync(0)
+    const [first, retry] = puts()
+    expect(first).toMatchObject({ positionMs: 12000 })
+    expect(retry).toEqual(first)
+    expect(progress.syncDelayed.value).toBe(false)
+    expect(localStorage.length).toBe(0)
+  })
+
+  it('recovers the last pause after a tab closes before the preceding PUT is acknowledged', async () => {
+    apiMock.mockReturnValueOnce(new Promise(() => {}))
+    const first = setup()
+    first.progress.update(ASSET_ID, 5)
+    await vi.advanceTimersByTimeAsync(5000)
+    first.progress.update(ASSET_ID, 11)
+    first.unmount()
+    apiMock
+      .mockResolvedValueOnce(response(200, serverState({ operationId: puts()[0]!.operationId })))
+      .mockResolvedValueOnce(response(200, serverState({ positionMs: 11000, revision: 2 })))
+    const second = setup()
+    await second.progress.load()
+    expect(puts()).toHaveLength(2)
+    expect(puts()[1]).toMatchObject({ positionMs: 11000, baseRevision: 1 })
+    expect(second.progress.resumePosition.value).toBe(11)
+    expect(localStorage.length).toBe(0)
+  })
+
+  it('preserves a remote rewind even when the offline browser clock runs ahead', async () => {
+    apiMock.mockRejectedValueOnce(new TypeError('offline'))
+    const first = setup()
+    first.progress.update(ASSET_ID, 11)
+    first.unmount()
+    await vi.advanceTimersByTimeAsync(0)
+    apiMock.mockResolvedValueOnce(response(200, serverState({ capturedAt: '2026-09-01T09:59:58.000Z' })))
+    const second = setup()
+    await second.progress.load()
+    expect(puts()).toHaveLength(1)
+    expect(second.progress.resumePosition.value).toBe(1)
+    expect(localStorage.length).toBe(0)
+  })
+
+  it('does not resurrect a first write captured before a reset', async () => {
+    apiMock.mockRejectedValueOnce(new TypeError('offline'))
+    const first = setup()
+    first.progress.update(ASSET_ID, 12)
+    first.unmount()
+    await vi.advanceTimersByTimeAsync(0)
+    apiMock.mockResolvedValueOnce(new Response(null, { status: 204, headers: { 'X-Enve-Playback-Reset-At': '2026-09-01T10:00:01.000Z' } }))
+    const second = setup()
+    await second.progress.load()
+    expect(puts()).toHaveLength(1)
+    expect(second.progress.resumeAssetId.value).toBeNull()
+    expect(localStorage.length).toBe(0)
   })
 
   it('persists playback state when randomUUID is unavailable on an insecure origin', async () => {

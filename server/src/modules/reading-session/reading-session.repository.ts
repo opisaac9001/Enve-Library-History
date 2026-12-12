@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, like, lt, lte, max, min, notLike, sql, type SQL } from 'drizzle-orm';
+import { and, asc, count, desc, eq, gt, gte, inArray, isNotNull, isNull, like, lt, lte, max, min, notLike, or, sql, type SQL } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 import type {
@@ -17,6 +17,7 @@ import {
   getReadingSessionDayKeys,
   splitReadingSessionByDay,
   type ReadingDailyStatsSegment,
+  type ReadingSessionDailyStatsInput,
 } from '../../common/utils/reading-daily-stats.utils';
 import { parseKoreaderSessionId } from '../../common/utils/koreader-session-id.utils';
 import { resolveTimeZone, toDateKeyInTimeZone } from '../../common/utils/timezone.utils';
@@ -202,55 +203,47 @@ export class ReadingSessionRepository {
         .onConflictDoNothing({ target: [readingSessions.userId, readingSessions.sessionId] })
         .returning({ id: readingSessions.id });
 
+      const stats = { userId, libraryId, startedAt, endedAt, durationSeconds, progressDelta, timeZone };
       let result: SaveReadingSessionResult;
-
       if (inserted.length === 0) {
-        // A row already exists for this sessionId, and that is usually deliberate rather than a
-        // replay. Clients checkpoint a session mid-flight - the iOS player writes one when the app
-        // is backgrounded, because `willTerminate` is not delivered if it is then killed - and the
-        // later close carries the *same* id specifically to supersede that partial row.
-        //
-        // Dropping the second write capped every backgrounded session at whatever the checkpoint
-        // had captured. Measured on iOS: a 50s listen containing one backgrounding recorded 17s,
-        // and the client had correctly sent 56.
-        //
-        // Superseding only upward keeps this idempotent for the sync queue, which may retry the
-        // identical write: an equal or smaller duration is still a no-op, so a stale retry can
-        // never shrink a session.
+        // A background checkpoint and a later close share an id, even across audio tracks.
         const [existing] = await tx
           .select({
             id: readingSessions.id,
+            startedAt: readingSessions.startedAt,
+            endedAt: readingSessions.endedAt,
             durationSeconds: readingSessions.durationSeconds,
             progressDelta: readingSessions.progressDelta,
           })
           .from(readingSessions)
-          .where(and(eq(readingSessions.userId, userId), eq(readingSessions.sessionId, sessionId)))
-          .limit(1);
+          .where(
+            and(
+              eq(readingSessions.userId, userId),
+              eq(readingSessions.sessionId, sessionId),
+              eq(readingSessions.bookId, bookId),
+              eq(readingSessions.source, source),
+              eq(readingSessions.sessionType, sessionType),
+              eq(readingSessions.startedAt, startedAt),
+              sessionType === 'listen' ? undefined : eq(readingSessions.bookFileId, bookFileId),
+              sync ? or(isNull(readingSessions.sourceDeviceKey), eq(readingSessions.sourceDeviceKey, sync.sourceDeviceKey)) : undefined,
+            ),
+          )
+          .for('update');
 
-        if (!existing || durationSeconds <= existing.durationSeconds) {
+        if (!existing) return { kind: 'skipped', reason: 'duplicate_session_id' };
+        if (durationSeconds <= existing.durationSeconds || endedAt < existing.endedAt) {
           result = { kind: 'skipped', reason: 'duplicate_session_id' };
         } else {
-          const addedSeconds = durationSeconds - existing.durationSeconds;
-          const addedProgress = progressDelta === null ? null : progressDelta - (existing.progressDelta ?? 0);
-
-          await tx.update(readingSessions).set({ endedAt, durationSeconds, progressDelta, endProgress }).where(eq(readingSessions.id, existing.id));
-
-          // Daily stats accumulate, so only add the portion beyond the checkpoint.
-          await this.upsertDailyStats(tx, {
-            userId,
-            libraryId,
-            startedAt,
-            endedAt,
-            durationSeconds: addedSeconds,
-            progressDelta: addedProgress,
-            timeZone,
-          });
-
-          result = { kind: 'superseded', addedSeconds };
+          await tx
+            .update(readingSessions)
+            .set({ endedAt, durationSeconds, progressDelta, endProgress })
+            .where(and(eq(readingSessions.userId, userId), eq(readingSessions.id, existing.id)));
+          await this.upsertDailyStats(tx, stats, existing);
+          result = { kind: 'superseded', addedSeconds: durationSeconds - existing.durationSeconds };
         }
       } else {
         result = { kind: 'saved' };
-        await this.upsertDailyStats(tx, { userId, libraryId, startedAt, endedAt, durationSeconds, progressDelta, timeZone });
+        await this.upsertDailyStats(tx, stats);
       }
 
       if (result.kind !== 'saved' && sync) {
@@ -785,19 +778,27 @@ export class ReadingSessionRepository {
 
   private async upsertDailyStats(
     tx: Tx,
-    params: {
-      userId: number;
-      libraryId: number;
-      startedAt: Date;
-      endedAt: Date;
-      durationSeconds: number;
-      progressDelta: number | null;
-      timeZone: string;
-    },
+    params: ReadingSessionDailyStatsInput & { userId: number; libraryId: number; timeZone: string },
+    previous?: ReadingSessionDailyStatsInput,
   ): Promise<void> {
-    const { userId, libraryId, startedAt, endedAt, durationSeconds, progressDelta, timeZone } = params;
+    const { userId, libraryId, timeZone } = params;
+    const segments = splitReadingSessionByDay(params, timeZone);
+    if (previous) {
+      const prior = splitReadingSessionByDay(previous, timeZone);
+      // Extending a session across midnight can redistribute the time already credited.
+      if (segments.length !== 1 || prior.length !== 1 || segments[0]!.day !== prior[0]!.day) {
+        const affected = [...prior, ...segments].map((segment) => segment.day);
+        for (const days of groupDateKeysByMaxSpan(affected)) {
+          await this.recomputeDailyStats(tx, userId, libraryId, days, timeZone);
+        }
+        return;
+      }
+      segments[0]!.readingSeconds -= prior[0]!.readingSeconds;
+      segments[0]!.progressDelta -= prior[0]!.progressDelta;
+      segments[0]!.sessionsCount = 0;
+    }
+
     await this.lockDailyStats(tx, userId, libraryId);
-    const segments = splitReadingSessionByDay({ startedAt, endedAt, durationSeconds, progressDelta }, timeZone);
     await this.insertDailyStatsSegments(tx, userId, libraryId, segments, 'increment');
   }
 

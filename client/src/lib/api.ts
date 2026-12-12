@@ -52,6 +52,10 @@ export function setAccessToken(token: string | null): void {
   installToken(token, readClaims(token))
 }
 
+export function getSessionScope(): string | null {
+  return _claims.sub && _claims.sid ? _claims.sub + ':' + _claims.sid : null
+}
+
 export function getSessionGeneration(): number {
   return _sessionGeneration
 }

@@ -23,6 +23,7 @@ import type {
 } from '@bookorbit/types';
 import {
   ACHIEVEMENT_EVENT_BOOK_PROGRESS_CHANGED,
+  LISTENING_CHANGED_EVENT,
   AchievementEventsService,
   type BookProgressChangedPayload,
 } from '../achievement/achievement-events.service';
@@ -41,6 +42,9 @@ export class ScanGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
   private readonly clientOrigin: string;
   private readonly handleBookProgressChanged = (payload: BookProgressChangedPayload): void => {
     this.emitBookProgressChanged(payload);
+  };
+  private readonly handleListeningChanged = ({ userId }: { userId: number }): void => {
+    this.server?.to(`user:${userId}`).emit('listening:changed');
   };
   private readonly handleCoverChanged = (event: CoverRefreshedEvent): void => {
     this.emitCoverRefreshed(event);
@@ -61,11 +65,13 @@ export class ScanGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
 
   onModuleInit(): void {
     this.achievementEvents.on(ACHIEVEMENT_EVENT_BOOK_PROGRESS_CHANGED, this.handleBookProgressChanged);
+    this.achievementEvents.on(LISTENING_CHANGED_EVENT, this.handleListeningChanged);
     this.coverEvents?.on(BOOK_COVER_CHANGED, this.handleCoverChanged);
   }
 
   onModuleDestroy(): void {
     this.achievementEvents.removeListener(ACHIEVEMENT_EVENT_BOOK_PROGRESS_CHANGED, this.handleBookProgressChanged);
+    this.achievementEvents.removeListener(LISTENING_CHANGED_EVENT, this.handleListeningChanged);
     this.coverEvents?.removeListener(BOOK_COVER_CHANGED, this.handleCoverChanged);
   }
 

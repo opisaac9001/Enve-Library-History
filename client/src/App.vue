@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { defineAsyncComponent, watch } from 'vue'
+import { defineAsyncComponent, onUnmounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useChangePasswordDialog } from '@/composables/useChangePasswordDialog'
 import ChangePasswordDialog from '@/features/auth/ChangePasswordDialog.vue'
 import WhatsNewDialog from '@/features/whats-new/WhatsNewDialog.vue'
 import { useWhatsNew } from '@/features/whats-new/composables/useWhatsNew'
+import { clearListeningQueue, recoverListening } from '@/features/listening/listeningSync'
+import { getSessionScope, onAuthRecovered } from '@/lib/api'
 import { useAuth } from '@/features/auth/composables/useAuth'
 import { useSessionBootstrap } from '@/features/auth/composables/useSessionBootstrap'
 import ServerReconnectScreen from '@/features/auth/components/ServerReconnectScreen.vue'
@@ -33,6 +35,29 @@ const route = useRoute()
 const { user } = useAuth()
 const { unreachable: serverUnreachable } = useSessionBootstrap()
 const { popupOpen, evaluate, syncPopup } = useWhatsNew()
+
+let listeningScope: string | null = null
+watch(
+  () => user.value?.id,
+  (id) => {
+    const scope = id ? getSessionScope() : null
+    if (listeningScope && scope !== listeningScope) clearListeningQueue(listeningScope)
+    listeningScope = scope
+    if (scope) void recoverListening()
+  },
+  { immediate: true, flush: 'sync' },
+)
+function resumeListeningSync() {
+  if (document.visibilityState === 'visible') void recoverListening()
+}
+const stopRecovery = onAuthRecovered(recoverListening)
+window.addEventListener('online', recoverListening)
+document.addEventListener('visibilitychange', resumeListeningSync)
+onUnmounted(() => {
+  stopRecovery()
+  window.removeEventListener('online', recoverListening)
+  document.removeEventListener('visibilitychange', resumeListeningSync)
+})
 
 watch(
   () => user.value,
