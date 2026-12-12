@@ -3,6 +3,7 @@ import type { AuthUser, AuthResponse } from '@bookorbit/types'
 import {
   api,
   fetchWithAuthProxyRecovery,
+  getSessionGeneration,
   isServerUnavailableStatus,
   NetworkError,
   refreshAccessToken,
@@ -67,6 +68,7 @@ if (typeof document !== 'undefined') {
 }
 
 function clearAuth() {
+  setAccessToken(null)
   cancelPendingThemeSync()
   cancelPendingDisplaySettingsSync()
   cancelPendingLocaleSync()
@@ -78,7 +80,6 @@ function clearAuth() {
   resetBookRequestSummary()
   clearReleaseSearchCache()
   user.value = null
-  setAccessToken(null)
   disconnectAuthorEnrichmentSocket()
   disconnectBookMetadataFetchSocket()
   disconnectStoryGuideSocket()
@@ -97,9 +98,12 @@ setOnAuthFailure(() => {
 })
 
 async function me(): Promise<void> {
+  const generation = getSessionGeneration()
   const res = await api('/api/v1/auth/me')
   if (!res.ok) throw isServerUnavailableStatus(res.status) ? new NetworkError(`me answered ${res.status}`) : new Error('Failed to load user')
-  user.value = await res.json()
+  const profile: AuthUser = await res.json()
+  if (generation !== getSessionGeneration()) throw new Error('Session changed')
+  user.value = profile
 }
 
 async function hydratePreferences(options: { refreshUser?: boolean } = {}): Promise<void> {
@@ -160,7 +164,21 @@ export function useAuth() {
     return outcome
   }
 
+  async function acceptLogin(res: Response, generation: number, refreshUser = false): Promise<boolean> {
+    const data: AuthResponse = await res.json()
+    if (generation !== getSessionGeneration()) return false
+    if (user.value) clearAuth()
+    setAccessToken(data.accessToken)
+    user.value = data.user
+    const session = getSessionGeneration()
+    await hydratePreferences({ refreshUser })
+    if (session !== getSessionGeneration()) return false
+    startSessionRefresh()
+    return true
+  }
+
   async function login(username: string, password: string): Promise<void> {
+    const generation = getSessionGeneration()
     const res = await fetchWithAuthProxyRecovery('/api/v1/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -173,11 +191,7 @@ export function useAuth() {
       throw new LoginError(err.errorCode, err.retryAfterSeconds, err.message ?? 'Invalid credentials')
     }
 
-    const data: AuthResponse = await res.json()
-    setAccessToken(data.accessToken)
-    user.value = data.user
-    await hydratePreferences({ refreshUser: true })
-    startSessionRefresh()
+    if (!(await acceptLogin(res, generation, true))) return
 
     if (user.value?.isDefaultPassword) {
       router.push('/')
@@ -188,6 +202,7 @@ export function useAuth() {
   }
 
   async function setup(payload: { username: string; name: string; email: string; password: string; setupToken?: string }): Promise<void> {
+    const generation = getSessionGeneration()
     const headers: Record<string, string> = { 'Content-Type': 'application/json' }
     if (payload.setupToken) {
       headers['x-setup-token'] = payload.setupToken
@@ -210,11 +225,7 @@ export function useAuth() {
       throw new Error(err.message ?? 'Failed to complete setup')
     }
 
-    const data: AuthResponse = await res.json()
-    setAccessToken(data.accessToken)
-    user.value = data.user
-    await hydratePreferences()
-    startSessionRefresh()
+    if (!(await acceptLogin(res, generation))) return
 
     useSetupStatus().markSetupComplete()
     router.push('/')
@@ -237,15 +248,14 @@ export function useAuth() {
   }
 
   async function logout(): Promise<void> {
-    try {
-      await fetchWithAuthProxyRecovery('/api/v1/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => undefined)
-    } finally {
-      clearAuth()
-      router.push('/login')
-    }
+    clearAuth()
+    const generation = getSessionGeneration()
+    await fetchWithAuthProxyRecovery('/api/v1/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => undefined)
+    if (generation === getSessionGeneration()) router.push('/login')
   }
 
   async function loginWithMagicLink(token: string): Promise<void> {
+    const generation = getSessionGeneration()
     const res = await fetchWithAuthProxyRecovery('/api/v1/auth/magic-links/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -258,11 +268,7 @@ export function useAuth() {
       throw new Error(err.message ?? 'Invalid or expired magic link')
     }
 
-    const data: AuthResponse = await res.json()
-    setAccessToken(data.accessToken)
-    user.value = data.user
-    await hydratePreferences()
-    startSessionRefresh()
+    if (!(await acceptLogin(res, generation))) return
     router.push('/')
   }
 

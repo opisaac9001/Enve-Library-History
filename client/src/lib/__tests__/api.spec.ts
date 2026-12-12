@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   api,
   fetchWithAuthProxyRecovery,
+  getAccessToken,
+  getSessionGeneration,
   getValidToken,
   NetworkError,
   onAuthRecovered,
@@ -12,9 +14,8 @@ import {
 } from '@/lib/api'
 import { setI18nLocale } from '@/i18n'
 
-/** A token shaped like a real JWT, so the client can read `exp` out of it. Never verified here. */
-function signedToken(expiresInSeconds: number): string {
-  const payload = btoa(JSON.stringify({ sub: 1, ver: 1, exp: Math.floor(Date.now() / 1000) + expiresInSeconds }))
+function signedToken(expiresInSeconds: number, sub = 1, sid = 7): string {
+  const payload = btoa(JSON.stringify({ sub, sid, ver: 1, exp: Math.floor(Date.now() / 1000) + expiresInSeconds }))
     .replace(/\+/g, '-')
     .replace(/\//g, '_')
     .replace(/=+$/, '')
@@ -23,6 +24,14 @@ function signedToken(expiresInSeconds: number): string {
 
 function urlOf(input: RequestInfo | URL): string {
   return typeof input === 'string' ? input : input instanceof URL ? input.href : input.url
+}
+
+function delayedResponse() {
+  let resolve!: (response: Response) => void
+  const promise = new Promise<Response>((finish) => {
+    resolve = finish
+  })
+  return { promise, resolve }
 }
 
 describe('api wrapper', () => {
@@ -107,6 +116,88 @@ describe('api wrapper', () => {
     setOnAuthFailure(onFail)
     await expect(api('/api/v1/books/1')).rejects.toThrow('Session expired')
     expect(onFail).toHaveBeenCalledTimes(1)
+  })
+
+  describe('session isolation', () => {
+    it('keeps the same generation through rotation and changes it at sign-in', async () => {
+      setAccessToken(signedToken(60))
+      const generation = getSessionGeneration()
+      const next = signedToken(900)
+      globalThis.fetch = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ accessToken: next, sessionId: 7 }))
+      await expect(refreshAccessToken()).resolves.toBe(next)
+      expect(getSessionGeneration()).toBe(generation)
+      expect(getAccessToken()).toBe(next)
+      setAccessToken(signedToken(900, 2, 8))
+      expect(getSessionGeneration()).not.toBe(generation)
+    })
+
+    it.each([
+      [2, 7],
+      [1, 8],
+      [2, 8],
+    ])('never replays a rejected write with a different subject or session (%i, %i)', async (sub, sid) => {
+      const failure = vi.fn()
+      setOnAuthFailure(failure)
+      setAccessToken(signedToken(600))
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(new Response(null, { status: 401 }))
+        .mockResolvedValueOnce(Response.json({ accessToken: signedToken(900, sub, sid), sessionId: sid }))
+      globalThis.fetch = fetchMock
+
+      await expect(api('/api/v1/reading-progress', { method: 'PUT', body: '{}' })).rejects.toThrow('Session changed')
+      expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/v1/reading-progress', '/api/v1/auth/refresh'])
+      expect(getAccessToken()).toBeNull()
+      expect(failure).toHaveBeenCalledOnce()
+    })
+
+    it('blocks the first write if a proactive refresh changed accounts', async () => {
+      setAccessToken(signedToken(-5))
+      const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(Response.json({ accessToken: signedToken(900, 2, 8), sessionId: 8 }))
+      globalThis.fetch = fetchMock
+      await expect(api('/api/v1/reading-progress/5', { method: 'DELETE' })).rejects.toThrow('Session changed')
+      expect(fetchMock.mock.calls.map(([url]) => url)).toEqual(['/api/v1/auth/refresh'])
+      expect(getAccessToken()).toBeNull()
+    })
+
+    it('ignores a late refresh after logout and keeps the new session independent', async () => {
+      const old = delayedResponse()
+      const current = delayedResponse()
+      const fetchMock = vi.fn<typeof fetch>().mockReturnValueOnce(old.promise).mockReturnValueOnce(current.promise)
+      globalThis.fetch = fetchMock
+      const failure = vi.fn()
+      setOnAuthFailure(failure)
+      setAccessToken(signedToken(600))
+      const stale = refreshAccessToken()
+      setAccessToken(null)
+      const replacement = signedToken(600, 2, 8)
+      setAccessToken(replacement)
+      const next = refreshAccessToken()
+      old.resolve(Response.json({ accessToken: signedToken(900), sessionId: 7 }))
+      await expect(stale).rejects.toThrow('Session changed')
+      expect(getAccessToken()).toBe(replacement)
+      const coalesced = refreshAccessToken()
+      expect(fetchMock).toHaveBeenCalledTimes(2)
+      const rotated = signedToken(1200, 2, 8)
+      current.resolve(Response.json({ accessToken: rotated, sessionId: 8 }))
+      await expect(Promise.all([next, coalesced])).resolves.toEqual([rotated, rotated])
+      expect(failure).not.toHaveBeenCalled()
+    })
+
+    it.each([200, 401])('discards a stale %i response after a new sign-in', async (status) => {
+      const pending = delayedResponse()
+      const fetchMock = vi.fn<typeof fetch>().mockReturnValueOnce(pending.promise)
+      globalThis.fetch = fetchMock
+      setAccessToken(signedToken(600))
+      const request = api('/api/v1/books/1')
+      await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce())
+      const next = signedToken(600, 2, 8)
+      setAccessToken(next)
+      pending.resolve(new Response(null, { status }))
+      await expect(request).rejects.toThrow('Session changed')
+      expect(getAccessToken()).toBe(next)
+      expect(fetchMock).toHaveBeenCalledOnce()
+    })
   })
 
   describe('server unavailable during a refresh', () => {

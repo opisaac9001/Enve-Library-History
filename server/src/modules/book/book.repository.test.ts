@@ -55,6 +55,12 @@ function makeInsertChain() {
   return { values, onConflictDoUpdate };
 }
 
+function makeProgressDb(writes: { insert: unknown; delete: unknown }, resetAt?: Date) {
+  const reset = makeSelectChain('limit', resetAt ? [{ resetAt }] : []);
+  const tx = { ...writes, execute: vi.fn(), select: vi.fn().mockReturnValue(reset) };
+  return { transaction: vi.fn((run: (executor: typeof tx) => Promise<boolean>) => run(tx)), tx, reset };
+}
+
 function deferred() {
   let resolve!: () => void;
   const promise = new Promise<void>((complete) => {
@@ -760,7 +766,7 @@ describe('BookRepository', () => {
       insert: vi.fn().mockReturnValue({ values }),
       delete: vi.fn().mockReturnValue({ where: resetWhere }),
     };
-    const repo = new BookRepository(db as never);
+    const repo = new BookRepository(makeProgressDb(db) as never);
     const sourceUpdatedAt = new Date('2026-09-19T12:00:00.000Z');
 
     await expect(
@@ -804,7 +810,7 @@ describe('BookRepository', () => {
       insert: vi.fn().mockReturnValue({ values }),
       delete: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue(undefined) }),
     };
-    const repo = new BookRepository(db as never);
+    const repo = new BookRepository(makeProgressDb(db) as never);
     const sourceUpdatedAt = new Date('2026-10-13T12:00:00.000Z');
     const base = {
       userId: 7,
@@ -834,7 +840,7 @@ describe('BookRepository', () => {
       insert: vi.fn().mockReturnValue({ values }),
       delete: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue(undefined) }),
     };
-    const repo = new BookRepository(db as never);
+    const repo = new BookRepository(makeProgressDb(db) as never);
 
     await repo.upsertProgress(5, 9, 'epubcfi(/6/2)', null, 40);
     const kept = onConflictDoUpdate.mock.lastCall![0].set;
@@ -856,7 +862,7 @@ describe('BookRepository', () => {
       insert: vi.fn().mockReturnValue({ values }),
       delete: vi.fn().mockReturnValue({ where: vi.fn().mockResolvedValue(undefined) }),
     };
-    const repo = new BookRepository(db as never);
+    const repo = new BookRepository(makeProgressDb(db) as never);
 
     await expect(
       repo.upsertSyncedEpubProgressIfNewer({
@@ -885,7 +891,7 @@ describe('BookRepository', () => {
       }),
       delete: vi.fn(),
     };
-    const repo = new BookRepository(db as never);
+    const repo = new BookRepository(makeProgressDb(db) as never);
 
     await expect(
       repo.upsertSyncedEpubProgressIfNewer({
@@ -1402,7 +1408,7 @@ describe('BookRepository', () => {
     const resetWhere = vi.fn().mockResolvedValue(undefined);
     const del = vi.fn().mockReturnValue({ where: resetWhere });
     const db = { insert, delete: del };
-    const repo = new BookRepository(db as never);
+    const repo = new BookRepository(makeProgressDb(db) as never);
 
     await repo.upsertProgress(
       5,
@@ -1863,7 +1869,10 @@ describe('BookRepository', () => {
     // A Kobo bookmark only wins on a strictly newer timestamp, so the reset has to advance past
     // whatever the device last reported rather than stamping wall clock over it.
     expect(String(patch.lastModifiedKobo) > '2026-01-01T00:00:00Z').toBe(true);
-    expect(executed).toHaveLength(1);
+    expect(executed).toHaveLength(2);
+    const lock = new PgDialect().sqlToQuery(executed[0] as ReturnType<typeof sql>);
+    expect(lock.sql).toContain('pg_advisory_xact_lock(');
+    expect(lock.params).toEqual([7, 3]);
   });
 
   it('records a reset for every file of a book', async () => {
@@ -1893,12 +1902,45 @@ describe('BookRepository', () => {
     ]);
   });
 
+  it('rejects stale direct and bridged writes before either can recreate a cleared position', async () => {
+    const editedAt = new Date('2026-10-19T12:00:00.000Z');
+    const writes = { insert: vi.fn(), delete: vi.fn() };
+    const db = makeProgressDb(writes, new Date('2026-10-19T12:00:01.000Z'));
+    const repo = new BookRepository(db as never);
+    const cfi = 'epubcfi(/6/2)';
+    await expect(repo.upsertProgress(7, 99, cfi, null, 42, null, null, null, null, null, null, null, null, null, editedAt, editedAt)).resolves.toBe(
+      false,
+    );
+    await expect(
+      repo.upsertSyncedEpubProgressIfNewer({
+        userId: 7,
+        fileId: 99,
+        cfi,
+        percentage: 42,
+        positionSeconds: null,
+        mediaOverlayFragment: null,
+        mediaOverlaySectionIndex: null,
+        koreaderProgress: null,
+        sourceUpdatedAt: editedAt,
+      }),
+    ).resolves.toBe(false);
+    const dialect = new PgDialect();
+    const lock = dialect.sqlToQuery(db.tx.execute.mock.calls[0]![0]);
+    expect(lock.sql).toContain('pg_advisory_xact_lock_shared(');
+    expect(lock.params).toEqual([7, 99]);
+    const guard = dialect.sqlToQuery(db.reset.where.mock.calls[0]![0]);
+    expect(guard.sql).toContain('"reset_at" >=');
+    expect(guard.params).toEqual([7, 99, editedAt.toISOString()]);
+    expect(writes.insert).not.toHaveBeenCalled();
+    expect(writes.delete).not.toHaveBeenCalled();
+  });
+
   it('retires a pending reset when the web reader writes progress back', async () => {
     const onConflictDoUpdate = vi.fn().mockResolvedValue(undefined);
     const insert = vi.fn().mockReturnValue({ values: vi.fn().mockReturnValue({ onConflictDoUpdate }) });
     const resetWhere = vi.fn().mockResolvedValue(undefined);
     const del = vi.fn().mockReturnValue({ where: resetWhere });
-    const repo = new BookRepository({ insert, delete: del } as never);
+    const repo = new BookRepository(makeProgressDb({ insert, delete: del }) as never);
 
     await repo.upsertProgress(5, 9, 'epubcfi(/6/2)', null, 40);
 

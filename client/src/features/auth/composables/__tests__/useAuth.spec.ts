@@ -4,6 +4,7 @@ type VoidFn = () => void
 
 const routerPushMock = vi.hoisted(() => vi.fn<(to: string) => void>())
 const setAccessTokenMock = vi.hoisted(() => vi.fn<(token: string | null) => void>())
+const generation = vi.hoisted(() => vi.fn<() => number>())
 const setOnAuthFailureMock = vi.hoisted(() => vi.fn<(fn: VoidFn) => void>())
 const refreshAccessTokenMock = vi.hoisted(() => vi.fn<() => Promise<string>>())
 const apiMock = vi.hoisted(() => vi.fn<(input: RequestInfo | URL, init?: RequestInit) => Promise<Response>>())
@@ -34,6 +35,7 @@ vi.mock('@/lib/api', () => ({
   NetworkError: NetworkErrorMock,
   refreshAccessToken: refreshAccessTokenMock,
   setAccessToken: setAccessTokenMock,
+  getSessionGeneration: generation,
   setOnAuthFailure: setOnAuthFailureMock,
 }))
 
@@ -90,6 +92,7 @@ describe('useAuth', () => {
     vi.resetModules()
     routerPushMock.mockReset()
     setAccessTokenMock.mockReset()
+    generation.mockReset().mockReturnValue(1)
     setOnAuthFailureMock.mockReset()
     refreshAccessTokenMock.mockReset()
     apiMock.mockReset()
@@ -160,13 +163,49 @@ describe('useAuth', () => {
   })
 
   it('sends a protected page to sign-in when the session is rejected', async () => {
-    await import('../useAuth')
+    const { useAuth } = await import('../useAuth')
+    const auth = useAuth()
+    apiMock.mockResolvedValueOnce(Response.json({ id: 7, settings: {} }))
+    await auth.me()
     const onAuthFailure = setOnAuthFailureMock.mock.calls[0]![0]
 
     onAuthFailure()
 
+    expect(auth.user.value).toBeNull()
+    expect(fetch).not.toHaveBeenCalled()
     expect(setAccessTokenMock).toHaveBeenCalledWith(null)
     expect(routerPushMock).toHaveBeenCalledWith('/login')
+  })
+
+  it('ignores a delayed profile after the local session changes', async () => {
+    const { useAuth } = await import('../useAuth')
+    const auth = useAuth()
+    apiMock.mockResolvedValueOnce(Response.json({ id: 7, settings: {} }))
+    const loading = auth.me()
+    generation.mockReturnValue(2)
+    await expect(loading).rejects.toThrow('Session changed')
+    expect(auth.user.value).toBeNull()
+  })
+
+  it('keeps a later login when a previous login finishes late', async () => {
+    const { useAuth } = await import('../useAuth')
+    const auth = useAuth()
+    vi.mocked(fetch).mockResolvedValueOnce(Response.json({ user: { id: 1 }, accessToken: 'old' }))
+    const login = auth.login('first', 'first')
+    generation.mockReturnValue(2)
+    await login
+    expect(setAccessTokenMock).not.toHaveBeenCalled()
+    expect(apiMock).not.toHaveBeenCalled()
+    expect(routerPushMock).not.toHaveBeenCalled()
+  })
+
+  it('clears the old session immediately and does not redirect a later login when logout returns', async () => {
+    const { useAuth } = await import('../useAuth')
+    const logout = useAuth().logout()
+    expect(setAccessTokenMock).toHaveBeenCalledWith(null)
+    generation.mockReturnValue(2)
+    await logout
+    expect(routerPushMock).not.toHaveBeenCalled()
   })
 
   describe('init', () => {

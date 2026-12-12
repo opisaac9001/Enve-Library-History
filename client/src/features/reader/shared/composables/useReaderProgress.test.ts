@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { mount } from '@vue/test-utils'
 import { ref } from 'vue'
 
-vi.mock('@/lib/api', () => ({ api: vi.fn<(...args: unknown[]) => unknown>() }))
+vi.mock('@/lib/api', () => ({ api: vi.fn<(...args: unknown[]) => unknown>(), getSessionGeneration: vi.fn() }))
 
-import { api } from '@/lib/api'
+import { api, getSessionGeneration } from '@/lib/api'
 import { formatTimeRemaining, useReaderProgress, type NewerPosition } from './useReaderProgress'
 
 const mockApi = vi.mocked(api)
@@ -33,7 +34,28 @@ function makeOkResponse(data: Record<string, unknown>) {
   return { ok: true, json: async () => ({ items: [entry] }) } as Response
 }
 
+function makeWriteResponse(stamp: string, status: 'saved' | 'superseded' = 'saved', fragment?: string) {
+  const progress = { fileId: 42, text: { updatedAt: stamp }, narration: { fragment, updatedAt: fragment ? stamp : null } }
+  return {
+    ok: true,
+    headers: new Headers({ Date: new Date(stamp).toUTCString() }),
+    json: async () => ({ results: [{ fileId: 42, status, progress }] }),
+  } as Response
+}
+
+function mountedProgress(trackingEnabled = ref(true)) {
+  let progress!: ReturnType<typeof useReaderProgress>
+  const wrapper = mount({
+    setup() {
+      progress = useReaderProgress(1, 42, ref(0), 0, { trackingEnabled })
+      return () => null
+    },
+  })
+  return { progress, wrapper }
+}
+
 type SentWrite = {
+  editedAt?: string
   kind?: string
   percentage?: number
   text?: { cfi?: unknown; page?: unknown }
@@ -124,6 +146,7 @@ describe('useReaderProgress', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.resetAllMocks()
+    vi.mocked(getSessionGeneration).mockReturnValue(1)
   })
 
   afterEach(() => {
@@ -406,11 +429,7 @@ describe('useReaderProgress', () => {
 
       it('does not offer the position this reader saved itself', async () => {
         const progress = await openAt('epubcfi(/6/4!/4/2/1:0)')
-        mockApi.mockResolvedValueOnce({
-          ok: true,
-          json: async () => ({}),
-          headers: new Headers({ Date: new Date(LATER).toUTCString() }),
-        } as Response)
+        mockApi.mockResolvedValueOnce(makeWriteResponse('2026-10-17T06:45:00.600Z'))
         progress.onRelocate({ cfi: 'epubcfi(/6/4!/4/8/1:0)', fraction: 0.21, reason: 'page' } as never)
         await vi.advanceTimersByTimeAsync(2500)
         // The server can move what this reader wrote, as a narration write moves the page.
@@ -566,7 +585,7 @@ describe('useReaderProgress', () => {
         mockApi.mockResolvedValueOnce(
           makeOkResponse({ percentage: 40, mediaOverlayFragment: 'c.xhtml#s5', mediaOverlaySectionIndex: 3, narrationUpdatedAt: OPENED }),
         )
-        mockApi.mockResolvedValueOnce({ ok: true, headers: new Headers({ Date: new Date(date).toUTCString() }), json: async () => ({}) } as Response)
+        mockApi.mockResolvedValueOnce(makeWriteResponse(new Date(Date.parse(date) + 400).toISOString(), 'saved', fragment))
         progress.setMediaOverlayProgress(fragment, 3)
         await vi.advanceTimersByTimeAsync(2500)
       }
@@ -798,6 +817,99 @@ describe('useReaderProgress', () => {
     })
   })
 
+  describe('pending positions', () => {
+    const editedAt = '2026-10-17T06:45:00.100Z'
+    const elsewhere = '2026-10-17T06:45:00.500Z'
+
+    it('flushes the last actual page turn on unmount, before the debounce and after a reflow', async () => {
+      vi.setSystemTime(new Date(editedAt))
+      mockApi.mockResolvedValueOnce(makeWriteResponse(editedAt))
+      const { progress, wrapper } = mountedProgress()
+      progress.onRelocate({ cfi: 'epubcfi(/6/4)', fraction: 0.42 })
+      vi.advanceTimersByTime(300)
+      progress.onRelocate({ cfi: 'epubcfi(/6/2)', fraction: 0.39, reason: 'anchor' })
+
+      wrapper.unmount()
+      expect(sentWrite()).toMatchObject({ editedAt, percentage: 42, text: { cfi: 'epubcfi(/6/4)' } })
+      await vi.advanceTimersByTimeAsync(3000)
+      expect(mockApi).toHaveBeenCalledTimes(1)
+    })
+
+    it('retries a transient failure on exit with the original edit time', async () => {
+      vi.setSystemTime(new Date(editedAt))
+      mockApi.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(makeWriteResponse(editedAt))
+      const { progress, wrapper } = mountedProgress()
+      progress.onRelocate({ cfi: 'epubcfi(/6/4)', fraction: 0.42 })
+      await vi.advanceTimersByTimeAsync(2500)
+      wrapper.unmount()
+      expect(mockApi).toHaveBeenCalledTimes(2)
+      expect(sentWrite().editedAt).toBe(editedAt)
+      expect(sentWrite(1)).toEqual(sentWrite())
+    })
+
+    it.each(['superseded', 'error', 'saved'] as const)('never masks a remote position with the response Date after %s', async (outcome) => {
+      const { progress, wrapper } = mountedProgress()
+      const response = makeWriteResponse(outcome === 'superseded' ? elsewhere : editedAt, outcome === 'superseded' ? outcome : 'saved')
+      if (outcome === 'error') Object.assign(response, { ok: false, status: 400 })
+      mockApi.mockResolvedValueOnce(response)
+      progress.onRelocate({ cfi: 'epubcfi(/6/4)', fraction: 0.42 })
+      await progress.save()
+
+      mockApi.mockResolvedValueOnce(makeOkResponse({ percentage: 61, cfi: 'epubcfi(/6/8)', textUpdatedAt: elsewhere }))
+      expect((await progress.checkForNewerPosition())?.percentage).toBe(61)
+      wrapper.unmount()
+      await vi.advanceTimersByTimeAsync(2500)
+      expect(mockApi).toHaveBeenCalledTimes(2)
+    })
+
+    it('does not let a late superseded result drop the next pending move', async () => {
+      let resolve!: (response: Response) => void
+      mockApi.mockImplementationOnce(() => new Promise<Response>((done) => (resolve = done)))
+      mockApi.mockResolvedValueOnce(makeWriteResponse(elsewhere))
+      const { progress, wrapper } = mountedProgress()
+      progress.onRelocate({ cfi: 'epubcfi(/6/4)', fraction: 0.42 })
+      const saving = progress.save()
+      progress.onRelocate({ cfi: 'epubcfi(/6/8)', fraction: 0.61 })
+      resolve(makeWriteResponse(editedAt, 'superseded'))
+      await saving
+      wrapper.unmount()
+      expect(sentWrite(1).text?.cfi).toBe('epubcfi(/6/8)')
+    })
+
+    it('discards pending and explicit saves when a shared browser changes user', async () => {
+      const { progress, wrapper } = mountedProgress()
+      progress.onRelocate({ cfi: 'epubcfi(/6/4)', fraction: 0.42 })
+      vi.mocked(getSessionGeneration).mockReturnValue(2)
+      wrapper.unmount()
+      await progress.save()
+      await progress.load()
+      await vi.advanceTimersByTimeAsync(2500)
+      expect(mockApi).not.toHaveBeenCalled()
+    })
+
+    it('checks the user again after the narration preflight', async () => {
+      const progress = useReaderProgress(1, 42, ref(0), 0, { narrationSeconds: async () => 30 })
+      mockApi.mockResolvedValueOnce(makeOkResponse({}))
+      progress.setMediaOverlayProgress('chapter.xhtml#s3', 1)
+      const saving = progress.save()
+      vi.mocked(getSessionGeneration).mockReturnValue(2)
+      await saving
+      expect(mockApi).toHaveBeenCalledTimes(1)
+    })
+
+    it('preserves one-based PDF and comic pages on direct saves', async () => {
+      vi.setSystemTime(new Date(editedAt))
+      const { progress, wrapper } = mountedProgress()
+      mockApi.mockResolvedValueOnce(makeWriteResponse(editedAt))
+      progress.pageNumber.value = 1
+      progress.percentage.value = 5
+      await progress.save()
+      wrapper.unmount()
+      expect(sentWrite()).toMatchObject({ kind: 'text', percentage: 5, editedAt, text: { page: 1 } })
+      expect(mockApi).toHaveBeenCalledTimes(1)
+    })
+  })
+
   describe('save()', () => {
     it('puts the write to the progress route', async () => {
       mockApi.mockResolvedValue(makeOkResponse({}))
@@ -836,6 +948,7 @@ describe('useReaderProgress', () => {
       expect(sentWrite()).toEqual({
         fileId: 42,
         kind: 'text',
+        editedAt: expect.any(String),
         percentage: 25,
         text: { cfi: 'epubcfi(/6/2)', page: null },
         kobo: { source: 'OEBPS/c2.xhtml', type: 'KoboSpan', value: 'kobo.2.1', contentPercent: 40 },

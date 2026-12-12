@@ -1,7 +1,7 @@
 import { patternSeriesMemberships } from '../../db/book-pattern-series';
 import { recordBookFileHashHistory, deleteBookFilesWithHashInvalidation, deleteBooksWithHashInvalidation } from '../../db/book-file-hash-history';
 import { BadRequestException, Inject, Injectable, Optional } from '@nestjs/common';
-import { SQL, and, asc, count, desc, eq, inArray, isNotNull, isNull, lt, lte, ne, or, sql } from 'drizzle-orm';
+import { SQL, and, asc, count, desc, eq, gte, inArray, isNotNull, isNull, lt, lte, ne, or, sql } from 'drizzle-orm';
 import { SUPPORTED_BOOK_FORMATS } from '../upload/upload-validator.service';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
@@ -2887,6 +2887,41 @@ export class BookRepository {
     }
   }
 
+  private async lockProgressReset(tx: BookRepositoryTx, userId: number, bookId: number): Promise<void> {
+    await tx.execute(sql`
+      SELECT pg_advisory_xact_lock(${userId}::int, ${books.libraryId})
+      FROM ${books} WHERE ${books.id} = ${bookId}
+    `);
+  }
+
+  private async persistProgress(
+    userId: number,
+    fileId: number,
+    editedAt: Date | undefined,
+    write: (tx: BookRepositoryTx) => Promise<boolean>,
+  ): Promise<boolean> {
+    return this.db.transaction(async (tx) => {
+      // Use the same user/library key as resetBookReadingState, even when no position exists to lock.
+      await tx.execute(sql`
+        SELECT pg_advisory_xact_lock_shared(${userId}::int, ${books.libraryId})
+        FROM ${bookFiles} JOIN ${books} ON ${books.id} = ${bookFiles.bookId}
+        WHERE ${bookFiles.id} = ${fileId}
+      `);
+      const marker = and(eq(koreaderProgressResets.userId, userId), eq(koreaderProgressResets.bookFileId, fileId));
+      if (editedAt) {
+        const [reset] = await tx
+          .select({ resetAt: koreaderProgressResets.resetAt })
+          .from(koreaderProgressResets)
+          .where(and(marker, gte(koreaderProgressResets.resetAt, editedAt)))
+          .limit(1);
+        if (reset) return false;
+      }
+      if (!(await write(tx))) return false;
+      await tx.delete(koreaderProgressResets).where(marker);
+      return true;
+    });
+  }
+
   async upsertProgress(
     userId: number,
     fileId: number,
@@ -2930,35 +2965,18 @@ export class BookRepository {
       ...(mediaOverlayFragment !== undefined ? { mediaOverlayFragment } : {}),
       ...(mediaOverlaySectionIndex !== undefined ? { mediaOverlaySectionIndex } : {}),
     };
-    const result = await this.db
-      .insert(readingProgress)
-      .values({
-        userId,
-        bookFileId: fileId,
-        cfi,
-        pageNumber,
-        percentage,
-        positionSeconds: positionSeconds ?? null,
-        mediaOverlayFragment: mediaOverlayFragment ?? null,
-        mediaOverlaySectionIndex: mediaOverlaySectionIndex ?? null,
-        koboLocationSource: normalizedKoboLocationSource,
-        koboLocationType: normalizedKoboLocationType,
-        koboLocationValue: normalizedKoboLocationValue,
-        koboContentSourceProgressPercent: normalizedKoboContentSourceProgressPercent,
-        koreaderProgress: normalizedKoreaderProgress,
-        updatedAt: now,
-        lastReadAt: now,
-        ...narrationColumns,
-        ...textColumns,
-      })
-      .onConflictDoUpdate({
-        target: [readingProgress.bookFileId, readingProgress.userId],
-        setWhere,
-        set: {
+    return this.persistProgress(userId, fileId, editedAt, async (tx) => {
+      const result = await tx
+        .insert(readingProgress)
+        .values({
+          userId,
+          bookFileId: fileId,
           cfi,
           pageNumber,
           percentage,
-          ...markerColumns,
+          positionSeconds: positionSeconds ?? null,
+          mediaOverlayFragment: mediaOverlayFragment ?? null,
+          mediaOverlaySectionIndex: mediaOverlaySectionIndex ?? null,
           koboLocationSource: normalizedKoboLocationSource,
           koboLocationType: normalizedKoboLocationType,
           koboLocationValue: normalizedKoboLocationValue,
@@ -2966,16 +2984,32 @@ export class BookRepository {
           koreaderProgress: normalizedKoreaderProgress,
           updatedAt: now,
           lastReadAt: now,
-          // Absent halves keep whatever is stored: a text write must not blank the narration
-          // position, and a narration write must not blank the text one.
           ...narrationColumns,
           ...textColumns,
-        },
-      });
-
-    if (editedAt && result.rowCount === 0) return false;
-    await this.db.delete(koreaderProgressResets).where(and(eq(koreaderProgressResets.userId, userId), eq(koreaderProgressResets.bookFileId, fileId)));
-    return true;
+        })
+        .onConflictDoUpdate({
+          target: [readingProgress.bookFileId, readingProgress.userId],
+          setWhere,
+          set: {
+            cfi,
+            pageNumber,
+            percentage,
+            ...markerColumns,
+            koboLocationSource: normalizedKoboLocationSource,
+            koboLocationType: normalizedKoboLocationType,
+            koboLocationValue: normalizedKoboLocationValue,
+            koboContentSourceProgressPercent: normalizedKoboContentSourceProgressPercent,
+            koreaderProgress: normalizedKoreaderProgress,
+            updatedAt: now,
+            lastReadAt: now,
+            // Absent halves keep whatever is stored: a text write must not blank the narration
+            // position, and a narration write must not blank the text one.
+            ...narrationColumns,
+            ...textColumns,
+          },
+        });
+      return !editedAt || result.rowCount !== 0;
+    });
   }
 
   async upsertSyncedEpubProgressIfNewer(params: {
@@ -2995,26 +3029,12 @@ export class BookRepository {
       params.positionSeconds != null
         ? { narrationPercentage: this.clampProgressPercentage(params.percentage), narrationUpdatedAt: params.sourceUpdatedAt }
         : {};
-    const rows = await this.db
-      .insert(readingProgress)
-      .values({
-        userId: params.userId,
-        bookFileId: params.fileId,
-        cfi: params.cfi,
-        pageNumber: null,
-        percentage: params.percentage,
-        positionSeconds: params.positionSeconds,
-        mediaOverlayFragment: params.mediaOverlayFragment,
-        mediaOverlaySectionIndex: params.mediaOverlaySectionIndex,
-        koreaderProgress: this.normalizeKoreaderProgress(params.koreaderProgress),
-        updatedAt: params.sourceUpdatedAt,
-        lastReadAt: params.sourceUpdatedAt,
-        textUpdatedAt: params.sourceUpdatedAt,
-        ...narrationColumns,
-      })
-      .onConflictDoUpdate({
-        target: [readingProgress.bookFileId, readingProgress.userId],
-        set: {
+    return this.persistProgress(params.userId, params.fileId, params.sourceUpdatedAt, async (tx) => {
+      const rows = await tx
+        .insert(readingProgress)
+        .values({
+          userId: params.userId,
+          bookFileId: params.fileId,
           cfi: params.cfi,
           pageNumber: null,
           percentage: params.percentage,
@@ -3026,16 +3046,27 @@ export class BookRepository {
           lastReadAt: params.sourceUpdatedAt,
           textUpdatedAt: params.sourceUpdatedAt,
           ...narrationColumns,
-        },
-        setWhere: lte(readingProgress.updatedAt, params.sourceUpdatedAt),
-      })
-      .returning({ fileId: readingProgress.bookFileId });
-
-    if (rows.length === 0) return false;
-    await this.db
-      .delete(koreaderProgressResets)
-      .where(and(eq(koreaderProgressResets.userId, params.userId), eq(koreaderProgressResets.bookFileId, params.fileId)));
-    return true;
+        })
+        .onConflictDoUpdate({
+          target: [readingProgress.bookFileId, readingProgress.userId],
+          set: {
+            cfi: params.cfi,
+            pageNumber: null,
+            percentage: params.percentage,
+            positionSeconds: params.positionSeconds,
+            mediaOverlayFragment: params.mediaOverlayFragment,
+            mediaOverlaySectionIndex: params.mediaOverlaySectionIndex,
+            koreaderProgress: this.normalizeKoreaderProgress(params.koreaderProgress),
+            updatedAt: params.sourceUpdatedAt,
+            lastReadAt: params.sourceUpdatedAt,
+            textUpdatedAt: params.sourceUpdatedAt,
+            ...narrationColumns,
+          },
+          setWhere: lte(readingProgress.updatedAt, params.sourceUpdatedAt),
+        })
+        .returning({ fileId: readingProgress.bookFileId });
+      return rows.length !== 0;
+    });
   }
 
   /**
@@ -3259,6 +3290,7 @@ export class BookRepository {
       .limit(1);
 
     await this.db.transaction(async (tx) => {
+      if (file) await this.lockProgressReset(tx, userId, file.bookId);
       await tx.delete(readingProgress).where(and(eq(readingProgress.userId, userId), eq(readingProgress.bookFileId, fileId)));
       await tx.delete(audiobookProgress).where(and(eq(audiobookProgress.userId, userId), eq(audiobookProgress.currentFileId, fileId)));
       await this.clearExternalDeviceProgress(tx, userId, [fileId]);
@@ -3270,6 +3302,7 @@ export class BookRepository {
 
   async clearBookProgress(userId: number, bookId: number): Promise<void> {
     await this.db.transaction(async (tx) => {
+      await this.lockProgressReset(tx, userId, bookId);
       const files = await tx.select({ id: bookFiles.id }).from(bookFiles).where(eq(bookFiles.bookId, bookId));
       const fileIds = files.map((file) => file.id);
       await tx.delete(readingProgress).where(and(eq(readingProgress.userId, userId), inArray(readingProgress.bookFileId, fileIds)));

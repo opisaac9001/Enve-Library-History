@@ -1,5 +1,5 @@
 import { onUnmounted, ref, unref, type MaybeRef } from 'vue'
-import { api } from '@/lib/api'
+import { api, getAccessToken, getSessionGeneration } from '@/lib/api'
 import { createUuid } from '@/lib/uuid'
 
 export interface ProgressSnapshot {
@@ -20,6 +20,7 @@ export interface ReadingSessionOptions {
 }
 
 export function useReadingSession(bookFileId: number, getProgress: () => ProgressSnapshot, options: ReadingSessionOptions = {}) {
+  const generation = getSessionGeneration()
   let sessionId = createUuid()
   let startedAt: Date | null = null
   let activeMs = 0
@@ -33,7 +34,7 @@ export function useReadingSession(bookFileId: number, getProgress: () => Progres
   const trackingEnabled = options.trackingEnabled ?? true
 
   function canTrack(): boolean {
-    return unref(trackingEnabled)
+    return generation === getSessionGeneration() && unref(trackingEnabled)
   }
 
   function getActiveMs(): number {
@@ -100,7 +101,6 @@ export function useReadingSession(bookFileId: number, getProgress: () => Progres
 
   function onActivity() {
     if (!canTrack()) return
-    // No active session or previous session ended (e.g. after idle timeout) - start fresh.
     if (!startedAt || ended) {
       sessionId = createUuid()
       startSession()
@@ -110,7 +110,7 @@ export function useReadingSession(bookFileId: number, getProgress: () => Progres
     resetIdleTimer()
   }
 
-  function endSession(useBeacon = false) {
+  function endSession(unloading = false) {
     if (!canTrack()) {
       clearIdleTimer()
       stopElapsedInterval()
@@ -153,8 +153,19 @@ export function useReadingSession(bookFileId: number, getProgress: () => Progres
 
     const url = `/api/v1/books/files/${bookFileId}/sessions`
 
-    if (useBeacon && typeof navigator.sendBeacon === 'function') {
-      navigator.sendBeacon(url, new Blob([payload], { type: 'application/json' }))
+    if (unloading) {
+      const token = getAccessToken()
+      if (!token) return
+      // sendBeacon would use whichever account last changed the cookies in another tab.
+      void fetch(new URL(url, window.location.origin), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        credentials: 'omit',
+        mode: 'same-origin',
+        redirect: 'error',
+        keepalive: true,
+        body: payload,
+      }).catch(() => {})
     } else {
       api(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload }).catch(() => {})
     }

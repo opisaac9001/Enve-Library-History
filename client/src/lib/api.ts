@@ -1,84 +1,88 @@
 import type { RefreshResponse } from '@bookorbit/types'
 import { i18n } from '@/i18n'
 
-/**
- * Refresh this far ahead of `exp`. A token that survives the check still has to travel, reach a
- * gateway and be verified there, so "not expired yet" is not the same as "safe to hand out".
- */
 const EXPIRY_SKEW_MS = 30_000
-
-/** After a failed proactive refresh, stop trying for this long. Reactive 401 refreshes ignore it. */
 const REFRESH_COOLDOWN_MS = 5_000
 
 const AUTH_PROXY_RELOAD_KEY = 'bookorbit:auth-proxy-reload-at'
 const AUTH_PROXY_RELOAD_WINDOW_MS = 15_000
 
+interface TokenClaims {
+  sub?: number
+  sid?: number
+  exp?: number
+}
+
 let _accessToken: string | null = null
-let _accessTokenExpiresAt: number | null = null
+let _claims: TokenClaims = {}
+let _sessionGeneration = 0
 let _onAuthFailure: (() => void) | null = null
 let _refreshPromise: Promise<string> | null = null
+let _refreshController: AbortController | null = null
 let _refreshCooldownUntil = 0
 let _sawAuthFailure = false
 const _authRecoveryListeners = new Set<() => void>()
 
-/**
- * Reads `exp` out of a JWT without verifying it. The signature is the server's business; the client
- * only needs to know when the token stops being worth sending. Anything unparseable reports `null`,
- * which is treated as "expiry unknown" and leaves the 401 path in charge.
- */
-function readExpiry(token: string | null): number | null {
+// These hints only prevent cross-session retries. The server verifies the JWT.
+function readClaims(token: string | null): TokenClaims {
   const payload = token?.split('.')[1]
-  if (!payload) return null
+  if (!payload) return {}
   try {
     const base64 = payload.replace(/-/g, '+').replace(/_/g, '/')
     const padded = base64.padEnd(base64.length + ((4 - (base64.length % 4)) % 4), '=')
-    const exp: unknown = (JSON.parse(atob(padded)) as { exp?: unknown }).exp
-    return typeof exp === 'number' ? exp * 1000 : null
+    const { exp, sub, sid } = JSON.parse(atob(padded)) as TokenClaims
+    return { exp, sub, sid }
   } catch {
-    return null
+    return {}
   }
 }
 
-export function setAccessToken(token: string | null): void {
+function installToken(token: string | null, claims: TokenClaims) {
   _accessToken = token
-  _accessTokenExpiresAt = readExpiry(token)
+  _claims = claims
   _sawAuthFailure = false
   _refreshCooldownUntil = 0
+}
+
+export function setAccessToken(token: string | null): void {
+  _sessionGeneration++
+  _refreshController?.abort()
+  _refreshController = null
+  _refreshPromise = null
+  installToken(token, readClaims(token))
+}
+
+export function getSessionGeneration(): number {
+  return _sessionGeneration
+}
+
+function assertCurrentSession(generation: number) {
+  if (generation !== _sessionGeneration) throw new Error('Session changed')
 }
 
 export function getAccessToken(): string | null {
   return _accessToken
 }
 
-/** A token with an unknown expiry is never stale: only a decoded `exp` can condemn it. */
 function isTokenStale(): boolean {
-  if (_accessTokenExpiresAt === null) return false
-  return Date.now() >= _accessTokenExpiresAt - EXPIRY_SKEW_MS
+  return typeof _claims.exp === 'number' && Date.now() >= _claims.exp * 1000 - EXPIRY_SKEW_MS
 }
 
-/**
- * Renews an expired token before it is used, so callers stop discovering the expiry one 401 at a
- * time. Deliberately silent: a proactive refresh that fails changes nothing, and the 401 path still
- * decides whether the session is actually gone.
- */
 async function ensureFreshToken(): Promise<void> {
   if (!_accessToken || !isTokenStale()) return
   if (Date.now() < _refreshCooldownUntil) return
+  const generation = _sessionGeneration
   try {
     await refreshAccessToken()
   } catch {
-    _refreshCooldownUntil = Date.now() + REFRESH_COOLDOWN_MS
+    if (generation === _sessionGeneration) _refreshCooldownUntil = Date.now() + REFRESH_COOLDOWN_MS
   }
 }
 
-/**
- * The token every non-`api()` consumer should use: websocket handshakes, upload requests, the
- * reader's token fetcher. `getAccessToken()` returns whatever is in memory, which after a sleeping
- * tab wakes up is routinely a token the server will reject.
- */
 export async function getValidToken(): Promise<string | null> {
+  const generation = _sessionGeneration
   await ensureFreshToken()
-  return _accessToken
+  return generation === _sessionGeneration ? _accessToken : null
 }
 
 /**
@@ -177,12 +181,26 @@ async function rawFetch(input: RequestInfo | URL, init?: RequestInit): Promise<R
   }
 }
 
-async function attemptRefresh(): Promise<string> {
-  const res = await rawFetch('/api/v1/auth/refresh', { method: 'POST' })
+async function attemptRefresh(generation: number, signal: AbortSignal): Promise<string> {
+  const res = await rawFetch('/api/v1/auth/refresh', { method: 'POST', signal })
+  assertCurrentSession(generation)
   if (!res.ok) throw isServerUnavailableStatus(res.status) ? new NetworkError(`refresh answered ${res.status}`) : new Error('refresh failed')
   const data: RefreshResponse = await res.json()
+  assertCurrentSession(generation)
+  const claims = readClaims(data.accessToken)
+  const sessionId = data.sessionId ?? claims.sid
+  // A sibling tab can replace the refresh cookie while this tab still holds the previous user's page.
+  if (
+    (_claims.sub != null && _claims.sub !== claims.sub) ||
+    (_claims.sid != null && _claims.sid !== sessionId) ||
+    (claims.sid != null && claims.sid !== sessionId)
+  ) {
+    setAccessToken(null)
+    _onAuthFailure?.()
+    throw new Error('Session changed')
+  }
   const recovered = _sawAuthFailure
-  setAccessToken(data.accessToken)
+  installToken(data.accessToken, { ...claims, sid: sessionId })
   if (recovered) {
     for (const listener of _authRecoveryListeners) listener()
   }
@@ -191,18 +209,26 @@ async function attemptRefresh(): Promise<string> {
 
 export async function refreshAccessToken(): Promise<string> {
   if (!_refreshPromise) {
-    _refreshPromise = attemptRefresh().finally(() => {
-      _refreshPromise = null
+    const generation = _sessionGeneration
+    _refreshController = new AbortController()
+    _refreshPromise = attemptRefresh(generation, _refreshController.signal).finally(() => {
+      if (generation === _sessionGeneration) {
+        _refreshPromise = null
+        _refreshController = null
+      }
     })
   }
   return _refreshPromise
 }
 
 export async function api(input: RequestInfo | URL, init?: RequestInit & { _isRetry?: boolean }): Promise<Response> {
+  const generation = _sessionGeneration
   const isRetry = init?._isRetry
   const { _isRetry: _, ...rest } = init ?? {}
   if (!isRetry) await ensureFreshToken()
+  assertCurrentSession(generation)
   const res = await rawFetch(input, rest)
+  assertCurrentSession(generation)
 
   if (res.status !== 401) return res
   _sawAuthFailure = true
@@ -215,11 +241,12 @@ export async function api(input: RequestInfo | URL, init?: RequestInit & { _isRe
   try {
     await refreshAccessToken()
   } catch (reason) {
-    // The refresh never got an answer, so the session may well be intact. Keep it.
+    assertCurrentSession(generation)
     if (reason instanceof NetworkError) throw reason
     _onAuthFailure?.()
     throw new Error('Session expired')
   }
 
+  assertCurrentSession(generation)
   return api(input, { ...rest, _isRetry: true })
 }

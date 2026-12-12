@@ -152,6 +152,14 @@ describe('ReadingProgressService', () => {
     expect(result.results[0]).toEqual({ fileId: 64, status: 'superseded', progress: toReadingProgressEntry(64, storedRow()) });
   });
 
+  it('returns an empty position when a reset supersedes an offline write after the preliminary lookup', async () => {
+    const { service, books, repo } = makeService();
+    repo.findProgress.mockResolvedValue(null);
+    books.saveProgress.mockResolvedValue('superseded');
+    const result = await service.save([{ fileId: 64, kind: 'text', percentage: 30, editedAt: '2026-10-19T10:00:00.000Z' }], user);
+    expect(result.results).toEqual([{ fileId: 64, status: 'superseded', progress: toReadingProgressEntry(64, null) }]);
+  });
+
   it('saves a write made at or after the stored position', async () => {
     const { service, books } = makeService();
     await service.save([{ fileId: 64, percentage: 8, editedAt: '2026-10-21T10:00:00.000Z' }], user);

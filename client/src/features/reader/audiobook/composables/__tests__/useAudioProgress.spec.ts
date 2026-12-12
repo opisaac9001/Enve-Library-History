@@ -1,9 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { ref } from 'vue'
 import { useAudioProgress } from '../useAudioProgress'
 
 const apiMock = vi.hoisted(() => vi.fn<(url: string, init?: RequestInit) => Promise<unknown>>())
-vi.mock('@/lib/api', () => ({ api: apiMock }))
+const generation = vi.hoisted(() => vi.fn<() => number>())
+vi.mock('@/lib/api', () => ({ api: apiMock, getSessionGeneration: generation }))
+
+enableAutoUnmount(afterEach)
 
 const ASSET_ID = 'aud_00000000-0000-4000-8000-000000000001'
 const REVISION_A = 'a'.repeat(64)
@@ -35,12 +39,18 @@ function puts() {
 function setup() {
   const manifestRevision = ref(REVISION_A)
   const onManifestStale = vi.fn<() => void>()
-  const progress = useAudioProgress(1, {
-    manifestRevision,
-    assets: [{ assetId: ASSET_ID, durationMs: 20_000 }],
-    onManifestStale,
+  let progress!: ReturnType<typeof useAudioProgress>
+  const wrapper = mount({
+    setup() {
+      progress = useAudioProgress(1, {
+        manifestRevision,
+        assets: [{ assetId: ASSET_ID, durationMs: 20_000 }],
+        onManifestStale,
+      })
+      return () => null
+    },
   })
-  return { progress, manifestRevision, onManifestStale }
+  return { progress, manifestRevision, onManifestStale, unmount: () => wrapper.unmount() }
 }
 
 describe('useAudioProgress', () => {
@@ -48,6 +58,7 @@ describe('useAudioProgress', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-09-01T10:00:00.000Z'))
     apiMock.mockReset()
+    generation.mockReturnValue(1)
   })
 
   afterEach(() => {
@@ -135,6 +146,58 @@ describe('useAudioProgress', () => {
 
     const [stale, fresh] = puts()
     expect(fresh).toMatchObject({ manifestRevision: REVISION_B, operationId: stale!.operationId, capturedAt: stale!.capturedAt })
+  })
+
+  it('respects a remote reset after a revision conflict and only saves a new position on further activity', async () => {
+    apiMock
+      .mockResolvedValueOnce(response(200, serverState({ revision: 4 })))
+      .mockResolvedValueOnce(response(409))
+      .mockResolvedValueOnce(response(204))
+      .mockResolvedValue(response(200, serverState()))
+    const { progress } = setup()
+    await progress.load()
+    progress.update(ASSET_ID, 5)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(puts()).toEqual([expect.objectContaining({ baseRevision: 4 })])
+    expect(progress.revision.value).toBe(0)
+    expect(progress.resumeAssetId.value).toBeNull()
+    progress.update(ASSET_ID, 3)
+    await vi.advanceTimersByTimeAsync(5_000)
+    expect(puts()[1]).toMatchObject({ baseRevision: 0, positionMs: 3000 })
+  })
+
+  it('never hands a queued position to a replacement session', async () => {
+    const { progress, unmount } = setup()
+    progress.update(ASSET_ID, 5)
+    generation.mockReturnValue(2)
+    await vi.advanceTimersByTimeAsync(5_000)
+    unmount()
+    expect(apiMock).not.toHaveBeenCalled()
+  })
+
+  it('flushes once on unmount without scheduling retries on failure', async () => {
+    apiMock.mockRejectedValue(new TypeError('offline'))
+    const { progress, unmount } = setup()
+    progress.update(ASSET_ID, 5)
+    unmount()
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(puts()).toHaveLength(1)
+  })
+
+  it('does not resolve an in-flight conflict from an unmounted reader', async () => {
+    let finish!: (result: Response) => void
+    apiMock.mockReturnValueOnce(
+      new Promise<Response>((resolve) => {
+        finish = resolve
+      }),
+    )
+    const { progress, unmount } = setup()
+    progress.update(ASSET_ID, 5)
+    await vi.advanceTimersByTimeAsync(5_000)
+    unmount()
+    finish(new Response(null, { status: 409 }))
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(apiMock).toHaveBeenCalledOnce()
   })
 
   it('drops the write on 409 when the server state is at least as new', async () => {

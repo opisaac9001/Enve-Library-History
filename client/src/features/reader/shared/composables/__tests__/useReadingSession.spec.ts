@@ -1,9 +1,25 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest'
+import { enableAutoUnmount, mount } from '@vue/test-utils'
 import { ref } from 'vue'
 import { useReadingSession } from '../useReadingSession'
 
 const apiMock = vi.hoisted(() => vi.fn<(...args: unknown[]) => Promise<unknown>>())
-vi.mock('@/lib/api', () => ({ api: apiMock }))
+const generation = vi.hoisted(() => vi.fn<() => number>(() => 1))
+const token = vi.hoisted(() => vi.fn<() => string | null>(() => 'access-a'))
+vi.mock('@/lib/api', () => ({ api: apiMock, getSessionGeneration: generation, getAccessToken: token }))
+
+enableAutoUnmount(afterEach)
+
+function mountedSession(...args: Parameters<typeof useReadingSession>) {
+  let session!: ReturnType<typeof useReadingSession>
+  mount({
+    setup() {
+      session = useReadingSession(...args)
+      return () => null
+    },
+  })
+  return session
+}
 
 describe('useReadingSession - elapsedMinutes', () => {
   beforeEach(() => {
@@ -18,12 +34,12 @@ describe('useReadingSession - elapsedMinutes', () => {
   })
 
   it('starts elapsedMinutes at 0', () => {
-    const { elapsedMinutes } = useReadingSession(1, () => ({ percentage: 0 }))
+    const { elapsedMinutes } = mountedSession(1, () => ({ percentage: 0 }))
     expect(elapsedMinutes.value).toBe(0)
   })
 
   it('updates elapsedMinutes after onActivity and elapsed time', async () => {
-    const { onActivity, elapsedMinutes } = useReadingSession(1, () => ({ percentage: 10 }))
+    const { onActivity, elapsedMinutes } = mountedSession(1, () => ({ percentage: 10 }))
 
     onActivity()
     expect(elapsedMinutes.value).toBe(0)
@@ -39,7 +55,7 @@ describe('useReadingSession - elapsedMinutes', () => {
   })
 
   it('resets elapsedMinutes to 0 when session ends', async () => {
-    const { onActivity, elapsedMinutes, endSession } = useReadingSession(1, () => ({ percentage: 10 }))
+    const { onActivity, elapsedMinutes, endSession } = mountedSession(1, () => ({ percentage: 10 }))
 
     onActivity()
     await vi.advanceTimersByTimeAsync(60 * 1000)
@@ -53,7 +69,7 @@ describe('useReadingSession - elapsedMinutes', () => {
   })
 
   it('pauses elapsed tracking when visibility is hidden', async () => {
-    const { onActivity, elapsedMinutes } = useReadingSession(1, () => ({ percentage: 10 }))
+    const { onActivity, elapsedMinutes } = mountedSession(1, () => ({ percentage: 10 }))
 
     onActivity()
     await vi.advanceTimersByTimeAsync(60 * 1000)
@@ -75,7 +91,7 @@ describe('useReadingSession - elapsedMinutes', () => {
   })
 
   it('starts a new session after idle timeout', async () => {
-    const { onActivity, elapsedMinutes } = useReadingSession(1, () => ({ percentage: 10 }))
+    const { onActivity, elapsedMinutes } = mountedSession(1, () => ({ percentage: 10 }))
 
     onActivity()
     await vi.advanceTimersByTimeAsync(60 * 1000)
@@ -98,7 +114,7 @@ describe('useReadingSession - elapsedMinutes', () => {
 
   it('does not track elapsed time or save sessions when tracking is disabled', async () => {
     const trackingEnabled = ref(false)
-    const { onActivity, elapsedMinutes, endSession } = useReadingSession(1, () => ({ percentage: 10 }), { trackingEnabled })
+    const { onActivity, elapsedMinutes, endSession } = mountedSession(1, () => ({ percentage: 10 }), { trackingEnabled })
 
     onActivity()
     await vi.advanceTimersByTimeAsync(2 * 60 * 1000)
@@ -122,7 +138,7 @@ describe('useReadingSession - sessionType', () => {
   })
 
   async function savedBody(options?: Parameters<typeof useReadingSession>[2]): Promise<Record<string, unknown>> {
-    const { onActivity, endSession } = useReadingSession(7, () => ({ percentage: 10 }), options)
+    const { onActivity, endSession } = mountedSession(7, () => ({ percentage: 10 }), options)
     onActivity()
     await vi.advanceTimersByTimeAsync(20 * 1000)
     endSession()
@@ -142,5 +158,62 @@ describe('useReadingSession - sessionType', () => {
     const body = await savedBody({ sessionType: 'listen' })
     expect(body.sessionType).toBe('listen')
     expect(body).not.toHaveProperty('source')
+  })
+})
+
+describe('reading session isolation', () => {
+  beforeEach(() => {
+    vi.useFakeTimers()
+    vi.clearAllMocks()
+    generation.mockReturnValue(1)
+    token.mockReturnValue('access-a')
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 204 })))
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  it('sends one same-origin keepalive with the active bearer and no cookies or redirects', async () => {
+    const session = mountedSession(7, () => ({ percentage: 10 }))
+    session.onActivity()
+    await vi.advanceTimersByTimeAsync(20_000)
+    token.mockReturnValue('rotated')
+    window.dispatchEvent(new Event('beforeunload'))
+    session.endSession()
+    expect(apiMock).not.toHaveBeenCalled()
+    expect(fetch).toHaveBeenCalledOnce()
+    const [url, init] = vi.mocked(fetch).mock.calls[0]!
+    expect(String(url)).toBe(`${window.location.origin}/api/v1/books/files/7/sessions`)
+    expect(init).toMatchObject({
+      method: 'POST',
+      keepalive: true,
+      mode: 'same-origin',
+      credentials: 'omit',
+      redirect: 'error',
+      headers: { Authorization: 'Bearer rotated', 'Content-Type': 'application/json' },
+    })
+    expect(JSON.parse(init!.body as string)).toMatchObject({ durationSeconds: 20 })
+  })
+
+  it.each([true, false])('does not post to a replacement account (unloading %s)', async (unloading) => {
+    const session = mountedSession(7, () => ({ percentage: 10 }))
+    session.onActivity()
+    await vi.advanceTimersByTimeAsync(20_000)
+    generation.mockReturnValue(2)
+    session.endSession(unloading)
+    expect(apiMock).not.toHaveBeenCalled()
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('skips unload delivery when there is no token', async () => {
+    const session = mountedSession(7, () => ({ percentage: 10 }))
+    session.onActivity()
+    await vi.advanceTimersByTimeAsync(20_000)
+    token.mockReturnValue(null)
+    session.endSession(true)
+    expect(fetch).not.toHaveBeenCalled()
+    expect(apiMock).not.toHaveBeenCalled()
   })
 })

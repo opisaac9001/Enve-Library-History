@@ -1,5 +1,7 @@
-import { computed, onUnmounted, ref, unref, type MaybeRef, type Ref } from 'vue'
-import { fetchFileProgress, saveReadingProgress } from '@/lib/reading-progress'
+import { computed, onBeforeUnmount, ref, unref, type MaybeRef, type Ref } from 'vue'
+import type { ReadingPositionKind, ReadingProgressWrite, ReadingProgressWriteResponse } from '@bookorbit/types'
+import { getSessionGeneration } from '@/lib/api'
+import { fetchFileProgress, flattenReadingProgress, saveReadingProgress } from '@/lib/reading-progress'
 import type { FoliateRenderer, RelocateDetail } from '../../epub/composables/useFoliate'
 
 export type FooterDisplayMode = 0 | 1 | 2
@@ -95,9 +97,6 @@ export function useReaderProgress(
   const positionSeconds = ref<number | null>(null)
   const mediaOverlayFragment = ref<string | null>(null)
   const mediaOverlaySectionIndex = ref<number | null>(null)
-  // Which of the file's two positions the pending save moved. They share one record, and the
-  // server needs telling so a narration position cannot drag the text one backwards to meet it.
-  const pendingSource = ref<'text' | 'narration'>('text')
   const chapterTitle = ref('')
   const sectionIndex = ref(0)
   const totalSections = ref(0)
@@ -113,21 +112,23 @@ export function useReaderProgress(
   const footerMode = ref<FooterDisplayMode>(initialFooterMode)
   const trackingEnabled = options.trackingEnabled ?? true
 
+  const session = getSessionGeneration()
+  let pendingWrite: ReadingProgressWrite | null = null
   let saveTimer: ReturnType<typeof setTimeout> | null = null
-  let saving = false
+  let activeSaves = 0
+  let revision = 0
   let hadSavedPosition = false
   let lastValidPercentage = 0
-  // The newest write to the row this reader has read or made, on the server's clock. Anything
-  // newer came from another device.
   let knownServerStamp = 0
-  // The narration marker that write left on the row; null after a page turn, which the server may
-  // have carried narration along with. `Date` counts whole seconds, so a row inside that second
-  // holding another marker was written by another device just after this one.
   let knownNarrationFragment: string | null = null
   let adoptingNewerPosition = false
 
-  onUnmounted(() => {
-    if (saveTimer) clearTimeout(saveTimer)
+  function canTrack() {
+    return session === getSessionGeneration() && unref(trackingEnabled)
+  }
+
+  onBeforeUnmount(() => {
+    if (pendingWrite) void save()
   })
 
   function updatePercentage(value: unknown, fallback = lastValidPercentage): number {
@@ -142,9 +143,10 @@ export function useReaderProgress(
   )
 
   async function load() {
-    if (!unref(trackingEnabled)) return
+    if (!canTrack()) return
+    const beforeLoad = revision
     const data = await fetchFileProgress(fileId)
-    if (!data) return
+    if (!data || !canTrack() || beforeLoad !== revision) return
     hadSavedPosition =
       normalizeString(data.cfi) !== null ||
       normalizeString(data.koboLocationValue) !== null ||
@@ -169,16 +171,21 @@ export function useReaderProgress(
     mediaOverlaySectionIndex.value = typeof data.mediaOverlaySectionIndex === 'number' ? data.mediaOverlaySectionIndex : null
   }
 
-  function scheduleSave() {
+  function clearPending() {
     if (saveTimer) clearTimeout(saveTimer)
-    if (!unref(trackingEnabled)) return
-    saveTimer = setTimeout(() => {
-      saveTimer = null
-      void save()
-    }, 2000)
+    saveTimer = null
+    pendingWrite = null
+    revision++
   }
 
-  function onRelocate(detail: RelocateDetail, source: 'text' | 'narration' = 'text') {
+  function scheduleSave(source: ReadingPositionKind) {
+    clearPending()
+    if (!canTrack()) return
+    pendingWrite = captureWrite(source)
+    saveTimer = setTimeout(() => void save(), 2000)
+  }
+
+  function onRelocate(detail: RelocateDetail, source: ReadingPositionKind = 'text') {
     cfi.value = normalizeString(detail?.cfi)
     const relocatedFraction = normalizeFraction(detail?.fraction)
     if (relocatedFraction !== null) {
@@ -203,84 +210,81 @@ export function useReaderProgress(
     timeSection.value = detail?.time?.section ?? 0
     timeTotal.value = detail?.time?.total ?? 0
 
-    if (!hasSaveableLocation) {
-      if (saveTimer) clearTimeout(saveTimer)
-      return
-    }
-    // Opening at a position a device saved, or reflowing the page, moves no reader. Saving the
-    // page start the view lands on would pull every other device back to it (#1136). A reflow
-    // under paused narration would also restamp its old sentence as just narrated.
+    if (!hasSaveableLocation) return
+    // Restoring or reflowing can snap to a different page start without a reader move.
     const repositionOnly = (detail?.restoring === true && hadSavedPosition) || adoptingNewerPosition || detail?.reason === 'anchor'
     if (repositionOnly) return
-    pendingSource.value = source
-    scheduleSave()
+    scheduleSave(source)
   }
 
   function setMediaOverlayProgress(fragment: string, section: number, seconds: number | null = null) {
     mediaOverlayFragment.value = fragment
     mediaOverlaySectionIndex.value = section
     positionSeconds.value = seconds
-    pendingSource.value = 'narration'
-    scheduleSave()
+    scheduleSave('narration')
   }
 
   async function save() {
-    if (!unref(trackingEnabled)) return
-    saving = true
+    const queued = pendingWrite
+    clearPending()
+    if (!canTrack()) return
+    // PDF and comic readers supply their own page state and call save directly.
+    const write = queued ?? captureWrite('text')
+    const sending = revision
+    activeSaves++
     try {
-      if (pendingSource.value === 'narration') {
-        const movedBack = await narrationMovedBack()
+      if (write.kind === 'narration') {
+        const movedBack = await narrationMovedBack(write)
+        if (!canTrack() || revision !== sending) return
         if (movedBack) {
           options.onNarrationMovedBack?.(movedBack)
           return
         }
       }
-      const safePercentage = updatePercentage(percentage.value)
-      const savedFragment = pendingSource.value === 'narration' ? mediaOverlayFragment.value : null
-      noteOwnWrite(await postProgress(safePercentage), savedFragment)
+      const response = await saveReadingProgress(write).catch(() => null)
+      if (!canTrack()) return
+      if (!response?.ok) {
+        if (queued && sending === revision && (!response || response.status >= 500)) pendingWrite = queued
+        return
+      }
+      const body: ReadingProgressWriteResponse | null = await response.json().catch(() => null)
+      const result = body?.results?.[0]
+      if (!canTrack() || result?.fileId !== fileId || result.status !== 'saved' || result.progress?.fileId !== fileId) return
+      const saved = flattenReadingProgress(result.progress)
+      const stamp = positionStamp(saved)
+      if (stamp < knownServerStamp) return
+      knownServerStamp = stamp
+      knownNarrationFragment = saved.mediaOverlayFragment
     } finally {
-      saving = false
+      activeSaves--
     }
   }
 
-  /**
-   * The server's position when another device sent narration well behind the sentence about to be
-   * saved, a reset or a return to an earlier passage, since this reader last read or wrote it.
-   * Read-aloud saves every few sentences, so a reset made elsewhere while it played was overwritten
-   * by the next one and nobody was asked. A move ahead is not held: this narration is the newer place.
-   */
-  async function narrationMovedBack(): Promise<NewerPosition | null> {
+  async function narrationMovedBack(write: ReadingProgressWrite): Promise<NewerPosition | null> {
     const secondsOf = options.narrationSeconds
-    const fragment = mediaOverlayFragment.value
+    const fragment = write.narration?.fragment
     if (!secondsOf || !fragment) return null
     const data = await fetchFileProgress(fileId).catch(() => null)
-    if (!data) return null
+    if (!data || !canTrack()) return null
     const stamp = positionStamp(data)
     const serverFragment = normalizeString(data.mediaOverlayFragment)
     if (!serverFragment || serverFragment === fragment) return null
     if (stamp <= knownServerStamp && (knownNarrationFragment === null || serverFragment === knownNarrationFragment)) return null
     const serverSection = typeof data.mediaOverlaySectionIndex === 'number' ? data.mediaOverlaySectionIndex : null
-    const [serverAt, savingAt] = await Promise.all([secondsOf(serverFragment, serverSection), secondsOf(fragment, mediaOverlaySectionIndex.value)])
+    const [serverAt, savingAt] = await Promise.all([
+      secondsOf(serverFragment, serverSection),
+      secondsOf(fragment, write.narration?.sectionIndex ?? null),
+    ])
     if (serverAt === null || savingAt === null || serverAt >= savingAt - NARRATION_MOVED_BACK_SECONDS) return null
     return { percentage: normalizePercentage(data.percentage) ?? 0, stamp, data }
   }
 
-  /**
-   * The write lands with a server stamp no later than the response's `Date`, which counts whole
-   * seconds, so the next second covers it.
-   */
-  function noteOwnWrite(res: Response | undefined, narrationFragment: string | null) {
-    const date = serverTime(res?.headers?.get?.('Date') ?? null)
-    if (date === null) return
-    knownServerStamp = Math.max(knownServerStamp, date + 1000)
-    knownNarrationFragment = narrationFragment
-  }
-
-  function postProgress(safePercentage: number) {
-    return saveReadingProgress({
+  function captureWrite(kind: ReadingPositionKind): ReadingProgressWrite {
+    return {
       fileId,
-      kind: pendingSource.value,
-      percentage: safePercentage,
+      kind,
+      editedAt: new Date().toISOString(),
+      percentage: updatePercentage(percentage.value),
       text: { cfi: cfi.value, page: normalizePageNumber(pageNumber.value) },
       kobo: {
         source: koboLocationSource.value,
@@ -289,9 +293,8 @@ export function useReaderProgress(
         contentPercent: normalizeNullablePercentage(koboContentSourceProgressPercent.value),
       },
       koreader: koreaderProgress.value,
-      // Left out of a page turn, which says nothing about narration: sent along, the marker this
-      // reader read when it opened went back over a newer one another device had saved since.
-      ...(pendingSource.value === 'narration'
+      // A page turn must not replay an old paused narration marker.
+      ...(kind === 'narration'
         ? {
             narration: {
               seconds: positionSeconds.value,
@@ -300,21 +303,21 @@ export function useReaderProgress(
             },
           }
         : {}),
-    })
+    }
   }
 
-  /**
-   * The server's position when another device moved it since this reader last read or wrote it,
-   * so a reader left open can offer it instead of saving its old page over it. Nothing is asked
-   * while a save is waiting: this reader is about to speak for the position itself.
-   */
   async function checkForNewerPosition(): Promise<NewerPosition | null> {
-    if (!unref(trackingEnabled) || saveTimer || saving) return null
+    if (!canTrack() || saveTimer || activeSaves) return null
+    const beforeCheck = revision
     const data = await fetchFileProgress(fileId)
-    if (!data || saveTimer || saving) return null
+    if (!data || !canTrack() || beforeCheck !== revision) return null
     const stamp = positionStamp(data)
     if (stamp <= knownServerStamp) return null
-    if (normalizeString(data.cfi) === cfi.value && normalizeString(data.mediaOverlayFragment) === mediaOverlayFragment.value) {
+    if (
+      normalizeString(data.cfi) === cfi.value &&
+      normalizePageNumber(data.pageNumber) === pageNumber.value &&
+      normalizeString(data.mediaOverlayFragment) === mediaOverlayFragment.value
+    ) {
       knownServerStamp = stamp
       knownNarrationFragment = mediaOverlayFragment.value
       return null
@@ -324,8 +327,8 @@ export function useReaderProgress(
 
   /** Takes the newer position, both text and narration, and lets `navigate` go there without saving it back. */
   async function adoptNewerPosition(position: NewerPosition, navigate: () => Promise<void>) {
-    if (saveTimer) clearTimeout(saveTimer)
-    saveTimer = null
+    clearPending()
+    if (!canTrack()) return
     applyServerProgress(position.data)
     knownServerStamp = Math.max(knownServerStamp, position.stamp)
     knownNarrationFragment = normalizeString(position.data.mediaOverlayFragment)
@@ -338,12 +341,11 @@ export function useReaderProgress(
   }
 
   /** Keeps this reader's page over the one it turned down, and saves it so other devices follow. */
-  async function keepCurrentPosition(position: NewerPosition, source: 'text' | 'narration' = 'text') {
+  async function keepCurrentPosition(position: NewerPosition, source: ReadingPositionKind = 'text') {
+    if (!canTrack()) return
     knownServerStamp = Math.max(knownServerStamp, position.stamp)
     knownNarrationFragment = normalizeString(position.data.mediaOverlayFragment)
-    if (saveTimer) clearTimeout(saveTimer)
-    saveTimer = null
-    pendingSource.value = source
+    pendingWrite = captureWrite(source)
     await save()
   }
 

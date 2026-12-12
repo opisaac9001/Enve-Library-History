@@ -126,13 +126,13 @@ export class ReadingProgressService {
   }
 
   private async saveOne(write: ReadingProgressWriteDto, user: RequestUser): Promise<ReadingProgressWriteResult> {
-    if (write.editedAt) {
+    const editedAt = write.editedAt ? new Date(write.editedAt) : undefined;
+    if (editedAt) {
       const stored = await this.bookRepo.findProgress(user.id, write.fileId);
-      if (stored && savedAfter(stored, write.kind, Date.parse(write.editedAt))) {
+      if (stored && savedAfter(stored, write.kind, editedAt.getTime())) {
         return { fileId: write.fileId, status: 'superseded', progress: toReadingProgressEntry(write.fileId, stored) };
       }
     }
-    const editedAt = write.editedAt ? new Date(write.editedAt) : undefined;
     const status = await this.books.saveProgress(user.id, write.fileId, toSaveProgressDto(write), user, editedAt);
     const saved = await this.bookRepo.findProgress(user.id, write.fileId);
     return { fileId: write.fileId, status: status ?? 'saved', progress: toReadingProgressEntry(write.fileId, saved) };

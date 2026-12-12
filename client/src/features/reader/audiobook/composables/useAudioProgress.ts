@@ -1,6 +1,6 @@
 import { onUnmounted, ref, unref, type MaybeRef } from 'vue'
 import type { AudiobookManifestAsset, AudiobookPlaybackState } from '@bookorbit/types'
-import { api } from '@/lib/api'
+import { api, getSessionGeneration } from '@/lib/api'
 import { createUuid } from '@/lib/uuid'
 
 const SAVE_THROTTLE_MS = 5_000
@@ -26,11 +26,17 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
   const loaded = ref(false)
   const trackingEnabled = options.trackingEnabled ?? true
   const url = `/api/v1/audiobooks/${bookId}/playback-state`
+  const generation = getSessionGeneration()
 
+  let disposed = false
   let pending: PendingWrite | null = null
   let saveTimer: ReturnType<typeof setTimeout> | null = null
   let saving = false
   let staleManifestRevision: string | null = null
+
+  function canTrack() {
+    return !disposed && generation === getSessionGeneration() && unref(trackingEnabled)
+  }
 
   function applyState(state: AudiobookPlaybackState | null) {
     revision.value = state?.revision ?? 0
@@ -39,20 +45,19 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
   }
 
   async function load() {
-    if (!unref(trackingEnabled)) {
+    if (!canTrack()) {
       loaded.value = true
       return
     }
     const res = await api(url)
-    // Mark loaded regardless of response so callers can distinguish
-    // "load attempted" from "load not yet called".
     loaded.value = true
-    if (!res.ok) return
-    applyState(res.status === 204 ? null : await res.json())
+    if (!res.ok || !canTrack()) return
+    const state = res.status === 204 ? null : await res.json()
+    if (canTrack()) applyState(state)
   }
 
   function scheduleFlush() {
-    if (saveTimer) return
+    if (saveTimer || !canTrack()) return
     saveTimer = setTimeout(() => {
       saveTimer = null
       void flushIfDirty()
@@ -60,7 +65,7 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
   }
 
   function update(assetId: string, positionSeconds: number) {
-    if (!unref(trackingEnabled)) return
+    if (!canTrack()) return
     pending = {
       assetId,
       positionMs: Math.max(0, Math.round(positionSeconds * 1000)),
@@ -80,7 +85,7 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
   }
 
   async function flushIfDirty() {
-    if (!unref(trackingEnabled)) return
+    if (!canTrack()) return
     const write = pending
     if (write === null || saving) return
     const manifestRevision = unref(options.manifestRevision)
@@ -101,15 +106,25 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
         headers: { 'Content-Type': 'application/json' },
         body,
       })
+      if (!canTrack()) return
       if (res.ok) {
-        applyState(await res.json())
+        const state = await res.json()
+        if (!canTrack()) return
+        applyState(state)
         settle(write)
       } else if (res.status === 409) {
         const current = await api(url)
-        if (!current.ok) return
-        const server: AudiobookPlaybackState | null = current.status === 204 ? null : await current.json()
+        if (!current.ok || !canTrack()) return
+        if (current.status === 204) {
+          // Another client cleared the position. Retrying at revision zero would recreate it.
+          pending = null
+          applyState(null)
+          return
+        }
+        const server: AudiobookPlaybackState = await current.json()
+        if (!canTrack()) return
         applyState(server)
-        if (server && Date.parse(server.capturedAt) >= Date.parse(write.capturedAt)) settle(write)
+        if (Date.parse(server.capturedAt) >= Date.parse(write.capturedAt)) settle(write)
       } else if (res.status === 412) {
         staleManifestRevision = manifestRevision
         options.onManifestStale?.()
@@ -125,7 +140,6 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
   }
 
   function flush() {
-    if (!unref(trackingEnabled)) return
     if (saveTimer) {
       clearTimeout(saveTimer)
       saveTimer = null
@@ -133,7 +147,10 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
     void flushIfDirty()
   }
 
-  onUnmounted(flush)
+  onUnmounted(() => {
+    flush()
+    disposed = true
+  })
 
   return { resumeAssetId, resumePosition, revision, loaded, load, update, flush }
 }

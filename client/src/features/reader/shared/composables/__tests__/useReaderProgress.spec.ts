@@ -4,7 +4,7 @@ import { formatTimeRemaining, useReaderProgress } from '../useReaderProgress'
 import type { RelocateDetail } from '../../../epub/composables/useFoliate'
 
 const apiMock = vi.hoisted(() => vi.fn<(...args: unknown[]) => Promise<unknown>>())
-vi.mock('@/lib/api', () => ({ api: apiMock }))
+vi.mock('@/lib/api', () => ({ api: apiMock, getSessionGeneration: () => 1 }))
 
 describe('formatTimeRemaining', () => {
   it('returns empty string for NaN', () => {
