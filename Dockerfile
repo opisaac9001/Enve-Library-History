@@ -35,6 +35,7 @@ WORKDIR /app
 COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
 COPY patches/ ./patches/
 COPY packages/types/package.json ./packages/types/
+COPY packages/plugin-api/package.json ./packages/plugin-api/
 COPY server/package.json ./server/
 RUN --mount=type=cache,id=pnpm,target=/root/.local/share/pnpm/store \
     pnpm install --filter server... --frozen-lockfile

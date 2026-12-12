@@ -24,7 +24,7 @@ Copyright 2026 Isaac Lamb. Based on revision `3e5a99c18788bce3f5a85ae732e6082f65
 
 ## Readium
 
-The web reader uses the Readium TypeScript Toolkit with Navigator 2.19.1 and Shared 2.11.0. The [navigator patch](../patches/@readium__navigator@2.19.1.patch) removes frame script injection and disables scripting in the reflowable EPUB sandbox. The existing Foliate components provide EPUB parsing, asset streaming, CFI support, annotations and the classic renderer. [Readium and related notices](../client/public/readium-notices.txt) are also available from the app’s legal notices.
+The web reader uses the Readium TypeScript Toolkit with Navigator 2.19.0 and Shared 2.11.0. The [navigator patch](../patches/@readium__navigator@2.19.0.patch) removes frame script injection and disables scripting in the reflowable EPUB sandbox. The existing Foliate components provide EPUB parsing, asset streaming, CFI support, annotations and the classic renderer. [Readium and related notices](../client/public/readium-notices.txt) are also available from the app’s legal notices.
 
 ## Notebook imports
 
