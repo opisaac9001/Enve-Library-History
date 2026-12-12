@@ -33,7 +33,7 @@ const { endpaper } = useEndpaper()
           </p>
           <p class="mt-3.5 mb-3 flex items-center justify-center gap-2.5" aria-hidden="true">
             <span class="h-px w-[3.375rem] bg-(--plate-rule)" />
-            <EnveMark :size="18" class="text-primary" />
+            <EnveMark :size="56" />
             <span class="h-px w-[3.375rem] bg-(--plate-rule)" />
           </p>
           <h1 id="auth-plate-heading" class="font-serif text-base leading-[1.375rem] font-normal italic text-muted-foreground">{{ heading }}</h1>

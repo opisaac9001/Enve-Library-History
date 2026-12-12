@@ -1,9 +1,13 @@
-import { Inject, Injectable } from '@nestjs/common';
-import { and, desc, eq, lte, sql } from 'drizzle-orm';
+import { ForbiddenException, Inject, Injectable } from '@nestjs/common';
+import { and, desc, eq, lt, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
+import { unionAll } from 'drizzle-orm/pg-core';
+import { CLUB_CHECKPOINTS, type ClubThreadPage } from '@bookorbit/types';
 import { DB } from '../../db';
 import type * as schema from '../../db/schema';
 import { audiobookProgress, bookFiles, clubCheckpoints, clubMessages, readingProgress, userBookStatus, users } from '../../db/schema';
+
+const PAGE_SIZE = 12;
 
 @Injectable()
 export class ClubReadingService {
@@ -45,12 +49,35 @@ export class ClubReadingService {
 
   async discussion(userId: number, bookId: number, pickId: number) {
     const position = await this.position(userId, bookId, pickId);
-    const posts = await this.thread(userId, pickId, Math.max(position.progress, position.offline));
-    return { ...position, posts };
+    const allowed = CLUB_CHECKPOINTS.filter((point) => point <= Math.max(position.progress, position.offline));
+    // Each branch can use the thread index and stops after one page plus a lookahead.
+    const queries = allowed.map((point) => this.thread(userId, pickId, point));
+    const rows = await (queries.length === 1 ? queries[0] : unionAll(queries[0], queries[1], ...queries.slice(2)));
+    const olderCheckpoints: number[] = [];
+    const counts = new Map<number, number>();
+    const posts = rows
+      .sort((a, b) => b.id - a.id)
+      .filter(({ checkpoint }) => {
+        const count = (counts.get(checkpoint) ?? 0) + 1;
+        counts.set(checkpoint, count);
+        if (count > PAGE_SIZE) olderCheckpoints.push(checkpoint);
+        return count <= PAGE_SIZE;
+      });
+    return { ...position, posts: posts.map(serializePost), olderCheckpoints };
   }
 
-  private async thread(userId: number, pickId: number, progress: number) {
-    const rows = await this.db
+  async page(userId: number, bookId: number, pickId: number, checkpoint: number, before?: number): Promise<ClubThreadPage> {
+    const { progress, offline } = await this.position(userId, bookId, pickId);
+    if (checkpoint > Math.max(progress, offline)) throw new ForbiddenException('Checkpoint locked.');
+    const rows = await this.thread(userId, pickId, checkpoint, before);
+    return {
+      posts: rows.slice(0, PAGE_SIZE).map(serializePost),
+      next: rows.length > PAGE_SIZE ? rows[PAGE_SIZE - 1].id : null,
+    };
+  }
+
+  private thread(userId: number, pickId: number, checkpoint: number, before?: number) {
+    return this.db
       .select({
         id: clubMessages.id,
         author: users.name,
@@ -61,9 +88,12 @@ export class ClubReadingService {
       })
       .from(clubMessages)
       .innerJoin(users, eq(users.id, clubMessages.userId))
-      .where(and(eq(clubMessages.pickId, pickId), lte(clubMessages.checkpoint, progress)))
+      .where(and(eq(clubMessages.pickId, pickId), eq(clubMessages.checkpoint, checkpoint), before ? lt(clubMessages.id, before) : undefined))
       .orderBy(desc(clubMessages.id))
-      .limit(60);
-    return rows.map((row) => ({ ...row, postedAt: row.postedAt.toISOString() }));
+      .limit(PAGE_SIZE + 1);
   }
+}
+
+function serializePost(row: Pick<typeof clubMessages.$inferSelect, 'id' | 'body' | 'checkpoint' | 'postedAt'> & { author: string; mine: boolean }) {
+  return { ...row, postedAt: row.postedAt.toISOString() };
 }

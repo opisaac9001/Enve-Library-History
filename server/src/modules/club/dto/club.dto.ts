@@ -44,3 +44,7 @@ export class RemovePostDto extends PickDto {
 export class ArchivePageDto {
   @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(2147483647) before?: number;
 }
+
+export class ThreadPageDto extends ArchivePageDto {
+  @IsIn(CLUB_CHECKPOINTS.map(String)) checkpoint: string;
+}

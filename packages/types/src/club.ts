@@ -27,11 +27,24 @@ export interface ClubArchive {
   picks: (ClubSelection & { closedAt: string | null })[];
   next: number | null;
 }
+export interface ClubPost {
+  id: number;
+  author: string;
+  body: string;
+  checkpoint: number;
+  postedAt: string;
+  mine: boolean;
+}
+export interface ClubThreadPage {
+  posts: ClubPost[];
+  next: number | null;
+}
 export interface ClubRead extends ClubSelection {
   finishBy: string | null;
   progress: number;
   offline: number;
-  posts: { id: number; author: string; body: string; checkpoint: number; postedAt: string; mine: boolean }[];
+  posts: ClubPost[];
+  olderCheckpoints: number[];
 }
 export interface ClubRoom extends ClubSummary {
   readers: number;

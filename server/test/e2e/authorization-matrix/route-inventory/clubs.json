@@ -258,5 +258,18 @@
     "allowDefault": false,
     "useGuards": [],
     "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/club/club.controller.ts",
+    "className": "ClubController",
+    "methodName": "posts",
+    "httpMethod": "GET",
+    "path": "/clubs/:id/reads/:pickId/posts",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
   }
 ]

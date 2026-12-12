@@ -18,6 +18,7 @@ import {
   RemovePostDto,
   CheckpointDto,
   ArchivePageDto,
+  ThreadPageDto,
 } from './dto/club.dto';
 
 @Controller('clubs')
@@ -45,6 +46,17 @@ export class ClubController {
   @Header('Cache-Control', 'private, no-store')
   agenda(@CurrentUser() user: RequestUser) {
     return this.history.agenda(user);
+  }
+
+  @Get(':id/reads/:pickId/posts')
+  @Header('Cache-Control', 'private, no-store')
+  posts(
+    @CurrentUser() user: RequestUser,
+    @Param('id', ParseIntPipe) id: number,
+    @Param('pickId', ParseIntPipe) pickId: number,
+    @Query() input: ThreadPageDto,
+  ) {
+    return this.history.posts(user, id, pickId, Number(input.checkpoint), input.before);
   }
 
   @Get(':id/archive')

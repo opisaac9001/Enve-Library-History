@@ -1,34 +1,55 @@
-# Enve Library
+<p align="center">
+  <a href="client/public/enve-library.svg"><img src="client/public/enve-library.svg" width="100" alt="Enve Library bookcase"></a>
+</p>
+<h1 align="center">Enve Library</h1>
+<p align="center"><strong>A self-hosted home for your ebooks, audiobooks, comics and book clubs.</strong></p>
+<p align="center">
+  <a href="#quick-start"><strong>Install the server</strong></a> &nbsp; · &nbsp;
+  <a href="https://apps.apple.com/us/app/enve-book-player/id6757518773">Book Player for iOS</a> &nbsp; · &nbsp;
+  <a href="https://play.google.com/store/apps/details?id=com.enve.app">Book Player for Android</a>
+</p>
+<p align="center">
+  <a href="https://envemedia.com/">Enve Media</a> &nbsp; · &nbsp;
+  <a href="https://discord.gg/Hw4nmXRehb">Join Discord</a> &nbsp; · &nbsp;
+  <a href="https://buymeacoffee.com/envebookplayer"><strong>☕ Buy me a coffee</strong></a>
+</p>
 
-One self-hosted library for ebooks, audiobooks, comics and reading groups. Sign in once to browse your books, build shelves, read and talk with your club. Enve Library uses one web app, one API and one PostgreSQL database.
+![Hearth in dark mode with books in progress, a club meeting and new arrivals](enve/screenshots/Agenda.png)
 
-[Install](#quick-start) · [Upgrading](enve/GUIDE.md#upgrading-the-preview) · [Connect Enve Book Player](#connect-enve-book-player) · [Third-party readers](docs/APP_ATTESTATION.md) · [Report a problem](https://github.com/opisaac9001/Enve-Library/issues/new?template=bug_report.yml)
+Start a novel on the train, pick up the audiobook on the way home and meet your club at chapter ten. Enve Library keeps the files on your server. Each reader gets their own account, shelves, notes and separate reading and listening positions.
 
-![Hearth showing reading positions, club meetings and recent books](enve/screenshots/Agenda.png)
+[Take a tour](#take-a-tour) · [Connect a phone](#connect-enve-book-player) · [Start a club](#start-a-club) · [Browse Enve apps](#more-from-enve) · [Hosting guide](enve/GUIDE.md) · [Get help](#community-and-support)
 
-## Your library
+## Take a tour
 
-- **Hearth** brings together Continue Reading, Recently Added and search. Choose Parchment, Classic, OLED, E-ink or a custom appearance.
-- **Magic shelves** update as your library changes. Start with the next unread volume in each series, books in progress, unread audiobooks new unread arrivals, current club reads or past picks. You can also [import shelf rules](enve/GUIDE.md#magic-shelves).
-- **Book Clubs** use the same accounts, catalog and reading positions. Nominate a book, vote, set a finish date and schedule a meeting. Discussions open at the start, quarter, halfway, three-quarter and finish checkpoints.
-- **Readium** opens reflowable EPUBs in the web reader. Your saved locations, bookmarks and highlights keep their existing format. See [reader compatibility](enve/GUIDE.md#epub-reader).
-- **Reader access** works with ordinary authenticated sessions. No vendor app signature is required. Account permissions and API key restrictions still apply.
+| Find your next book                                                                                                                                                   | Make a shelf of your own                                                                                                                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [![Hearth in Parchment with cover artwork and a search bar](enve/screenshots/Parchment.png)](enve/screenshots/Parchment.png)                                          | [![A saved Magic Shelf in the library](enve/screenshots/Shelf.png)](enve/screenshots/Shelf.png)                                                                                                              |
+| **Hearth** brings current books, club dates and new arrivals together. Search by title, author or series. Choose Parchment, Classic, OLED, E-ink or a custom palette. | **Magic shelves** update as you read. Track the next unread volume in each series, new arrivals, unread audiobooks or your club’s current and past picks. [Import shelf rules](enve/GUIDE.md#magic-shelves). |
 
-| Private club                                                                             | Discussion in the EPUB reader                                             |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| ![Club with an active book, reading progress and checkpoints](enve/screenshots/Club.png) | ![Discussing a book from the reader sidebar](enve/screenshots/Reader.png) |
+### Read in the browser
 
-[Meeting](enve/screenshots/Meeting.png) · [Phone RSVP](enve/screenshots/MeetingPhone.png) · [Past reads](enve/screenshots/Archive.png) · [Light mode](enve/screenshots/Parchment.png) · [Phone layout](enve/screenshots/Mobile.png) · [Mobile club](enve/screenshots/ClubPhone.png) · [Rule preview](enve/screenshots/Import.png) · [Saved shelf](enve/screenshots/Shelf.png)
+![An EPUB open in Readium with the Enve reading controls](enve/screenshots/EnveReaderSettings.png)
 
-## Reading in Enve Library
+Reflowable EPUBs open in Readium. Switch between pages and scrolling, adjust type and page color, or select a passage to highlight it. Existing bookmarks and reading positions keep their locations. Fixed-layout books, synchronized narration, PDFs, comics and audiobooks keep their specialized readers.
 
-![Readium displaying an EPUB with the Enve reader settings open](enve/screenshots/EnveReaderSettings.png)
+[Desktop reading](enve/screenshots/EnveReading.png) · [Reader on a phone](enve/screenshots/EnveReadingPhone.png) · [Keyboard shortcuts and compatibility](enve/GUIDE.md#epub-reader) · [Reader credits](client/public/readium-notices.txt)
 
-[Desktop reader](enve/screenshots/EnveReading.png) · [Phone reader](enve/screenshots/EnveReadingPhone.png) · [Reader credits](client/public/readium-notices.txt)
+### Keep a private notebook
+
+[![Private notebook showing journal entries alongside book covers](enve/screenshots/Notebook.png)](enve/screenshots/Notebook.png)
+
+Save a passage and a thought from the EPUB reader, a book page or a club discussion. Your notebook brings journal entries, highlights, reviews and bookmarks together across books. Search for a phrase, filter by entry type or open a cover to go back to the book. A journal entry stays private even when you write it from a club discussion.
+
+[Notebook on a phone](enve/screenshots/NotebookPhone.png) · [Writing a private entry](enve/screenshots/Composing.png) · [Editing and restoring entries](enve/GUIDE.md#my-notebook)
 
 ## Quick start
 
-Use Git, a POSIX shell, OpenSSL, Docker Engine and Docker Compose v2.24 or newer. The first start builds the app from source.
+You need Git, a POSIX shell, OpenSSL, Docker Engine and Docker Compose v2.24 or newer. The first launch builds the web app and server from source and starts PostgreSQL alongside them.
+
+**Upgrading an existing installation?** [Read the upgrade guide first](enve/GUIDE.md#upgrading-the-preview). Standalone clubs and external catalogs have separate data stores.
+
+### 1. Create your configuration
 
 ```sh
 git clone https://github.com/opisaac9001/Enve-Library.git
@@ -36,41 +57,102 @@ cd Enve-Library
 ./enve/setup
 ```
 
-Review the generated `.env`. Put books under `./books` or set `BOOKS_HOST_PATH` to an absolute folder path. The app sees this directory at `/books` with read-only access. Keep the generated passwords, encryption keys and setup token private. Setup preserves any existing configuration.
+Setup creates a private `.env` and a `books` folder. Keep the generated keys, passwords and setup token safe. If you already have a collection, set `BOOKS_HOST_PATH` in `.env` to its absolute path. Otherwise, put a few books in `./books` to try it out.
+
+### 2. Start the library
 
 ```sh
 ./enve/start
 docker compose ps
 ```
 
-Open [Enve Library](http://127.0.0.1:3000) on the host. Use `SETUP_BOOTSTRAP_TOKEN` from `.env` to create your administrator. Add a library, choose a folder under `/books` and scan it. The default configuration binds to loopback. The starter uses a clean checkout so the source link identifies the commit you built.
+The starter requires a clean Git checkout so the source link identifies the version you built. By default only the host can reach the server.
 
-## Start a club
+### 3. Add your first books
 
-Choose **Book Clubs** and enter a name. Invite another Enve Library user with a single-use code. Each reader needs access to the selected book. An invitation grants club membership only.
+1. Open [Enve Library on this computer](http://127.0.0.1:3000) and use `SETUP_BOOTSTRAP_TOKEN` from `.env` to create your administrator.
+2. Add a library and choose a folder under `/books`. This is the read-only view of the folder you selected on the host.
+3. Scan the library. Open **Hearth** to find the new covers, then open a book to start reading.
+4. Create regular accounts for other readers and grant access to the libraries they need.
 
-Choose **Read with a club** on Hearth or on a book page. Confirm your nomination. Readers can change their vote until the host chooses **Start read**. In the EPUB reader, open the table of contents and select **Read with a club** to follow the discussion without leaving the book.
-
-Use **Next meeting** to set a date and a reading checkpoint. Readers can RSVP and download a calendar event. **Archive this read** keeps the discussion available under **Past reads**. On Hearth, choose **Reading together** or **Past club picks** in Magic shelves for a private shelf that follows your clubs.
-
-Your reading percentage stays private. If you read elsewhere, you can [set a private checkpoint](enve/GUIDE.md#book-club-connections) without changing either saved position. The server uses it to decide which discussions to send. Posting shares your display name, message and chosen checkpoint with participants who can access that discussion.
+[Sign-in preview](enve/screenshots/Welcome.png) · [Organize mixed editions](enve/GUIDE.md#folders) · [Manage imports](enve/GUIDE.md#bookdrop) · [Configure metadata](enve/GUIDE.md#metadata) · [Troubleshoot a scan](enve/GUIDE.md#task-manager)
 
 ## Connect Enve Book Player
 
-[Apple App Store](https://apps.apple.com/app/id6757518773) · [Google Play](https://play.google.com/store/apps/details?id=com.enve.app) · [Enve Media](https://envemedia.com/)
+**[Apple App Store](https://apps.apple.com/us/app/enve-book-player/id6757518773) · [Google Play](https://play.google.com/store/apps/details?id=com.enve.app) · [GitHub releases](https://github.com/opisaac9001/Enve-Book-Player/releases) · [Player guides](https://envemedia.com/docs/)**
 
-Set `ENVE_URL` to a reachable HTTPS origin. Point the reverse proxy at the library port, then run `./enve/start`. A phone cannot use the server’s loopback address. Choose the BookOrbit provider in Enve Book Player and use your Enve Library address and account. Integrated clubs are available in the web app. The standalone mobile Book Club protocol uses separate endpoints.
+1. Configure a reverse proxy on the host and set `ENVE_URL` in `.env` to the HTTPS address your phone can reach. Run `./enve/start` again.
+2. Open that address in the phone’s browser. A loopback address such as `127.0.0.1` points to the phone itself.
+3. In Enve Book Player, choose the **BookOrbit** provider, the connection name used by current clients. Enter your Enve Library address and sign in with your library account.
 
-## Operate and update
+Use the web app for the integrated clubs. The standalone mobile club connection uses a separate API.
 
-Keep backups of your books, `.env`, the `library-data` volume and PostgreSQL. Use a database-aware backup or stop the services before copying volumes. To update, review the [hosting guide](enve/GUIDE.md), run `git pull --ff-only` and then `./enve/start`. Use `docker compose stop` and `docker compose start` to pause and resume the installation.
+### Other readers and devices
 
-**Coming from the three-service preview?** Back up the old databases and hosted books first. Read the [upgrade notes](enve/GUIDE.md#upgrading-the-preview) before changing your stack. The new setup keeps the main library and starts integrated clubs empty.
+| Connect                                     | Where to start                                                                                                                 |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [OPDS](enve/GUIDE.md#opds)                  | Create feed credentials and use the catalog URL ending in `/api/v1/opds`.                                                      |
+| [Kobo](enve/GUIDE.md#kobo)                  | Choose the shelves to send to your device.                                                                                     |
+| [KOReader](enve/GUIDE.md#koreader)          | Set up progress sync with separate credentials.                                                                                |
+| [Third-party apps](docs/APP_ATTESTATION.md) | Use authenticated sessions without a vendor signature. Library permissions and [API key scopes](docs/API_KEYS.md) still apply. |
 
-[Feature documentation](docs/README.md) · [API keys](docs/API_KEYS.md) · [Contributing](CONTRIBUTING.md) · [Security](.github/SECURITY.md)
+## Start a club
+
+| Choose a book together                                                                                          | Talk about a chapter                                                                         |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| [![A club meeting with RSVP and calendar controls](enve/screenshots/Meeting.png)](enve/screenshots/Meeting.png) | [![Discussion in the EPUB reader](enve/screenshots/Reader.png)](enve/screenshots/Reader.png) |
+
+1. **Invite readers.** Create a group in **Book Clubs**. Send each reader a single-use code. Membership does not grant access to books.
+2. **Pick the next read.** Choose **Read with a club** from Hearth or a book page. Members nominate and vote. The host chooses **Start read**.
+3. **Set a pace.** Schedule a meeting, pick a checkpoint and download a calendar event. Discussions open before reading and at 25%, 50%, 75% and 100%. If you read on paper, set a private checkpoint without moving your saved position.
+4. **Keep the conversation.** Archive a finished read to revisit its discussion later. Use **Older posts** to page through a checkpoint. The same spoiler checks apply.
+
+Your progress stays private. Club posts share your display name, message and selected checkpoint with eligible readers. [Read about privacy and access](enve/GUIDE.md#book-club-connections).
+
+<p align="center">
+  <a href="enve/screenshots/Mobile.png"><img src="enve/screenshots/Mobile.png" width="30%" alt="Hearth on a phone"></a>
+  <a href="enve/screenshots/EnveReadingPhone.png"><img src="enve/screenshots/EnveReadingPhone.png" width="30%" alt="An EPUB on a phone"></a>
+  <a href="enve/screenshots/MeetingPhone.png"><img src="enve/screenshots/MeetingPhone.png" width="30%" alt="A club meeting on a phone"></a>
+</p>
+
+## More from Enve
+
+[Enve Book Player](https://envemedia.com/books/) is the mobile companion for this library. Explore the other independent projects at [Enve Media](https://envemedia.com/).
+
+| App                                                    | Explore                       | Downloads and source                                                                                                                                                                                   |
+| ------------------------------------------------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [Enve Book Player](https://envemedia.com/books/)       | Audiobooks, ebooks and comics | [iOS](https://apps.apple.com/us/app/enve-book-player/id6757518773) · [Android](https://play.google.com/store/apps/details?id=com.enve.app) · [GitHub](https://github.com/opisaac9001/Enve-Book-Player) |
+| [Enve Video Player](https://envemedia.com/videos/)     | Movies and TV                 | [TestFlight](https://testflight.apple.com/join/sRmVmrT4) · [Android](https://play.google.com/store/apps/details?id=com.enve.video) · [GitHub](https://github.com/opisaac9001/Enve-Video-Player)        |
+| [Enve Music Player](https://envemedia.com/music/)      | Personal music libraries      | [TestFlight](https://testflight.apple.com/join/aGhRS7pc)                                                                                                                                               |
+| [Enve RomM Player](https://envemedia.com/romm/)        | Retro games                   | [TestFlight](https://testflight.apple.com/join/ZATzDV4u)                                                                                                                                               |
+| [Enve Game Master](https://envemedia.com/game-master/) | Tabletop adventures           | [TestFlight](https://testflight.apple.com/join/R6jvAgaq)                                                                                                                                               |
+| [Enve Yosemite](https://envemedia.com/yosemite/)       | Trails and offline maps       | [TestFlight](https://testflight.apple.com/join/H2SmsqDT)                                                                                                                                               |
+
+Also explore [Enve Notes](https://envemedia.com/notes/) for Markdown notes and [Enve Family](https://envemedia.com/family/) for a shared household calendar.
+
+## Keep your library running
+
+Back up your books, `.env`, the `library-data` volume and PostgreSQL. Use a database-aware backup or stop the services before copying volumes. Read the [upgrade notes](enve/GUIDE.md#upgrading-the-preview) before updating.
+
+```sh
+git pull --ff-only
+./enve/start
+```
+
+Use `docker compose stop` and `docker compose start` to pause and resume. For a failed start, inspect `docker compose logs --tail=100 library postgres`. Remove credentials and personal details before sharing logs.
+
+[Hosting guide](enve/GUIDE.md) · [Editable SVG logo](client/public/enve-library.svg) · [Feature documentation](docs/README.md) · [Contributing](CONTRIBUTING.md) · [Report a security issue privately](.github/SECURITY.md)
+
+## Community and support
+
+- [Join the Enve Discord](https://discord.gg/Hw4nmXRehb) to compare setups and meet other readers. Visit the [community page](https://envemedia.com/community) or [FAQ](https://envemedia.com/faq).
+- [Report a library bug](https://github.com/opisaac9001/Enve-Library/issues/new?template=bug_report.yml) or [suggest a feature](https://github.com/opisaac9001/Enve-Library/issues/new?template=feature_request.yml).
+- For mobile issues, use [Enve Book Player support](https://github.com/opisaac9001/Enve-Book-Player/issues), [Video Player support](https://github.com/opisaac9001/Enve-Video-Player/issues) or [other Enve apps](https://github.com/opisaac9001/Enve-Support/issues).
+
+If Enve Library has earned a spot on your server, [star the project](https://github.com/opisaac9001/Enve-Library) or [buy me a coffee](https://buymeacoffee.com/envebookplayer). Thank you for supporting Enve.
 
 ---
 
 <sub>Powered by Grimmory and Bookorbit</sub>
 
-<sub>Modified December 11, 2026. [Source history and credits](enve/SOURCES.md) · [Grimmory license](grimmory/LICENSE) and [notices](grimmory/NOTICE) · [BookOrbit license](LICENSE), [notice](NOTICE) and [additional terms](ADDITIONAL_TERMS.md) · [Enve Book Club license](book-club/LICENSE), [notice](book-club/NOTICE.md) and [third-party credits](book-club/THIRD_PARTY_NOTICES.md)</sub>
+<sub>Modified December 12, 2026. [Source history and credits](enve/SOURCES.md) · [Grimmory license](grimmory/LICENSE) and [notices](grimmory/NOTICE) · [BookOrbit license](LICENSE), [notice](NOTICE) and [additional terms](ADDITIONAL_TERMS.md) · [Enve Book Club license](book-club/LICENSE), [notice](book-club/NOTICE.md) and [third-party credits](book-club/THIRD_PARTY_NOTICES.md)</sub>

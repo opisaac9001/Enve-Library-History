@@ -50,6 +50,11 @@ export class ClubHistoryService {
         finishBy: r.finishBy?.toISOString() ?? null,
       }));
   }
+  async posts(user: RequestUser, id: number, pickId: number, checkpoint: number, before?: number) {
+    const { pick } = await this.access.selection(user, id, pickId, 'discussion');
+    return this.reading.page(user.id, pick.bookId, pickId, checkpoint, before);
+  }
+
   async archive(user: RequestUser, id: number, before?: number): Promise<ClubArchive> {
     await this.access.member(user, id);
     const rows = await this.db

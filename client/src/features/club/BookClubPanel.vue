@@ -27,6 +27,8 @@ const { list, room, current, busy, error, message, checkpoint, refresh, changeCl
         </button>
       </div>
       <ClubDiscussion
+        compact
+        :club-id="room.id"
         v-model="message"
         :current="current"
         :host="room.host"

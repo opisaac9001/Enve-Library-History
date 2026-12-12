@@ -152,6 +152,8 @@ function dateLabel(date: string) {
           @cancel="cancelMeeting"
         />
         <ClubDiscussion
+          :key="current?.id"
+          :club-id="room.id"
           v-if="current"
           v-model="message"
           :current="current"

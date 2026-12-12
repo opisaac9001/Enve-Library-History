@@ -4,7 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import type { Library } from '@bookorbit/types'
 import { formatCompactNumber } from '@/i18n/formatters'
-import { Flame, Users } from '@lucide/vue'
+import { Flame, NotebookPen, Users } from '@lucide/vue'
 import EnveMark from '@/components/EnveMark.vue'
 import { Sidebar, SidebarContent, SidebarHeader, SidebarRail, SidebarSeparator, SidebarTrigger, useSidebar } from '@/components/ui/sidebar'
 import SidebarZone from '@/components/sidebar/SidebarZone.vue'
@@ -193,12 +193,7 @@ async function onLibrarySaved(library: Library) {
           aria-label="Hearth"
           @click="handleNavigate"
         >
-          <div
-            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-(--shell-radius) bg-primary ring-1 ring-(--shell-accent-line)"
-            aria-hidden="true"
-          >
-            <EnveMark :size="22" class="text-primary-foreground" />
-          </div>
+          <EnveMark :size="36" class="ring-1 ring-(--shell-accent-line)" />
           <span class="truncate font-serif text-[18px] font-semibold leading-none text-sidebar-foreground group-data-[collapsible=icon]:hidden">
             Enve<span class="text-primary"> Library</span>
           </span>
@@ -232,6 +227,14 @@ async function onLibrarySaved(library: Library) {
             to="/clubs"
             :icon="Users"
             label="Book Clubs"
+            @navigate="handleNavigate"
+          />
+          <SidebarNavItem
+            :is-active="route.name === 'notebook'"
+            tooltip="My notebook"
+            to="/notebook"
+            :icon="NotebookPen"
+            label="My notebook"
             @navigate="handleNavigate"
           />
           <SidebarSearchItem :framed="showPrimaryIcons" />

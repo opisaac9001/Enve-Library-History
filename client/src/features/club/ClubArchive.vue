@@ -93,6 +93,7 @@ function remove(messageId: number) {
         Archived discussion · <RouterLink class="font-semibold text-primary" :to="'/book/' + selection.bookId">{{ selection.title }}</RouterLink>
       </p>
       <ClubDiscussion
+        :club-id="clubId"
         :key="selection.id"
         v-model="message"
         archived

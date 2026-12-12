@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import type { ClubRoom } from '@bookorbit/types';
-import { audiobookProgress, readingProgress, userBookStatus } from '../src/db/schema';
+import { clubMessages, audiobookProgress, readingProgress, userBookStatus } from '../src/db/schema';
 import { createEpubFixture } from './e2e/authorization-matrix/authorization-matrix-fixture-builder';
 import {
   authHeader,
@@ -79,6 +79,37 @@ describe('Native library clubs', { timeout: 90000 }, () => {
     expect((await view(reader)).current?.progress).toBe(100);
     expect((await call(reader, room + '/discuss', { ...post, checkpoint: 40 })).statusCode).toBe(400);
     expect((await call(reader, room + '/discuss', { ...post, body: '   ' })).statusCode).toBe(400);
+
+    await ctx.db.insert(clubMessages).values(
+      Array.from({ length: 65 }, (_, n) => ({
+        pickId,
+        userId: host.userId,
+        checkpoint: 25,
+        body: 'Thought ' + n,
+      })),
+    );
+    const first = (await view(reader)).current!;
+    expect(first.posts.filter((item) => item.checkpoint === 50)).toHaveLength(1);
+    expect(first.olderCheckpoints).toEqual([25]);
+    const pathForPosts = room + '/reads/' + pickId + '/posts?checkpoint=';
+    const posts = first.posts.filter((item) => item.checkpoint === 25);
+    expect(posts).toHaveLength(12);
+    let before = posts.at(-1)!.id;
+    while (before) {
+      const response = await call(reader, pathForPosts + '25&before=' + before);
+      expect(response.statusCode).toBe(200);
+      const page = response.json();
+      expect(page.posts.length).toBeLessThanOrEqual(12);
+      expect(page.posts[0].id).toBeLessThan(before);
+      posts.push(...page.posts);
+      before = page.next;
+    }
+    expect(posts.map((item) => item.body)).toEqual(Array.from({ length: 65 }, (_, n) => 'Thought ' + (64 - n)));
+    expect((await call(host, pathForPosts + '75')).statusCode).toBe(403);
+    expect((await call(guest, pathForPosts + '0')).statusCode).toBe(404);
+    for (const invalid of ['', '42', '25&before=0', '25&checkpoint=0']) {
+      expect((await call(reader, pathForPosts + invalid)).statusCode).toBe(400);
+    }
   });
 
   it('keeps club shelves, meetings, print checkpoints and the archive scoped to members and book access', async () => {
@@ -169,7 +200,11 @@ describe('Native library clubs', { timeout: 90000 }, () => {
     await send(guest, archive, undefined, 404);
     expect((await send(host, archive)).posts).toEqual([]);
     expect((await send(reader, archive)).posts).toMatchObject([{ mine: true, id: messageId }]);
+    const thread = room + '/reads/' + pickId + '/posts?checkpoint=75';
+    expect((await send(reader, thread)).posts[0].id).toBe(messageId);
+    await send(outsider, thread, undefined, 404);
     await send(reader, room + '/checkpoint', { pickId, checkpoint: 0 });
+    await send(reader, thread, undefined, 403);
     expect((await send(reader, archive)).posts).toEqual([]);
     await send(host, room + '/checkpoint', { pickId, checkpoint: 100 });
     await send(host, room + '/remove-post', { pickId, messageId });

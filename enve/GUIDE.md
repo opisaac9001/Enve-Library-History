@@ -20,6 +20,14 @@ Reflowable EPUBs open in Readium by default. Choose **Reader settings** to switc
 
 The classic renderer still handles fixed-layout EPUBs, EPUBs with synchronized audio and older ebook formats. PDF, comics and audiobooks keep their dedicated viewers. For a reflowable book that fails to open, choose **Open with classic reader**. You can also append `?engine=classic` to a reader URL, or `&engine=classic` if the address already contains a query. This switch applies to that URL only.
 
+## My notebook
+
+On Hearth or in the sidebar, choose **My notebook** to see your journal entries, highlights, bookmarks and reviews together. Search by phrase, author or title, or choose an entry type. Select a cover or title to open the book. **Manage highlights** opens the annotation tools.
+
+To write, choose **My notebook** on a book page, in the EPUB table of contents or beside a club discussion. Choose **New entry**, add an optional passage and a note, then **Save privately**. The entry belongs to your library account and book. It stays in your notebook if you leave the club. Switching back to the discussion never copies your note into a post. Save before closing the reader or refreshing the page. Unsent drafts live only in the current view.
+
+Choose **Edit entry** to change the text. To remove an entry, choose **Move to trash** and confirm. To undo it, open the full notebook, select **Trash** under **Entry type** and choose **Restore**. Other readers cannot see your notebook through their accounts. The server operator has access to the underlying database and backups.
+
 ## Magic shelves
 
 On Hearth, choose a preset to create a private smart scope. To bring over a Magic Shelf, expand **Import shelf rules** and paste a filter group or an exported object containing `filterJson`. For example, this group finds titles containing Atlas.
@@ -38,7 +46,7 @@ Choose **Translate and check**. Review the result count and any conversion notes
 
 Use **Book Clubs** in the sidebar or **Clubs** on Hearth. Codes expire after 48 hours, work once and are replaced when a host generates a new one. A ballot holds up to 50 choices. The host chooses the next read and an optional finish date. Starting a new book closes the previous discussion and resets votes.
 
-Only club members with access to a book can see its title and discussion. The server checks the signed-in reader’s latest saved file position and audiobook percentage, using the further of the two. A finished book unlocks all checkpoints. The room returns the most recent 60 eligible posts. If you use a print copy or another reader, open **Reading a print copy or another edition?** in the discussion. Set the last checkpoint you reached. The server uses the higher of this checkpoint and your saved progress for this discussion only. Choose **Use saved progress** to clear it. Refresh to pick up a newly saved position. Rewinding can close later checkpoints. Do not include spoilers beyond the checkpoint you select.
+Only club members with access to a book can see its title and discussion. The server checks the signed-in reader’s latest saved file position and audiobook percentage, using the further of the two. A finished book unlocks all checkpoints. Each unlocked checkpoint shows the 12 newest posts. **Older posts** moves back one page at a time. **Latest posts** returns to the newest page. The server checks access again for each page, even in archived discussions. If you use a print copy or another reader, open **Reading a print copy or another edition?** in the discussion. Set the last checkpoint you reached. The server uses the higher of this checkpoint and your saved progress for this discussion only. Choose **Use saved progress** to clear it. Refresh to pick up a newly saved position. Rewinding can close later checkpoints. Do not include spoilers beyond the checkpoint you select.
 
 Hearth shows your clubs’ current books and upcoming meetings in local time. The host can set one meeting per active book. Select **Count me in** to RSVP, or **Going** to withdraw. Only the total and your own response appear. **Calendar** downloads a one-hour event with the checkpoint and a generic title. This is a snapshot. If the host cancels or changes plans, update your calendar manually.
 

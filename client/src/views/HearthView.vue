@@ -17,7 +17,7 @@ const here = window.location.origin
 const dock = [
   { to: '/hearth', label: 'Hearth', icon: Flame },
   { to: '/libraries', label: 'Library', icon: BookOpen },
-  { to: '/annotations', label: 'Notebook', icon: NotebookPen },
+  { to: '/notebook', label: 'Notebook', icon: NotebookPen },
   { to: '/statistics', label: 'Stats', icon: ChartColumn },
   { to: '/clubs', label: 'Clubs', icon: Users },
 ]
@@ -102,10 +102,18 @@ function clearSearch() {
         In Enve Book Player choose the BookOrbit provider. Use your library account and a server address your phone can reach.
       </p>
       <p class="mt-2 break-all font-medium">{{ here }}</p>
+      <div class="mt-3 flex flex-wrap gap-x-5 gap-y-3 font-medium text-primary">
+        <a href="https://apps.apple.com/us/app/enve-book-player/id6757518773" target="_blank" rel="noopener noreferrer">App Store</a>
+        <a href="https://play.google.com/store/apps/details?id=com.enve.app" target="_blank" rel="noopener noreferrer">Google Play</a>
+        <a href="https://envemedia.com/docs/" target="_blank" rel="noopener noreferrer">Player guides</a>
+      </div>
     </details>
     <footer class="flex flex-wrap gap-5 text-[13px] text-muted-foreground">
       <RouterLink to="/dashboard">Dashboard</RouterLink><RouterLink to="/settings">Settings</RouterLink
       ><button @click="openLegalNotices">Legal notices &amp; source</button>
+      <a href="https://envemedia.com/" target="_blank" rel="noopener noreferrer">Enve apps</a>
+      <a href="https://discord.gg/Hw4nmXRehb" target="_blank" rel="noopener noreferrer">Discord</a>
+      <a href="https://buymeacoffee.com/envebookplayer" target="_blank" rel="noopener noreferrer">Buy me a coffee</a>
     </footer>
     <nav
       aria-label="Library shortcuts"
