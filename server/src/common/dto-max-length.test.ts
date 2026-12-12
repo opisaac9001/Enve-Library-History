@@ -79,9 +79,9 @@ describe('SEC-027 — @MaxLength enforcement on DTO string fields', () => {
   });
 
   describe('OidcCallbackDto', () => {
-    it('rejects code longer than 2048 chars', async () => {
+    it('rejects code longer than 8192 chars', async () => {
       const dto = Object.assign(new OidcCallbackDto(), {
-        code: 'x'.repeat(2049),
+        code: 'x'.repeat(8193),
         codeVerifier: 'v',
         redirectUri: 'https://a.com',
         nonce: 'n',

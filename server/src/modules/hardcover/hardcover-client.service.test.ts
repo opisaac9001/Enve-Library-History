@@ -41,7 +41,7 @@ describe('HardcoverClientService', () => {
       expect.any(String),
       expect.objectContaining({
         headers: expect.objectContaining({
-          'User-Agent': expect.stringContaining('BookOrbit'),
+          'User-Agent': expect.stringContaining('Enve Library Hardcover Sync'),
         }),
       }),
     );

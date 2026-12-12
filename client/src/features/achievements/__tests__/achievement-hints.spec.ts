@@ -72,7 +72,7 @@ describe('hintView', () => {
       key: 'slow_burn',
       kind: 'stalled_book',
       bookIds: [5],
-      values: { title: null, percent: null, startedAt: '2026-01-09T07:12:00.000Z', resume: null },
+      values: { title: null, percent: null, startedAt: new Date(2026, 0, 9, 12).toISOString(), resume: null },
     })
     expect(render(view?.text)).toBe('A book in progress was started on Jan 9, 2026.')
     expect(view?.action).toBeNull()

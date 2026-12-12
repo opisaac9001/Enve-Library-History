@@ -243,8 +243,8 @@ describe('validateEnv', () => {
       expect(() => validateEnv({ ...BASE_ENV, READ_ALOUD_WORKER_TOKEN: TOKEN, [name]: value })).toThrow(name);
     });
 
-    it('boots with every read-aloud default docker-compose.yml gives the app', () => {
-      const compose = readFileSync(resolve(__dirname, '../../../docker-compose.yml'), 'utf8');
+    it('boots with every read-aloud default docker-compose.standalone.yml gives the app', () => {
+      const compose = readFileSync(resolve(__dirname, '../../../docker-compose.standalone.yml'), 'utf8');
       const appStart = compose.indexOf('\n  app:\n');
       const nextService = compose.slice(appStart + 1).search(/\n {2}[a-z][\w-]*:\n/);
       const appService = compose.slice(appStart, nextService < 0 ? undefined : appStart + 1 + nextService);

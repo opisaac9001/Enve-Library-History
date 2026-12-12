@@ -65,7 +65,7 @@ describe('RanobeDbClient', () => {
         expect.any(String),
         expect.objectContaining({
           headers: expect.objectContaining({
-            'User-Agent': expect.stringContaining('bookorbit'),
+            'User-Agent': expect.stringContaining('EnveLibrary/'),
           }),
         }),
       );

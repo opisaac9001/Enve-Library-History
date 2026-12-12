@@ -181,7 +181,7 @@ it('identifies OpenCode Go requests and reuses the session only within a complet
   expect(sent).toHaveLength(2);
   const session = sent[0].headers['x-opencode-session'];
   expect(session).toMatch(/^[0-9a-f-]{36}$/);
-  expect(sent[0].headers['User-Agent']).toMatch(/^BookOrbit\b/);
+  expect(sent[0].headers['User-Agent']).toMatch(/^EnveLibrary\b/);
   expect(sent[1].headers['x-opencode-session']).toBe(session);
 
   await client.complete(request());

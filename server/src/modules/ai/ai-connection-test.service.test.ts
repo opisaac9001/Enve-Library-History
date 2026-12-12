@@ -196,7 +196,7 @@ describe('OpenCode connections', () => {
     const session = stub.requests[0].headers['x-opencode-session'];
     expect(session).toMatch(/^[0-9a-f-]{36}$/);
     for (const request of stub.requests) {
-      expect(request.headers['user-agent']).toMatch(/^BookOrbit\b/);
+      expect(request.headers['user-agent']).toMatch(/^EnveLibrary\b/);
       expect(request.headers['x-opencode-session']).toBe(session);
     }
   });

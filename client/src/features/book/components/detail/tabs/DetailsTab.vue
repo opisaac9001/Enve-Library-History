@@ -1551,7 +1551,6 @@ watch(
         @show-all="handleShowAllEditions"
       />
 
-      <BookClubDrawer :book-id="book.id" />
       <div data-test="cover-actions">
         <div class="space-y-2">
           <div class="flex gap-2">
@@ -1736,6 +1735,7 @@ watch(
           <TooltipContent>{{ koboAnomaly.tooltip }}</TooltipContent>
         </Tooltip>
       </div>
+      <BookClubDrawer :book-id="book.id" />
     </div>
 
     <!-- Main column -->

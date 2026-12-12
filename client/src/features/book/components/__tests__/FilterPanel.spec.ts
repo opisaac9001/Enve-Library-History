@@ -197,7 +197,9 @@ describe('FilterPanel', () => {
 
     const labels = optionLabels(wrapper)
     const start = labels.indexOf('Series Status') + 1
-    expect(labels.slice(start, start + 10)).toEqual([
+    expect(labels.slice(start, start + 12)).toEqual([
+      'My Book Clubs',
+      'My journal',
       'Score',
       'Kind',
       'Characters / Credibility',
