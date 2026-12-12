@@ -15457,6 +15457,9 @@
       "noteDeleteFailed": "Não foi possível excluir a nota"
     },
     "newerPositionDialog": {
+      "resetTitle": "Progresso de leitura redefinido",
+      "resetDescription": "O progresso deste livro foi redefinido em outro dispositivo. Se você ficar em {local}, esta página será salva em todos os seus dispositivos.",
+      "beginning": "Começar do início",
       "title": "Continuar de outro dispositivo?",
       "description": "Este livro foi lido em {remote} um outro dispositivo enquanto estava aberto aqui em {local}.",
       "follow": "Ir para {pct}",

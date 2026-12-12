@@ -15888,6 +15888,9 @@
       "noteDeleteFailed": "Die Notiz konnte nicht gelöscht werden"
     },
     "newerPositionDialog": {
+      "resetTitle": "Lesefortschritt zurückgesetzt",
+      "resetDescription": "Dieses Buch wurde auf einem anderen Gerät zurückgesetzt. Wenn du bei {local} bleibst, wird diese Seite auf allen deinen Geräten gespeichert.",
+      "beginning": "Von vorn beginnen",
       "title": "Auf einem anderen Gerät fortsetzen?",
       "description": "Dieses Buch wurde auf einem anderen Gerät bis {remote} gelesen, während es hier bei {local} geöffnet war.",
       "follow": "Zu {pct} springen",

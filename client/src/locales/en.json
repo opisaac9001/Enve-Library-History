@@ -16139,6 +16139,9 @@
       "noteDeleteFailed": "Could not delete the note"
     },
     "newerPositionDialog": {
+      "resetTitle": "Reading progress was reset",
+      "resetDescription": "Another device reset this book. Staying at {local} will save this page across your devices.",
+      "beginning": "Start from the beginning",
       "title": "Continue from another device?",
       "description": "This book was read to {remote} on another device while it was open here at {local}.",
       "follow": "Go to {pct}",

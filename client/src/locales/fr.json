@@ -15329,6 +15329,9 @@
       "noteDeleteFailed": "Impossible de supprimer la remarque"
     },
     "newerPositionDialog": {
+      "resetTitle": "Progression réinitialisée",
+      "resetDescription": "La lecture a été réinitialisée sur un autre appareil. Si vous restez à {local}, cette page sera enregistrée sur tous vos appareils.",
+      "beginning": "Reprendre au début",
       "title": "Reprendre depuis un autre appareil ?",
       "description": "Ce livre a été lu jusqu'à {remote} sur un autre appareil alors qu'il était ouvert ici à {local}.",
       "follow": "Aller à {pct}",

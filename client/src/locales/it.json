@@ -14973,6 +14973,9 @@
       "marksLoadFailed": "Impossibile caricare le evidenziazioni e i segnalibri"
     },
     "newerPositionDialog": {
+      "resetTitle": "Avanzamento azzerato",
+      "resetDescription": "La lettura è stata azzerata su un altro dispositivo. Se rimani al {local}, questa pagina verrà salvata su tutti i tuoi dispositivi.",
+      "beginning": "Ricomincia da capo",
       "title": "Continuare da un altro dispositivo?",
       "description": "Questo libro è stato letto da {remote} su un altro dispositivo mentre era aperto qui su {local}.",
       "follow": "Vai a {pct}",

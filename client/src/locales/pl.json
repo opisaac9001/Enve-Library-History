@@ -15056,6 +15056,9 @@
       "marksLoadFailed": "Nie udało się wczytać podświetleń i zakładek"
     },
     "newerPositionDialog": {
+      "resetTitle": "Postęp czytania zresetowany",
+      "resetDescription": "Na innym urządzeniu zresetowano postęp czytania tej książki. Jeśli zostaniesz na {local}, ta strona zostanie zapisana na wszystkich Twoich urządzeniach.",
+      "beginning": "Zacznij od początku",
       "title": "Kontynuować z innego urządzenia?",
       "description": "Na innym urządzeniu rozpoczęto czytanie tej książki od miejsca {remote}, gdy była otwarta tutaj w miejscu {local}.",
       "follow": "Przejdź do {pct}",

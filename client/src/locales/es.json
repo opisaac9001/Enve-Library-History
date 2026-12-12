@@ -13447,6 +13447,9 @@
       "marksLoadFailed": "No se han podido cargar tus destacados y marcadores"
     },
     "newerPositionDialog": {
+      "resetTitle": "Se ha restablecido el progreso",
+      "resetDescription": "Se ha reiniciado este libro en otro dispositivo. Si te quedas en el {local}, esta página se guardará en todos tus dispositivos.",
+      "beginning": "Empezar desde el principio",
       "title": "¿Continuar desde otro dispositivo?",
       "description": "Este libro se ha leído hasta {remote} en otro dispositivo mientras estaba abierto aquí en {local}.",
       "follow": "Ir a {pct}",

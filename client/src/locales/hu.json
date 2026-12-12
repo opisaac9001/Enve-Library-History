@@ -15885,6 +15885,9 @@
       "noteDeleteFailed": "Nem sikerült törölni a jegyzetet"
     },
     "newerPositionDialog": {
+      "resetTitle": "Az olvasási előrehaladás visszaállt",
+      "resetDescription": "Egy másik eszközön visszaállították a könyvet az elejére. Ha itt maradsz ({local}), az összes eszközödön ezt az oldalt mentjük.",
+      "beginning": "Kezdés az elejétől",
       "title": "Folytatod egy másik eszközről?",
       "description": "Ezt a könyvet egy másik eszközön eddig a pozícióig olvasták: {remote}, miközben itt a következő helyen volt megnyitva: {local}.",
       "follow": "Ugrás ide: {pct}",

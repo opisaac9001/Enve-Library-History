@@ -15360,6 +15360,9 @@
       "noteDeleteFailed": "Det gick inte att ta bort anteckningen"
     },
     "newerPositionDialog": {
+      "resetTitle": "Läspositionen har återställts",
+      "resetDescription": "Boken återställdes på en annan enhet. Om du stannar vid {local} sparas den här sidan på alla dina enheter.",
+      "beginning": "Börja från början",
       "title": "Vill du fortsätta från positionen på en annan enhet?",
       "description": "Boken var öppen här vid {local}, men på en annan enhet har du läst till {remote}.",
       "follow": "Gå till {pct}",

@@ -1803,6 +1803,7 @@ onUnmounted(() => {
 
     <NewerPositionDialog
       :open="newerPosition !== null"
+      :reset="!!newerPosition?.data.resetAt"
       :remotePercentage="newerPosition?.percentage ?? 0"
       :localPercentage="newerPositionLocalPercentage"
       @follow="handleFollowNewerPosition"
