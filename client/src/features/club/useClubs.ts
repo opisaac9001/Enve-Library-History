@@ -69,7 +69,9 @@ export function useClubs(bookId?: number) {
       replacing.value = undefined
       finishBy.value = ''
     }
-    if (room.value?.id !== id) invitation.value = ''
+    if (room.value?.id !== id || !next.host) invitation.value = ''
+    const membership = list.value.find((item) => item.id === id)
+    if (membership) membership.host = next.host
     room.value = next
     if (checkpoint.value > Math.max(current.value?.progress ?? 0, current.value?.offline ?? 0)) selectCheckpoint(0)
   }
@@ -182,7 +184,15 @@ export function useClubs(bookId?: number) {
       return
     }
     const date = finishBy.value ? new Date(finishBy.value + 'T23:59:59').toISOString() : undefined
-    return change('start', { pickId, finishBy: date })
+    return change('start', { pickId, finishBy: date, expectedCurrentPickId: current.value?.id ?? null })
+  }
+  function transfer(userId: number) {
+    return change('transfer', { userId }, () => {
+      invitation.value = ''
+      if (room.value) room.value.host = false
+      const membership = list.value.find((item) => item.id === room.value?.id)
+      if (membership) membership.host = false
+    })
   }
   function plan(startsAt: string, point: number) {
     return change('meeting', { pickId: current.value!.id, startsAt, checkpoint: point })
@@ -250,6 +260,7 @@ export function useClubs(bookId?: number) {
     nominate,
     vote,
     start,
+    transfer,
     post,
   }
 }

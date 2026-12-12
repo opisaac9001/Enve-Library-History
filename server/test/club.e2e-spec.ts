@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
-import type { ClubRoom } from '@bookorbit/types';
-import { clubMessages, audiobookProgress, readingProgress, userBookStatus } from '../src/db/schema';
+import type { ClubHostCandidates, ClubRoom } from '@bookorbit/types';
+import { clubMembers, clubMessages, clubs, audiobookProgress, readingProgress, userBookStatus, users } from '../src/db/schema';
 import { createEpubFixture } from './e2e/authorization-matrix/authorization-matrix-fixture-builder';
 import {
   authHeader,
@@ -24,6 +24,21 @@ describe('Native library clubs', { timeout: 90000 }, () => {
   afterAll(async () => {
     await closeAuthorizationMatrixE2EContext(ctx);
   });
+
+  async function send(account: TestUserSession, path: string, payload?: object, status = payload ? 204 : 200) {
+    const response = await ctx.app.inject({
+      method: payload ? 'POST' : 'GET',
+      url: '/api/v1/' + path,
+      headers: authHeader(account.accessToken),
+      ...(payload ? { payload } : {}),
+    });
+    expect(response.statusCode, response.body).toBe(status);
+    return response.body ? response.json() : null;
+  }
+
+  function deleteUser(account: TestUserSession) {
+    return ctx.app.inject({ method: 'DELETE', url: '/api/v1/users/' + account.userId, headers: authHeader(ctx.adminToken) });
+  }
 
   it('keeps membership, library visibility and spoiler gates independent', async () => {
     const library = await createLibraryWithFolder(ctx, { name: randomUUID() });
@@ -110,25 +125,21 @@ describe('Native library clubs', { timeout: 90000 }, () => {
     for (const invalid of ['', '42', '25&before=0', '25&checkpoint=0']) {
       expect((await call(reader, pathForPosts + invalid)).statusCode).toBe(400);
     }
+    expect((await call(host, room + '/transfer', { userId: reader.userId })).statusCode).toBe(204);
+    expect((await call(host, room + '/finish', { pickId })).statusCode).toBe(403);
+    expect((await view(reader)).current).toMatchObject({ id: pickId, progress: 100 });
+    expect((await call(reader, room + '/finish', { pickId })).statusCode).toBe(204);
   });
 
   it('keeps club shelves, meetings, print checkpoints and the archive scoped to members and book access', async () => {
     const library = await createLibraryWithFolder(ctx, { name: randomUUID() });
     const path = await createEpubFixture(library.folderPath, 'maps.epub', { title: 'Night Maps' });
+    const second = await createEpubFixture(library.folderPath, 'atlas.epub', { title: 'Night Atlas' });
     await triggerAndWaitForLibraryScan(ctx, library.libraryId);
     const { bookId } = await locateBookByAbsolutePath(ctx, path);
+    const nextBook = await locateBookByAbsolutePath(ctx, second);
     const [host, reader, guest, outsider] = await Promise.all(Array.from({ length: 4 }, () => createUserAndLogin(ctx, { permissions: [] })));
     for (const account of [host, reader, outsider]) await grantLibraryAccess(ctx, account.userId, library.libraryId);
-    const send = async (account: TestUserSession, path: string, payload?: object, status = payload ? 204 : 200) => {
-      const response = await ctx.app.inject({
-        method: payload ? 'POST' : 'GET',
-        url: '/api/v1/' + path,
-        headers: authHeader(account.accessToken),
-        ...(payload ? { payload } : {}),
-      });
-      expect(response.statusCode, response.body).toBe(status);
-      return response.body ? response.json() : null;
-    };
     const room = 'clubs/' + (await send(host, 'clubs', { name: 'Evening crew' }, 201)).id;
     const read = async (account: TestUserSession) => (await send(account, room)).current;
     const shelf = async (account: TestUserSession, operator = 'isClubRead') =>
@@ -149,7 +160,15 @@ describe('Native library clubs', { timeout: 90000 }, () => {
     }
     const pickId = (await send(reader, room + '/nominate', { bookId }, 201)).id;
     expect(await shelf(reader)).toBe(0);
-    await send(host, room + '/start', { pickId });
+    await send(host, room + '/start', { pickId, expectedCurrentPickId: null });
+    const nextPick = await send(host, room + '/nominate', { bookId: nextBook.bookId }, 201);
+    await send(reader, room + '/vote', { pickId: nextPick.id });
+    await send(host, room + '/start', { pickId: nextPick.id, expectedCurrentPickId: 0 }, 400);
+    for (const expectedCurrentPickId of [null, nextPick.id]) {
+      await send(host, room + '/start', { pickId: nextPick.id, expectedCurrentPickId }, 409);
+    }
+    expect(await send(reader, room)).toMatchObject({ current: { id: pickId }, ballot: [{ id: nextPick.id, votes: 1, mine: true }] });
+    expect((await send(reader, room + '/archive')).picks).toEqual([]);
     expect(await shelf(reader)).toBe(1);
     expect(await shelf(outsider)).toBe(0);
     const plan = { pickId, checkpoint: 75, startsAt: new Date(Date.now() + 86400000).toISOString() };
@@ -190,6 +209,7 @@ describe('Native library clubs', { timeout: 90000 }, () => {
     await send(host, room + '/remove-post', { pickId, messageId }, 404);
     await send(reader, room + '/finish', { pickId }, 403);
     await send(host, room + '/finish', { pickId });
+    await send(host, room + '/start', { pickId: nextPick.id, expectedCurrentPickId: pickId }, 409);
     expect(await shelf(reader)).toBe(0);
     expect(await shelf(reader, 'isPastClubRead')).toBe(1);
     expect(await send(reader, 'clubs/agenda')).toEqual([]);
@@ -215,5 +235,85 @@ describe('Native library clubs', { timeout: 90000 }, () => {
     await send(reader, room + '/leave', {});
     await send(reader, archive, undefined, 404);
     expect(await shelf(reader, 'isPastClubRead')).toBe(0);
+  });
+
+  it('keeps the club when hosting changes and invalidates the outgoing invitation', async () => {
+    const [host, reader, outsider] = await Promise.all(Array.from({ length: 3 }, () => createUserAndLogin(ctx)));
+    const { id } = await send(host, 'clubs', { name: 'The old library' }, 201);
+    const room = 'clubs/' + id;
+    const members = room + '/members';
+    const transfer = room + '/transfer';
+    await send(reader, 'clubs/join', await send(host, room + '/invite', {}, 201), 201);
+    const pending = await send(host, room + '/invite', {}, 201);
+    const target = { userId: reader.userId };
+    await send(outsider, members, undefined, 404);
+    await send(outsider, transfer, target, 404);
+    await send(reader, members, undefined, 403);
+    await send(reader, transfer, target, 403);
+    await send(host, members + '?after=0', undefined, 400);
+    await send(host, transfer, { ...target, ownerId: host.userId }, 400);
+    await send(host, transfer, { userId: host.userId }, 409);
+    await send(host, transfer, { userId: outsider.userId }, 409);
+
+    const extras = await ctx.db
+      .insert(users)
+      .values(
+        Array.from({ length: 27 }, (_, i) => ({
+          username: randomUUID(),
+          name: 'Reader ' + i,
+          passwordHash: randomUUID(),
+          active: i !== 25,
+          provisioningMethod: i === 26 ? 'shared' : 'local',
+        })),
+      )
+      .returning({ id: users.id, name: users.name });
+    await ctx.db.insert(clubMembers).values(extras.map(({ id: userId }) => ({ clubId: id, userId })));
+    const first: ClubHostCandidates = await send(host, members);
+    expect(first.members).toHaveLength(25);
+    expect(first.members[0]).toEqual({ id: reader.userId, name: expect.any(String) });
+    expect(first.next).toBe(first.members[24].id);
+    expect(await send(host, members + '?after=' + first.next)).toEqual({ members: [extras[24]], next: null });
+    for (const member of extras.slice(25)) await send(host, transfer, { userId: member.id }, 409);
+
+    expect((await deleteUser(host)).statusCode).toBe(409);
+    await send(host, transfer, target);
+    expect(await send(host, room)).toMatchObject({ host: false, readers: 29 });
+    expect(await send(reader, room)).toMatchObject({ host: true, readers: 29 });
+    await send(host, members, undefined, 403);
+    await send(host, transfer, target, 403);
+    await send(host, room + '/invite', {}, 404);
+    await send(outsider, 'clubs/join', pending, 404);
+    await send(reader, room + '/leave', {}, 403);
+    await send(host, room + '/leave', {});
+    await send(reader, transfer, { userId: host.userId }, 409);
+    expect((await deleteUser(host)).statusCode).toBe(204);
+    expect((await deleteUser(reader)).statusCode).toBe(409);
+    expect(await send(reader, room)).toMatchObject({ host: true, readers: 28 });
+  });
+
+  it('serializes a host transfer against deleting the recipient and still allows deleting a solo club owner', async () => {
+    const [host, reader] = await Promise.all([createUserAndLogin(ctx), createUserAndLogin(ctx)]);
+    const { id } = await send(host, 'clubs', { name: 'Quiet hours' }, 201);
+    const room = 'clubs/' + id;
+    await send(reader, 'clubs/join', await send(host, room + '/invite', {}, 201), 201);
+    const [transfer, deletion] = await Promise.all([
+      ctx.app.inject({
+        method: 'POST',
+        url: '/api/v1/' + room + '/transfer',
+        headers: authHeader(host.accessToken),
+        payload: { userId: reader.userId },
+      }),
+      deleteUser(reader),
+    ]);
+    expect([transfer.statusCode, deletion.statusCode].sort()).toEqual([204, 409]);
+    if (transfer.statusCode === 204) {
+      expect(await send(reader, room)).toMatchObject({ host: true, readers: 2 });
+      await send(host, room + '/leave', {});
+      expect((await deleteUser(reader)).statusCode).toBe(204);
+    } else {
+      expect(await send(host, room)).toMatchObject({ host: true, readers: 1 });
+      expect((await deleteUser(host)).statusCode).toBe(204);
+    }
+    expect(await ctx.db.select().from(clubs).where(eq(clubs.id, id))).toEqual([]);
   });
 });

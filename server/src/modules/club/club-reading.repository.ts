@@ -5,6 +5,7 @@ import { unionAll } from 'drizzle-orm/pg-core';
 import { DB } from '../../db';
 import type * as schema from '../../db/schema';
 import { audiobookProgress, bookFiles, clubCheckpoints, clubMessages, readingProgress, userBookStatus, users } from '../../db/schema';
+import { lockClub } from './club-lock';
 
 @Injectable()
 export class ClubReadingRepository {
@@ -50,19 +51,22 @@ export class ClubReadingRepository {
       .onConflictDoUpdate({ target: [clubCheckpoints.pickId, clubCheckpoints.userId], set: { checkpoint } });
   }
 
-  async removePost(pickId: number, messageId: number, visibleThrough: number, authorId: number | null) {
-    const removed = await this.db
-      .delete(clubMessages)
-      .where(
-        and(
-          eq(clubMessages.pickId, pickId),
-          eq(clubMessages.id, messageId),
-          lte(clubMessages.checkpoint, visibleThrough),
-          authorId === null ? undefined : eq(clubMessages.userId, authorId),
-        ),
-      )
-      .returning({ id: clubMessages.id });
-    return removed.length > 0;
+  async removePost(clubId: number, userId: number, host: boolean, pickId: number, messageId: number, visibleThrough: number) {
+    return this.db.transaction(async (tx) => {
+      if (host) await lockClub(tx, clubId, userId);
+      const removed = await tx
+        .delete(clubMessages)
+        .where(
+          and(
+            eq(clubMessages.pickId, pickId),
+            eq(clubMessages.id, messageId),
+            lte(clubMessages.checkpoint, visibleThrough),
+            host ? undefined : eq(clubMessages.userId, userId),
+          ),
+        )
+        .returning({ id: clubMessages.id });
+      return removed.length > 0;
+    });
   }
 
   async threads(userId: number, pickId: number, checkpoints: readonly number[], limit: number) {

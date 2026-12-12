@@ -1,14 +1,16 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
-import { and, asc, count, eq, gt, inArray, sql } from 'drizzle-orm';
+import { ConflictException, ForbiddenException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { and, asc, count, eq, gt, inArray, ne, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DB } from '../../db';
 import type * as schema from '../../db/schema';
 import { clubMembers, clubPicks, clubs, clubVotes, users } from '../../db/schema';
+import { lockClub } from './club-lock';
 
 type Db = NodePgDatabase<typeof schema>;
 const CLUB_LIMIT = 100;
 const BALLOT_LIMIT = 50;
 const membership = (clubId: number, userId: number) => and(eq(clubMembers.clubId, clubId), eq(clubMembers.userId, userId));
+const eligibleHost = (ownerId: number) => and(ne(users.id, ownerId), eq(users.active, true), ne(users.provisioningMethod, 'shared'));
 
 @Injectable()
 export class ClubRepository {
@@ -46,7 +48,8 @@ export class ClubRepository {
   }
 
   private async checkCapacity(tx: Pick<Db, 'select'>, userId: number) {
-    await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('update');
+    const [user] = await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('update');
+    if (!user) throw new ConflictException('Account unavailable.');
     const [row] = await tx.select({ total: count() }).from(clubMembers).where(eq(clubMembers.userId, userId));
     if (row.total >= CLUB_LIMIT) throw new ConflictException('You have reached the club limit.');
   }
@@ -89,7 +92,37 @@ export class ClubRepository {
   }
 
   async leave(clubId: number, userId: number) {
-    await this.db.delete(clubMembers).where(membership(clubId, userId));
+    await this.db.transaction(async (tx) => {
+      const club = await lockClub(tx, clubId);
+      if (club.ownerId === userId) throw new ForbiddenException('The host must stay in the club.');
+      await tx.delete(clubMembers).where(membership(clubId, userId));
+    });
+  }
+
+  hostCandidates(clubId: number, ownerId: number, limit: number, after?: number) {
+    return this.db
+      .select({ id: users.id, name: users.name })
+      .from(clubMembers)
+      .innerJoin(users, eq(users.id, clubMembers.userId))
+      .innerJoin(clubs, eq(clubs.id, clubMembers.clubId))
+      .where(and(eq(clubs.id, clubId), eq(clubs.ownerId, ownerId), eligibleHost(ownerId), after ? gt(clubMembers.userId, after) : undefined))
+      .orderBy(asc(clubMembers.userId))
+      .limit(limit);
+  }
+
+  transfer(clubId: number, ownerId: number, userId: number) {
+    return this.db.transaction(async (tx) => {
+      // Account deletion and joins lock the account before the club.
+      const [user] = await tx
+        .select({ id: users.id })
+        .from(users)
+        .where(and(eq(users.id, userId), eligibleHost(ownerId)))
+        .for('share');
+      await lockClub(tx, clubId, ownerId);
+      const [member] = await tx.select({ id: clubMembers.userId }).from(clubMembers).where(membership(clubId, userId));
+      if (!user || !member) throw new ConflictException('Choose another active member.');
+      await tx.update(clubs).set({ ownerId: userId, invitation: null, expiresAt: null }).where(eq(clubs.id, clubId));
+    });
   }
 
   async room(clubId: number, userId: number) {
@@ -114,13 +147,9 @@ export class ClubRepository {
     return { readers: members.readers, picks };
   }
 
-  private async lockBallot(tx: Pick<Db, 'select'>, clubId: number) {
-    await tx.select({ id: clubs.id }).from(clubs).where(eq(clubs.id, clubId)).for('update');
-  }
-
   nominate(clubId: number, bookId: number) {
     return this.db.transaction(async (tx) => {
-      await this.lockBallot(tx, clubId);
+      await lockClub(tx, clubId);
       const [row] = await tx
         .select({ total: count() })
         .from(clubPicks)
@@ -134,7 +163,7 @@ export class ClubRepository {
 
   vote(clubId: number, userId: number, pickId: number) {
     return this.db.transaction(async (tx) => {
-      await this.lockBallot(tx, clubId);
+      await lockClub(tx, clubId);
       const [open] = await tx
         .select({ id: clubPicks.id })
         .from(clubPicks)
@@ -148,13 +177,17 @@ export class ClubRepository {
     });
   }
 
-  start(clubId: number, pickId: number, finishBy: Date | null) {
+  start(clubId: number, hostId: number, pickId: number, finishBy: Date | null, expectedCurrentPickId?: number | null) {
     return this.db.transaction(async (tx) => {
-      await this.lockBallot(tx, clubId);
-      await tx
+      await lockClub(tx, clubId, hostId);
+      const [previous] = await tx
         .update(clubPicks)
         .set({ phase: 'past', closedAt: new Date() })
-        .where(and(eq(clubPicks.clubId, clubId), eq(clubPicks.phase, 'reading')));
+        .where(and(eq(clubPicks.clubId, clubId), eq(clubPicks.phase, 'reading')))
+        .returning({ id: clubPicks.id });
+      if (expectedCurrentPickId !== undefined && (previous?.id ?? null) !== expectedCurrentPickId) {
+        throw new ConflictException('The current read changed.');
+      }
       const [pick] = await tx
         .update(clubPicks)
         .set({ phase: 'reading', finishBy })

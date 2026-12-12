@@ -20,6 +20,13 @@ export class PickDto {
 }
 export class StartReadDto extends PickDto {
   @IsOptional() @IsISO8601({ strict: true }) finishBy?: string;
+  @IsOptional() @IsInt() @Min(1) @Max(2147483647) expectedCurrentPickId?: number | null;
+}
+export class HostCandidatesDto {
+  @IsOptional() @Type(() => Number) @IsInt() @Min(1) @Max(2147483647) after?: number;
+}
+export class TransferHostDto {
+  @IsInt() @Min(1) @Max(2147483647) userId: number;
 }
 export class DiscussDto extends PickDto {
   @IsIn(CLUB_CHECKPOINTS) checkpoint: number;

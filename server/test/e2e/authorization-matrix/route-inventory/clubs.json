@@ -271,5 +271,31 @@
     "allowDefault": false,
     "useGuards": [],
     "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/club/club.controller.ts",
+    "className": "ClubController",
+    "methodName": "members",
+    "httpMethod": "GET",
+    "path": "/clubs/:id/members",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
+  },
+  {
+    "file": "server/src/modules/club/club.controller.ts",
+    "className": "ClubController",
+    "methodName": "transfer",
+    "httpMethod": "POST",
+    "path": "/clubs/:id/transfer",
+    "permissions": [],
+    "libraryAccess": [],
+    "isPublic": false,
+    "allowDefault": false,
+    "useGuards": [],
+    "apiKey": "interactive"
   }
 ]

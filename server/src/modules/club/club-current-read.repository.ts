@@ -3,17 +3,21 @@ import { and, count, eq, gt, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { DB } from '../../db';
 import type * as schema from '../../db/schema';
-import { clubAttendees, clubMeetings, clubMembers, clubMessages, clubPicks } from '../../db/schema';
+import { clubAttendees, clubMeetings, clubMembers, clubMessages, clubPicks, users } from '../../db/schema';
+import { lockClub } from './club-lock';
 
 type Db = NodePgDatabase<typeof schema>;
-type CurrentRead = { clubId: number; pickId: number; userId: number };
+type CurrentRead = { clubId: number; pickId: number; userId: number; role: 'member' | 'host' };
 
 @Injectable()
 export class ClubCurrentReadRepository {
   constructor(@Inject(DB) private readonly db: Db) {}
 
-  private write({ clubId, userId, pickId }: CurrentRead, action: (tx: Pick<Db, 'select' | 'insert' | 'delete' | 'update'>) => Promise<void>) {
+  private write({ clubId, userId, pickId, role }: CurrentRead, action: (tx: Pick<Db, 'select' | 'insert' | 'delete' | 'update'>) => Promise<void>) {
     return this.db.transaction(async (tx) => {
+      // Posting also references the account. Lock it before the membership that deletion cascades to.
+      await tx.select({ id: users.id }).from(users).where(eq(users.id, userId)).for('key share');
+      if (role === 'host') await lockClub(tx, clubId, userId);
       const [pick] = await tx
         .select({ id: clubPicks.id })
         .from(clubPicks)

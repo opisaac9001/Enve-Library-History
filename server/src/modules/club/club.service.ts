@@ -1,6 +1,6 @@
 import { BadRequestException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
-import type { ClubRoom, ClubSummary } from '@bookorbit/types';
+import type { ClubHostCandidates, ClubRoom, ClubSummary } from '@bookorbit/types';
 import type { RequestUser } from '../../common/types/request-user';
 import { BookService } from '../book/book.service';
 import { ClubAccessService } from './club-access.service';
@@ -12,6 +12,7 @@ import { ClubRepository } from './club.repository';
 import type { DiscussDto, StartReadDto, CheckpointDto, RemovePostDto } from './dto/club.dto';
 
 const digest = (code: string) => createHash('sha256').update(code).digest('hex');
+const HOST_PAGE_SIZE = 25;
 
 @Injectable()
 export class ClubService {
@@ -48,6 +49,17 @@ export class ClubService {
 
   join(user: RequestUser, code: string) {
     return this.clubs.join(user.id, digest(code));
+  }
+
+  async members(user: RequestUser, id: number, after?: number): Promise<ClubHostCandidates> {
+    await this.access.requireHost(user, id);
+    const rows = await this.clubs.hostCandidates(id, user.id, HOST_PAGE_SIZE + 1, after);
+    return { members: rows.slice(0, HOST_PAGE_SIZE), next: rows.length > HOST_PAGE_SIZE ? rows[HOST_PAGE_SIZE - 1].id : null };
+  }
+
+  async transfer(user: RequestUser, id: number, userId: number) {
+    await this.access.requireHost(user, id);
+    return this.clubs.transfer(id, user.id, userId);
   }
 
   async room(user: RequestUser, id: number): Promise<ClubRoom> {
@@ -93,11 +105,11 @@ export class ClubService {
     return this.clubs.vote(id, user.id, pickId);
   }
 
-  async start(user: RequestUser, id: number, { pickId, finishBy }: StartReadDto) {
+  async start(user: RequestUser, id: number, { pickId, finishBy, expectedCurrentPickId }: StartReadDto) {
     const club = await this.access.selection(user, id, pickId, 'ballot');
     if (!club.host) throw new ForbiddenException('Host only.');
     if (finishBy && Date.parse(finishBy) <= Date.now()) throw new BadRequestException('Choose a future finish date.');
-    return this.clubs.start(id, pickId, finishBy ? new Date(finishBy) : null);
+    return this.clubs.start(id, user.id, pickId, finishBy ? new Date(finishBy) : null, expectedCurrentPickId);
   }
 
   async discuss(user: RequestUser, id: number, { pickId, checkpoint, body }: DiscussDto) {
@@ -115,7 +127,7 @@ export class ClubService {
   async removePost(user: RequestUser, id: number, { pickId, messageId }: RemovePostDto) {
     const { pick, host } = await this.access.selection(user, id, pickId, 'discussion');
     const { progress, offline } = await this.reading.position(user.id, pick.bookId, pickId);
-    const removed = await this.discussions.removePost(pickId, messageId, Math.max(progress, offline), host ? null : user.id);
+    const removed = await this.discussions.removePost(id, user.id, host, pickId, messageId, Math.max(progress, offline));
     if (!removed) throw new NotFoundException('Message unavailable.');
   }
 

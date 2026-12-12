@@ -342,6 +342,7 @@ export class UserService {
     if (result === 'target_not_found') throw new NotFoundException('User not found');
     if (result === 'requester_not_superuser') throw new ForbiddenException('Only administrators can delete administrator accounts');
     if (result === 'last_superuser') throw new ConflictException('Cannot delete the last administrator');
+    if (result === 'hosts_shared_club') throw new ConflictException('Transfer hosting of shared book clubs before deleting this account.');
   }
 
   /**

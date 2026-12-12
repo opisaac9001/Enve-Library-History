@@ -16,6 +16,11 @@ export class ClubAccessService {
     return { id, name: club.name, host: club.ownerId === user.id };
   }
 
+  async requireHost(user: RequestUser, id: number) {
+    const club = await this.member(user, id);
+    if (!club.host) throw new ForbiddenException('Host only.');
+  }
+
   async selection(user: RequestUser, id: number, pickId: number, phase: 'ballot' | 'reading' | 'past' | 'discussion') {
     const club = await this.member(user, id);
     const pick = await this.clubs.findPick(id, pickId);
@@ -27,6 +32,6 @@ export class ClubAccessService {
   async currentRead(user: RequestUser, clubId: number, pickId: number, role: 'member' | 'host') {
     const club = await this.selection(user, clubId, pickId, 'reading');
     if (role === 'host' && !club.host) throw new ForbiddenException('Host only.');
-    return { clubId, pickId, userId: user.id, bookId: club.pick.bookId };
+    return { clubId, pickId, userId: user.id, bookId: club.pick.bookId, role };
   }
 }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import ClubMeetup from '@/features/club/ClubMeetup.vue'
+import ClubHostTransfer from '@/features/club/ClubHostTransfer.vue'
 import ClubArchive from '@/features/club/ClubArchive.vue'
 import ClubDiscussion from '@/features/club/ClubDiscussion.vue'
 import { Users, RefreshCw, BookOpen, Ticket } from '@lucide/vue'
@@ -41,10 +42,11 @@ const {
   nominate,
   vote,
   start,
+  transfer,
   post,
 } = useClubs()
 const confirmation = ref(false)
-watch([() => room.value?.id, () => current.value?.id], () => {
+watch([() => room.value?.id, () => room.value?.host, () => current.value?.id], () => {
   confirmation.value = false
 })
 function confirmAction() {
@@ -171,7 +173,7 @@ function dateLabel(date: string) {
         <section :class="card">
           <h3 class="font-serif text-xl font-semibold">What’s next?</h3>
           <p class="text-sm text-muted-foreground">One vote per reader. You can change your vote until the host starts a read.</p>
-          <label v-if="room.host && room.ballot.length" class="flex flex-col gap-1 text-sm"
+          <label v-if="room.host && !room.restricted && room.ballot.length" class="flex flex-col gap-1 text-sm"
             >Finish by (optional)<input v-model="finishBy" :class="field" type="date"
           /></label>
           <article v-for="choice in room.ballot" :key="choice.id" class="space-y-3 border-t border-border pt-4">
@@ -182,7 +184,7 @@ function dateLabel(date: string) {
               <button :class="choice.mine ? button : secondary" :aria-pressed="choice.mine" :disabled="busy" @click="vote(choice.id)">
                 {{ choice.mine ? 'Voted' : 'Vote' }} · {{ choice.votes }}
               </button>
-              <button v-if="room.host" :class="secondary" :disabled="busy" @click="start(choice.id)">
+              <button v-if="room.host && !room.restricted" :class="secondary" :disabled="busy" @click="start(choice.id)">
                 {{ replacing === choice.id ? 'Confirm change' : 'Start read' }}
               </button>
             </div>
@@ -200,6 +202,7 @@ function dateLabel(date: string) {
           <code v-if="invitation" class="block select-all break-all rounded-xl bg-background p-3 text-sm">{{ invitation }}</code>
           <button :class="secondary" :disabled="busy" @click="invite">{{ invitation ? 'Replace code' : 'Create invitation' }}</button>
         </section>
+        <ClubHostTransfer v-if="room.host && room.readers > 1" :key="room.id" :club-id="room.id" :busy="busy" @transfer="transfer" />
         <section v-if="!room.host || current" class="space-y-2 px-2">
           <p v-if="confirmation" class="text-sm">
             {{

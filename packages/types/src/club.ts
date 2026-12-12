@@ -4,6 +4,10 @@ export interface ClubSummary {
   name: string;
   host: boolean;
 }
+export interface ClubHostCandidates {
+  members: { id: number; name: string }[];
+  next: number | null;
+}
 export interface ClubSelection {
   id: number;
   bookId: number;

@@ -494,15 +494,6 @@ describe('UserRepository', () => {
     );
   });
 
-  it('delete issues a scoped user update', async () => {
-    const deleteWhere = vi.fn().mockResolvedValue(undefined);
-    db.delete.mockReturnValue({ where: deleteWhere });
-
-    await repo.delete(12);
-    expect(db.delete).toHaveBeenCalledWith(schema.users);
-    expect(deleteWhere).toHaveBeenCalledWith(expect.objectContaining({ op: 'eq', left: schema.users.id, right: 12 }));
-  });
-
   it('setSuperuser serializes the transition and revokes target sessions in the same transaction', async () => {
     const execute = vi.fn().mockResolvedValue(undefined);
     const lifecycleWhere = vi.fn().mockResolvedValue([
@@ -660,7 +651,11 @@ describe('UserRepository', () => {
     });
     const tx = {
       execute: vi.fn().mockResolvedValue(undefined),
-      select: vi.fn().mockReturnValue({ from: lifecycleFrom }),
+      select: vi
+        .fn()
+        .mockReturnValueOnce({ from: lifecycleFrom })
+        .mockReturnValueOnce({ from: () => ({ where: () => ({ for: () => Promise.resolve([{ id: 12 }]) }) }) })
+        .mockReturnValueOnce({ from: () => ({ where: () => ({ orderBy: () => ({ for: () => Promise.resolve([]) }) }) }) }),
       delete: vi.fn().mockReturnValue({ where: deleteWhere }),
     };
     db.transaction.mockImplementation((callback) => callback(tx as never));
@@ -673,6 +668,8 @@ describe('UserRepository', () => {
     ).resolves.toBe('updated');
 
     expect(order).toEqual(['cleanup', 'delete']);
+    expect(tx.delete).toHaveBeenCalledWith(schema.users);
+    expect(deleteWhere).toHaveBeenCalledWith(expect.objectContaining({ op: 'eq', left: schema.users.id, right: 12 }));
   });
 
   it('clearLockout resets the attempt counter and the lock timestamp', async () => {

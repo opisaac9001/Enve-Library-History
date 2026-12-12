@@ -7,6 +7,8 @@ import { InteractiveOnly } from '../../common/decorators/api-key-policy.decorato
 import { ClubService } from './club.service';
 import {
   CreateClubDto,
+  HostCandidatesDto,
+  TransferHostDto,
   JoinClubDto,
   NominateDto,
   PickDto,
@@ -133,6 +135,18 @@ export class ClubController {
   @Header('Cache-Control', 'private, no-store')
   invite(@CurrentUser() user: RequestUser, @Param('id', ParseIntPipe) id: number) {
     return this.clubs.invite(user, id);
+  }
+
+  @Get(':id/members')
+  @Header('Cache-Control', 'private, no-store')
+  members(@CurrentUser() user: RequestUser, @Param('id', ParseIntPipe) id: number, @Query() input: HostCandidatesDto) {
+    return this.clubs.members(user, id, input.after);
+  }
+
+  @Post(':id/transfer')
+  @HttpCode(204)
+  transfer(@CurrentUser() user: RequestUser, @Param('id', ParseIntPipe) id: number, @Body() input: TransferHostDto) {
+    return this.clubs.transfer(user, id, input.userId);
   }
 
   @Post(':id/nominate')

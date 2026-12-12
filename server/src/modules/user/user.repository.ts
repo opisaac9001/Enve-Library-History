@@ -530,23 +530,50 @@ export class UserRepository {
     });
   }
 
-  async delete(id: number) {
-    await this.db.delete(schema.users).where(eq(schema.users.id, id));
-  }
-
-  async deleteManagedUser(requestingUserId: number, targetUserId: number, beforeDelete?: () => Promise<void>): Promise<ManagedUserMutationStatus> {
+  async deleteManagedUser(
+    requestingUserId: number,
+    targetUserId: number,
+    beforeDelete?: () => Promise<void>,
+  ): Promise<ManagedUserMutationStatus | 'hosts_shared_club'> {
     return this.db.transaction(async (tx) => {
       await this.authenticationPolicy.lockAdministratorAvailability(tx);
       const { requester, target } = await this.findLifecycleUsers(tx, requestingUserId, targetUserId);
       if (!target) return 'target_not_found';
       if (target.isSuperuser && !this.isActiveSuperuser(requester)) return 'requester_not_superuser';
       if (target.isSuperuser && (await this.countOtherActiveSuperusers(tx, targetUserId)) === 0) return 'last_superuser';
+      if (await this.hostsSharedClub(tx, targetUserId)) return 'hosts_shared_club';
 
       if (beforeDelete) await beforeDelete();
       await tx.delete(schema.users).where(eq(schema.users.id, targetUserId));
       await this.authenticationPolicy.assertUsableOidcSuperuser(tx);
       return 'updated';
     });
+  }
+
+  private async hostsSharedClub(tx: Tx, userId: number): Promise<boolean> {
+    // Block new ownership first, then wait for any invitation already being redeemed.
+    await tx.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.id, userId)).for('update');
+    const owned = await tx
+      .select({ id: schema.clubs.id })
+      .from(schema.clubs)
+      .where(eq(schema.clubs.ownerId, userId))
+      .orderBy(asc(schema.clubs.id))
+      .for('update');
+    if (!owned.length) return false;
+    const [other] = await tx
+      .select({ id: schema.clubMembers.userId })
+      .from(schema.clubMembers)
+      .where(
+        and(
+          inArray(
+            schema.clubMembers.clubId,
+            owned.map((club) => club.id),
+          ),
+          ne(schema.clubMembers.userId, userId),
+        ),
+      )
+      .limit(1);
+    return !!other;
   }
 
   private async insertPermissions(tx: Tx, userId: number, permissionNames: Permission[]) {
