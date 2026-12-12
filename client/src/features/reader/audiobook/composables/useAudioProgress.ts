@@ -48,7 +48,7 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
     // "load attempted" from "load not yet called".
     loaded.value = true
     if (!res.ok) return
-    applyState(await res.json())
+    applyState(res.status === 204 ? null : await res.json())
   }
 
   function scheduleFlush() {
@@ -107,7 +107,7 @@ export function useAudioProgress(bookId: number, options: AudioProgressOptions) 
       } else if (res.status === 409) {
         const current = await api(url)
         if (!current.ok) return
-        const server = (await current.json()) as AudiobookPlaybackState | null
+        const server: AudiobookPlaybackState | null = current.status === 204 ? null : await current.json()
         applyState(server)
         if (server && Date.parse(server.capturedAt) >= Date.parse(write.capturedAt)) settle(write)
       } else if (res.status === 412) {

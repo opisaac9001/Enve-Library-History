@@ -87,8 +87,15 @@ export class AudiobookController {
 
   @ResolvesMergedBook({ params: ['bookId'] })
   @Get(':bookId/playback-state')
-  getPlaybackState(@Param('bookId', ParseIntPipe) bookId: number, @CurrentUser() user: RequestUser) {
-    return this.service.getPlaybackState(bookId, user);
+  async getPlaybackState(
+    @Param('bookId', ParseIntPipe) bookId: number,
+    @CurrentUser() user: RequestUser,
+    @Res({ passthrough: true }) reply: FastifyReply,
+  ) {
+    const state = await this.service.getPlaybackState(bookId, user);
+    reply.header('Cache-Control', 'private, no-store');
+    if (!state) reply.status(HttpStatus.NO_CONTENT);
+    return state;
   }
 
   @ResolvesMergedBook({ params: ['bookId'] })

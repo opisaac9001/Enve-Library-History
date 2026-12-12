@@ -2906,8 +2906,11 @@ export class BookRepository {
     narration?: { percentage: number; updatedAt: Date } | null,
     /** Set when this write moved the text position, so clients can tell which one is fresher. */
     textUpdatedAt?: Date | null,
+    editedAt?: Date,
   ) {
-    const now = new Date();
+    const now = editedAt ?? new Date();
+    const positionStamp = narration ? readingProgress.narrationUpdatedAt : readingProgress.textUpdatedAt;
+    const setWhere = editedAt ? and(lte(readingProgress.updatedAt, editedAt), or(isNull(positionStamp), lte(positionStamp, editedAt))) : undefined;
     const normalizedKoboLocationSource = this.normalizeKoboLocationPart(koboLocationSource);
     const normalizedKoboLocationType = this.normalizeKoboLocationPart(koboLocationType);
     const normalizedKoboLocationValue = this.normalizeKoboLocationPart(koboLocationValue);
@@ -2924,7 +2927,7 @@ export class BookRepository {
       ...(mediaOverlayFragment !== undefined ? { mediaOverlayFragment } : {}),
       ...(mediaOverlaySectionIndex !== undefined ? { mediaOverlaySectionIndex } : {}),
     };
-    await this.db
+    const result = await this.db
       .insert(readingProgress)
       .values({
         userId,
@@ -2941,11 +2944,13 @@ export class BookRepository {
         koboContentSourceProgressPercent: normalizedKoboContentSourceProgressPercent,
         koreaderProgress: normalizedKoreaderProgress,
         updatedAt: now,
+        lastReadAt: now,
         ...narrationColumns,
         ...textColumns,
       })
       .onConflictDoUpdate({
         target: [readingProgress.bookFileId, readingProgress.userId],
+        setWhere,
         set: {
           cfi,
           pageNumber,
@@ -2957,6 +2962,7 @@ export class BookRepository {
           koboContentSourceProgressPercent: normalizedKoboContentSourceProgressPercent,
           koreaderProgress: normalizedKoreaderProgress,
           updatedAt: now,
+          lastReadAt: now,
           // Absent halves keep whatever is stored: a text write must not blank the narration
           // position, and a narration write must not blank the text one.
           ...narrationColumns,
@@ -2964,10 +2970,9 @@ export class BookRepository {
         },
       });
 
-    // Reading in BookOrbit is fresher intent than the reset that came before it, and it is
-    // the way out for a device that never pulls and would otherwise have every push held
-    // back indefinitely.
+    if (editedAt && result.rowCount === 0) return false;
     await this.db.delete(koreaderProgressResets).where(and(eq(koreaderProgressResets.userId, userId), eq(koreaderProgressResets.bookFileId, fileId)));
+    return true;
   }
 
   async upsertSyncedEpubProgressIfNewer(params: {

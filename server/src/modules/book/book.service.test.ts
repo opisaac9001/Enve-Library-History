@@ -3677,6 +3677,7 @@ describe('BookService', () => {
         null,
         null,
         expect.any(Date),
+        undefined,
       );
     });
 
@@ -3707,6 +3708,7 @@ describe('BookService', () => {
         null,
         null,
         expect.any(Date),
+        undefined,
       );
       expect(libraryService.findOne).toHaveBeenCalledWith(2);
       expect(userBookStatusService.autoUpdate).toHaveBeenCalledWith(user.id, 11, 50, 3, 97, {
@@ -3745,6 +3747,7 @@ describe('BookService', () => {
         null,
         null,
         expect.any(Date),
+        undefined,
       );
       expect(userBookStatusService.autoUpdate).toHaveBeenCalledWith(user.id, 11, 50, 3, 97, {
         origin: 'bookorbit',

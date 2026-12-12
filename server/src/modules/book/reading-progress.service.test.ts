@@ -123,6 +123,7 @@ describe('ReadingProgressService', () => {
         koreaderProgress: '/body/p[1]',
       },
       user,
+      undefined,
     );
     expect(result.results).toEqual([expect.objectContaining({ fileId: 64, status: 'saved' })]);
   });

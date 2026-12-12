@@ -55,6 +55,15 @@ describe('useAudioProgress', () => {
     vi.useRealTimers()
   })
 
+  it('starts a new book without parsing a 204 response', async () => {
+    apiMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+    const { progress } = setup()
+    await progress.load()
+    expect(progress.loaded.value).toBe(true)
+    expect(progress.revision.value).toBe(0)
+    expect(progress.resumeAssetId.value).toBeNull()
+  })
+
   it('persists playback state when randomUUID is unavailable on an insecure origin', async () => {
     const getRandomValues = vi.fn<(bytes: Uint8Array) => Uint8Array>((bytes) => {
       bytes.fill(0)

@@ -132,8 +132,9 @@ export class ReadingProgressService {
         return { fileId: write.fileId, status: 'superseded', progress: toReadingProgressEntry(write.fileId, stored) };
       }
     }
-    await this.books.saveProgress(user.id, write.fileId, toSaveProgressDto(write), user);
+    const editedAt = write.editedAt ? new Date(write.editedAt) : undefined;
+    const status = await this.books.saveProgress(user.id, write.fileId, toSaveProgressDto(write), user, editedAt);
     const saved = await this.bookRepo.findProgress(user.id, write.fileId);
-    return { fileId: write.fileId, status: 'saved', progress: toReadingProgressEntry(write.fileId, saved) };
+    return { fileId: write.fileId, status: status ?? 'saved', progress: toReadingProgressEntry(write.fileId, saved) };
   }
 }

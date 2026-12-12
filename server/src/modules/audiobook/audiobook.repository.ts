@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { and, asc, eq, isNotNull, isNull, sql } from 'drizzle-orm';
+import { and, asc, eq, isNotNull, isNull, lte, sql } from 'drizzle-orm';
 import { NodePgDatabase } from 'drizzle-orm/node-postgres';
 
 import { DB } from '../../db';
@@ -69,7 +69,14 @@ export class AudiobookRepository {
     const [row] = await this.db
       .update(audiobookProgress)
       .set({ ...values, revision: sql`${audiobookProgress.revision} + 1`, updatedAt: new Date() })
-      .where(and(eq(audiobookProgress.userId, userId), eq(audiobookProgress.bookId, bookId), eq(audiobookProgress.revision, baseRevision)))
+      .where(
+        and(
+          eq(audiobookProgress.userId, userId),
+          eq(audiobookProgress.bookId, bookId),
+          eq(audiobookProgress.revision, baseRevision),
+          lte(audiobookProgress.capturedAt, values.capturedAt),
+        ),
+      )
       .returning();
     return row ?? null;
   }
