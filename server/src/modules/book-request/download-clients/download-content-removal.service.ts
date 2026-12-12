@@ -12,11 +12,7 @@ export interface ClientContent {
   /** Paths relative to `root`. Empty for a single-file torrent, whose root is its only file. */
   files: string[];
   multiFile: boolean;
-  /**
-   * Whether the client says it has written anything. When it has and BookOrbit finds nothing at
-   * the mapped path, the mapping is wrong, and deleting nothing would leave the data behind
-   * while reporting success.
-   */
+  /** If the client wrote files, a missing local path means the mapping may be wrong. */
   expectOnDisk: boolean;
 }
 
@@ -43,16 +39,7 @@ export interface ContentRemovalOutcome {
   topDirectoryRemoved: boolean;
 }
 
-/**
- * Deletes a download's files from BookOrbit's side, for a client that has no call to do it
- * itself. Planning and deleting are separate on purpose: everything that can be checked is
- * checked while the client still holds the download, so a removal that cannot delete the files
- * is refused before the client lets go of it rather than half done.
- *
- * Only the files the client lists are deleted, or, for a client that lists none, what is inside
- * the download's own folder. A folder is removed only once it is empty, so anything else a person
- * or another tool put beside the download is left alone.
- */
+/** Check local files before the client releases the download so a refusal leaves it intact. */
 @Injectable()
 export class DownloadContentRemovalService {
   private readonly logger = new Logger(DownloadContentRemovalService.name);
@@ -66,7 +53,7 @@ export class DownloadContentRemovalService {
 
     if (content.expectOnDisk && !(await exists(localRoot))) {
       throw new BadRequestException(
-        "BookOrbit cannot find this download's files where the path mapping places them, so it cannot delete them. Check the path mapping, or remove the download without deleting its files. Nothing was removed.",
+        "Enve Library cannot find this download's files at the mapped path. Check the path mapping or remove the download without deleting its files. Nothing was removed.",
       );
     }
 
@@ -80,21 +67,13 @@ export class DownloadContentRemovalService {
 
     const blocked = await firstUnwritableParent(files);
     if (blocked) {
-      throw new BadRequestException(
-        `BookOrbit cannot delete this download's files: it may not write to the download directory (${blocked}). Nothing was removed.`,
-      );
+      throw new BadRequestException(`Enve Library cannot write to the download directory (${blocked}). Nothing was removed.`);
     }
 
     return { files, topDirectory: content.multiFile ? localRoot : null };
   }
 
-  /**
-   * For a client that reports only the folder a finished download landed in, not its files.
-   *
-   * The folder is walked from BookOrbit's side through the mapping, without following links, so
-   * the plan is exactly what sits there now. The caller has to have established that the folder
-   * belongs to this one download: everything inside it is deleted.
-   */
+  /** Only use this when the client has confirmed that the entire folder belongs to one download. */
   async planFolder(clientId: number, remoteRoot: string): Promise<ContentRemovalPlan> {
     const { localPath: localRoot, containmentRoot } = await this.pathMappings.toLocalPath(clientId, remoteRoot);
     // Before the walk, so pointing at the whole download directory is refused for what it is
@@ -194,9 +173,7 @@ export function remoteFolderName(remotePath: string): string {
  */
 function assertNotMappedRoot(localRoot: string, containmentRoot: string): void {
   if (normalize(localRoot) !== normalize(containmentRoot)) return;
-  throw new BadRequestException(
-    "This download's folder is the mapped download directory itself, so BookOrbit will not delete it. Nothing was removed.",
-  );
+  throw new BadRequestException('Enve Library cannot delete the mapped download directory itself. Nothing was removed.');
 }
 
 async function lstatIfPresent(path: string): Promise<Awaited<ReturnType<typeof lstat>> | null> {
@@ -205,7 +182,7 @@ async function lstatIfPresent(path: string): Promise<Awaited<ReturnType<typeof l
   } catch (error) {
     const code = errorCode(error);
     if (code === 'ENOENT') return null;
-    throw new BadRequestException(`BookOrbit cannot read the download directory (${code}). Nothing was removed.`);
+    throw new BadRequestException(`Enve Library cannot read the download directory (${code}). Nothing was removed.`);
   }
 }
 
@@ -221,16 +198,14 @@ async function walkFolder(root: string): Promise<{ files: string[]; directories:
     try {
       entries = await readdir(join(root, relativeDir), { withFileTypes: true });
     } catch (error) {
-      throw new BadRequestException(`BookOrbit cannot read the download directory (${errorCode(error)}). Nothing was removed.`);
+      throw new BadRequestException(`Enve Library cannot read the download directory (${errorCode(error)}). Nothing was removed.`);
     }
 
     for (const entry of entries) {
       const relativePath = relativeDir ? join(relativeDir, entry.name) : entry.name;
       if (entry.isDirectory()) {
         if (depth + 1 > MAX_FOLDER_DEPTH) {
-          throw new BadRequestException(
-            "This download's folder is nested too deeply to be one download, so BookOrbit will not delete it. Nothing was removed.",
-          );
+          throw new BadRequestException('This folder is nested too deeply for Enve Library to delete safely. Nothing was removed.');
         }
         directories.push(relativePath);
         pending.push({ relativeDir: relativePath, depth: depth + 1 });
@@ -238,9 +213,7 @@ async function walkFolder(root: string): Promise<{ files: string[]; directories:
         files.push(relativePath);
       }
       if (files.length + directories.length > MAX_FOLDER_ENTRIES) {
-        throw new BadRequestException(
-          "This download's folder holds too many files to be one download, so BookOrbit will not delete it. Nothing was removed.",
-        );
+        throw new BadRequestException('This folder contains too many files for Enve Library to delete safely. Nothing was removed.');
       }
     }
   }
@@ -255,7 +228,7 @@ async function exists(path: string): Promise<boolean> {
   } catch (error) {
     const code = errorCode(error);
     if (code === 'ENOENT') return false;
-    throw new BadRequestException(`BookOrbit cannot read the download directory (${code}). Nothing was removed.`);
+    throw new BadRequestException(`Enve Library cannot read the download directory (${code}). Nothing was removed.`);
   }
 }
 

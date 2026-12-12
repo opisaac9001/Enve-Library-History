@@ -169,7 +169,7 @@ describe('DownloadContentRemovalService', () => {
     try {
       await expect(
         env.service.plan(CLIENT_ID, { root: '/downloads/bookorbit/book.epub', files: [], multiFile: false, expectOnDisk: true }),
-      ).rejects.toThrow('may not write to the download directory (EACCES). Nothing was removed.');
+      ).rejects.toThrow('Enve Library cannot write to the download directory (EACCES). Nothing was removed.');
     } finally {
       await chmod(folder, 0o755);
     }

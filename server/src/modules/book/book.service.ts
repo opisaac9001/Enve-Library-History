@@ -811,7 +811,8 @@ export class BookService {
 
   private resolveMetadataExportFileName(viewType: MetadataExportViewType, scope: MetadataExportSelectionScope, format: MetadataExportFormat): string {
     const date = new Date().toISOString().slice(0, 10);
-    return `bookorbit-${viewType}-${scope}-${date}.${format}`;
+    const prefix = viewType === 'library' ? 'enve-library' : `enve-library-${viewType}`;
+    return `${prefix}-${scope}-${date}.${format}`;
   }
 
   private estimateMetadataExportBytes(rowCount: number, format: MetadataExportFormat, options: MetadataExportResolvedOptions): number {

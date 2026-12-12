@@ -118,7 +118,8 @@ export function useBookMetadataExport() {
         throw new Error(message)
       }
       const blob = await response.blob()
-      const defaultName = `bookorbit-${request.viewType}-${request.scope}.${request.format}`
+      const prefix = request.viewType === 'library' ? 'enve-library' : `enve-library-${request.viewType}`
+      const defaultName = `${prefix}-${request.scope}.${request.format}`
       const fileName = fileNameFromContentDisposition(response.headers.get('Content-Disposition'), defaultName)
       triggerBlobDownload(blob, fileName)
 

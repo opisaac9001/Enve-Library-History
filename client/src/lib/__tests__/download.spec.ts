@@ -100,10 +100,10 @@ describe('downloadFromUrl', () => {
     } as unknown as Response)
 
     const { downloadFromUrl } = await import('../download')
-    await downloadFromUrl('/api/v1/books/export/download?scope=all', 'bookorbit-export.zip')
+    await downloadFromUrl('/api/v1/books/export/download?scope=all', 'enve-library-export.zip')
 
     const anchor = appendSpy.mock.calls[0]?.[0] as HTMLAnchorElement
-    expect(anchor.download).toBe('bookorbit-export.zip')
+    expect(anchor.download).toBe('enve-library-export.zip')
   })
 
   it('rejects on a failed blob download so callers can report it', async () => {

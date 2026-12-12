@@ -713,7 +713,7 @@ describe('BookController', () => {
       rowCount: 200,
       estimatedBytes: 120000,
       sizeCategory: 'small',
-      fileName: 'bookorbit-library-all-matching-2026-05-07.csv',
+      fileName: 'enve-library-all-matching-2026-05-07.csv',
       scope: 'all-matching',
       format: 'csv',
     });
@@ -740,7 +740,7 @@ describe('BookController', () => {
       rowCount: 200,
       estimatedBytes: 120000,
       sizeCategory: 'small',
-      fileName: 'bookorbit-library-all-matching-2026-05-07.csv',
+      fileName: 'enve-library-all-matching-2026-05-07.csv',
       scope: 'all-matching',
       format: 'csv',
     });
@@ -755,11 +755,11 @@ describe('BookController', () => {
         rowCount: 2,
         estimatedBytes: 250,
         sizeCategory: 'small',
-        fileName: 'bookorbit-library-selected-2026-05-07.csv',
+        fileName: 'enve-library-selected-2026-05-07.csv',
         scope: 'selected',
         format: 'csv',
       },
-      fileName: 'bookorbit-library-selected-2026-05-07.csv',
+      fileName: 'enve-library-selected-2026-05-07.csv',
       contentType: 'text/csv; charset=utf-8',
       content: '\uFEFFbookId,title\n1,Dune',
     });
@@ -777,7 +777,7 @@ describe('BookController', () => {
     expect(raw.setHeader).toHaveBeenCalledWith('Content-Type', 'text/csv; charset=utf-8');
     expect(raw.setHeader).toHaveBeenCalledWith(
       'Content-Disposition',
-      expect.stringContaining('attachment; filename="bookorbit-library-selected-2026-05-07.csv"'),
+      expect.stringContaining('attachment; filename="enve-library-selected-2026-05-07.csv"'),
     );
     expect(reply.send).toHaveBeenCalledWith('\uFEFFbookId,title\n1,Dune');
   });

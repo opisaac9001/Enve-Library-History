@@ -34,7 +34,7 @@ describe('useBookMetadataExport', () => {
       rowCount: 12,
       estimatedBytes: 3456,
       sizeCategory: 'small',
-      fileName: 'bookorbit-library-all-matching-2026-05-07.csv',
+      fileName: 'enve-library-all-matching-2026-05-07.csv',
       scope: 'all-matching',
       format: 'csv',
     }
@@ -139,7 +139,11 @@ describe('useBookMetadataExport', () => {
     ).rejects.toThrow('Too many rows selected')
   })
 
-  it('downloads exported blob and uses UTF-8 filename when provided', async () => {
+  it.each([
+    ['library', `attachment; filename*=UTF-8''enve-library-selected-%E2%9C%85.csv`, 'enve-library-selected-✅.csv'],
+    ['library', null, 'enve-library-selected.csv'],
+    ['collection', null, 'enve-library-collection-selected.csv'],
+  ] as const)('downloads a %s export with disposition %s as %s', async (viewType, disposition, expectedName) => {
     const appendSpy = vi.spyOn(document.body, 'append')
     const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {})
     const removeSpy = vi.spyOn(HTMLElement.prototype, 'remove')
@@ -148,9 +152,7 @@ describe('useBookMetadataExport', () => {
 
     mocks.api.mockResolvedValue(
       makeResponse({
-        headers: new Headers({
-          'Content-Disposition': `attachment; filename*=UTF-8''bookorbit-library-selected-%E2%9C%85.csv`,
-        }),
+        headers: new Headers(disposition ? { 'Content-Disposition': disposition } : {}),
         blob: async () => new Blob(['bookId,title\n1,Dune'], { type: 'text/csv' }),
       }),
     )
@@ -161,7 +163,7 @@ describe('useBookMetadataExport', () => {
     const result = await download({
       scope: 'selected',
       format: 'csv',
-      viewType: 'library',
+      viewType,
       selectedBookIds: [1],
       options: {
         includePersonalData: false,
@@ -173,11 +175,11 @@ describe('useBookMetadataExport', () => {
     })
 
     const anchor = appendSpy.mock.calls[0]?.[0] as HTMLAnchorElement
-    expect(anchor.download).toBe('bookorbit-library-selected-✅.csv')
+    expect(anchor.download).toBe(expectedName)
     expect(createObjectUrlSpy).toHaveBeenCalledTimes(1)
     expect(clickSpy).toHaveBeenCalledTimes(1)
     expect(removeSpy).toHaveBeenCalledTimes(1)
-    expect(result.fileName).toBe('bookorbit-library-selected-✅.csv')
+    expect(result.fileName).toBe(expectedName)
     expect(loading.value).toBe(false)
 
     appendSpy.mockRestore()

@@ -39,7 +39,7 @@ async function copy() {
 }
 
 function download() {
-  triggerBlobDownload(new Blob([shareText.value], { type: 'application/json' }), 'bookorbit-smart-scope.json')
+  triggerBlobDownload(new Blob([shareText.value], { type: 'application/json' }), 'enve-library-smart-scope.json')
 }
 
 onMounted(load)

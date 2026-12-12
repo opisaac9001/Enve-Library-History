@@ -273,7 +273,7 @@ export class BookloreSourceAdapter implements SourceAdapter<BookloreConnectionCo
       return warnings;
     }
     if (rootState === 'not_readable') {
-      warnings.push(`mediaRootPath "${mediaRootPath}" is not readable by the BookOrbit process; book cover/thumbnail import may fail`);
+      warnings.push(`Enve Library cannot read mediaRootPath "${mediaRootPath}". Cover and thumbnail imports may fail.`);
       return warnings;
     }
     if (rootState === 'unknown') {
@@ -288,7 +288,7 @@ export class BookloreSourceAdapter implements SourceAdapter<BookloreConnectionCo
     } else if (imagesState === 'not_directory') {
       warnings.push(`mediaRootPath "${imagesPath}" is not a directory; book cover/thumbnail import will be skipped`);
     } else if (imagesState === 'not_readable') {
-      warnings.push(`mediaRootPath "${imagesPath}" is not readable by the BookOrbit process; book cover/thumbnail import may fail`);
+      warnings.push(`Enve Library cannot read mediaRootPath "${imagesPath}". Cover and thumbnail imports may fail.`);
     } else if (imagesState === 'unknown') {
       warnings.push(`mediaRootPath "${imagesPath}" could not be verified; book cover/thumbnail import may fail`);
     }

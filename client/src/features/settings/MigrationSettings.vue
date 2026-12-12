@@ -1428,7 +1428,7 @@ function formatSourceCountLabel(key: string) {
               </div>
               <p class="text-xs text-muted-foreground">
                 {{ t('settings.admin.migration.pathMappingsHelp1') }} <code class="font-mono">/books/Large</code>
-                {{ t('settings.admin.migration.pathMappingsHelp2') }} <code class="font-mono">/srv/bookorbit/books/Large</code
+                {{ t('settings.admin.migration.pathMappingsHelp2') }} <code class="font-mono">/srv/enve-library/books/Large</code
                 >{{ t('settings.admin.migration.pathMappingsHelp3') }}
               </p>
 

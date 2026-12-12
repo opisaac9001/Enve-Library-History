@@ -94,7 +94,7 @@ export function useBookDownload() {
         bookIds: bookIds.join(','),
         scope,
       })
-      await downloadFromUrl(`/api/v1/books/export/download?${params.toString()}`, 'bookorbit-export.zip', progress.report)
+      await downloadFromUrl(`/api/v1/books/export/download?${params.toString()}`, 'enve-library-export.zip', progress.report)
     } catch {
       toast.error(t('book.download.exportFailed'))
     } finally {

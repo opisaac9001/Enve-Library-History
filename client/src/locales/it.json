@@ -15477,7 +15477,7 @@
     },
     "share": {
       "title": "Condividi immagine",
-      "description": "Un'immagine della tua lettura da pubblicare o inviare. Nulla esce da Bookorbit finché non lo salvi o lo copi.",
+      "description": "Un'immagine della tua lettura da pubblicare o inviare. L'immagine rimane in Enve Library finché non la salvi o la copi.",
       "close": "Chiudi",
       "loading": "Recupero copertine in corso",
       "loadFailed": "Impossibile creare l'immagine. Chiudi questa finestra e riprova.",

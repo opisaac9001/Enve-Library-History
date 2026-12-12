@@ -835,7 +835,7 @@ describe('BookService', () => {
       expect(preflight.rowCount).toBe(42);
       expect(preflight.format).toBe('csv');
       expect(preflight.scope).toBe('all-matching');
-      expect(preflight.fileName).toContain('bookorbit-library-all-matching-');
+      expect(preflight.fileName).toContain('enve-library-all-matching-');
       expect(queryBuilder.buildWhere).toHaveBeenCalledWith(undefined, {
         accessibleLibraryIds: [5],
         implicitLibraryId: 5,
@@ -889,6 +889,7 @@ describe('BookService', () => {
       );
 
       expect(exported.contentType).toBe('text/csv; charset=utf-8');
+      expect(exported.fileName).toMatch(/^enve-library-all-matching-\d{4}-\d{2}-\d{2}\.csv$/);
       expect(exported.fileName).toContain('.csv');
       expect(exported.preflight.rowCount).toBe(1);
       expect(exported.content).toContain('\uFEFF');
@@ -923,6 +924,7 @@ describe('BookService', () => {
       );
 
       expect(exported.contentType).toBe('application/json; charset=utf-8');
+      expect(exported.fileName).toMatch(/^enve-library-collection-selected-\d{4}-\d{2}-\d{2}\.json$/);
       const parsed = JSON.parse(exported.content) as {
         schemaVersion: number;
         meta: { viewType: string; scope: string };

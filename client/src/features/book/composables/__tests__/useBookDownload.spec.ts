@@ -84,7 +84,7 @@ describe('useBookDownload', () => {
     expect(url).toContain('/api/v1/books/export/download?')
     expect(url).toContain('bookIds=1%2C2')
     expect(url).toContain('scope=primary')
-    expect(fallback).toBe('bookorbit-export.zip')
+    expect(fallback).toBe('enve-library-export.zip')
   })
 
   it('uses all-formats scope when requested', async () => {
