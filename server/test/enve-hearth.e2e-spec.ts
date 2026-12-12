@@ -48,6 +48,7 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
       await ctx.db.insert(userBookStatus).values({ bookId, userId: reader.userId, status: 'reading' });
     }
     await ctx.db.update(bookFiles).set({ durationSeconds: 123 }).where(eq(bookFiles.id, firstTrack.bookFileId));
+    await ctx.db.update(bookFiles).set({ durationSeconds: 60 }).where(eq(bookFiles.id, secondTrack.bookFileId));
     const cfi = 'epubcfi(/6/4!/4/2:1)';
     await ctx.db.insert(readingProgress).values({ userId: owner.userId, bookFileId, percentage: 24, cfi });
     await ctx.db
@@ -63,15 +64,16 @@ describe('Enve Library resume positions', { timeout: 90000 }, () => {
         currentFileId: secondTrack.bookFileId,
         positionSeconds: 8.25,
         globalPositionMs: 131250,
+        totalDurationMs: 183000,
         percentage: 72,
         assetId: expect.stringMatching(/^aud_/),
       },
     });
     expect(JSON.stringify(rows)).not.toContain(library.folderPath);
-    expect(await home(peer)).toMatchObject([{ bookId, positions: [], audioPosition: null }]);
+    expect(await home(peer)).toMatchObject([{ bookId, positions: [], audioPosition: null, audioFile: { id: firstTrack.bookFileId, format: 'm4b' } }]);
     expect(await home(await createUserAndLogin(ctx))).toEqual([]);
     await ctx.db.update(bookFiles).set({ durationSeconds: null }).where(eq(bookFiles.id, firstTrack.bookFileId));
-    expect((await home(owner))?.[0]?.audioPosition?.globalPositionMs).toBeNull();
+    expect((await home(owner))?.[0]?.audioPosition).toMatchObject({ globalPositionMs: null, totalDurationMs: null });
   });
 
   it('orders edits by device time across devices, including rewinds and equal percentages', async () => {

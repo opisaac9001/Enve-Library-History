@@ -30,6 +30,19 @@ function makeBookRow(id: number, overrides?: Partial<Parameters<typeof assembleB
 }
 
 describe('assembleBookCards', () => {
+  it('includes measured audio durations without inventing a length for unmeasured tracks', () => {
+    const files = [18.25, null, 0].map((durationSeconds, index) => ({
+      bookId: 1,
+      id: 10 + index,
+      format: 'm4b',
+      role: 'content',
+      sizeBytes: null,
+      durationSeconds,
+    }));
+    const [card] = assembleBookCards([makeBookRow(1)], [], files, [], []);
+    expect(card.files.map((file) => file.durationSeconds)).toEqual([18.25, undefined, undefined]);
+  });
+
   it('preserves each book library ID for permission checks', () => {
     const cards = assembleBookCards([makeBookRow(1, { libraryId: 7 }), makeBookRow(2, { libraryId: 8 })], [], [], [], []);
     expect(cards.map((card) => card.libraryId)).toEqual([7, 8]);

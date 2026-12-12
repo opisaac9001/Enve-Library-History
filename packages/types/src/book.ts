@@ -124,6 +124,7 @@ export type BookFileRef = {
   format: string | null;
   role: string;
   sizeBytes: number | null;
+  durationSeconds?: number | null;
   mediaOverlay?: EpubMediaOverlayCapability | null;
 };
 

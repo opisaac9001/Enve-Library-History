@@ -174,6 +174,7 @@ export class DashboardWidgetRepository {
     const cfClauses = this.getContentFilterClauses(contentFilters);
     const latestText = this.db
       .select({
+        fileId: readingProgress.bookFileId,
         percentage: readingProgress.percentage,
         lastReadAt: readingProgress.lastReadAt,
       })
@@ -197,6 +198,7 @@ export class DashboardWidgetRepository {
         bookId: books.id,
         title: bookMetadata.title,
         progress: mergedProgress,
+        latestFileId: latestText.fileId,
         coverSource: bookMetadata.coverSource,
         lastReadAt: mergedLastReadAt,
         fileId: bookFiles.id,
@@ -272,7 +274,7 @@ export class DashboardWidgetRepository {
       hasCover: row.coverSource != null,
       fileId: row.fileId ?? null,
       fileFormat: row.fileFormat ?? null,
-      ...resolveResumeModes(filesByBookId.get(row.bookId) ?? [], row.primaryFileId, row.formatPriority as string[] | null),
+      ...resolveResumeModes(filesByBookId.get(row.bookId) ?? [], row.latestFileId ?? row.primaryFileId, row.formatPriority as string[] | null),
     }));
 
     return { books: result };
@@ -305,7 +307,7 @@ export class DashboardWidgetRepository {
         .orderBy(asc(text.bookFileId)),
       this.db
         .select({
-          bookId: audio.bookId,
+          bookId: bookFiles.bookId,
           currentFileId: audio.currentFileId,
           positionSeconds: audio.positionSeconds,
           percentage: audio.percentage,
@@ -318,14 +320,14 @@ export class DashboardWidgetRepository {
           format: bookFiles.format,
           absolutePath: bookFiles.absolutePath,
         })
-        .from(audio)
-        .innerJoin(bookFiles, eq(bookFiles.bookId, audio.bookId))
+        .from(bookFiles)
+        .leftJoin(audio, and(eq(bookFiles.bookId, audio.bookId), eq(audio.userId, userId)))
         .where(
           and(
-            eq(audio.userId, userId),
+            eq(bookFiles.role, 'content'),
             inArray(
-              audio.bookId,
-              current.map((b) => b.bookId),
+              bookFiles.bookId,
+              current.filter((book) => book.hasAudio).map((book) => book.bookId),
             ),
           ),
         ),
@@ -342,6 +344,7 @@ export class DashboardWidgetRepository {
       positions.set(bookId, list);
     }
     const audioByBook = new Map<number, EnveResumeBook['audioPosition']>();
+    const audioFiles = new Map<number, EnveResumeBook['audioFile']>();
     const tracksByBook = new Map<number, typeof tracks>();
     for (const track of tracks) {
       const list = tracksByBook.get(track.bookId) ?? [];
@@ -349,9 +352,24 @@ export class DashboardWidgetRepository {
       tracksByBook.set(track.bookId, list);
     }
     for (const [bookId, group] of tracksByBook) {
+      const ordered = orderAudiobookTracks(group);
+      const active = ordered.find((track) => track.trackId === track.currentFileId) ?? ordered[0];
+      if (!active?.format) continue;
+      audioFiles.set(bookId, { id: active.trackId, format: active.format });
+      const totalDurationMs = ordered.reduce<number | null>(
+        (total, track) =>
+          total !== null && track.durationSeconds && track.durationSeconds > 0 ? total + Math.round(track.durationSeconds * 1000) : null,
+        0,
+      );
       let elapsed: number | null = 0;
-      for (const track of orderAudiobookTracks(group)) {
-        if (track.trackId === track.currentFileId) {
+      for (const track of ordered) {
+        if (
+          track.trackId === track.currentFileId &&
+          track.positionSeconds != null &&
+          track.percentage != null &&
+          track.updatedAt &&
+          track.revision != null
+        ) {
           audioByBook.set(bookId, {
             currentFileId: track.currentFileId,
             assetId: audiobookAssetId(track.publicId),
@@ -359,6 +377,7 @@ export class DashboardWidgetRepository {
             percentage: track.percentage,
             updatedAt: track.updatedAt.toISOString(),
             revision: track.revision,
+            totalDurationMs,
             globalPositionMs: elapsed === null ? null : elapsed + Math.round(track.positionSeconds * 1000),
           });
           break;
@@ -367,7 +386,12 @@ export class DashboardWidgetRepository {
         else elapsed = null;
       }
     }
-    return current.map((book) => ({ ...book, positions: positions.get(book.bookId) ?? [], audioPosition: audioByBook.get(book.bookId) ?? null }));
+    return current.map((book) => ({
+      ...book,
+      positions: positions.get(book.bookId) ?? [],
+      audioPosition: audioByBook.get(book.bookId) ?? null,
+      audioFile: audioFiles.get(book.bookId) ?? null,
+    }));
   }
 
   async getReadingStreak(

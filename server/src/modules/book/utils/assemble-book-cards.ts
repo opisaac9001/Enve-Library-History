@@ -62,6 +62,7 @@ type FileRow = {
   format: string | null;
   role: string;
   sizeBytes: number | null;
+  durationSeconds?: number | null;
   mediaOverlayAvailable?: boolean | null;
   mediaOverlayDurationSeconds?: number | null;
   mediaOverlayCheckedAt?: Date | null;
@@ -130,6 +131,7 @@ export function assembleBookCards(
       format: row.format,
       role: row.role,
       sizeBytes: row.sizeBytes,
+      durationSeconds: row.durationSeconds,
       mediaOverlayAvailable: row.mediaOverlayAvailable,
       mediaOverlayDurationSeconds: row.mediaOverlayDurationSeconds,
       mediaOverlayCheckedAt: row.mediaOverlayCheckedAt,
@@ -209,6 +211,7 @@ export function assembleBookCards(
         format: f.format,
         role: primaryFile && f.id === primaryFile.id ? 'primary' : f.role,
         sizeBytes: f.sizeBytes,
+        ...(f.durationSeconds != null && f.durationSeconds > 0 ? { durationSeconds: f.durationSeconds } : {}),
         ...(mediaOverlay ? { mediaOverlay } : {}),
       };
     });

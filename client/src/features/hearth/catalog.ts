@@ -1,4 +1,11 @@
-import type { BookCard, CurrentlyReadingBook } from '@bookorbit/types'
+import type { BookCard, CurrentlyReadingBook, EnveResumeBook } from '@bookorbit/types'
+
+export interface ResumeAction {
+  label: 'Read' | 'Listen'
+  fileId: number
+  format: string
+  percentage?: number
+}
 
 export interface ShelfBook {
   id: number
@@ -6,6 +13,7 @@ export interface ShelfBook {
   byline: string
   formats: string[]
   progress?: number
+  actions?: ResumeAction[]
   hasCover: boolean
 }
 
@@ -26,4 +34,16 @@ export function localBook(book: CurrentlyReadingBook | BookCard | SearchHit): Sh
     progress: reading ? book.progress : undefined,
     hasCover: 'hasCover' in book ? book.hasCover : true,
   }
+}
+
+export function resumeBook(book: EnveResumeBook): ShelfBook {
+  const actions: ResumeAction[] = []
+  if (book.readFileId && book.readFileFormat) {
+    const position = book.positions.find((item) => item.fileId === book.readFileId)
+    actions.push({ label: 'Read', fileId: book.readFileId, format: book.readFileFormat, percentage: position?.percentage })
+  }
+  if (book.audioFile) {
+    actions.push({ label: 'Listen', fileId: book.audioFile.id, format: book.audioFile.format, percentage: book.audioPosition?.percentage })
+  }
+  return { ...localBook(book), actions }
 }

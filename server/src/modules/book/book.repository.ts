@@ -849,6 +849,7 @@ export class BookRepository {
           format: string | null;
           role: string;
           sizeBytes: number | null;
+          durationSeconds: number | null;
           mediaOverlayAvailable: boolean;
           mediaOverlayDurationSeconds: number | null;
           mediaOverlayCheckedAt: Date | null;
@@ -894,6 +895,7 @@ export class BookRepository {
           format: bookFiles.format,
           role: bookFiles.role,
           sizeBytes: bookFiles.sizeBytes,
+          durationSeconds: bookFiles.durationSeconds,
           mediaOverlayAvailable: bookFiles.mediaOverlayAvailable,
           mediaOverlayDurationSeconds: bookFiles.mediaOverlayDurationSeconds,
           mediaOverlayCheckedAt: bookFiles.mediaOverlayCheckedAt,
@@ -1073,6 +1075,7 @@ export class BookRepository {
       format: string | null;
       role: string;
       sizeBytes: number | null;
+      durationSeconds: number | null;
       mediaOverlayAvailable: boolean;
       mediaOverlayDurationSeconds: number | null;
       mediaOverlayCheckedAt: Date | null;

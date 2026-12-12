@@ -4,7 +4,7 @@ import type { EnveHearth } from '@bookorbit/types'
 import { useAuth } from '@/features/auth/composables/useAuth'
 import { useWidgetData } from '@/features/dashboard/composables/useWidgetData'
 import { useDashboardScroller } from '@/features/dashboard/composables/useDashboardScroller'
-import { localBook, type ShelfBook } from './catalog'
+import { localBook, resumeBook, type ShelfBook } from './catalog'
 
 export function useHearth() {
   const { user } = useAuth()
@@ -70,7 +70,7 @@ export function useHearth() {
     }
   })
 
-  const books = computed(() => (term.value ? hits.value : (home.data.value?.currentlyReading?.books ?? []).map(localBook)))
+  const books = computed(() => (term.value ? hits.value : (home.data.value?.currentlyReading?.books ?? []).map(resumeBook)))
   const added = computed(() => additions.books.value.map(localBook))
   const busy = computed(() => (term.value ? localBusy.value : home.loading.value))
   const error = computed(() =>

@@ -20,10 +20,12 @@ export interface EnveFilePosition {
 
 export interface EnveResumeBook extends CurrentlyReadingBook {
   positions: EnveFilePosition[];
+  audioFile: { id: number; format: string } | null;
   audioPosition: {
     currentFileId: number;
     assetId: string;
     globalPositionMs: number | null;
+    totalDurationMs: number | null;
     positionSeconds: number;
     percentage: number;
     updatedAt: string;

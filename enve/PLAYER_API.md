@@ -45,6 +45,6 @@ For example, a text position for file 7 looks like this.
 }
 ```
 
-Hearth reports `audioPosition.globalPositionMs` only when the durations preceding the current track are known. Keep the track-relative position if this is null. Never use a different edition’s CFI or write the initial page while restoring progress.
+Use `readFileId` for the selected readable edition and `audioFile.id` to open the audiobook. A book may have an audio file and no saved listening position. The server supplies `audioPosition.totalDurationMs` when it knows the duration of every track. Hearth reports `audioPosition.globalPositionMs` only when the durations preceding the current track are known. Keep the track-relative position if this is null. Never use a different edition’s CFI or write the initial page while restoring progress.
 
 Manage integrated clubs in the library web app. The standalone Enve Book Club mobile connection uses its own API. See the [library guide](GUIDE.md) for setup and imports.

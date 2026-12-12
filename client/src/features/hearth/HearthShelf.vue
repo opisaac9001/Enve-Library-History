@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { BookOpen, Headphones } from '@lucide/vue'
 import HearthCover from './HearthCover.vue'
 import type { ShelfBook } from './catalog'
 
@@ -15,29 +16,37 @@ defineProps<{ books: ShelfBook[]; title: string; compact?: boolean }>()
         class="shrink-0 snap-start"
         :class="compact ? 'w-32 sm:w-40 xl:w-[calc((100%_-_5rem)/6)]' : 'w-[min(94%,25rem)] xl:w-[calc((100%_-_2rem)/3)]'"
       >
-        <RouterLink
-          :to="'/book/' + book.id"
-          class="hearth-card group shrink-0 snap-start outline-offset-2 hover:text-primary focus-visible:outline-primary"
-          :class="compact ? 'block' : 'flex gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-[18px]'"
-        >
+        <article :class="compact ? 'relative' : 'hearth-card relative flex gap-4 rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-[18px]'">
           <HearthCover :book="book" :class="compact ? 'w-full' : 'w-[36%] self-center'" />
           <div class="flex min-w-0 flex-1 flex-col gap-1" :class="compact ? 'mt-3' : 'py-1'">
             <span v-if="!compact" class="text-[11px] font-semibold uppercase tracking-widest text-primary">{{ book.formats.join(' · ') }}</span>
             <h3 class="mt-1 line-clamp-2 font-serif leading-tight font-semibold" :class="compact ? 'text-base' : 'text-xl sm:text-[22px]'">
-              {{ book.title }}
+              <RouterLink
+                :to="'/book/' + book.id"
+                class="hover:text-primary after:absolute after:inset-0 focus-visible:after:ring-2 focus-visible:after:ring-primary"
+                >{{ book.title }}</RouterLink
+              >
             </h3>
             <p class="mt-1 line-clamp-2 text-[13px] text-muted-foreground">{{ book.byline }}</p>
-            <div v-if="!compact" class="mt-auto pt-3">
-              <div v-if="book.progress != null" class="mt-2 flex items-center gap-2">
-                <progress max="100" :value="book.progress" class="h-1.5 min-w-0 flex-1 accent-primary" :aria-label="book.title" />
-                <span class="text-[13px] tabular-nums">{{ Math.round(book.progress) }}%</span>
-              </div>
-              <span class="mt-3 inline-flex min-h-9 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground"
-                >Open book</span
+            <div v-if="!compact && book.actions?.length" class="mt-auto grid gap-2 pt-3">
+              <RouterLink
+                v-for="action in book.actions"
+                :key="action.label"
+                :to="{ name: 'reader', params: { bookId: book.id, fileId: action.fileId }, query: { format: action.format } }"
+                :aria-label="action.label + ' ' + book.title + (action.percentage == null ? '' : ', ' + Math.round(action.percentage) + '%')"
+                class="relative flex min-h-11 min-w-0 items-center gap-2 overflow-hidden rounded-xl border border-primary/25 bg-primary/5 px-3 text-sm font-semibold hover:bg-primary/15 focus-visible:outline-primary"
               >
+                <component :is="action.label === 'Read' ? BookOpen : Headphones" :size="16" class="shrink-0 text-primary" aria-hidden="true" />
+                {{ action.label }}
+                <template v-if="action.percentage != null">
+                  <span class="ml-auto text-xs tabular-nums">{{ Math.round(action.percentage) }}%</span>
+                  <span class="absolute bottom-0 left-0 h-0.5 bg-primary" :style="{ width: action.percentage + '%' }" />
+                </template>
+              </RouterLink>
             </div>
+            <span v-else-if="!compact" class="mt-auto inline-flex min-h-11 items-center pt-3 text-sm font-semibold text-primary">Open book</span>
           </div>
-        </RouterLink>
+        </article>
         <RouterLink
           v-if="!compact"
           :to="{ name: 'clubs', query: { book: book.id } }"
