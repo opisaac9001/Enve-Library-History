@@ -10,6 +10,7 @@ export function shelves({
   loadLibrary,
   parseHash,
   syncShelfButtons,
+  renderSmartDrawer,
 }) {
   let revision = 0
   const titles = { queue: 'Up next', listen: 'Listen', notebook: 'Notebook', clubs: 'Book Clubs' }
@@ -211,6 +212,7 @@ export function shelves({
   }
   async function openMenu() {
     $('#drawer').showModal()
+    renderSmartDrawer()
     const folders = $('#folders')
     folders.replaceChildren()
     try {

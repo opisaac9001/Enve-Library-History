@@ -12,7 +12,7 @@ jobs:
           node-version: 26
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm run build:reader
-      - run: node --check web/app.js && node --check web/shelves.js
+      - run: node --check web/app.js && node --check web/shelves.js && node --check web/smart-shelves.js
       - run: docker compose config --quiet
       - run: sh export.sh "$RUNNER_TEMP/enve-library"
       - run: docker build --tag enve-library:check .

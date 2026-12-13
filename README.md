@@ -18,7 +18,7 @@ Hearth keeps the current book, other active reads and recent additions together.
 
 ### EPUB reader
 
-Open a book from Hearth or its details page to read in the browser. Readium shows the chapter menu and reading progress in both the warm dark and parchment themes.
+Open a book from Hearth or its details page to read in the browser. Readium opens reflowable and fixed-layout EPUBs. The chapter menu and reading position are available in both the warm dark and parchment themes.
 
 [![Readium reader on desktop with the chapter menu and page controls](screenshots/Reader.png)](screenshots/Reader.png)
 
@@ -26,6 +26,8 @@ Open a book from Hearth or its details page to read in the browser. Readium show
   <a href="screenshots/ReaderPhone.png"><img src="screenshots/ReaderPhone.png" width="250" alt="Readium on a phone in the warm dark theme" /></a>
   <a href="screenshots/ReaderParchment.png"><img src="screenshots/ReaderParchment.png" width="250" alt="Readium on a phone in the light parchment theme" /></a>
 </p>
+
+[Fixed-layout EPUB on desktop](screenshots/FixedReader.png) · [Fixed-layout EPUB on a phone](screenshots/FixedReaderPhone.png)
 
 ## Run locally
 
@@ -52,14 +54,15 @@ For a phone, use a trusted HTTPS reverse proxy with a dedicated origin, forward 
 ## What works
 
 - **Hearth** displays recent reading and listening positions separately, active club reads and recent arrivals.
-- **Library** searches titles, authors and tags. Catalog paging accepts up to 200 entries per request. Downloads require the account's download permission.
-- **Reading** stores Readium locators for EPUBs and page numbers for fixed-page formats. Open reflowable EPUBs in the browser or in Enve Book Player. The browser keeps reading positions in sync across sessions.
+- **Library** searches titles, authors and tags. Combine tags and a file format, then save the filters as a private smart shelf. Catalog paging accepts up to 200 entries per request. Downloads require the account’s download permission.
+- **Reading status and ratings** are private to the account and independent of the saved reading position.
+- **Reading** stores Readium locators for EPUBs and page numbers for fixed-page formats. Open reflowable or fixed-layout EPUBs in the browser or in Enve Book Player. The browser keeps reading positions in sync across sessions.
 - **Audio** streams one or more tracks, supports byte ranges and reports conflicts between devices. The browser requires a codec it can play.
 - **Clubs** use the library session. Mobile routes handle invitations, voting, book selection, meetings, attendance, discussions and archives. In the browser, create a club, invite a reader, vote, start a read, set a checkpoint and post to a discussion.
 
 - **Up next and Notebook** keep a private ordered queue and personal notes for each account. The web editor checks the note revision before saving so an older draft cannot silently overwrite a newer edit.
 
-Grimmory owns accounts, access rules, catalog metadata, scanning, cover images, book files, shelves and audio track information. Enve owns the mobile API, its own user interface, sessions, reading history, positions, bookmarks, annotations and club data. Enve progress lives in the Enve database. It is not mirrored into Grimmory's own reader.
+The browser ebook reader uses Readium as its only renderer. Enve stores smart shelves, personal ratings and reading statuses in its own database. Grimmory currently supplies accounts, access rules, catalog metadata, scanning, cover images, book files, collections and audio track information. Enve owns the mobile API, its own user interface, sessions, reading history, positions, bookmarks, annotations and club data. Enve progress lives in the Enve database. It is not mirrored into Grimmory's own reader.
 
 ## Player contract
 
@@ -69,6 +72,8 @@ All paths below start at `/api/v1`. Discovery is public. Native login accepts us
 | --- | --- |
 | Identity | GET /enve, GET /enve/endpoints, GET /auth/login-options, POST /auth/login, GET /auth/me, POST /auth/refresh, POST /auth/logout |
 | Catalog | GET /libraries, POST /libraries/{id}/books, POST /books/query, GET /books/search, GET /search, GET /collections, GET /collections/{id}/books |
+| Smart shelves | GET /books/tags, GET and POST /smart-scopes, GET, PATCH and DELETE /smart-scopes/{id}, POST /smart-scopes/{id}/books/query |
+| Reading status and rating | PATCH /books/{id}/status, PATCH /books/{id}/personal-rating |
 | Files | GET /books/{id}, GET /books/{id}/cover, GET /books/files/{fileId}/download |
 | Sync | GET /enve/hearth, POST /enve/positions, GET and PUT /reading-progress, DELETE /reading-progress/{fileId} |
 | Playback | GET /audiobooks/{id}/manifest, GET /audiobooks/{id}/assets/{assetId}/content, GET, PUT and DELETE /audiobooks/{id}/playback-state |

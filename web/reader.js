@@ -1,5 +1,5 @@
 import { EpubNavigator, EpubPreferences } from '@readium/navigator'
-import { HttpFetcher, Locator, Manifest, Publication } from '@readium/shared'
+import { HttpFetcher, Locator, Manifest, Profile, Publication } from '@readium/shared'
 
 function chapterPath(href) {
   try {
@@ -26,7 +26,9 @@ function tocEntries(item, chapters, result = [], depth = 0) {
 function publication(data, base, signal) {
   const readingOrder = data.readingOrder.map((item) => ({ ...item, href: chapterPath(item.href) }))
   const bytesPerPosition = Math.max(1024, readingOrder.reduce((sum, item) => sum + item.bytes, 0) / 8000)
-  const counts = readingOrder.map((item) => Math.max(1, Math.ceil(item.bytes / bytesPerPosition)))
+  const counts = readingOrder.map((item) =>
+    data.layout === 'fixed' ? 1 : Math.max(1, Math.ceil(item.bytes / bytesPerPosition)),
+  )
   const total = counts.reduce((sum, count) => sum + count, 0)
   const positions = []
   const chapters = new Map()
@@ -49,7 +51,14 @@ function publication(data, base, signal) {
     }
   }
   const manifest = Manifest.deserialize({
-    metadata: { title: data.title, language: data.language, readingProgression: data.direction },
+    metadata: {
+      title: data.title,
+      language: data.language,
+      layout: data.layout,
+      conformsTo: [Profile.EPUB],
+      readingProgression: data.direction,
+      spread: data.spread,
+    },
     readingOrder: readingOrder.map(({ href, type }) => ({ href, type })),
     links: [{ rel: 'self', href: new URL('manifest.json', base).href, type: 'application/webpub+json' }],
   })
@@ -301,7 +310,6 @@ export function openReader(panel, { bookId, fileId, apiRoot, api, apiJson, jsonB
           textColor: dark ? '#f9dfa9' : '#29180c',
           publisherStyles: true,
           scroll: false,
-          spread: 'never',
         }),
         upgradeInsecureRequests: 'auto',
       },

@@ -1,4 +1,5 @@
 import { shelves } from './shelves.js'
+import { smartShelves } from './smart-shelves.js'
 const API = new URL('api/v1', document.baseURI).pathname
 const PAGE_SIZE = 24
 
@@ -8,7 +9,7 @@ class AuthError extends Error {}
 
 const state = {
   user: null,
-  library: { query: '', page: 0, total: 0, seq: 0 },
+  library: { query: '', tags: [], page: 0, total: 0, seq: 0 },
   detail: { id: null, seq: 0 },
   navigatedWithin: false,
 }
@@ -112,6 +113,7 @@ function parseHash() {
     }
   }
   if (['queue', 'clubs', 'listen', 'notebook'].includes(segs[0])) return { view: 'extra', section: segs[0] }
+  if (segs[0] === 'scope' && /^\d+$/.test(segs[1])) return { view: 'library', id: null, scope: segs[1] }
   if (segs[0] === 'library') return { view: 'library', id: /^\d+$/.test(segs[1]) ? segs[1] : null }
   return { view: 'hearth' }
 }
@@ -182,8 +184,15 @@ async function renderRoute() {
   else if (route.view === 'club') loadRoom(route.id)
   else if (route.view === 'extra') showShelf(route.section)
   else if (route.view === 'library') {
-    if (state.library.folder !== route.id) state.library.page = 0
+    if (state.library.folder !== route.id || state.library.scope !== route.scope) {
+      state.library.page = 0
+      if (state.library.scope !== route.scope) {
+        state.library.query = ''
+        $('#library-search').value = ''
+      }
+    }
     state.library.folder = route.id
+    state.library.scope = route.scope
     loadLibrary()
   } else loadDetail(route.id, route.listen)
 }
@@ -200,6 +209,8 @@ function showLogin(message) {
   $('#extra-body').replaceChildren()
   $('#home-search input').value = ''
   state.library.format = ''
+  state.library.tags = []
+  smart.reset()
   state.library.query = ''
   state.library.page = 0
   $('#library-search').value = ''
@@ -408,15 +419,27 @@ async function loadLibrary() {
   grid.replaceChildren(loadingRow())
   try {
     const { query, page } = state.library
-    const { format, folder } = state.library
-    $('#library-heading').textContent = folder ? 'Library' : 'Discover'
+    const { format, folder, tags, scope } = state.library
+    $('#formats').hidden = !!scope
+    smart.render()
+    $('#library-heading').textContent = scope ? 'Smart shelf' : folder ? 'Library' : 'Discover'
     for (const button of document.querySelectorAll('#formats button'))
       button.setAttribute('aria-pressed', button.value === (format || ''))
-    const data = await apiJson(folder ? '/libraries/' + folder + '/books' : '/books/query', {
+    const request = scope
+      ? '/smart-scopes/' + scope + '/books/query'
+      : folder
+        ? '/libraries/' + folder + '/books'
+        : '/books/query'
+    const data = await apiJson(request, {
       method: 'POST',
-      ...jsonBody({ pagination: { page, size: PAGE_SIZE }, query, format }),
+      ...jsonBody(
+        scope
+          ? { pagination: { page, size: PAGE_SIZE }, q: query }
+          : { pagination: { page, size: PAGE_SIZE }, query, format, tags },
+      ),
     })
     if (seq !== state.library.seq) return
+    if (data.scope) $('#library-heading').textContent = data.scope.name
     if (folder && data.items.length) $('#library-heading').textContent = data.items[0].libraryName
     state.library.total = data.total ?? 0
     grid.replaceChildren()
@@ -424,10 +447,12 @@ async function loadLibrary() {
     const items = data.items ?? []
     if (items.length === 0) {
       pager.classList.add('hidden')
-      $('#library-empty-title').textContent = query ? 'No matches' : 'Empty shelves'
+      $('#library-empty-title').textContent = query || scope || tags.length ? 'No matches' : 'Empty shelves'
       $('#library-empty-text').textContent = query
         ? `Nothing here matches “${query}”. Try another title or author.`
-        : 'Add books on the server and they will appear here.'
+        : scope || tags.length
+          ? 'No books match these shelf filters.'
+          : 'Add books on the server and they will appear here.'
       empty.classList.remove('hidden')
       return
     }
@@ -520,6 +545,7 @@ function renderDetail(id, book) {
   $('#detail-body').classList.remove('hidden')
   $('#detail-title').textContent = book.title
   $('#detail-authors').textContent = (book.authors ?? []).map((a) => a.name).join(', ')
+  showReadingState(id, book)
   $('#save-next').textContent = 'Add to Up next'
   $('#save-next').onclick = async () => {
     try {
@@ -544,6 +570,42 @@ function renderDetail(id, book) {
   if (epub) read.href = '#/read/' + id + '/' + epub.id
   $('#files-section').classList.toggle('hidden', !list.childElementCount)
   $('#listen-section').classList.add('hidden')
+}
+
+function showReadingState(id, book) {
+  const status = $('#book-status')
+  const rating = $('#book-rating')
+  const seq = state.detail.seq
+  const initialStatus = book.readStatus?.status
+  status.value = [...status.options].some((option) => option.value === initialStatus)
+    ? initialStatus
+    : 'unread'
+  rating.value = String(book.personalRating ?? '')
+
+  for (const [field, control, endpoint] of [
+    ['status', status, 'status'],
+    ['rating', rating, 'personal-rating'],
+  ]) {
+    let confirmed = control.value
+    control.disabled = false
+    control.onchange = async () => {
+      const value = control.value
+      control.disabled = true
+      try {
+        await mutate('/books/' + id + '/' + endpoint, 'PATCH', {
+          [field]: field === 'status' ? value : value ? Number(value) : null,
+        })
+        confirmed = value
+      } catch {
+        if (seq === state.detail.seq) {
+          control.value = confirmed
+          toast('Your change could not be saved.')
+        }
+      } finally {
+        if (seq === state.detail.seq) control.disabled = false
+      }
+    }
+  }
 }
 
 function buildFileRow(bookId, file) {
@@ -1086,6 +1148,10 @@ $('#post').addEventListener('submit', (event) => {
 })
 
 async function boot() {
+  for (let half = 1; half <= 10; half++) {
+    const stars = half / 2
+    $('#book-rating').append(new Option(stars + (stars === 1 ? ' star' : ' stars'), String(stars)))
+  }
   wireEvents()
   try {
     const res = await fetch(`${API}/auth/me`)
@@ -1100,6 +1166,8 @@ async function boot() {
   showLogin('')
 }
 
+const smart = smartShelves({ apiJson, api, jsonBody, state, loadLibrary, toast, parseHash })
+
 const { showShelf, mutate, editNote, clubActions } = shelves({
   $,
   apiJson,
@@ -1112,5 +1180,6 @@ const { showShelf, mutate, editNote, clubActions } = shelves({
   loadLibrary,
   parseHash,
   syncShelfButtons,
+  renderSmartDrawer: smart.renderDrawer,
 })
 boot()

@@ -7,6 +7,8 @@ import { sessions } from './lib/sessions.mjs'
 import { catalog } from './lib/catalog.mjs'
 import { clubs } from './lib/clubs.mjs'
 import { audio, manifest } from './lib/audio.mjs'
+import { scopes } from './lib/scopes.mjs'
+import { readerState } from './lib/reader-state.mjs'
 import { reading } from './lib/reading.mjs'
 import { activity } from './lib/activity.mjs'
 import { marks } from './lib/marks.mjs'
@@ -26,6 +28,7 @@ const product = {
     'position-batch-v1',
     'clubs',
     'bookmark-notes-v1',
+    'smart-scopes',
   ],
 }
 const assets = new Map([
@@ -34,6 +37,8 @@ const assets = new Map([
   ['/app.js', 'text/javascript'],
   ['/generated/reader.js', 'text/javascript'],
   ['/shelves.js', 'text/javascript'],
+  ['/smart-shelves.js', 'text/javascript'],
+  ['/smart-shelves.css', 'text/css'],
   ['/enve-library.svg', 'image/svg+xml'],
   ['/style.css', 'text/css'],
 ])
@@ -77,11 +82,13 @@ export function library({ upstream, database = ':memory:', origin }) {
     'Use a separate database for this Grimmory server',
   )
   const auth = sessions(db, source.href.replace(/\/$/, ''), origin?.startsWith('https://'))
-  const books = catalog(db)
+  const bookStates = readerState(db)
+  const books = catalog(db, bookStates)
   const player = audio(db)
   const reader = reading(db, books, player)
   const club = clubs(db, books)
   const accountData = personal(db, books, reader)
+  const smart = scopes(db, books)
   const mark = marks(db)
   const events = activity(db, books)
 
@@ -110,7 +117,7 @@ export function library({ upstream, database = ':memory:', origin }) {
     if (route === 'POST auth/refresh') return auth.refresh(body)
     if (route === 'POST auth/logout') return auth.logout(req, res, body)
     const client = auth.authenticate(req)
-    if (path.startsWith('clubs') || route === 'GET enve/hearth') {
+    if (path.startsWith('clubs') || path.startsWith('smart-scopes') || route === 'GET enve/hearth') {
       const account = await client.get('users/me')
       check(account.id === client.user, 401)
     }
@@ -155,6 +162,31 @@ export function library({ upstream, database = ':memory:', origin }) {
         syncToKobo: false,
         isOwner: userId === client.user,
       }))
+    }
+    if (route === 'GET books/tags')
+      return books.tags(
+        client,
+        {
+          query: query.get('q'),
+          search: query.get('search'),
+          tags: query.getAll('tags'),
+          format: query.get('format'),
+          page: Number(query.get('page') ?? 0),
+        },
+        query.has('library') ? integer(Number(query.get('library'))) : undefined,
+      )
+    if (route === 'GET smart-scopes') return smart.list(client)
+    if (route === 'POST smart-scopes') return smart.create(client, body)
+    const smartPath = /^smart-scopes\/(\d+)(\/books\/query)?$/.exec(path)
+    if (smartPath) {
+      const id = Number(smartPath[1])
+      if (smartPath[2]) {
+        if (method === 'POST') return smart.page(client, id, body)
+      } else {
+        if (method === 'GET') return smart.get(client, id)
+        if (method === 'PATCH') return smart.edit(client, id, body)
+        if (method === 'DELETE') return smart.remove(client, id)
+      }
     }
     if (route === 'POST books/query') return books.page(client, body)
     if (route === 'GET search' || route === 'GET books/search') {
@@ -227,6 +259,12 @@ export function library({ upstream, database = ':memory:', origin }) {
         query,
         body,
       )
+    if (/^PATCH books\/\d+\/(?:status|personal-rating)$/.test(route)) {
+      const book = await books.detail(client, +key)
+      if (action === 'status') bookStates.setStatus(client.user, book.id, body.status)
+      else bookStates.setRating(client.user, book.id, body.rating)
+      return
+    }
     if (/^GET books\/\d+$/.test(route)) {
       const book = await books.detail(client, +key)
       const result = { ...book, authors: book.authors.map((name) => ({ name })) }

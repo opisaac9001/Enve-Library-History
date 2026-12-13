@@ -24,7 +24,7 @@ async function setup(t) {
       id,
       libraryId: 7,
       libraryName: 'Local',
-      metadata: { authors: ['Lee'], title: 'Volume ' + id, tags: ['Coast'] },
+      metadata: { authors: ['Lee'], title: 'Volume ' + id, tags: id % 2 ? ['Coast'] : ['Coast', 'History'] },
       primaryFile: {
         bookType: 'EPUB',
         id: id * 2,
@@ -75,10 +75,27 @@ async function setup(t) {
           size = +url.searchParams.get('size')
         environment.pages.push([page, size])
         if (size > 100) return send({}, 400)
-        const content = Array.from({ length: size }, (_, i) => book(1 + page * size + i)).filter(
-          (b) => b.id <= 413,
+        const tags = url.searchParams.getAll('facet').filter((value) => value.startsWith('+tag:'))
+        const visible = Array.from({ length: 413 }, (_, index) => book(index + 1)).filter((book) =>
+          tags.every((tag) => book.metadata.tags.includes(tag.slice(5))),
         )
-        return send({ page: { number: page, size, totalElements: 413 }, content })
+        const content = visible.slice(page * size, (page + 1) * size)
+        return send({ page: { number: page, size, totalElements: visible.length }, content })
+      }
+      if (path === 'books/facets/tag') {
+        environment.facets = url.searchParams
+        return send({
+          facets: [
+            {
+              metadata: { key: 'tag' },
+              links: [
+                { value: 'Coast', properties: { numberOfItems: 413 } },
+                { value: 'History', properties: { numberOfItems: 206 } },
+              ],
+            },
+          ],
+          links: [{ rel: 'next' }],
+        })
       }
       if (path === 'books/1') return send(book(1))
       if (path === 'epub/1/info') {
@@ -384,7 +401,8 @@ test('EPUB reading follows library access and rejects stale editions', async (t)
   assert.equal((await api(path)).status, 401)
   const result = await api(path, null, token)
   assert.equal(result.status, 200)
-  const { version, readingOrder } = result.data
+  const { version, layout, readingOrder } = result.data
+  assert.equal(layout, 'reflowable')
   assert.deepEqual(readingOrder, [{ href: 'OPS/chapter.xhtml', type: 'application/xhtml+xml', bytes: 1200 }])
   const chapter = path + '/' + version + '/OPS/chapter.xhtml'
   const resource = await api(chapter, null, token)
@@ -394,7 +412,60 @@ test('EPUB reading follows library access and rejects stale editions', async (t)
   assert.equal((await api(path + '/' + '0'.repeat(64) + '/OPS/chapter.xhtml', null, token)).status, 412)
   assert.equal((await api(path + '/' + version + '/OPS%2Fchapter.xhtml', null, token)).status, 404)
   environment.fixed = true
-  assert.equal((await api(path, null, token)).status, 422)
+  assert.equal((await api(path, null, token)).data.layout, 'fixed')
   environment.denied = true
   assert.equal((await api(chapter, null, token)).status, 404)
+})
+
+test('smart shelves combine tags in the catalog and remain private across sessions', async (t) => {
+  const { api, token, login, environment } = await setup(t)
+  const distinct = (await login('two')).accessToken
+  const suggestions = (await api('books/tags?tags=History&search=coa&format=EPUB&library=7', null, token))
+    .data
+  assert.deepEqual(suggestions, { items: [{ name: 'Coast', bookCount: 413 }], hasMore: true })
+  assert.deepEqual(environment.facets.getAll('facet'), ['library:7', 'file_type:EPUB', '+tag:History'])
+  assert.equal(environment.facets.get('search'), 'coa')
+  const invalid = await api('smart-scopes', { name: 'Empty', rules: {} }, token)
+  assert.equal(invalid.status, 400)
+  const shelf = (
+    await api('smart-scopes', { name: 'On the coast', rules: { tags: ['Coast', 'History'] } }, token)
+  ).data
+  const path = 'smart-scopes/' + shelf.id
+  assert.deepEqual((await api('smart-scopes', null, distinct)).data, [])
+  assert.equal((await api(path, null, distinct)).status, 404)
+  const page = await api(path + '/books/query', { pagination: { page: 0, size: 150 } }, token)
+  assert.equal(page.data.total, 206)
+  assert.equal(page.data.items.length, 150)
+  assert.ok(page.data.items.every((book) => book.tags.includes('History')))
+  assert.equal((await api(path, { revision: 0, name: 'Other' }, token, 'PATCH')).status, 400)
+  const renamed = await api(path, { revision: 1, name: 'Coastal history' }, token, 'PATCH')
+  assert.equal(renamed.data.revision, 2)
+  assert.equal((await api(path, { revision: 1, name: 'Outdated' }, token, 'PATCH')).status, 409)
+  assert.equal((await api(path, null, distinct, 'DELETE')).status, 404)
+  assert.equal((await api(path, null, token, 'DELETE')).status, 204)
+  assert.deepEqual((await api('smart-scopes', null, token)).data, [])
+})
+
+test('reading status and rating stay private and update independently of position', async (t) => {
+  const { api, token, login, environment } = await setup(t)
+  const other = (await login('two')).accessToken
+  const path = 'books/1'
+  await api(path, null, token)
+  await api('reading-progress', { writes: [write()] }, token, 'PUT')
+  assert.equal((await api(path + '/status', { status: 'reading' }, token, 'PATCH')).status, 204)
+  assert.equal((await api(path + '/personal-rating', { rating: 4.5 }, token, 'PATCH')).status, 204)
+  const detail = (await api(path, null, token)).data
+  assert.equal(detail.rating, 4.5)
+  assert.equal(detail.readStatus.status, 'reading')
+  const cards = await api('books/query', { pagination: { page: 0, size: 10 } }, token)
+  assert.equal(cards.data.items[0].readStatus.status, 'reading')
+  assert.equal(cards.data.items[0].rating, 4.5)
+  assert.equal((await api(path, null, other)).data.readStatus, undefined)
+  assert.equal((await api(path, null, other)).data.rating, undefined)
+  assert.equal((await api(path + '/personal-rating', { rating: null }, token, 'PATCH')).status, 204)
+  assert.equal((await api(path, null, token)).data.rating, null)
+  assert.equal((await api(path, null, token)).data.readStatus.status, 'reading')
+  assert.equal((await api('reading-progress?fileId=2', null, token)).data.items[0].percentage, 50)
+  environment.denied = true
+  assert.equal((await api(path + '/personal-rating', { rating: 3 }, token, 'PATCH')).status, 403)
 })

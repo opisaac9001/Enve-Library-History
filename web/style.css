@@ -1628,3 +1628,20 @@ body.has-player .is-reading #reader-view {
     max-width: 32vw;
   }
 }
+
+#book-reading-state {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0 0 16px;
+  font-size: 14px;
+  color: var(--text-dim);
+}
+#book-reading-state select {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 5px 8px;
+}

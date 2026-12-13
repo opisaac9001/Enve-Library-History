@@ -11,6 +11,7 @@
     <title>Enve Library</title>
     <link rel="icon" href="enve-library.svg" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="smart-shelves.css" />
     <script type="module" src="app.js"></script>
   </head>
   <body>
@@ -97,6 +98,7 @@
         <form method="dialog"><button aria-label="Close menu" class="bare">×</button></form>
         <h2>Libraries</h2>
         <div id="folders"></div>
+        <div id="scope-links"></div>
         <hr />
         <span id="user-name"></span><button id="logout-btn" class="btn btn-ghost">Sign out</button>
       </dialog>
@@ -169,6 +171,7 @@
             ><button value="AUDIOBOOK">Listen</button><button value="PDF">PDF</button
             ><button value="CBX">Comics</button>
           </div>
+          <div id="scope-controls"></div>
           <p id="library-meta" class="view-sub"></p>
           <div id="library-grid" class="card-grid"></div>
           <div id="library-empty" class="empty hidden">
@@ -206,6 +209,23 @@
             <div class="detail-info">
               <h2 id="detail-title" class="detail-title"></h2>
               <p id="detail-authors" class="detail-authors"></p>
+              <div id="book-reading-state">
+                <label for="book-status">Reading status</label>
+                <select id="book-status">
+                  <option value="unread">Unread</option>
+                  <option value="want_to_read">Want to read</option>
+                  <option value="reading">Reading</option>
+                  <option value="on_hold">On hold</option>
+                  <option value="rereading">Rereading</option>
+                  <option value="read">Finished</option>
+                  <option value="skimmed">Skimmed</option>
+                  <option value="abandoned">Abandoned</option>
+                </select>
+                <label for="book-rating">My rating</label>
+                <select id="book-rating">
+                  <option value="">Unrated</option>
+                </select>
+              </div>
               <div id="detail-actions">
                 <a id="open-epub" class="btn btn-primary" hidden>Read</a>
                 <button id="save-next" class="btn btn-ghost">Add to Up next</button
