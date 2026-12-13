@@ -41,6 +41,7 @@ const assets = new Map([
   ['/smart-shelves.css', 'text/css'],
   ['/enve-library.svg', 'image/svg+xml'],
   ['/style.css', 'text/css'],
+  ['/reader-marks.css', 'text/css'],
 ])
 
 async function payload(req) {

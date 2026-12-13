@@ -11,6 +11,7 @@
     <title>Enve Library</title>
     <link rel="icon" href="enve-library.svg" />
     <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="reader-marks.css" />
     <link rel="stylesheet" href="smart-shelves.css" />
     <script type="module" src="app.js"></script>
   </head>
@@ -293,8 +294,10 @@
             <a id="reader-close" class="btn btn-ghost" href="#/hearth" aria-label="Close reader">← Library</a>
             <h2 id="reader-title"></h2>
             <select id="reader-contents" aria-label="Contents" disabled></select>
+            <div id="reader-marks-tools"></div>
           </div>
           <div id="reader-status" role="status"></div>
+          <div id="reader-marks-selection" hidden></div>
           <div id="reader-frame"></div>
           <div class="reader-nav">
             <button id="reader-prev" class="btn btn-ghost" disabled>Previous</button>

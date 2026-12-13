@@ -29,6 +29,12 @@ Open a book from Hearth or its details page to read in the browser. Readium open
 
 [Fixed-layout EPUB on desktop](screenshots/FixedReader.png) · [Fixed-layout EPUB on a phone](screenshots/FixedReaderPhone.png)
 
+Use **Bookmark** to save your place or select text and choose **Save highlight**. Open **Saved marks** to jump back to a passage, add a private note or delete a mark. Enve stores marks with the signed-in account and the book edition, so the browser and Enve Book Player can use the same saved passages.
+
+[![An EPUB passage highlighted in the browser](screenshots/ReaderHighlight.png)](screenshots/ReaderHighlight.png)
+
+[Saved marks on a phone](screenshots/ReaderMarksPhone.png)
+
 ## Run locally
 
 Use Node.js 26 and a working Grimmory account with access to a library. The server uses Node’s built-ins. The browser EPUB reader is bundled from the pinned Readium packages. Run these commands from the folder containing this README.
@@ -77,7 +83,7 @@ All paths below start at `/api/v1`. Discovery is public. Native login accepts us
 | Files | GET /books/{id}, GET /books/{id}/cover, GET /books/files/{fileId}/download |
 | Sync | GET /enve/hearth, POST /enve/positions, GET and PUT /reading-progress, DELETE /reading-progress/{fileId} |
 | Playback | GET /audiobooks/{id}/manifest, GET /audiobooks/{id}/assets/{assetId}/content, GET, PUT and DELETE /audiobooks/{id}/playback-state |
-| Marks | GET and POST /books/{id}/bookmarks, /books/{id}/annotations and /audiobooks/{id}/bookmarks. PATCH and DELETE by appending the mark ID. |
+| Marks | GET and POST /books/{id}/bookmarks, /books/{id}/annotations and /audiobooks/{id}/bookmarks. Filter EPUB marks with `readerFileId`. PATCH and DELETE by appending the mark ID. |
 | Personal | GET /enve/notebook, GET and PATCH /books/{id}/personal-note, GET /enve/queue, PUT and DELETE /enve/queue/{id}, PUT /enve/queue/{id}/order |
 | Listening history | GET /enve/listening-week?offsetMinutes=480. The query uses the browser’s UTC offset in minutes. |
 | Activity | POST /books/files/{fileId}/sessions, GET /books/{id}/sessions |

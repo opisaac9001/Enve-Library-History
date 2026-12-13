@@ -303,6 +303,31 @@ test('marks are scoped and duplicate session reports count once', async (t) => {
   assert.equal(history.items[0].durationSeconds, 70)
 })
 
+test('quote-only Readium highlights stay private and scoped to the current edition', async (t) => {
+  const { api, token, login, environment } = await setup(t)
+  const path = 'books/1/annotations'
+  const list = path + '?readerFileId=2'
+  const { href, type } = locator
+  const excerpt = { highlight: 'Sample chapter', before: 'A ', after: ' opens here.' }
+  const body = { bookFileId: 2, text: excerpt.highlight, style: 'highlight', color: '#F5921A' }
+  const progress = async () => (await api('reading-progress?bookId=1', null, token)).data
+  const originalProgress = await progress()
+  assert.equal((await api(path, { ...body, locator: { href, type } }, token)).status, 400)
+  const saved = await api(path, { ...body, locator: { href, type, text: excerpt } }, token)
+  assert.equal(saved.status, 200)
+  assert.deepEqual(saved.data.locator, { href, type, locations: {}, text: excerpt })
+  assert.deepEqual((await api(list, null, token)).data, [saved.data])
+  assert.deepEqual(await progress(), originalProgress)
+  const other = (await login('two')).accessToken
+  assert.deepEqual((await api(list, null, other)).data, [])
+  assert.equal(
+    (await api(path + '/' + saved.data.id, { note: 'Another account' }, other, 'PATCH')).status,
+    404,
+  )
+  environment.changed = true
+  assert.deepEqual((await api(list, null, token)).data, [])
+})
+
 test('one-time club invite, host controls, restricted reads and spoiler checkpoints', async (t) => {
   const { api, token, login, environment } = await setup(t)
   const guest = (await login('two')).accessToken

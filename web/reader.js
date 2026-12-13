@@ -1,5 +1,7 @@
 import { EpubNavigator, EpubPreferences } from '@readium/navigator'
 import { HttpFetcher, Locator, Manifest, Profile, Publication } from '@readium/shared'
+import { selectionLocator, readiumMark, decoration } from './reader-anchors.js'
+import { mountReaderMarks } from './reader-marks.js'
 
 function chapterPath(href) {
   try {
@@ -128,6 +130,43 @@ export function openReader(panel, { bookId, fileId, apiRoot, api, apiJson, jsonB
   let currentLocation, publicationData
   let userNavigated = false
   let conflict = false
+  const observedDocuments = new WeakSet()
+  const marks = mountReaderMarks(panel, {
+    bookId,
+    fileId,
+    api,
+    apiJson,
+    jsonBody,
+    signal,
+    getLocator: () => currentLocation ?? null,
+    jump(row) {
+      if (!opened || !row.locator?.href || signal.aborted) return Promise.resolve(false)
+      const href = chapterPath(row.locator.href)
+      if (!publicationData.chapters.has(href)) return Promise.resolve(false)
+      const locator = readiumMark(row, href)
+      if (!locator) return Promise.resolve(false)
+      userNavigated = true
+      return new Promise((resolve) => navigator.go(locator, false, resolve))
+    },
+    draw(rows) {
+      if (!opened || signal.aborted) return
+      const decorations = []
+      for (const row of rows) {
+        if (!row.locator?.href) continue
+        const href = chapterPath(row.locator.href)
+        if (!publicationData.chapters.has(href)) continue
+        const locator = readiumMark(row, href)
+        if (locator) decorations.push(decoration(row, locator))
+      }
+      navigator.applyDecorations(decorations, 'enve-annotations')
+    },
+    clearSelection() {
+      if (!opened) return
+      for (const manager of navigator._cframes) {
+        manager?.iframe.contentWindow?.getSelection()?.removeAllRanges()
+      }
+    },
+  })
   panel.setAttribute('aria-busy', 'true')
   status.textContent = 'Opening EPUB…'
   $('#reader-percent').textContent = ''
@@ -170,6 +209,7 @@ export function openReader(panel, { bookId, fileId, apiRoot, api, apiJson, jsonB
     const position = snapshot(locator, publicationData.chapters, publicationData.total)
     if (!position) return
     const previousLocation = currentLocation
+    if (previousLocation && previousLocation.href !== position.href) marks.onNavigate()
     currentLocation = position
     const percentage = position.locations.totalProgression * 100
     $('#reader-percent').textContent = Math.floor(percentage) + '%'
@@ -199,6 +239,7 @@ export function openReader(panel, { bookId, fileId, apiRoot, api, apiJson, jsonB
   function step(forward) {
     if (!opened || signal.aborted) return
     userNavigated = true
+    marks.onNavigate()
     if (forward) navigator.goForward(false, () => {})
     else navigator.goBackward(false, () => {})
   }
@@ -237,6 +278,13 @@ export function openReader(panel, { bookId, fileId, apiRoot, api, apiJson, jsonB
   }
   document.addEventListener('keydown', keys, { signal })
   window.addEventListener('pagehide', persist, { signal })
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      if (opened && !document.hidden) marks.refresh()
+    },
+    { signal },
+  )
   window.addEventListener(
     'resize',
     () => {
@@ -297,8 +345,27 @@ export function openReader(panel, { bookId, fileId, apiRoot, api, apiJson, jsonB
         handleLocator() {
           return true
         },
-        frameLoaded(frame) {
-          frame.document.addEventListener('keydown', keys, { signal })
+        frameLoaded() {
+          for (const manager of navigator._cframes) {
+            const frame = manager?.iframe.contentWindow
+            const doc = frame?.document
+            if (!doc?.body || observedDocuments.has(doc)) continue
+            observedDocuments.add(doc)
+            doc.addEventListener('keydown', keys, { signal })
+            doc.addEventListener(
+              'selectionchange',
+              () => {
+                if (!opened || signal.aborted) return
+                const frames = navigator._cframes.filter(Boolean)
+                const index = frames.indexOf(manager)
+                if (index < 0) return
+                const href = navigator.viewport.readingOrder[index]
+                const chapter = publicationData.chapters.get(href)
+                if (chapter) marks.setSelection(selectionLocator(frame, currentLocation, href, chapter.type))
+              },
+              { signal },
+            )
+          }
         },
       },
       positions,
@@ -330,6 +397,7 @@ export function openReader(panel, { bookId, fileId, apiRoot, api, apiJson, jsonB
     $('#reader-title').textContent = data.title
     status.textContent = ''
     positionChanged(navigator.currentLocator)
+    marks.load()
   })()
     .catch(() => {
       if (!signal.aborted)
@@ -341,6 +409,7 @@ export function openReader(panel, { bookId, fileId, apiRoot, api, apiJson, jsonB
 
   return async function close({ save = true } = {}) {
     lifecycle.abort()
+    marks.clear()
     clearTimeout(timer)
     if (save) {
       await writing
