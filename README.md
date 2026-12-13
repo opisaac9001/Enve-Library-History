@@ -16,6 +16,17 @@ Hearth keeps the current book, other active reads and recent additions together.
 
 ![Hearth with separate ebook and listening progress in a sample catalog](screenshots/Hearth.png)
 
+### EPUB reader
+
+Open a book from Hearth or its details page to read in the browser. Readium shows the chapter menu and reading progress in both the warm dark and parchment themes.
+
+[![Readium reader on desktop with the chapter menu and page controls](screenshots/Reader.png)](screenshots/Reader.png)
+
+<p>
+  <a href="screenshots/ReaderPhone.png"><img src="screenshots/ReaderPhone.png" width="250" alt="Readium on a phone in the warm dark theme" /></a>
+  <a href="screenshots/ReaderParchment.png"><img src="screenshots/ReaderParchment.png" width="250" alt="Readium on a phone in the light parchment theme" /></a>
+</p>
+
 ## Run locally
 
 Use Node.js 26 and a working Grimmory account with access to a library. The server uses Node’s built-ins. The browser EPUB reader is bundled from the pinned Readium packages. Run these commands from the folder containing this README.
