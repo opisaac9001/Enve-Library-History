@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: bookorbit.koplugin\n"
 "Report-Msgid-Bugs-To: https://github.com/bookorbit/bookorbit/issues\n"
-"POT-Creation-Date: 2026-11-25 00:19+0000\n"
+"POT-Creation-Date: 2026-12-13 00:40+0000\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -4012,6 +4012,14 @@ msgstr ""
 
 #: bookorbit_highlight_summary.lua
 msgid "%1 book(s) skipped: the copy on this device is a different file from the one in BookOrbit."
+msgstr ""
+
+#: bookorbit_legal.lua
+msgid "Source code"
+msgstr ""
+
+#: bookorbit_legal.lua bookorbit_settings_page.lua
+msgid "Legal notices"
 msgstr ""
 
 #: bookorbit_list_data.lua
