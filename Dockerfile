@@ -3,7 +3,7 @@ WORKDIR /build
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY tools/ tools/
-COPY web/reader.js web/reader.js
+COPY web/reader.js web/reader-anchors.js web/reader-marks.js web/
 RUN npm run build:reader
 
 FROM node:26-alpine
@@ -14,7 +14,7 @@ COPY web/ web/
 COPY --from=reader /build/web/generated/reader.js web/generated/reader.js
 COPY vendor/club/ vendor/club/
 COPY vendor/readium/ vendor/readium/
-COPY vendor/grimmory/NOTICE vendor/grimmory/LICENSE ./vendor/grimmory/
+COPY vendor/grimmory/NOTICE vendor/grimmory/LICENSE vendor/grimmory/ENVE-MODIFICATIONS.md ./vendor/grimmory/
 RUN mkdir data && chown node:node data
 USER node
 ENV HOST=0.0.0.0 PORT=8090 DATA_DIR=/app/data

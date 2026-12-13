@@ -15,7 +15,7 @@ cp lib/*.mjs "$out/lib/"
 cp web/enve-library.svg web/index.html web/style.css web/app.js web/shelves.js web/smart-shelves.js web/smart-shelves.css web/reader.js web/reader-anchors.js web/reader-marks.js web/reader-marks.css "$out/web/"
 cp test/*.mjs "$out/test/"
 cp vendor/club/http.mjs vendor/club/LICENSE vendor/club/NOTICE.md vendor/club/THIRD_PARTY_NOTICES.md "$out/vendor/club/"
-cp vendor/grimmory/NOTICE vendor/grimmory/LICENSE "$out/vendor/grimmory/"
+cp vendor/grimmory/NOTICE vendor/grimmory/LICENSE vendor/grimmory/ENVE-MODIFICATIONS.md "$out/vendor/grimmory/"
 source_dir=vendor/grimmory/backend
 mkdir "$out/vendor/grimmory/backend"
 (

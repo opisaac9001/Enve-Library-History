@@ -15,4 +15,4 @@ jobs:
       - run: node --check web/app.js && node --check web/shelves.js && node --check web/smart-shelves.js
       - run: docker compose config --quiet
       - run: sh export.sh "$RUNNER_TEMP/enve-library"
-      - run: docker build --tag enve-library:check .
+      - run: docker build --tag enve-library:check "$RUNNER_TEMP/enve-library"

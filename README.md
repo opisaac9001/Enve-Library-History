@@ -101,7 +101,7 @@ The source export includes the Grimmory backend under `vendor/grimmory/backend`.
 
 Enve Library is distributed under the [GNU AGPL v3](LICENSE). Keep the corresponding source available to network users at the version you deploy.
 
-- Grimmory 3.6.0, based on revision `9b7772ce139f526640edd8cfd61bc5fe3b2c45f9`. Copyright 2026 The Grimmory Contributors. Includes work by BookLore and its contributors. [License](vendor/grimmory/LICENSE) · [Notice](vendor/grimmory/NOTICE)
+- Grimmory 3.6.0, based on revision `9b7772ce139f526640edd8cfd61bc5fe3b2c45f9`. Copyright 2026 The Grimmory Contributors. Includes work by BookLore and its contributors. [License](vendor/grimmory/LICENSE) · [Notice](vendor/grimmory/NOTICE) · [Enve changes](vendor/grimmory/ENVE-MODIFICATIONS.md)
 - Enve Book Club, based on revision `3e5a99c18788bce3f5a85ae732e6082f651fae5d`. Copyright 2026 Isaac Lamb. The shared HTTP helpers provide input validation, invitation codes and filtering. [License](vendor/club/LICENSE) · [Notice](vendor/club/NOTICE.md) · [Third-party notes](vendor/club/THIRD_PARTY_NOTICES.md)
 
 - Readium TypeScript Toolkit. [License and source notes](vendor/readium/NOTICE.md)
