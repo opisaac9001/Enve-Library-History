@@ -1,3 +1,0 @@
-src/metadata.ts
-# Story guide extraction verifies these files against checksums.json.
-vendor/foliate/**/*.js

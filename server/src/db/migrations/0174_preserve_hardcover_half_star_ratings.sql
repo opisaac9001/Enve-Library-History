@@ -1,1 +1,0 @@
-ALTER TABLE "hardcover_book_state" ALTER COLUMN "last_synced_rating" SET DATA TYPE real;
