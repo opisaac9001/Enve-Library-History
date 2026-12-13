@@ -18,11 +18,12 @@ Hearth keeps the current book, other active reads and recent additions together.
 
 ## Run locally
 
-Use Node.js 26 and a working Grimmory account with access to a library. The server and browser have no npm dependencies. Run these commands from the folder containing this README.
+Use Node.js 26 and a working Grimmory account with access to a library. The server uses Node’s built-ins. The browser EPUB reader is bundled from the pinned Readium packages. Run these commands from the folder containing this README.
 
 ```sh
-node --test test/*.test.mjs
-GRIMMORY_URL=http://127.0.0.1:6060 node server.mjs
+npm ci --ignore-scripts
+npm test
+GRIMMORY_URL=http://127.0.0.1:6060 npm start
 ```
 
 Open [Enve Library](http://127.0.0.1:8090) and sign in with the same credentials. To use Docker with a reachable Grimmory host, set `GRIMMORY_URL` and `PUBLIC_ORIGIN` in a local .env file, run `docker compose up --build -d` and visit the configured origin. The Compose default is [localhost](http://localhost:8090). The container needs network access to Grimmory.
@@ -41,7 +42,7 @@ For a phone, use a trusted HTTPS reverse proxy with a dedicated origin, forward 
 
 - **Hearth** displays recent reading and listening positions separately, active club reads and recent arrivals.
 - **Library** searches titles, authors and tags. Catalog paging accepts up to 200 entries per request. Downloads require the account's download permission.
-- **Reading** stores Readium locators for EPUBs and page numbers for fixed-page formats. Open downloaded ebooks in Enve Book Player. The browser does not include an ebook renderer.
+- **Reading** stores Readium locators for EPUBs and page numbers for fixed-page formats. Open reflowable EPUBs in the browser or in Enve Book Player. The browser keeps reading positions in sync across sessions.
 - **Audio** streams one or more tracks, supports byte ranges and reports conflicts between devices. The browser requires a codec it can play.
 - **Clubs** use the library session. Mobile routes handle invitations, voting, book selection, meetings, attendance, discussions and archives. In the browser, create a club, invite a reader, vote, start a read, set a checkpoint and post to a discussion.
 
@@ -70,7 +71,7 @@ Read the catalog before sending file-only requests. The server binds each file I
 
 ## Limits and verification
 
-See the [live verification report](VERIFICATION.md). The test suite runs against a temporary HTTP fixture. It covers session rotation, page boundaries, user isolation, permission changes, conflicting playback writes, resets, private marks, activity deduplication and club discussion visibility. Full mobile app regression testing is still required. Password login only. No single sign-on, device push events, in-browser ebook reader, catalog administration, provider-specific integrations, advanced analytics or automatic data migration. Some mobile actions will be unavailable. The Enve list of shelves is read-only. Use Grimmory for administration.
+See the [live verification report](VERIFICATION.md). The test suite runs against a temporary HTTP fixture. It covers session rotation, page boundaries, user isolation, permission changes, conflicting playback writes, resets, private marks, activity deduplication and club discussion visibility. Full mobile app regression testing is still required. Password login only. No single sign-on, device push events, browser PDF and comic readers, catalog administration, provider-specific integrations, advanced analytics or automatic data migration. Some mobile actions will be unavailable. The Enve list of shelves is read-only. Use Grimmory for administration.
 
 ## Source and licenses
 
@@ -80,5 +81,7 @@ Enve Library is distributed under the [GNU AGPL v3](LICENSE). Keep the correspon
 
 - Grimmory 3.6.0, based on revision `9b7772ce139f526640edd8cfd61bc5fe3b2c45f9`. Copyright 2026 The Grimmory Contributors. Includes work by BookLore and its contributors. [License](vendor/grimmory/LICENSE) · [Notice](vendor/grimmory/NOTICE)
 - Enve Book Club, based on revision `3e5a99c18788bce3f5a85ae732e6082f651fae5d`. Copyright 2026 Isaac Lamb. The shared HTTP helpers provide input validation, invitation codes and filtering. [License](vendor/club/LICENSE) · [Notice](vendor/club/NOTICE.md) · [Third-party notes](vendor/club/THIRD_PARTY_NOTICES.md)
+
+- Readium TypeScript Toolkit. [License and source notes](vendor/readium/NOTICE.md)
 
 <small>Powered by Grimmory, Enve Book Club, Enve Book Player, Readium, Node.js and SQLite.</small>

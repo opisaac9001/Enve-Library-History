@@ -81,6 +81,22 @@ async function setup(t) {
         return send({ page: { number: page, size, totalElements: 413 }, content })
       }
       if (path === 'books/1') return send(book(1))
+      if (path === 'epub/1/info') {
+        const href = 'OPS/chapter.xhtml'
+        const mediaType = 'application/xhtml+xml'
+        return send({
+          metadata: {
+            'rendition:layout': environment.fixed ? 'pre-paginated' : 'reflowable',
+            language: 'en',
+          },
+          spine: [{ href, mediaType, linear: true }],
+          manifest: [{ href, mediaType, size: 1200 }],
+        })
+      }
+      if (path === 'epub/1/file/OPS/chapter.xhtml') {
+        res.writeHead(200, { 'Content-Type': 'application/xhtml+xml' })
+        return res.end('<html xmlns="http://www.w3.org/1999/xhtml"><body>Sample chapter</body></html>')
+      }
       if (path === 'audiobooks/1/info')
         return send({
           bookId: 1,
@@ -359,4 +375,26 @@ test('the listening week counts real elapsed seconds once per session', async (t
     days.reduce((sum, day) => sum + day.seconds, 0),
     60,
   )
+})
+
+test('EPUB reading follows library access and rejects stale editions', async (t) => {
+  const { api, token, environment } = await setup(t)
+  await api('books/1', null, token)
+  const path = 'books/1/files/2/epub'
+  assert.equal((await api(path)).status, 401)
+  const result = await api(path, null, token)
+  assert.equal(result.status, 200)
+  const { version, readingOrder } = result.data
+  assert.deepEqual(readingOrder, [{ href: 'OPS/chapter.xhtml', type: 'application/xhtml+xml', bytes: 1200 }])
+  const chapter = path + '/' + version + '/OPS/chapter.xhtml'
+  const resource = await api(chapter, null, token)
+  assert.equal(resource.status, 200)
+  assert.match(resource.data, /Sample chapter/)
+  assert.match(resource.headers.get('content-security-policy'), /default-src 'none'; sandbox/)
+  assert.equal((await api(path + '/' + '0'.repeat(64) + '/OPS/chapter.xhtml', null, token)).status, 412)
+  assert.equal((await api(path + '/' + version + '/OPS%2Fchapter.xhtml', null, token)).status, 404)
+  environment.fixed = true
+  assert.equal((await api(path, null, token)).status, 422)
+  environment.denied = true
+  assert.equal((await api(chapter, null, token)).status, 404)
 })

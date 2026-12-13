@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
+      content="default-src 'self'; script-src 'self'; style-src 'self' blob: 'unsafe-inline'; frame-src blob:; font-src 'self' blob: data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self'; base-uri 'self'; form-action 'self'; object-src 'none'"
     />
     <meta name="theme-color" content="#000000" />
     <title>Enve Library</title>
@@ -207,6 +207,7 @@
               <h2 id="detail-title" class="detail-title"></h2>
               <p id="detail-authors" class="detail-authors"></p>
               <div id="detail-actions">
+                <a id="open-epub" class="btn btn-primary" hidden>Read</a>
                 <button id="save-next" class="btn btn-ghost">Add to Up next</button
                 ><button class="bare" id="write-note">My notebook</button>
               </div>
@@ -266,6 +267,20 @@
             </form>
             <div id="posts"></div>
           </section>
+        </section>
+        <section id="reader-view" class="view hidden" aria-label="EPUB reader">
+          <div class="reader-toolbar">
+            <a id="reader-close" class="btn btn-ghost" href="#/hearth" aria-label="Close reader">← Library</a>
+            <h2 id="reader-title"></h2>
+            <select id="reader-contents" aria-label="Contents" disabled></select>
+          </div>
+          <div id="reader-status" role="status"></div>
+          <div id="reader-frame"></div>
+          <div class="reader-nav">
+            <button id="reader-prev" class="btn btn-ghost" disabled>Previous</button>
+            <span id="reader-percent"></span>
+            <button id="reader-next" class="btn btn-primary" disabled>Next</button>
+          </div>
         </section>
       </main>
 

@@ -1530,3 +1530,101 @@ summary {
     margin-bottom: 25px;
   }
 }
+
+.is-reading .topbar {
+  display: none;
+}
+.is-reading main {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
+#reader-view {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  height: 100dvh;
+}
+.reader-toolbar,
+.reader-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px max(16px, env(safe-area-inset-left));
+  background: var(--surface);
+}
+.reader-toolbar {
+  border-bottom: 1px solid var(--line);
+}
+.reader-toolbar h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 20px;
+}
+#reader-contents {
+  max-width: min(30vw, 240px);
+  padding: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#reader-frame {
+  position: relative;
+  min-width: 0;
+  max-width: 900px;
+  width: 100%;
+  margin: 0 auto;
+  overflow: hidden;
+}
+#reader-status {
+  text-align: center;
+  color: var(--text-dim);
+}
+#reader-status:not(:empty) {
+  padding: 8px 16px;
+}
+.reader-nav {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-bottom: max(10px, env(safe-area-inset-bottom));
+}
+body.has-player .is-reading #reader-view {
+  padding-bottom: 105px;
+}
+@media (max-width: 860px) {
+  body.has-player:has(.is-reading) .player {
+    bottom: max(8px, env(safe-area-inset-bottom));
+  }
+}
+#reader-frame .readium-navigator-iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+.reader-toolbar .btn,
+.reader-nav .btn {
+  flex-shrink: 0;
+}
+.reader-nav .btn-primary:hover {
+  color: var(--ink-on-accent);
+}
+@media (max-width: 500px) {
+  .reader-toolbar {
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .reader-toolbar .btn {
+    padding-inline: 11px;
+  }
+  .reader-toolbar h2 {
+    font-size: 17px;
+  }
+  #reader-contents {
+    min-width: 0;
+    max-width: 32vw;
+  }
+}

@@ -14,3 +14,9 @@ The integration lab used an isolated MariaDB database, Java 25, the bundled Grim
 | Packaging | Docker Compose configuration validated. The container image has not been built or exercised. |
 
 These are service and protocol checks. Full device runs, offline reconciliation under network failures, SSO, load testing and release validation remain outstanding. The test harnesses for private mobile clients are not part of this source distribution.
+
+## Browser Readium
+
+The reflowable EPUB reader was exercised in Chromium against an isolated Grimmory and MariaDB instance. Next-page navigation, publisher CSS, chapter selection and close/reopen worked in a two-chapter sample EPUB. The sample's publisher script and event handlers did not run. A separate native API session supplied an archive-relative locator with a fragment and chapter progression. Opening it on desktop did not overwrite it. A page turn saved a new locator, and a fresh phone-sized browser session restored it. The run did not use the installed iOS or Android app.
+
+The service tests cover authorized EPUB access, denied access, changed edition IDs and fixed-layout rejection. Fixed-layout EPUBs can still be downloaded. The Chromium check used a left-to-right EPUB.

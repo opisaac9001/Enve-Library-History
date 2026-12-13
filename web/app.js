@@ -95,11 +95,14 @@ const views = {
   book: () => $('#detail-view'),
   club: () => $('#club-view'),
   extra: () => $('#extra-view'),
+  read: () => $('#reader-view'),
 }
 
 function parseHash() {
   const [path, query] = location.hash.replace(/^#\/?/, '').split('?')
   const segs = path.split('/').filter(Boolean)
+  if (segs[0] === 'read' && /^\d+$/.test(segs[1]) && /^\d+$/.test(segs[2]))
+    return { view: 'read', id: segs[1], fileId: segs[2] }
   if (segs[0] === 'club' && /^\d+$/.test(segs[1])) return { view: 'club', id: segs[1] }
   if (segs[0] === 'book' && /^\d+$/.test(segs[1])) {
     return {
@@ -124,11 +127,58 @@ function showView(name, activeTab) {
   window.scrollTo(0, 0)
 }
 
-function renderRoute() {
+let activeReader
+let readerRoute = 0
+
+function releaseReader(save) {
+  readerRoute++
+  $('#app-view').classList.remove('is-reading')
+  const close = activeReader
+  activeReader = null
+  return close?.({ save })
+}
+
+async function loadReader(route) {
+  const version = readerRoute
+  $('#app-view').classList.add('is-reading')
+  $('#reader-close').href = '#/book/' + route.id
+  $('#reader-title').textContent = 'EPUB reader'
+  $('#reader-contents').replaceChildren()
+  $('#reader-prev').disabled = $('#reader-next').disabled = $('#reader-contents').disabled = true
+  $('#reader-percent').textContent = ''
+  $('#reader-frame').replaceChildren()
+  $('#reader-status').textContent = 'Opening EPUB…'
+  const panel = $('#reader-view')
+  try {
+    const { openReader } = await import('./generated/reader.js')
+    if (version !== readerRoute || !state.user) return
+    // Open the catalog entry before resolving a private file ID from a pasted reader URL.
+    await apiJson('/books/' + route.id)
+    if (version !== readerRoute || !state.user) return
+    activeReader = openReader(panel, {
+      bookId: route.id,
+      fileId: Number(route.fileId),
+      apiRoot: API,
+      api,
+      apiJson,
+      jsonBody,
+      layout: document.documentElement.dataset.theme,
+    })
+  } catch {
+    if (version === readerRoute) $('#reader-status').textContent = 'Could not open this EPUB.'
+  }
+}
+
+async function renderRoute() {
   if (!state.user) return
+  const closing = releaseReader(true)
+  const version = readerRoute
+  if (closing) await closing.catch(() => {})
+  if (version !== readerRoute || !state.user) return
   const route = parseHash()
   showView(route.view, route.section ?? (route.view === 'club' ? 'clubs' : route.view))
-  if (route.view === 'hearth') loadHearth()
+  if (route.view === 'read') loadReader(route)
+  else if (route.view === 'hearth') loadHearth()
   else if (route.view === 'club') loadRoom(route.id)
   else if (route.view === 'extra') showShelf(route.section)
   else if (route.view === 'library') {
@@ -139,6 +189,7 @@ function renderRoute() {
 }
 
 function showLogin(message) {
+  releaseReader(false)?.catch(() => {})
   stopPlayer(false)
   state.user = null
   state.library.seq++
@@ -300,10 +351,9 @@ function buildHearthCard(book, listen = false) {
   read.href = path
   $('span', read).textContent = book.positions.length ? 'Read' : 'Details'
   if (book.positions.length && book.readFileId) {
-    read.href = API + '/books/files/' + book.readFileId + '/download'
-    read.download = ''
-    read.title = 'Download this edition to read in your app'
-    read.setAttribute('aria-label', 'Download ' + book.title + ' for reading')
+    if (['epub', 'kepub'].includes(book.readFileFormat))
+      read.href = '#/read/' + book.bookId + '/' + book.readFileId
+    else $('span', read).textContent = 'Details'
   }
   $('strong', read).textContent = toPercent(book.progress) + '%'
   $('strong', read).hidden = !book.positions.length
@@ -488,6 +538,10 @@ function renderDetail(id, book) {
   const files = book.files ?? []
   $('#files-section').classList.toggle('hidden', files.length === 0)
   for (const file of files) if (!file.folder) list.append(buildFileRow(id, file))
+  const epub = files.find((file) => file.kind === 'EPUB' && ['epub', 'kepub'].includes(file.format))
+  const read = $('#open-epub')
+  read.hidden = !epub
+  if (epub) read.href = '#/read/' + id + '/' + epub.id
   $('#files-section').classList.toggle('hidden', !list.childElementCount)
   $('#listen-section').classList.add('hidden')
 }

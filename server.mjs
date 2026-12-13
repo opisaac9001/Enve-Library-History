@@ -12,6 +12,7 @@ import { activity } from './lib/activity.mjs'
 import { marks } from './lib/marks.mjs'
 import { personal } from './lib/personal.mjs'
 import { directory } from './lib/routes.mjs'
+import { epub } from './lib/epub.mjs'
 import { stream } from './lib/media.mjs'
 
 const product = {
@@ -31,6 +32,7 @@ const assets = new Map([
   ['/', 'text/html'],
   ['/index.html', 'text/html'],
   ['/app.js', 'text/javascript'],
+  ['/generated/reader.js', 'text/javascript'],
   ['/shelves.js', 'text/javascript'],
   ['/enve-library.svg', 'image/svg+xml'],
   ['/style.css', 'text/css'],
@@ -183,6 +185,9 @@ export function library({ upstream, database = ':memory:', origin }) {
       if (method === 'GET') return club.browse(client, parts, query)
       if (method === 'POST' && parts.length <= 2) return club.change(client, parts, body)
     }
+    const epubRoute = /^books\/(\d+)\/files\/(\d+)\/epub(?:\/([a-f0-9]{64})\/(.+))?$/.exec(path)
+    if (method === 'GET' && epubRoute)
+      return epub(req, res, client, books, +epubRoute[1], +epubRoute[2], epubRoute[3], epubRoute[4])
     const [, key, action, extra] = path.split('/')
     if (/^GET collections\/\d+\/books$/.test(route))
       return books.page(client, {
